@@ -10,6 +10,7 @@ import {
   Volume2Icon,
   VolumeXIcon,
 } from "lucide-react";
+import { useHotkeys } from "@tanstack/react-hotkeys";
 import {
   useCallback,
   useEffect,
@@ -276,39 +277,54 @@ export function VideoPlayer({
     }
   }, []);
 
-  const onKeyDown = (event: KeyboardEvent) => {
-    if (event.altKey || event.ctrlKey || event.metaKey) return;
-    const onButton = (event.target as HTMLElement).closest("button");
-    switch (event.key) {
-      case " ":
-        // A focused button already answers Space with a click.
-        if (onButton) return;
-        toggle();
-        break;
-      case "k":
-      case "K":
-        toggle();
-        break;
-      case "ArrowLeft":
-        seekTo((videoRef.current?.currentTime ?? 0) - STEP);
-        break;
-      case "ArrowRight":
-        seekTo((videoRef.current?.currentTime ?? 0) + STEP);
-        break;
-      case "m":
-      case "M":
-        toggleMute();
-        break;
-      case "f":
-      case "F":
-        if (canFullscreen) toggleFullscreen();
-        break;
-      default:
-        return;
-    }
+  // The player's keys, while the focus is inside it: Space and K play or pause, the arrows seek, M mutes and F fills the
+  // screen, with or without Shift but never with Ctrl, ⌘ or Alt. The slider's own arrows stop before they get here.
+  const handled = (event: globalThis.KeyboardEvent) => {
     event.preventDefault();
     wake();
   };
+  const playPause = (event: globalThis.KeyboardEvent) => {
+    toggle();
+    handled(event);
+  };
+  const space = (event: globalThis.KeyboardEvent) => {
+    // A focused button already answers Space with a click.
+    if (event.target instanceof HTMLElement && event.target.closest("button")) return;
+    playPause(event);
+  };
+  const back = (event: globalThis.KeyboardEvent) => {
+    seekTo((videoRef.current?.currentTime ?? 0) - STEP);
+    handled(event);
+  };
+  const forward = (event: globalThis.KeyboardEvent) => {
+    seekTo((videoRef.current?.currentTime ?? 0) + STEP);
+    handled(event);
+  };
+  const mute = (event: globalThis.KeyboardEvent) => {
+    toggleMute();
+    handled(event);
+  };
+  const fill = (event: globalThis.KeyboardEvent) => {
+    if (canFullscreen) toggleFullscreen();
+    handled(event);
+  };
+  useHotkeys(
+    [
+      { hotkey: "Space", callback: space },
+      { hotkey: "Shift+Space", callback: space },
+      { hotkey: "K", callback: playPause },
+      { hotkey: "Shift+K", callback: playPause },
+      { hotkey: "ArrowLeft", callback: back },
+      { hotkey: "Shift+ArrowLeft", callback: back },
+      { hotkey: "ArrowRight", callback: forward },
+      { hotkey: "Shift+ArrowRight", callback: forward },
+      { hotkey: "M", callback: mute },
+      { hotkey: "Shift+M", callback: mute },
+      { hotkey: "F", callback: fill },
+      { hotkey: "Shift+F", callback: fill },
+    ],
+    { target: rootRef, ignoreInputs: false, preventDefault: false, stopPropagation: false },
+  );
 
   if (!enhanced) {
     return (
@@ -352,7 +368,6 @@ export function VideoPlayer({
       onPointerMove={wake}
       onPointerDown={wake}
       onFocusCapture={wake}
-      onKeyDown={onKeyDown}
     >
       <video
         ref={videoRef}

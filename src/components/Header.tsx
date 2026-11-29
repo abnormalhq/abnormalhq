@@ -1,5 +1,6 @@
 "use client";
 
+import { useHotkey } from "@tanstack/react-hotkeys";
 import { ChevronDownIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -78,14 +79,18 @@ export function Header({
     event.currentTarget.href = switchHref(normalizedPath, other, window.location.search);
   };
 
+  // Escape closes the open menu and gives the focus back to its button, wherever the focus is.
+  useHotkey(
+    "Escape",
+    () => {
+      setMenuPath(null);
+      toggle.current?.focus();
+    },
+    { enabled: menuOpen, ignoreInputs: false, preventDefault: false, stopPropagation: false },
+  );
+
   useEffect(() => {
     if (!menuOpen) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setMenuPath(null);
-        toggle.current?.focus();
-      }
-    };
     const onClick = (event: MouseEvent) => {
       if (event.target instanceof Node && !header.current?.contains(event.target)) setMenuPath(null);
     };
@@ -100,14 +105,12 @@ export function Header({
     footer?.setAttribute("inert", "");
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    document.addEventListener("keydown", onKeyDown);
     document.addEventListener("click", onClick);
     wide.addEventListener("change", onWideChange);
     return () => {
       main?.removeAttribute("inert");
       footer?.removeAttribute("inert");
       document.body.style.overflow = previousOverflow;
-      document.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("click", onClick);
       wide.removeEventListener("change", onWideChange);
     };
