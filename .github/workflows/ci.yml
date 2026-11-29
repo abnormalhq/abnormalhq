@@ -22,7 +22,7 @@ env:
 
 jobs:
   build:
-    # Blacksmith, as on status, mail and doppel; setup-node's pnpm cache and the Next.js cache below go to Blacksmith's cache next to
+    # Blacksmith, as on status and mail; setup-node's pnpm cache and the Next.js cache below go to Blacksmith's cache next to
     # the runner.
     runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 15

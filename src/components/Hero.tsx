@@ -6,10 +6,8 @@ import type { Lang } from "@/data/site";
 import { getCopy } from "@/i18n";
 import { screens, screenSrc, screenSrcSet } from "@/lib/screens";
 import { AddressCheck } from "./AddressCheck";
-import { DoppelStage } from "./DoppelStage";
 import { Icon } from "./Icon";
 import { MarkedLine } from "./MarkedLine";
-import { ProductTabs } from "./ProductTabs";
 import { ServiceStatus } from "./ServiceStatus";
 import { ThemedImage } from "./ThemedImage";
 
@@ -23,9 +21,8 @@ const descriptionClassName = "mt-5 max-w-xl text-md/prose text-pretty text-muted
 const stageClassName = "mt-9 animate-rise [animation-delay:220ms] md:mt-11";
 
 /**
- * The stage at the top of the home page: a tab per product, each with its own headline, action module and a stage
- * under them. Mail pairs its "in your own name" headline directly with the live address check and frames its real
- * inbox on an ink mat; Doppel shows an interactive schematic of three isolated browser workspaces.
+ * The stage at the top of the home page: Mail pairs its "in your own name" headline directly with the live address
+ * check and frames its real inbox on an ink mat.
  */
 export function Hero({ lang }: { lang: Lang }) {
   const { t, links } = getCopy(lang);
@@ -121,45 +118,20 @@ export function Hero({ lang }: { lang: Lang }) {
     </div>
   );
 
-  const doppel = (
-    <div className="pt-8 md:pt-10">
-      <div className="grid items-end gap-8 pb-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.95fr)] lg:gap-12">
-        <div>
-          {/* The same heading level as Mail's: only one panel is ever shown, so the page has one h1 at a time. */}
-          <h1 className={titleClassName}>
-            {h.doppel.titleLines[0]}
-            {t.space}
-            <br className="max-md:hidden" />
-            <MarkedLine line={h.doppel.titleLines[1]} marked={h.doppel.marked} />
-          </h1>
-          <p className={descriptionClassName}>{h.doppel.description}</p>
-        </div>
-        <div className="flex animate-rise flex-wrap items-center gap-3 [animation-delay:140ms] lg:justify-end">
-          <Button asChild size="lg">
-            <a href={links.doppel}>
-              {h.doppel.action} <Icon name="arrow" className="size-4 rotate-90" />
-            </a>
-          </Button>
-        </div>
-      </div>
-      <div className={stageClassName}>
-        <DoppelStage keeps={h.doppel.keeps} topology={h.doppel.topology} />
-      </div>
-    </div>
-  );
-
   return (
     <Container asChild>
       {/* "products" and "screens" were the product cards and the screenshots this stage replaced: the ids keep saved links landing on it. */}
       <section className="pt-8 pb-12 md:pt-10 lg:pt-12" id="products">
-        <ProductTabs
-          label={h.productsLabel}
-          aside={<ServiceStatus copy={t.serviceStatus} href={links.status} />}
-          tabs={[
-            { value: "mail", label: h.mail.tab, content: mail },
-            { value: "doppel", label: h.doppel.tab, badge: h.doppel.badge, content: doppel },
-          ]}
-        />
+        {/* Magazine section line: the product's name on the left, live operational status quietly on the right. */}
+        <div className="flex animate-rise flex-wrap items-center justify-between gap-4 border-b border-border pb-2">
+          <p className="text-sm font-medium" lang="en">
+            {h.mail.tab}
+          </p>
+          <div className="text-xs/body">
+            <ServiceStatus copy={t.serviceStatus} href={links.status} />
+          </div>
+        </div>
+        {mail}
       </section>
     </Container>
   );

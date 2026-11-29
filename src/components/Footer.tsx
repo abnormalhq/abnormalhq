@@ -36,7 +36,7 @@ export function Footer({ lang }: { lang: Lang }) {
               {t.products.items.map((product) => (
                 <li key={product.name}>
                   <a className={linkClass} href={links[product.link]}>
-                    {product.link === "doppel" ? product.action : product.name}
+                    {product.name}
                   </a>
                 </li>
               ))}

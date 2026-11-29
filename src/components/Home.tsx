@@ -9,7 +9,6 @@ import { Demo } from "./Demo";
 import { Faq } from "./Faq";
 import { Features } from "./Features";
 import { Hero } from "./Hero";
-import { DoppelWaitlist } from "./DoppelWaitlist";
 import { Icon } from "./Icon";
 import { InquiryButton } from "./InquiryDialog";
 import { JsonLd } from "@/components/ui/json-ld";
@@ -21,8 +20,8 @@ import { Start } from "./Start";
 
 /**
  * Home page, shared by src/app/(en)/page.tsx (English) and src/app/(zh)/zh/page.tsx (Chinese).
- * The product leads: a stage with a tab per product, then what Mail does, the demo to try it, the film, the plans,
- * where to start, Doppel's waitlist, the questions and a closing line.
+ * The product leads: Mail's stage, then what Mail does, the demo to try it, the film, the plans, where to start, the
+ * questions and a closing line.
  */
 export function Home({ lang }: { lang: Lang }) {
   const { t, links } = getCopy(lang);
@@ -36,7 +35,6 @@ export function Home({ lang }: { lang: Lang }) {
       <PromoVideo lang={lang} />
       <PricingSection lang={lang} />
       <Start lang={lang} />
-      <DoppelWaitlist lang={lang} copy={t.waitlist} />
       <Faq lang={lang} />
       <section
         aria-labelledby="closing-title"

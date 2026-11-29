@@ -29,7 +29,7 @@ test("the homepage shares the social copy of its language", () => {
   assert.equal(metadata.alternates?.canonical, "/zh/");
 });
 
-test("the homepage introduces both family products instead of only mailbox offers", () => {
+test("the homepage introduces Mail, and only Mail", () => {
   for (const copy of [en, zh]) {
     const introduction = [
       copy.meta.title,
@@ -37,17 +37,15 @@ test("the homepage introduces both family products instead of only mailbox offer
       copy.meta.socialTitle,
       copy.meta.socialDescription,
       copy.hero.eyebrow,
-      ...[copy.hero.mail, copy.hero.doppel].flatMap(({ tab, titleLines, description }) => [
-        tab,
-        ...titleLines,
-        description,
-      ]),
+      copy.hero.mail.tab,
+      ...copy.hero.mail.titleLines,
+      copy.hero.mail.description,
       ...copy.products.items.flatMap(({ name, description }) => [name, description]),
     ].join(" ");
     assert.match(introduction, /Mail/);
-    assert.match(introduction, /Doppel/);
     assert.match(copy.meta.description, /Mail/);
-    assert.match(copy.meta.description, /Doppel/);
+    // Doppel is private and self-use only: the public site never names it.
+    assert.doesNotMatch(introduction, /Doppel/);
   }
 });
 
