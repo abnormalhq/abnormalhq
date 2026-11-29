@@ -62,14 +62,10 @@ export function homeMarkdown(lang: Lang, video: PromoVideo | null = configuredVi
   return `${paragraphs([
     `# ${t.meta.title}`,
     t.meta.description,
-    // The same order as the page: the product stage (Mail, then Doppel), what Mail does, the film, the plans, where to start
-    // and Doppel's waitlist.
+    // The same order as the page: Mail's stage, what Mail does, the film, the plans and where to start.
     `## ${t.hero.mail.titleLines.join(t.space)}`,
     t.hero.mail.description,
     `[${t.hero.mail.buy}](${links.shop}) · [${t.hero.mail.explore}](${links.mail}) · [${t.hero.loginLink}](${links.account}) · [${t.hero.webmailLink}](${links.webmail})`,
-    `## ${t.hero.doppel.titleLines.join(t.space)}`,
-    t.hero.doppel.description,
-    list(t.hero.doppel.keeps),
     `## ${t.features.title}`,
     t.features.intro.join(t.space),
     list(t.features.items.map((item) => `${item.title}: ${item.description}`)),
@@ -97,10 +93,6 @@ export function homeMarkdown(lang: Lang, video: PromoVideo | null = configuredVi
       ...t.start.entries.map((entry) => `[${entry.title}](${links[entry.link]}): ${entry.description}`),
       ...t.start.secondary.map((item) => `[${item.label}](${links[item.link]})`),
     ]),
-    `## ${t.waitlist.title}`,
-    t.waitlist.description,
-    `[${t.waitlist.title}](${links.doppel})`,
-    `${t.waitlist.privacy} [${t.waitlist.privacyLink}](${absolute(localePath(lang, "/privacy/"))})`,
     `## ${t.faq.title}`,
     ...t.faq.items.flatMap((item) => [`### ${item.question}`, item.answer]),
     `[${t.faq.help}](${links.help})`,

@@ -130,8 +130,6 @@ export interface Copy {
   };
   hero: {
     eyebrow: string;
-    /** The name of the row of product tabs above the headline. */
-    productsLabel: string;
     /** The Mail tab: the headline (two lines, the second ends with t.dot), a sentence and the two actions. */
     mail: {
       tab: string;
@@ -141,34 +139,6 @@ export interface Copy {
       description: string;
       buy: string;
       explore: string;
-    };
-    /** The Doppel tab: Doppel is not public, so its one action leads to the waitlist status on the same page. */
-    doppel: {
-      tab: string;
-      badge: string;
-      titleLines: readonly [string, string];
-      /** The one word of the second line that the highlighter marks; it must appear in that line. */
-      marked: string;
-      description: string;
-      action: string;
-      /** The words on the illustration of three workspaces: what each one keeps. */
-      keeps: readonly [string, string, string];
-      /** Interactive architectural topology shown under the Doppel hero headline. */
-      topology: {
-        eyebrow: string;
-        hint: string;
-        inspectorBadge: string;
-        profiles: readonly {
-          number: string;
-          name: string;
-          hosts: string;
-          status: string;
-          active: boolean;
-          tone: "indigo" | "clay" | "sage";
-          values: readonly [string, string, string];
-          inspect: string;
-        }[];
-      };
     };
     loginPrompt: string;
     /** Sign in to the buyer account (manage mailboxes and orders). */
@@ -183,39 +153,6 @@ export interface Copy {
     items: readonly { name: string; description: string; note: string; action: string; link: LinkKey }[];
     principle: string;
     status: string;
-  };
-  waitlist: {
-    eyebrow: string;
-    title: string;
-    description: string;
-    /** Shown while the browser asks /api/waitlist/. */
-    checking: string;
-    /** Shown when JavaScript is off; registration status cannot be confirmed then. */
-    needJs: string;
-    closedTitle: string;
-    closedDescription: string;
-    statusUnavailable: string;
-    openDescription: string;
-    email: string;
-    submit: string;
-    submitting: string;
-    privacy: string;
-    privacyLink: string;
-    success: string;
-    invalid: string;
-    rateLimited: string;
-    unavailable: string;
-    preview: {
-      description: string;
-      email: string;
-      submit: string;
-      submitting: string;
-      privacy: string;
-      success: string;
-      invalid: string;
-      rateLimited: string;
-      unavailable: string;
-    };
   };
   /** The promo video section (src/components/PromoVideo.tsx); the video address is promoVideo in src/data/site.ts, and the section is not rendered without one. */
   video: {

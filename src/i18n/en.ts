@@ -8,7 +8,7 @@ export const en: CopyMessages = {
   meta: {
     title: "Abnormal — Useful tools, simpler days",
     description:
-      "Meet Mail for email, calendars and contacts. Doppel, our browser workspace for AI agents, is not public yet. Check its waitlist status.",
+      "Meet Abnormal Mail for email, calendars and contacts: a quiet mailbox in your own name, on the web, the desktop and the mail apps you already use.",
     socialTitle: "Abnormal — Useful tools, simpler days.",
     socialDescription: "Mail, calendars, contacts and more, designed to make everyday life and work simpler.",
     socialImageAlt: "Abnormal: useful tools, simpler days.",
@@ -21,7 +21,6 @@ export const en: CopyMessages = {
     mobileNavLabel: "Mobile navigation",
     nav: [
       { anchor: "mail", label: "Mail" },
-      { anchor: "doppel-waitlist", label: "Doppel" },
       { path: "/pricing/", label: "Pricing" },
       { anchor: "start", wide: "card", label: "Get started" },
       { path: "/help/", label: "Help" },
@@ -41,7 +40,6 @@ export const en: CopyMessages = {
   },
   hero: {
     eyebrow: "Useful tools, simpler days",
-    productsLabel: "Products",
     mail: {
       tab: "Mail",
       titleLines: ["A quiet mailbox,", "in your own name"],
@@ -50,54 +48,6 @@ export const en: CopyMessages = {
         "An @abnormalhq.com mailbox with a calendar and contacts, end-to-end encryption when you want it, and masked addresses to keep your real one private. Set it up in your account once paid, then use it on the web, on the desktop and in the mail apps you already have.",
       buy: "Buy a mailbox",
       explore: "See what's inside",
-    },
-    doppel: {
-      tab: "Doppel",
-      badge: "Not public yet",
-      titleLines: ["A browser of its own", "for every AI agent"],
-      marked: "agent",
-      description:
-        "Persistent, separate browser workspaces: each keeps its own identity, cookies and sign-ins. Doppel is not public yet; you can check the waitlist status.",
-      action: "Check the waitlist status",
-      keeps: ["Identity", "Cookies", "Sign-ins"],
-      topology: {
-        eyebrow: "Isolated workspaces",
-        hint: "Select a workspace to inspect its boundary",
-        inspectorBadge: "Zero shared storage · Human handoff ready",
-        profiles: [
-          {
-            number: "01",
-            name: "repo-triage",
-            hosts: "github.com · linear.app",
-            status: "Active",
-            active: true,
-            tone: "indigo",
-            values: ["Profile #8f2a", "42 cookies · encrypted", "19-day session"],
-            inspect: "workspace / 01 — Dedicated process and user data directory, isolated from every other agent.",
-          },
-          {
-            number: "02",
-            name: "billing-ops",
-            hosts: "dashboard.stripe.com",
-            status: "Idle",
-            active: false,
-            tone: "clay",
-            values: ["Profile #c409", "18 cookies · snapshot", "2FA trust kept"],
-            inspect: "workspace / 02 — Billing workspace keeps trusted 2FA state across sleep and wake cycles.",
-          },
-          {
-            number: "03",
-            name: "research-scout",
-            hosts: "arxiv.org · x.com",
-            status: "Ready",
-            active: true,
-            tone: "sage",
-            values: ["Profile #3d7e", "67 cookies · local jar", "Handoff enabled"],
-            inspect:
-              "workspace / 03 — Research profile preserves its own browsing state and hands off cleanly when needed.",
-          },
-        ],
-      },
     },
     loginPrompt: "Have an account?",
     loginLink: "Manage your mailboxes",
@@ -116,53 +66,9 @@ export const en: CopyMessages = {
         action: "Explore Mail",
         link: "mail",
       },
-      {
-        name: "Doppel",
-        description:
-          "Persistent, independent browser profiles for AI agents. Keep each workspace's identity, cookies and login state.",
-        note: "Not public yet. See the waitlist for registration availability.",
-        action: "Doppel waitlist",
-        link: "doppel",
-      },
     ],
     principle: "Different tools. The same care for the everyday.",
     status: "Mail service status",
-  },
-  waitlist: {
-    eyebrow: "Doppel / private access",
-    title: "Doppel access waitlist",
-    description:
-      "Doppel is not publicly available. When registration opens, joining the waitlist requests future access updates; it does not grant access or guarantee an invitation.",
-    checking: "Checking whether registration is open…",
-    needJs: "Enable JavaScript to check whether Doppel registration is open.",
-    closedTitle: "Registration is not open yet",
-    closedDescription: "We are not accepting email addresses right now. Check back here for waitlist availability.",
-    statusUnavailable:
-      "Registration availability could not be confirmed. No email is requested; please check back later.",
-    openDescription: "Registration is open. Leave your email to request future access updates.",
-    email: "Email address",
-    submit: "Join waitlist",
-    submitting: "Joining…",
-    privacy: "We will use your email only for Doppel access updates.",
-    privacyLink: "Privacy policy",
-    success:
-      "Your access request is saved. No confirmation email is sent. This does not grant access or guarantee an invitation.",
-    invalid: "Enter a valid email address.",
-    rateLimited: "Too many requests. Wait a minute and try again.",
-    unavailable:
-      "We couldn't confirm your request was saved. Please try again later; repeat requests won't create duplicates.",
-    preview: {
-      description:
-        "Local simulation only. Use an example.com test address. This does not join the real waitlist or send email.",
-      email: "Test email address (@example.com)",
-      submit: "Simulate registration",
-      submitting: "Simulating…",
-      privacy: "Test data stays in this local simulation and is discarded when it restarts.",
-      success: "Simulation complete. You have not joined the real waitlist, and no email will be sent.",
-      invalid: "Use a valid example.com test email address.",
-      rateLimited: "Too many simulation requests. Wait a minute and try the simulation again.",
-      unavailable: "The simulation could not be completed. No real registration was created. Please try again.",
-    },
   },
   video: {
     eyebrow: "See it in action",

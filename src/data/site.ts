@@ -61,8 +61,6 @@ export function linksFor(lang: Lang) {
     webmail: "https://webmail.abnormalhq.com/",
     /** Product detail on this page; the existing Mail feature and purchase anchors remain stable. */
     mail: `${root}#mail`,
-    /** Doppel is not public. Every product link goes to the access waitlist, never to the private product. */
-    doppel: `${root}#doppel-waitlist`,
     status: "https://status.abnormalhq.com",
   } as const;
 }
