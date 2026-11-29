@@ -200,6 +200,9 @@ importers:
       '@stripe/stripe-js':
         specifier: 10.4.0
         version: 10.4.0
+      '@tanstack/react-hotkeys':
+        specifier: ^0.29.1
+        version: 0.29.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-query':
         specifier: ^5.108.4
         version: 5.108.4(@types/react@19.3.3)(react@19.3.1)
@@ -2693,8 +2696,19 @@ packages:
   '@tailwindcss/postcss@4.3.5':
     resolution: {integrity: sha512-FAV37Tlx9wBiT/hkfgVD0Q6CWsP2oUX3lf28nrfjW8+ksILjnpuFulUqWDfNR4/ZiEHHDRBX8DUTzD1Rys687A==}
 
+  '@tanstack/hotkeys@0.39.0':
+    resolution: {integrity: sha512-Imp0Acjvd3QTr4tzbYgrq/Lu19RVJsrhSRUbSatgXfweE4glLLnwB1uAyv8Rm8ETEzttkZ4zGLauAn2yOX2AXQ==}
+    engines: {node: '>=20'}
+
   '@tanstack/query-core@5.108.4':
     resolution: {integrity: sha512-2Ks5dlLWz4eXJrthOyG0qW3SLt3xx0RrQmAmN0rnmogiaaOYuWiAe6HAm9KE2b2v8nig+vraNz8fsfZ6fF6zFg==}
+
+  '@tanstack/react-hotkeys@0.29.1':
+    resolution: {integrity: sha512-qt8IGrpy6/OrcKwHRNeCccgnQhaC0COzoiIp5mV5g1SfOe4y+8BUaGZAe4AKLe1CjRYU91JPiF8Wdd0CHFF2HQ==}
+    engines: {node: '>=20'}
+    peerDependencies:
+      react: '>=18.0.0'
+      react-dom: '>=18.0.0'
 
   '@tanstack/react-query@5.108.4':
     resolution: {integrity: sha512-GlTa94kfEKTVsbzXe58rFA3GZ0ZE7N1aFtbZAfOS3XxMv8YNn4C+8rsz40LorHLazdm5PsqCroWaYAR+ZkMXMQ==}
@@ -8484,7 +8498,15 @@ snapshots:
       postcss: 8.5.33
       tailwindcss: 4.3.5
 
+  '@tanstack/hotkeys@0.39.0': {}
+
   '@tanstack/query-core@5.108.4': {}
+
+  '@tanstack/react-hotkeys@0.29.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      '@tanstack/hotkeys': 0.39.0
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
 
   '@tanstack/react-query@5.108.4(@types/react@19.3.3)(react@19.3.1)':
     dependencies:

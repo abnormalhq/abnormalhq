@@ -8,3 +8,11 @@ allowBuilds:
   workerd: true
   sharp: false
   unrs-resolver: false
+
+# pnpm 12.23 asks before linking the agent skills a package ships into the repository; this one stays off.
+permissions:
+  "@tanstack/react-hotkeys":
+    skills: false
+minimumReleaseAgeExclude:
+  - "@tanstack/hotkeys@0.39.0"
+  - "@tanstack/react-hotkeys@0.29.1"
