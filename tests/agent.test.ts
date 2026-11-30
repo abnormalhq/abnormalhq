@@ -297,7 +297,6 @@ test("legal Markdown drops the frontmatter and keeps the metadata and body", () 
     {
       title: "Terms",
       description: "",
-      eyebrow: "",
       summary: "Summary",
       effective: "2026-01-01",
       updated: "2026-01-02",

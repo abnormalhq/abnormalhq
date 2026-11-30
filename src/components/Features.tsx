@@ -232,12 +232,7 @@ export function Features({ lang }: { lang: Lang }) {
   const coreLeft: readonly IconName[] = ["inbox", "undo", "search"];
   const calendarItem = tile("calendar");
   const utilityRow: readonly IconName[] = ["spark", "import", "filter", "install"];
-  const privacyCards: readonly { icon: IconName; kicker: string; accent: string }[] = [
-    { icon: "lock", kicker: "OPENPGP", accent: "text-sage" },
-    { icon: "mask", kicker: "MASKED ALIASES", accent: "text-clay" },
-    { icon: "key", kicker: "PASSKEYS & 2FA", accent: "text-indigo" },
-    { icon: "alert", kicker: "PHISHING GUARD", accent: "text-warning" },
-  ];
+  const privacyCards: readonly IconName[] = ["lock", "mask", "key", "alert"];
 
   return (
     <section className="border-t border-border" id="mail" aria-labelledby="features-title">
@@ -308,7 +303,7 @@ export function Features({ lang }: { lang: Lang }) {
           </SectionIntro>
 
           <ul role="list" className="grid gap-5 md:grid-cols-2 lg:grid-cols-4" {...reveal(1)}>
-            {privacyCards.map(({ icon, kicker, accent }) => {
+            {privacyCards.map((icon) => {
               const item = tile(icon);
               return (
                 <li
@@ -316,10 +311,7 @@ export function Features({ lang }: { lang: Lang }) {
                   className="flex min-w-0 flex-col justify-between gap-5 rounded-panel border border-border bg-surface/45 p-5"
                 >
                   <div>
-                    <span className={cn("font-mono text-2xs tracking-caps uppercase", accent)} lang="en">
-                      {kicker}
-                    </span>
-                    <h3 className="mt-2.5 text-lg/[1.4] font-semibold tracking-title text-foreground">{item.title}</h3>
+                    <h3 className="text-lg/[1.4] font-semibold tracking-title text-foreground">{item.title}</h3>
                     <p className="mt-2 text-sm/prose text-muted-foreground">{item.description}</p>
                   </div>
                   <div className="mt-auto">{privacySample(icon, f.samples)}</div>

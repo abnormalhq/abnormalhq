@@ -2,7 +2,6 @@
 export interface LegalFrontmatter {
   title: string;
   description: string;
-  eyebrow: string;
   summary: string;
   effective: string;
   updated: string;

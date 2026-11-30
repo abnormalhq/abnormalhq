@@ -22,7 +22,6 @@ export function ClaudeConnector({ lang }: { lang: Lang }) {
       <JsonLd data={claudeStructuredData(lang)} />
       <DocArticle
         lang={lang}
-        eyebrow={c.eyebrow}
         title={content.title}
         summary={content.summary}
         trail={[]}

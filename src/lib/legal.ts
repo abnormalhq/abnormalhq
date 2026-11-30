@@ -19,8 +19,8 @@ const isText = (value: unknown): value is string => typeof value === "string" &&
 export function parseLegalFrontmatter(value: unknown, source: string): LegalFrontmatter {
   const problem = (message: string) => new Error(`${source}: frontmatter ${message}`);
   if (!value || typeof value !== "object") throw problem("is missing");
-  const { title, description, eyebrow, summary, effective, updated, highlights } = value as Record<string, unknown>;
-  for (const [key, text] of Object.entries({ title, description, eyebrow, summary })) {
+  const { title, description, summary, effective, updated, highlights } = value as Record<string, unknown>;
+  for (const [key, text] of Object.entries({ title, description, summary })) {
     if (!isText(text)) throw problem(`needs a non-empty ${key}`);
   }
   for (const [key, date] of Object.entries({ effective, updated })) {
@@ -29,7 +29,7 @@ export function parseLegalFrontmatter(value: unknown, source: string): LegalFron
   if (!Array.isArray(highlights) || highlights.length === 0 || !highlights.every(isText)) {
     throw problem("highlights must be a non-empty list of text");
   }
-  return { title, description, eyebrow, summary, effective, updated, highlights } as LegalFrontmatter;
+  return { title, description, summary, effective, updated, highlights } as LegalFrontmatter;
 }
 
 /**

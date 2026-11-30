@@ -38,7 +38,7 @@ export function LegalDocument({
   /** The MDX body. */
   children: ReactNode;
 }) {
-  const { title, eyebrow, summary, effective, updated, highlights } = frontmatter;
+  const { title, summary, effective, updated, highlights } = frontmatter;
   const { t, path } = getCopy(lang);
   const l = t.legal;
   const relatedPages = t.legalPages.filter(({ path: page }) => page !== currentPage);
@@ -52,7 +52,6 @@ export function LegalDocument({
       <section aria-labelledby="legal-title">
         <PageHeader
           id="legal-title"
-          eyebrow={eyebrow}
           title={title}
           dot={t.dot}
           lead={summary}
@@ -82,14 +81,7 @@ export function LegalDocument({
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <SectionToc
             label={l.tocLabel}
-            title={
-              <span className="flex items-center justify-between gap-4">
-                {l.tocHint}{" "}
-                <span className="text-2xs font-normal tracking-caps text-muted-foreground uppercase" lang="en">
-                  {l.tocKicker}
-                </span>
-              </span>
-            }
+            title={l.tocHint}
             sections={sections.map(({ slug, text }) => ({ id: slug, text }))}
           />
         </aside>

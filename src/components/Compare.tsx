@@ -73,7 +73,7 @@ export function Compare({ lang, catalog }: { lang: Lang; catalog: ShopCatalog | 
     <>
       <JsonLd data={compareStructuredData(lang)} />
       <section aria-labelledby="compare-title">
-        <PageHeader id="compare-title" eyebrow={c.eyebrow} title={content.title} dot={t.dot} lead={content.summary}>
+        <PageHeader id="compare-title" title={content.title} dot={t.dot} lead={content.summary}>
           <p className="mt-6 text-sm/body text-muted-foreground">
             {c.reviewedLabel}
             {t.legal.colon}

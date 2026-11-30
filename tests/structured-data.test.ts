@@ -43,7 +43,6 @@ test("a legal page carries its dates and a breadcrumb back to its language's hom
   const frontmatter = {
     title: "Terms of Service",
     description: "The rules.",
-    eyebrow: "TERMS",
     summary: "Summary.",
     effective: "2026-09-21",
     updated: "2026-11-04",

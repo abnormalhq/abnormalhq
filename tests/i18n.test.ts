@@ -105,18 +105,7 @@ const cjk = /[\u3000-\u303f\u3400-\u9fff\uff00-\uffef]/;
 
 test('decorative labels are English in both languages, as their lang="en" says', () => {
   for (const copy of [zh, en]) {
-    const labels = [
-      copy.hero.eyebrow,
-      copy.pricing.eyebrow,
-      copy.footer.tagline,
-      copy.inquiry.kicker,
-      copy.legal.tocKicker,
-      copy.download.eyebrow,
-      copy.help.eyebrow,
-      copy.help.articleEyebrow,
-      copy.security.eyebrow,
-      copy.claude.eyebrow,
-    ];
+    const labels = [copy.hero.eyebrow, copy.footer.tagline, copy.inquiry.kicker];
     for (const label of labels) assert.doesNotMatch(label, cjk, `${copy.htmlLang}: ${label}`);
   }
 });
