@@ -127,6 +127,8 @@ export interface Copy {
     ariaTemplate: Template<"label">;
     titleTemplate: Template<"label">;
     options: { system: string; light: string; dark: string };
+    /** The word beside the default option (system) in the menu. */
+    defaultMark: string;
   };
   hero: {
     eyebrow: string;

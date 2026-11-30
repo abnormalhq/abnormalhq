@@ -37,6 +37,7 @@ export const en: CopyMessages = {
     ariaTemplate: "Change theme, currently {label}",
     titleTemplate: "Theme: {label}",
     options: { system: "System", light: "Light", dark: "Dark" },
+    defaultMark: "Default",
   },
   hero: {
     eyebrow: "Useful tools, simpler days",

@@ -37,6 +37,7 @@ export const zh: CopyMessages = {
     ariaTemplate: "切换主题，当前{label}",
     titleTemplate: "主题：{label}",
     options: { system: "跟随系统", light: "浅色模式", dark: "深色模式" },
+    defaultMark: "默认",
   },
   hero: {
     eyebrow: "Useful tools, simpler days",
