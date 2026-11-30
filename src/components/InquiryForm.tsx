@@ -57,7 +57,7 @@ export function InquiryForm({
       <DialogContent
         id="inquiry-dialog"
         showCloseButton={false}
-        className="flex max-h-[calc(100dvh-40px)] w-[min(560px,calc(100%-34px))] max-w-none flex-col gap-0 overflow-hidden overscroll-contain p-0 sm:max-w-none max-dialog:max-h-[calc(100dvh-24px)] max-dialog:w-[calc(100%-34px)] [@media(max-height:600px)]:block [@media(max-height:600px)]:overflow-y-auto"
+        className="flex max-h-[calc(100dvh-40px)] w-[min(560px,calc(100%-34px))] max-w-none flex-col gap-0 overflow-hidden overscroll-contain p-0 sm:max-w-none max-dialog:max-h-[calc(100dvh-24px)] max-dialog:w-[calc(100%-34px)] [@media(max-height:37.5em)]:block [@media(max-height:37.5em)]:overflow-y-auto"
         onCloseAutoFocus={(event) => {
           event.preventDefault();
           // When the trigger button is no longer visible, focus returns to the mobile menu toggle.
@@ -93,7 +93,7 @@ export function InquiryForm({
           </DialogDescription>
         </div>
         <form
-          className="min-h-0 overflow-y-auto overscroll-contain px-6 pt-5.5 pb-6 [scrollbar-width:thin] max-dialog:p-5 [@media(max-height:600px)]:overflow-visible"
+          className="min-h-0 overflow-y-auto overscroll-contain px-6 pt-5.5 pb-6 [scrollbar-width:thin] max-dialog:p-5 [@media(max-height:37.5em)]:overflow-visible"
           onChange={() => setStatus("")}
           // Nothing is sent anywhere: the button below copies the inquiry.
           onSubmit={(event) => event.preventDefault()}
