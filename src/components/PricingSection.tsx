@@ -1,11 +1,12 @@
 import { Container } from "@/components/ui/container";
-import { Eyebrow, SectionTitle, sectionSpaceClassName } from "@/components/ui/section-heading";
+import { sectionSpaceClassName } from "@/components/ui/section-heading";
 import { TextLink } from "@/components/ui/text-link";
 import type { Lang } from "@/data/site";
 import { getCopy } from "@/i18n";
 import { reveal } from "@/lib/reveal";
 import { HomePricing } from "./HomePricing";
 import { Icon } from "./Icon";
+import { SectionIntro } from "./SectionIntro";
 import { Included } from "./Included";
 
 /**
@@ -19,26 +20,16 @@ export function PricingSection({ lang }: { lang: Lang }) {
     <section className="border-t border-border" id="pricing" aria-labelledby="pricing-title">
       {/* "services" was the mailbox types section this one replaced; the id keeps its saved links landing on the plans. */}
       <Container className={sectionSpaceClassName} id="services">
-        <div
-          className="mb-10 flex items-end justify-between gap-8 max-lg:gap-4 max-md:mb-7 max-md:flex-col max-md:items-start"
-          {...reveal()}
-        >
-          <div>
-            <Eyebrow lang="en">{p.eyebrow}</Eyebrow>
-            <SectionTitle id="pricing-title">{p.calculator.title}</SectionTitle>
-          </div>
-          <div className="pb-0.75 md:text-right">
-            <p className="text-md/prose text-muted-foreground">
-              {p.intro[0]}
-              {t.space}
-              <br className="hidden md:block" />
-              {p.intro[1]}
-            </p>
-            <TextLink className="mt-2" href={links.pricing}>
-              {p.compareLink} <Icon name="arrow" className="size-3.5" />
-            </TextLink>
-          </div>
-        </div>
+        <SectionIntro eyebrow={p.eyebrow} title={p.calculator.title} titleId="pricing-title">
+          <p>
+            {p.intro[0]}
+            {t.space}
+            {p.intro[1]}
+          </p>
+          <TextLink className="mt-2" href={links.pricing}>
+            {p.compareLink} <Icon name="arrow" className="size-3.5" />
+          </TextLink>
+        </SectionIntro>
         <HomePricing
           lang={lang}
           shop={links.shop}

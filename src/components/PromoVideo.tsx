@@ -1,10 +1,11 @@
 import { Container } from "@/components/ui/container";
-import { Eyebrow, SectionTitle, sectionSpaceClassName } from "@/components/ui/section-heading";
+import { sectionSpaceClassName } from "@/components/ui/section-heading";
 import { TextLink } from "@/components/ui/text-link";
 import { configuredVideo, videoMimeType, type Lang, type PromoVideo as Video } from "@/data/site";
 import { getCopy } from "@/i18n";
 import { reveal } from "@/lib/reveal";
 import { Icon } from "./Icon";
+import { SectionIntro } from "./SectionIntro";
 import { VideoPlayer } from "./VideoPlayer";
 
 /**
@@ -21,16 +22,9 @@ export function PromoVideo({ lang, video = configuredVideo(lang) }: { lang: Lang
   return (
     <section className="border-t border-border" id="video" aria-labelledby="video-title">
       <Container className={sectionSpaceClassName}>
-        <div
-          className="mb-10 flex items-end justify-between gap-8 max-lg:gap-4 max-md:mb-7 max-md:flex-col max-md:items-start"
-          {...reveal()}
-        >
-          <div>
-            <Eyebrow lang="en">{v.eyebrow}</Eyebrow>
-            <SectionTitle id="video-title">{v.title}</SectionTitle>
-          </div>
-          <p className="max-w-136 pb-0.75 text-md/prose text-muted-foreground">{v.description}</p>
-        </div>
+        <SectionIntro eyebrow={v.eyebrow} title={v.title} titleId="video-title">
+          <p>{v.description}</p>
+        </SectionIntro>
         {/* Same treatment as the cards: a thin border, no fill, no shadow. The film is drawn on the page's own paper in each theme, so the background is that paper too and no black bars show. */}
         <figure className="overflow-hidden rounded-panel border border-border bg-card" {...reveal(1)}>
           <VideoPlayer

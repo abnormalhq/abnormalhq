@@ -16,7 +16,7 @@ import { ThemedImage } from "./ThemedImage";
  * Noto Serif SC at medium weight and roomier leading for Chinese so display strokes stay sculptural on warm paper.
  */
 const titleClassName =
-  "animate-rise font-serif text-[clamp(2.5rem,6vw,5rem)] leading-[1.04] font-normal tracking-display text-balance [animation-delay:70ms] [&:lang(zh)]:text-[clamp(2.35rem,5.2vw,4.35rem)] [&:lang(zh)]:leading-[1.14] [&:lang(zh)]:font-medium [&:lang(zh)]:tracking-normal max-phone:text-display";
+  "animate-rise font-serif text-[clamp(2.5rem,6vw,5rem)] leading-[1.04] font-normal tracking-display text-balance [animation-delay:70ms] [&:lang(zh)]:text-[clamp(2.35rem,5.2vw,4.35rem)] [&:lang(zh)]:leading-[1.14] [&:lang(zh)]:font-medium [&:lang(zh)]:tracking-normal max-phone:text-display max-phone:[&:lang(zh)]:text-display-sm";
 const descriptionClassName = "mt-5 max-w-xl text-md/prose text-pretty text-muted-foreground md:text-lg/prose";
 const stageClassName = "mt-9 animate-rise [animation-delay:220ms] md:mt-11";
 
@@ -36,7 +36,8 @@ export function Hero({ lang }: { lang: Lang }) {
           <h1 className={titleClassName}>
             {h.mail.titleLines[0]}
             {t.space}
-            <br className="max-md:hidden" />
+            {/* The break holds on phones too: balancing the whole headline split "邮箱" across two lines. */}
+            <br />
             <MarkedLine line={h.mail.titleLines[1]} marked={h.mail.marked} />
           </h1>
           <p className={descriptionClassName}>{h.mail.description}</p>

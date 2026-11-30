@@ -644,9 +644,9 @@ export const zh: CopyMessages = {
   },
   footer: {
     tagline: "Useful tools, simpler days.",
-    productLabel: "Mail 邮箱",
-    supportLabel: "支持 / SUPPORT",
-    contactLabel: "保持联系 / CONTACT",
+    productLabel: "邮箱",
+    supportLabel: "支持",
+    contactLabel: "联系我们",
     productLinks: [
       { link: "shop", label: "购买邮箱" },
       { link: "pricing", label: "套餐与价格" },

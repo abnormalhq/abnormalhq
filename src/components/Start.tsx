@@ -1,11 +1,12 @@
 import { Container } from "@/components/ui/container";
-import { Eyebrow, SectionTitle, sectionSpaceClassName } from "@/components/ui/section-heading";
+import { sectionSpaceClassName } from "@/components/ui/section-heading";
 import { TextLink } from "@/components/ui/text-link";
 import { site, type Lang } from "@/data/site";
 import { getCopy } from "@/i18n";
 import { reveal } from "@/lib/reveal";
 import { cn } from "@/lib/utils";
 import { Icon } from "./Icon";
+import { SectionIntro } from "./SectionIntro";
 
 export function Start({ lang }: { lang: Lang }) {
   const { t, links } = getCopy(lang);
@@ -16,21 +17,13 @@ export function Start({ lang }: { lang: Lang }) {
     <section className="border-t border-border" id="start" aria-labelledby="start-title">
       {/* "how-it-works" was the activation steps section this one replaced; the id keeps its saved links landing here. */}
       <Container className={sectionSpaceClassName} id="how-it-works">
-        <div
-          className="mb-10 flex items-end justify-between gap-8 max-lg:gap-4 max-md:mb-7 max-md:flex-col max-md:items-start"
-          {...reveal()}
-        >
-          <div>
-            <Eyebrow lang="en">{s.eyebrow}</Eyebrow>
-            <SectionTitle id="start-title">{s.title}</SectionTitle>
-          </div>
-          <p className="pb-0.75 text-md/prose text-muted-foreground">
+        <SectionIntro eyebrow={s.eyebrow} title={s.title} titleId="start-title">
+          <p>
             {s.intro[0]}
             {t.space}
-            <br className="hidden md:block" />
             {s.intro[1]}
           </p>
-        </div>
+        </SectionIntro>
         {/* Four columns of a contents page, each opened by a hairline and its number in the serif: no boxes, no tiles.
             The whole column is the link; the first is the usual way in, so its action is underlined from the start. */}
         <div className="grid grid-cols-4 gap-x-10 gap-y-12 max-lg:grid-cols-2 max-sm:grid-cols-1">

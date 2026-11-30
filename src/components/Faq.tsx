@@ -12,12 +12,8 @@ import { InquiryButton } from "./InquiryDialog";
 export function Faq({ lang }: { lang: Lang }) {
   const { t, links } = getCopy(lang);
   return (
-    <Container asChild>
-      <section
-        className={cn(sectionSpaceClassName, "grid gap-10 lg:grid-cols-[0.85fr_1.3fr] lg:gap-20")}
-        id="faq"
-        aria-labelledby="faq-title"
-      >
+    <section className="border-t border-border" id="faq" aria-labelledby="faq-title">
+      <Container className={cn(sectionSpaceClassName, "grid gap-10 lg:grid-cols-[0.85fr_1.3fr] lg:gap-20")}>
         <div className="lg:pt-3" {...reveal()}>
           <Eyebrow lang="en">{t.faq.eyebrow}</Eyebrow>
           <SectionTitle id="faq-title">{t.faq.title}</SectionTitle>
@@ -50,7 +46,7 @@ export function Faq({ lang }: { lang: Lang }) {
             </Disclosure>
           ))}
         </DisclosureList>
-      </section>
-    </Container>
+      </Container>
+    </section>
   );
 }
