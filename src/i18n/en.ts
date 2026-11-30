@@ -71,7 +71,6 @@ export const en: CopyMessages = {
     status: "Mail service status",
   },
   video: {
-    eyebrow: "See it in action",
     title: "Watch a short video",
     description:
       "A short film about the Abnormal email service: a mailbox that just works, for everyday life and for work.",
@@ -109,14 +108,12 @@ export const en: CopyMessages = {
     },
   },
   demo: {
-    eyebrow: "Try it yourself",
     title: "Have a go",
     description:
       "This is the real Abnormal Mail with a sample mailbox: open mail, star, archive, filter by category and label, search, reply, or look at the calendar.",
     label: "Interactive Abnormal Mail demo",
   },
   features: {
-    eyebrow: "What's inside",
     title: "Everything a mailbox should do",
     intro: [
       "Sorting, calendars, encryption, privacy and moving in:",
@@ -228,7 +225,6 @@ export const en: CopyMessages = {
       passkeyReady: "Passkey ready",
     },
     privacy: {
-      eyebrow: "Privacy by default",
       title: "Private and protected out of the box",
       intro:
         "Private keys stay in your browser, masked addresses isolate every sign-up, and lookalike senders are flagged before you reply.",
@@ -274,7 +270,6 @@ export const en: CopyMessages = {
     ],
   },
   start: {
-    eyebrow: "Start here",
     title: "Start here",
     intro: ["Sign up, buy, set up and start sending,", "all from this page."],
     entries: [
@@ -327,7 +322,6 @@ export const en: CopyMessages = {
     metaTitle: "Pricing — Abnormal",
     metaDescription:
       "Abnormal mailbox plans with live prices: mailboxes included, storage per mailbox, domains, billing period and renewal price, plus what every mailbox gets.",
-    eyebrow: "Plain pricing",
     title: "Plans and prices",
     intro: ["Read live from the shop:", "what you see here is what you pay."],
     pageIntro:
@@ -545,7 +539,6 @@ export const en: CopyMessages = {
     consultAria: "Ask about this: {name}",
   },
   faq: {
-    eyebrow: "Good questions",
     title: "Questions, answered",
     description: "What's worth knowing before you start.",
     contact: "Something else? Ask us",
@@ -593,7 +586,6 @@ export const en: CopyMessages = {
     metaDescription:
       "Help for Abnormal mailboxes: getting started, setting up Apple Mail, Outlook, Thunderbird and Android, two-step verification, importing mail, labels and filters, the calendar, renewals, discount codes and deleting a mailbox.",
     navLabel: "Help center",
-    eyebrow: "Help center",
     title: "Find your answer",
     intro:
       "Step-by-step answers for setting up, using and managing your mailbox. Search by what you want to do, or browse by topic.",
@@ -607,7 +599,6 @@ export const en: CopyMessages = {
     },
     breadcrumbLabel: "Breadcrumb",
     home: "Home",
-    articleEyebrow: "Help article",
     tocLabel: "On this page",
     ask: {
       title: "Can't find it here?",
@@ -626,7 +617,6 @@ export const en: CopyMessages = {
     metaDescription:
       "Abnormal Mail next to Gmail, Outlook.com, iCloud Mail, Proton Mail and Fastmail, feature by feature: storage, free plans, ads, own domains, masked addresses, end-to-end encryption, mail apps, calendar sync, apps and attachments, with each provider's own pages as sources.",
     navLabel: "Compare",
-    eyebrow: "Side by side",
     reviewedLabel: "Last checked",
     legendLabel: "What the marks mean",
     legend: {
@@ -642,7 +632,6 @@ export const en: CopyMessages = {
     metaDescription:
       "How Abnormal protects mailboxes: encryption in transit, optional OpenPGP end-to-end encryption, passkeys, two-step verification and app passwords, masked addresses, phishing warnings and virus scanning, what is stored encrypted, what is not offered (no zero-access encryption), where data is processed, and how to report a vulnerability.",
     navLabel: "Security and privacy",
-    eyebrow: "Security overview",
     reviewedLabel: "Last reviewed",
     policyLink: "Read the Privacy Policy",
     helpLink: "Go to the help center",
@@ -655,13 +644,11 @@ export const en: CopyMessages = {
     metaDescription:
       "Connect Claude to the Abnormal admin console: requirements, how to connect in Claude and Claude Code, the access you approve, the tools by resource, how to disconnect, security and data, and troubleshooting.",
     navLabel: "Claude connector",
-    eyebrow: "Claude connector",
     reviewedLabel: "Last updated",
     policyLink: "Read the Privacy Policy",
     securityLink: "Security and privacy overview",
   },
   closing: {
-    eyebrow: "Make every connection count",
     titleLines: ["Less noise,", "more room to focus"],
     marked: "focus",
     body: "Create an account, pick a plan, set mailboxes up in your account once paid and start sending right away. Buying for a team or using your own domain works the same way on plans that include it. Want help setting up? Let's talk.",
@@ -710,7 +697,6 @@ export const en: CopyMessages = {
     metaDescription:
       "The Abnormal Mail desktop app for macOS, Windows and Linux: read, search, reply and send, in sync with webmail.",
     navLabel: "Desktop app",
-    eyebrow: "Desktop app",
     title: "Your mail on the desktop",
     intro:
       "A native app for macOS and Windows. Sign in with your mailbox address and password; folders, read state and stars stay in sync with webmail.",
@@ -798,7 +784,6 @@ export const en: CopyMessages = {
     updated: "Last updated",
     tocLabel: "Contents",
     tocHint: "On this page",
-    tocKicker: "Contents",
     highlights: "At a glance",
     highlightsNote: "This summary is for convenience; the full text below governs.",
     contactTitle: "Contact us",

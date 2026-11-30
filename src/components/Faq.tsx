@@ -1,6 +1,6 @@
 import { Container } from "@/components/ui/container";
 import { Disclosure, DisclosureContent, DisclosureList, DisclosureTrigger } from "@/components/ui/disclosure";
-import { Eyebrow, SectionTitle, sectionSpaceClassName } from "@/components/ui/section-heading";
+import { SectionTitle, sectionSpaceClassName } from "@/components/ui/section-heading";
 import { TextLink } from "@/components/ui/text-link";
 import type { Lang } from "@/data/site";
 import { getCopy } from "@/i18n";
@@ -12,15 +12,12 @@ import { InquiryButton } from "./InquiryDialog";
 export function Faq({ lang }: { lang: Lang }) {
   const { t, links } = getCopy(lang);
   return (
-    <Container asChild>
-      <section
-        className={cn(sectionSpaceClassName, "grid gap-10 lg:grid-cols-[0.85fr_1.3fr] lg:gap-20")}
-        id="faq"
-        aria-labelledby="faq-title"
-      >
+    <section className="border-t border-border" id="faq" aria-labelledby="faq-title">
+      <Container className={cn(sectionSpaceClassName, "grid gap-10 lg:grid-cols-[0.85fr_1.3fr] lg:gap-20")}>
         <div className="lg:pt-3" {...reveal()}>
-          <Eyebrow lang="en">{t.faq.eyebrow}</Eyebrow>
-          <SectionTitle id="faq-title">{t.faq.title}</SectionTitle>
+          <SectionTitle className="mt-0" id="faq-title">
+            {t.faq.title}
+          </SectionTitle>
           <p className="mt-4 text-md/prose text-muted-foreground">{t.faq.description}</p>
           <InquiryButton>
             <TextLink asChild className="mt-6 lg:mt-8">
@@ -36,21 +33,18 @@ export function Faq({ lang }: { lang: Lang }) {
           </p>
         </div>
         <DisclosureList {...reveal(1)}>
-          {t.faq.items.map(({ question, answer }, index) => (
+          {t.faq.items.map(({ question, answer }) => (
             <Disclosure key={question}>
               <DisclosureTrigger>
-                <span className="shrink-0 text-xs/[1.7] text-muted-foreground" aria-hidden="true">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
                 <span className="flex-1 text-md/[1.7] font-medium">{question}</span>
               </DisclosureTrigger>
-              <DisclosureContent className="mr-11 ml-[2.15rem] max-[23.4375rem]:mr-0 max-[23.4375rem]:ml-6">
+              <DisclosureContent className="mr-11 max-[23.4375rem]:mr-0">
                 <p>{answer}</p>
               </DisclosureContent>
             </Disclosure>
           ))}
         </DisclosureList>
-      </section>
-    </Container>
+      </Container>
+    </section>
   );
 }

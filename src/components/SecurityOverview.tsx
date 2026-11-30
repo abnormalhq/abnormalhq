@@ -22,7 +22,6 @@ export function SecurityOverview({ lang }: { lang: Lang }) {
       <JsonLd data={securityStructuredData(lang)} />
       <DocArticle
         lang={lang}
-        eyebrow={s.eyebrow}
         title={content.title}
         summary={content.summary}
         trail={[]}

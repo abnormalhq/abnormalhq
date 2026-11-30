@@ -1,17 +1,16 @@
 import type { ReactNode } from "react";
 import { Container } from "@/components/ui/container";
-import { Eyebrow, PageLead, PageTitle } from "@/components/ui/section-heading";
+import { PageLead, PageTitle } from "@/components/ui/section-heading";
 import { cn } from "@/lib/utils";
 
 /**
- * The top of an inner page (pricing, help, download, a document, a legal page): an eyebrow, the page's h1 on the registry's
+ * The top of an inner page (pricing, help, download, a document, a legal page): the page's h1 on the registry's
  * page title scale, the lead and what the page puts right under it, such as the search or the current version, on a band
  * ruled off from the content. Every inner page opens the same way, so only the home page's stage is larger.
- * `before` sits above the eyebrow (a breadcrumb), and `aside` beside the title on wide screens (a legal page's dates).
+ * There is no label above the title: the title says what the page is. `before` sits above it (a breadcrumb), and `aside` beside the title on wide screens (a legal page's dates).
  */
 export function PageHeader({
   id,
-  eyebrow,
   title,
   dot,
   lead,
@@ -22,8 +21,6 @@ export function PageHeader({
 }: {
   /** The h1's id, which the page's section is labelled by. */
   id: string;
-  /** Decorative English label above the title. */
-  eyebrow: string;
   title: ReactNode;
   /** The language's full stop, in the signal color after the title. */
   dot: string;
@@ -44,8 +41,7 @@ export function PageHeader({
           )}
         >
           <div className="max-w-192 min-w-0">
-            <Eyebrow lang="en">{eyebrow}</Eyebrow>
-            <PageTitle id={id}>
+            <PageTitle className="mt-0" id={id}>
               {title}
               {dot}
             </PageTitle>

@@ -1,8 +1,9 @@
 import { Container } from "@/components/ui/container";
-import { Eyebrow, SectionTitle, sectionSpaceClassName } from "@/components/ui/section-heading";
+import { sectionSpaceClassName } from "@/components/ui/section-heading";
 import type { Lang } from "@/data/site";
 import { getCopy } from "@/i18n";
 import { reveal } from "@/lib/reveal";
+import { SectionIntro } from "./SectionIntro";
 import { WebmailDemo } from "./WebmailDemo";
 
 /**
@@ -16,16 +17,9 @@ export function Demo({ lang }: { lang: Lang }) {
   return (
     <section className="border-t border-border" id="demo" aria-labelledby="demo-title">
       <Container className={sectionSpaceClassName}>
-        <div
-          className="mb-10 flex items-end justify-between gap-8 max-lg:gap-4 max-md:mb-7 max-md:flex-col max-md:items-start"
-          {...reveal()}
-        >
-          <div>
-            <Eyebrow lang="en">{d.eyebrow}</Eyebrow>
-            <SectionTitle id="demo-title">{d.title}</SectionTitle>
-          </div>
-          <p className="max-w-136 pb-0.75 text-md/prose text-muted-foreground">{d.description}</p>
-        </div>
+        <SectionIntro title={d.title} titleId="demo-title">
+          <p>{d.description}</p>
+        </SectionIntro>
         <div {...reveal(1)}>
           <WebmailDemo lang={lang} label={d.label} />
         </div>

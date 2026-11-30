@@ -70,7 +70,6 @@ export const zh: CopyMessages = {
     status: "邮箱服务状态",
   },
   video: {
-    eyebrow: "See it in action",
     title: "先看一段视频",
     description: "一段短片，认识 Abnormal 邮箱服务：好用的邮箱，让日常与工作的沟通都更简单。",
     label: "Abnormal 邮箱服务宣传视频",
@@ -105,14 +104,12 @@ export const zh: CopyMessages = {
     },
   },
   demo: {
-    eyebrow: "Try it yourself",
     title: "上手试一试",
     description:
       "这就是真实的 Abnormal Mail，装着一个示例邮箱：打开邮件、加星、归档、按分类和标签筛选、搜索、回复，或者看看日历。",
     label: "Abnormal Mail 交互演示",
   },
   features: {
-    eyebrow: "What's inside",
     title: "一个邮箱，该有的都有",
     intro: ["不只是能收发：分类、日程、加密、隐私与搬家，", "开通后都在 Abnormal Mail 里等你。"],
     items: [
@@ -215,7 +212,6 @@ export const zh: CopyMessages = {
       passkeyReady: "Passkey 就绪",
     },
     privacy: {
-      eyebrow: "Privacy by default",
       title: "把隐私和安全做成默认项",
       intro: "私钥留在你的浏览器里，外站用马甲地址隔开，仿冒发件与弱口令在收件前就被挡住。",
     },
@@ -259,7 +255,6 @@ export const zh: CopyMessages = {
     ],
   },
   start: {
-    eyebrow: "Start here",
     title: "从这里开始",
     intro: ["注册、买邮箱、开通、登录收发，", "都从这一页出发。"],
     entries: [
@@ -308,7 +303,6 @@ export const zh: CopyMessages = {
     metaTitle: "套餐与价格 — Abnormal",
     metaDescription:
       "Abnormal 邮箱套餐与实时价格：包含的邮箱数量、每个邮箱的容量、可选域名、计费周期与续费价格，以及每个邮箱都有的功能与限制。",
-    eyebrow: "Plain pricing",
     title: "套餐与价格",
     intro: ["价格实时读取自商店，", "这里看到的就是结算时的价格。"],
     pageIntro: "这里列出所有在售套餐的价格、邮箱数量、容量与续费方式。数字在打开页面时从商店读取，与结算时的价格一致。",
@@ -515,7 +509,6 @@ export const zh: CopyMessages = {
     consultAria: "咨询这项服务：{name}",
   },
   faq: {
-    eyebrow: "Good questions",
     title: "你可能还想知道",
     description: "关于邮箱，先把问题说清楚。",
     contact: "其他问题，聊聊看",
@@ -563,7 +556,6 @@ export const zh: CopyMessages = {
     metaDescription:
       "Abnormal 邮箱帮助：开始使用，设置 Apple 邮件、Outlook、Thunderbird 和 Android，两步验证，导入邮件，标签与过滤规则，日历，续费，优惠码和删除邮箱。",
     navLabel: "帮助中心",
-    eyebrow: "Help center",
     title: "找到你要的答案",
     intro: "关于设置、使用和管理邮箱的分步说明。可以按想做的事搜索，也可以按主题浏览。",
     search: {
@@ -576,7 +568,6 @@ export const zh: CopyMessages = {
     },
     breadcrumbLabel: "当前位置",
     home: "首页",
-    articleEyebrow: "Help article",
     tocLabel: "本页目录",
     ask: {
       title: "这里没有找到？",
@@ -595,7 +586,6 @@ export const zh: CopyMessages = {
     metaDescription:
       "把 Abnormal Mail 和 Gmail、Outlook.com、iCloud 邮件、Proton Mail、Fastmail 逐项对比：容量、免费套餐、广告、自己的域名、隐藏地址、端到端加密、邮件客户端、日历同步、应用和附件，每一项都附上服务商自己的页面作为来源。",
     navLabel: "邮箱对比",
-    eyebrow: "Side by side",
     reviewedLabel: "最近核对",
     legendLabel: "标记的含义",
     legend: {
@@ -611,7 +601,6 @@ export const zh: CopyMessages = {
     metaDescription:
       "Abnormal 如何保护邮箱：传输加密、可选的 OpenPGP 端到端加密、通行密钥、两步验证与应用专用密码、隐藏地址、钓鱼提醒与病毒扫描、哪些内容加密保存、不提供什么（没有零访问加密）、数据在哪里处理，以及如何报告漏洞。",
     navLabel: "安全与隐私",
-    eyebrow: "Security overview",
     reviewedLabel: "最近核对",
     policyLink: "阅读隐私政策",
     helpLink: "前往帮助中心",
@@ -624,13 +613,11 @@ export const zh: CopyMessages = {
     metaDescription:
       "把 Claude 连接到 Abnormal 管理控制台：需要什么、在 Claude 和 Claude Code 中怎么连接、授权时选择的权限、按资源分组的工具、怎么断开、安全与数据说明，以及常见问题。",
     navLabel: "Claude 连接器",
-    eyebrow: "Claude connector",
     reviewedLabel: "最后更新",
     policyLink: "阅读隐私政策",
     securityLink: "安全与隐私概览",
   },
   closing: {
-    eyebrow: "Make every connection count",
     titleLines: ["少一点噪音，", "多一点专注"],
     marked: "专注",
     body: "注册账户、选个套餐，付款后在账户里开通，马上开始收发；给团队购买、使用自己的域名，在包含这些内容的套餐上也是同样的流程；需要配置协助，可以先聊聊。",
@@ -644,9 +631,9 @@ export const zh: CopyMessages = {
   },
   footer: {
     tagline: "Useful tools, simpler days.",
-    productLabel: "Mail 邮箱",
-    supportLabel: "支持 / SUPPORT",
-    contactLabel: "保持联系 / CONTACT",
+    productLabel: "邮箱",
+    supportLabel: "支持",
+    contactLabel: "联系我们",
     productLinks: [
       { link: "shop", label: "购买邮箱" },
       { link: "pricing", label: "套餐与价格" },
@@ -678,7 +665,6 @@ export const zh: CopyMessages = {
     metaTitle: "下载桌面客户端 — Abnormal",
     metaDescription: "Abnormal 邮箱的 macOS、Windows 与 Linux 桌面客户端：收信、搜索、回复与发信，与网页邮箱同步。",
     navLabel: "桌面客户端",
-    eyebrow: "Desktop app",
     title: "在桌面上收发邮件",
     intro: "原生的 macOS 与 Windows 客户端，用邮箱地址和邮箱密码登录，文件夹、已读与星标和网页邮箱同步。",
     introWithLinux:
@@ -759,7 +745,6 @@ export const zh: CopyMessages = {
     updated: "最后更新",
     tocLabel: "目录",
     tocHint: "本页目录",
-    tocKicker: "Contents",
     highlights: "要点速览",
     highlightsNote: "摘要仅供快速了解，具体以正文为准。",
     contactTitle: "联系我们",

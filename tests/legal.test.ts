@@ -10,7 +10,6 @@ import { legalSections, parseLegalFrontmatter } from "../src/lib/legal.ts";
 const valid = {
   title: "隐私政策",
   description: "说明",
-  eyebrow: "PRIVACY POLICY",
   summary: "导语",
   effective: "2026-09-21",
   updated: "2026-11-03",
@@ -77,8 +76,5 @@ for (const page of ["privacy", "terms"] as const) {
     assert.equal(en.frontmatter.highlights.length, zh.frontmatter.highlights.length, "highlights");
     assert.equal(en.frontmatter.effective, zh.frontmatter.effective);
     assert.equal(en.frontmatter.updated, zh.frontmatter.updated);
-    // The eyebrow is decorative English on both pages, rendered with lang="en".
-    assert.equal(en.frontmatter.eyebrow, zh.frontmatter.eyebrow);
-    assert.doesNotMatch(zh.frontmatter.eyebrow, /[㐀-鿿]/);
   });
 }

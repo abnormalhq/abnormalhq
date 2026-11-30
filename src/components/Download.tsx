@@ -91,13 +91,7 @@ export function Download({ lang, releases }: { lang: Lang; releases?: DesktopRel
   return (
     <section aria-labelledby="download-title">
       <JsonLd data={downloadStructuredData(lang, releases)} />
-      <PageHeader
-        id="download-title"
-        eyebrow={d.eyebrow}
-        title={d.title}
-        dot={t.dot}
-        lead={linux ? d.introWithLinux : d.intro}
-      >
+      <PageHeader id="download-title" title={d.title} dot={t.dot} lead={linux ? d.introWithLinux : d.intro}>
         {releases && (
           <p className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm/[1.6] text-muted-foreground">
             <span>{d.currentLabel}</span>

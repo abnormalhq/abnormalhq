@@ -137,3 +137,12 @@
     animation: none !important;
   }
 }
+
+/*
+ * Chinese display headings set their punctuation half-width (OpenType halt), as Chinese print does at display sizes:
+ * a full-width comma in the middle of a 40px title otherwise leaves a gap wider than the characters around it. It only
+ * applies to the serif headings; running text keeps full-width punctuation.
+ */
+:is(h1, h2, h3).font-serif:lang(zh) {
+  font-feature-settings: "halt";
+}

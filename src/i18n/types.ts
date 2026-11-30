@@ -82,7 +82,7 @@ export interface ScreenCopy {
 
 /**
  * All copy for one language. External addresses are written only as LinkKey; linksFor(lang) turns them into that language's pages.
- * eyebrow, kicker, tagline and tocKicker are decorative English labels: both languages write them in English and components render them with lang="en",
+ * hero.eyebrow (on the social images), kicker and tagline are decorative English labels: both languages write them in English and components render them with lang="en",
  * so screen readers read them as English; tests/i18n.test.ts checks they contain no Chinese.
  */
 export interface Copy {
@@ -156,7 +156,6 @@ export interface Copy {
   };
   /** The promo video section (src/components/PromoVideo.tsx); the video address is promoVideo in src/data/site.ts, and the section is not rendered without one. */
   video: {
-    eyebrow: string;
     title: string;
     description: string;
     /** Accessible name of the <video>, also the text of the video link in the structured data and Markdown. */
@@ -192,7 +191,6 @@ export interface Copy {
    * workspace on a sample mailbox that answers in the visitor's browser and sends nothing.
    */
   demo: {
-    eyebrow: string;
     title: string;
     description: string;
     /** The frame's title, its accessible name. */
@@ -200,7 +198,6 @@ export interface Copy {
   };
   /** The "What's inside" section (src/components/Features.tsx): what a mailbox can do, and where it can be used. */
   features: {
-    eyebrow: string;
     title: string;
     intro: readonly [string, string];
     items: readonly { icon: IconName; title: string; description: string }[];
@@ -238,7 +235,6 @@ export interface Copy {
     };
     /** Second editorial chapter on the deep ink band: encryption, masked addresses, passkeys and phishing warnings. */
     privacy: {
-      eyebrow: string;
       title: string;
       intro: string;
     };
@@ -258,7 +254,6 @@ export interface Copy {
     }[];
   };
   start: {
-    eyebrow: string;
     title: string;
     intro: readonly [string, string];
     entries: readonly {
@@ -284,7 +279,6 @@ export interface Copy {
     questions: { title: string; all: string };
     metaTitle: string;
     metaDescription: string;
-    eyebrow: string;
     title: string;
     intro: readonly [string, string];
     /** Lead of the pricing page, under its h1. */
@@ -456,7 +450,6 @@ export interface Copy {
     consultAria: (name: string) => string;
   };
   faq: {
-    eyebrow: string;
     title: string;
     description: string;
     contact: string;
@@ -473,7 +466,6 @@ export interface Copy {
     metaDescription: string;
     /** The entry in the footer and the breadcrumb. */
     navLabel: string;
-    eyebrow: string;
     title: string;
     intro: string;
     search: {
@@ -488,8 +480,6 @@ export interface Copy {
     /** Name of the breadcrumb landmark, and its first entry (the home page). */
     breadcrumbLabel: string;
     home: string;
-    /** English label above an article's title. */
-    articleEyebrow: string;
     tocLabel: string;
     /** At the foot of the index: on to support. */
     ask: { title: string; body: string };
@@ -504,7 +494,6 @@ export interface Copy {
     metaDescription: string;
     /** The entry in the footer and the breadcrumb's own name of the page. */
     navLabel: string;
-    eyebrow: string;
     /** Before the date the statements were last checked. */
     reviewedLabel: string;
     /** At the foot of the page: on to the full policy and to the help center. */
@@ -517,7 +506,6 @@ export interface Copy {
     metaDescription: string;
     /** The entry in the footer and the breadcrumb's own name of the page. */
     navLabel: string;
-    eyebrow: string;
     /** Before the date the cells were last checked against their sources. */
     reviewedLabel: string;
     /** The legend under the table: what each mark means. */
@@ -537,7 +525,6 @@ export interface Copy {
     metaDescription: string;
     /** The entry in the footer and the breadcrumb's own name of the page. */
     navLabel: string;
-    eyebrow: string;
     /** Before the date the statements were last checked. */
     reviewedLabel: string;
     /** At the foot of the page: on to the privacy policy and to the security overview. */
@@ -545,7 +532,6 @@ export interface Copy {
     securityLink: string;
   };
   closing: {
-    eyebrow: string;
     titleLines: readonly [string, string];
     /** The one word of the second line that the highlighter marks; it must appear in that line. */
     marked: string;
@@ -586,7 +572,6 @@ export interface Copy {
     metaDescription: string;
     /** Entry in the footer's product column. */
     navLabel: string;
-    eyebrow: string;
     title: string;
     intro: string;
     /** Used in place of intro when the current release has Linux packages (see linuxDownload in src/lib/releases.ts). */
@@ -666,8 +651,6 @@ export interface Copy {
     updated: string;
     tocLabel: string;
     tocHint: string;
-    /** English label next to the table of contents heading. */
-    tocKicker: string;
     highlights: string;
     highlightsNote: string;
     contactTitle: string;

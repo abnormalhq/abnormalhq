@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { BrandArrow } from "@/components/ui/brand-mark";
 import { Container } from "@/components/ui/container";
-import { Eyebrow, SectionTitle, sectionSpaceClassName } from "@/components/ui/section-heading";
+import { sectionSpaceClassName } from "@/components/ui/section-heading";
 import { TextLink } from "@/components/ui/text-link";
 import type { Lang } from "@/data/site";
 import { getCopy } from "@/i18n";
@@ -9,6 +9,7 @@ import type { Copy, IconName } from "@/i18n/types";
 import { reveal } from "@/lib/reveal";
 import { cn } from "@/lib/utils";
 import { Icon } from "./Icon";
+import { SectionIntro } from "./SectionIntro";
 import { MaskedAddressSample } from "./MaskedAddressSample";
 
 type Samples = Copy["features"]["samples"];
@@ -19,12 +20,15 @@ const lastHour = 18;
 
 /** Supporting-palette tint per day column so the week view reads as curated rather than monochrome gray. */
 const DAY_EVENT_TONES = [
-  "border-l-2 border-sage bg-sage-soft text-sage-ink",
-  "border-l-2 border-indigo bg-indigo-soft text-indigo-ink",
-  "border-l-2 border-foreground/40 bg-surface text-foreground",
-  "border-l-2 border-clay bg-clay-soft text-clay-ink",
-  "border-l-2 border-foreground/40 bg-surface text-foreground",
+  "bg-sage-soft text-sage-ink",
+  "bg-indigo-soft text-indigo-ink",
+  "border border-border bg-surface text-foreground",
+  "bg-clay-soft text-clay-ink",
+  "border border-border bg-surface text-foreground",
 ] as const;
+
+/** On phones the week narrows to the three days around the highlighted one, so every event keeps a readable title. */
+const PHONE_HIDDEN_DAYS = new Set([0, 4]);
 
 /**
  * The calendar card's visual: a working week drawn cleanly in markup with supporting hues for ordinary events and
@@ -35,9 +39,9 @@ function weekSample(s: Samples): ReactNode {
   const [invite, accept, decline] = s.invite;
   return (
     <div className="grid gap-4">
-      <div className="grid grid-cols-5 gap-2">
+      <div className="grid grid-cols-5 gap-2 max-sm:grid-cols-3">
         {s.weekdays.slice(0, 5).map((weekday, day) => (
-          <div className="min-w-0" key={weekday}>
+          <div className={cn("min-w-0", PHONE_HIDDEN_DAYS.has(day) && "max-sm:hidden")} key={weekday}>
             <p
               className={cn(
                 "mb-2 text-center text-xs",
@@ -58,7 +62,8 @@ function weekSample(s: Samples): ReactNode {
                   <span
                     key={event.title}
                     className={cn(
-                      "absolute inset-x-1 overflow-hidden rounded-chip px-1.5 py-0.5 text-2xs/[1.35]",
+                      // On phones a chip grows to fit its title on up to two lines: the columns are too narrow for one.
+                      "absolute inset-x-1 overflow-hidden rounded-chip px-1.5 py-0.5 text-2xs/[1.35] max-sm:h-auto!",
                       event.location
                         ? "bg-highlight font-medium text-highlight-foreground"
                         : (DAY_EVENT_TONES[day] ?? DAY_EVENT_TONES[0]),
@@ -68,7 +73,7 @@ function weekSample(s: Samples): ReactNode {
                       height: `calc(${((event.end - event.start) / span) * 100}% - 2px)`,
                     }}
                   >
-                    <span className="block truncate">{event.title}</span>
+                    <span className="block truncate max-sm:line-clamp-2 max-sm:whitespace-normal">{event.title}</span>
                   </span>
                 ))}
             </div>
@@ -227,48 +232,28 @@ export function Features({ lang }: { lang: Lang }) {
   const coreLeft: readonly IconName[] = ["inbox", "undo", "search"];
   const calendarItem = tile("calendar");
   const utilityRow: readonly IconName[] = ["spark", "import", "filter", "install"];
-  const privacyCards: readonly { icon: IconName; kicker: string; accent: string }[] = [
-    { icon: "lock", kicker: "OPENPGP", accent: "text-sage" },
-    { icon: "mask", kicker: "MASKED ALIASES", accent: "text-clay" },
-    { icon: "key", kicker: "PASSKEYS & 2FA", accent: "text-indigo" },
-    { icon: "alert", kicker: "PHISHING GUARD", accent: "text-warning" },
-  ];
+  const privacyCards: readonly IconName[] = ["lock", "mask", "key", "alert"];
 
   return (
     <section className="border-t border-border" id="mail" aria-labelledby="features-title">
       {/* Chapter 01: Warm paper — calm everyday mail workflow. "features" keeps legacy anchor links working. */}
       <Container className={sectionSpaceClassName} id="features">
-        <div
-          className="mb-10 flex items-end justify-between gap-8 max-lg:gap-4 max-md:mb-7 max-md:flex-col max-md:items-start"
-          {...reveal()}
-        >
-          <div>
-            <Eyebrow lang="en" className="text-clay">
-              {f.eyebrow}
-            </Eyebrow>
-            <SectionTitle id="features-title">{f.title}</SectionTitle>
-          </div>
-          <p className="max-w-120 pb-0.75 text-md/prose text-muted-foreground md:text-right">
+        <SectionIntro title={f.title} titleId="features-title">
+          <p>
             {f.intro[0]}
             {t.space}
-            <br className="hidden md:block" />
             {f.intro[1]}
           </p>
-        </div>
+        </SectionIntro>
 
         {/* Asymmetric 5:7 editorial spread — eliminates hollow vertical gaps next to the calendar view. */}
         <div className="grid items-stretch gap-8 lg:grid-cols-12 lg:gap-10" {...reveal(1)}>
           <ul role="list" className="flex flex-col justify-between gap-7 lg:col-span-5">
-            {coreLeft.map((key, index) => {
+            {coreLeft.map((key) => {
               const item = tile(key);
               return (
                 <li key={key} className="flex flex-col gap-3.5 border-t border-border pt-4">
-                  <div className="flex items-baseline justify-between gap-4">
-                    <h3 className="text-lg/[1.4] font-semibold tracking-title text-foreground">{item.title}</h3>
-                    <span className="font-mono text-xs text-muted-foreground" aria-hidden="true">
-                      0{index + 1}
-                    </span>
-                  </div>
+                  <h3 className="text-lg/[1.4] font-semibold tracking-title text-foreground">{item.title}</h3>
                   <p className="text-base/prose text-muted-foreground">{item.description}</p>
                   <div aria-hidden="true">{workflowSample(key, f.samples)}</div>
                 </li>
@@ -313,21 +298,12 @@ export function Features({ lang }: { lang: Lang }) {
       {/* Chapter 02: Intentional deep-ink editorial band for privacy & security — breaks up long-page monotony. */}
       <div className="ink border-y border-border bg-background text-foreground" id="privacy-chapter">
         <Container className={sectionSpaceClassName}>
-          <div
-            className="mb-10 flex items-end justify-between gap-8 max-lg:gap-4 max-md:mb-7 max-md:flex-col max-md:items-start"
-            {...reveal()}
-          >
-            <div>
-              <Eyebrow lang="en" className="text-sage">
-                {f.privacy.eyebrow}
-              </Eyebrow>
-              <SectionTitle>{f.privacy.title}</SectionTitle>
-            </div>
-            <p className="max-w-120 pb-0.75 text-md/prose text-muted-foreground md:text-right">{f.privacy.intro}</p>
-          </div>
+          <SectionIntro title={f.privacy.title}>
+            <p>{f.privacy.intro}</p>
+          </SectionIntro>
 
           <ul role="list" className="grid gap-5 md:grid-cols-2 lg:grid-cols-4" {...reveal(1)}>
-            {privacyCards.map(({ icon, kicker, accent }) => {
+            {privacyCards.map((icon) => {
               const item = tile(icon);
               return (
                 <li
@@ -335,10 +311,7 @@ export function Features({ lang }: { lang: Lang }) {
                   className="flex min-w-0 flex-col justify-between gap-5 rounded-panel border border-border bg-surface/45 p-5"
                 >
                   <div>
-                    <span className={cn("font-mono text-2xs tracking-caps uppercase", accent)} lang="en">
-                      {kicker}
-                    </span>
-                    <h3 className="mt-2.5 text-lg/[1.4] font-semibold tracking-title text-foreground">{item.title}</h3>
+                    <h3 className="text-lg/[1.4] font-semibold tracking-title text-foreground">{item.title}</h3>
                     <p className="mt-2 text-sm/prose text-muted-foreground">{item.description}</p>
                   </div>
                   <div className="mt-auto">{privacySample(icon, f.samples)}</div>

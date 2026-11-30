@@ -31,7 +31,6 @@ import { SectionToc } from "./SectionToc";
  */
 export function DocArticle({
   lang,
-  eyebrow,
   title,
   summary,
   trail,
@@ -42,8 +41,6 @@ export function DocArticle({
   children,
 }: {
   lang: Lang;
-  /** Decorative English label above the title. */
-  eyebrow: string;
   title: string;
   summary: string;
   /** The pages above this one, nearest last; the home page comes first by itself. Paths without the language prefix. */
@@ -66,7 +63,6 @@ export function DocArticle({
       <section aria-labelledby="doc-title">
         <PageHeader
           id="doc-title"
-          eyebrow={eyebrow}
           title={title}
           dot={t.dot}
           lead={summary}

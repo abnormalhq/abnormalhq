@@ -44,7 +44,7 @@ export function Pricing({ lang, catalog }: { lang: Lang; catalog: ShopCatalog | 
     <>
       <JsonLd data={pricingStructuredData(lang, plans)} />
       <section aria-labelledby="pricing-title">
-        <PageHeader id="pricing-title" eyebrow={p.eyebrow} title={p.title} dot={t.dot} lead={p.pageIntro}>
+        <PageHeader id="pricing-title" title={p.title} dot={t.dot} lead={p.pageIntro}>
           {catalog?.available && catalog.addressCheck && (
             <AddressCheck
               className="mt-8 max-w-120"
