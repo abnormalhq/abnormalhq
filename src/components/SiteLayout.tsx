@@ -34,6 +34,8 @@ export function SiteLayout({ lang, children }: { lang: Lang; children: ReactNode
       <head>
         {/* Follow the visitor's system appearance by default until they pick light or dark in the header. */}
         <ThemeScript />
+        {/* Rem type scale: let supporting browsers scale 1rem with the system text size instead of zooming the page. */}
+        <meta name="text-scale" content="scale" />
       </head>
       <body>
         <QueryProvider>
