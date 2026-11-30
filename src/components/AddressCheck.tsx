@@ -1,5 +1,6 @@
 "use client";
 
+import { useDebouncer } from "@tanstack/react-pacer";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "~/components/ui/button";
 import { FieldMessage } from "~/components/ui/field-message";
@@ -72,8 +73,9 @@ export function AddressCheck({
   const [username, setUsername] = useState("");
   const [chosenDomain, setChosenDomain] = useState("");
   const [result, setResult] = useState<Result>({ state: "idle" });
-  const timer = useRef(0);
   const request = useRef<AbortController | null>(null);
+  // Typing asks the server once it pauses; a newer keystroke replaces the wait, and unmounting cancels it.
+  const checkLater = useDebouncer((name: string, on: string) => void check(name, on), { wait: CHECK_DELAY_MS });
 
   useEffect(() => {
     if (given) return;
@@ -90,13 +92,7 @@ export function AddressCheck({
     };
   }, [given, lang]);
 
-  useEffect(
-    () => () => {
-      window.clearTimeout(timer.current);
-      request.current?.abort();
-    },
-    [],
-  );
+  useEffect(() => () => request.current?.abort(), []);
 
   // On the home page the catalog is read in the browser. Until it answers, show a short loading line (and a noscript
   // fallback to pricing / shop) rather than an invisible inert form that never appears when scripts are off.
@@ -126,7 +122,7 @@ export function AddressCheck({
   }
 
   function cancel(): void {
-    window.clearTimeout(timer.current);
+    checkLater.cancel();
     request.current?.abort();
     request.current = null;
   }
@@ -160,7 +156,7 @@ export function AddressCheck({
   }
 
   /** Validates what is typed at once and asks the server after the pause, or straight away when the form is submitted. */
-  function schedule(raw: string, on: string, delay = CHECK_DELAY_MS): void {
+  function schedule(raw: string, on: string, now = false): void {
     cancel();
     const name = normalizeUsername(raw);
     const problem = usernameProblem(name);
@@ -169,7 +165,8 @@ export function AddressCheck({
       return;
     }
     setResult({ state: "idle" });
-    timer.current = window.setTimeout(() => void check(name, on), delay);
+    if (now) void check(name, on);
+    else checkLater.maybeExecute(name, on);
   }
 
   const message =
@@ -201,7 +198,7 @@ export function AddressCheck({
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
-        schedule(username, domain, 0);
+        schedule(username, domain, true);
       }}
     >
       <p className="text-sm/body font-medium" id={`${id}-title`}>

@@ -8,6 +8,7 @@
  * and seatCardPrice in catalog.ts), and they show the same estimate while a quote is on its way or cannot be had.
  * This file does not depend on the DOM and must not use TypeScript syntax Node cannot run directly; tests run it as is.
  */
+import { Debouncer } from "@tanstack/pacer/debouncer";
 import type { Lang } from "~/storefront/i18n.ts";
 import {
   currencyFits,
@@ -353,7 +354,6 @@ const EMPTY_SNAPSHOT: QuoteSnapshot = { views: {}, asks: {}, ranges: {}, maxTota
 interface Slot {
   ask: QuoteAsk;
   view: PlanQuoteView;
-  timer: ReturnType<typeof setTimeout> | null;
   request: AbortController | null;
 }
 
@@ -382,6 +382,8 @@ export class QuoteBoard {
   private readonly slots = new Map<string, Slot>();
   private readonly answers = new Map<string, PlanQuoteView>();
   private readonly listeners = new Set<() => void>();
+  /** Per slot name: a change waits here, and a further change within the wait replaces it. */
+  private readonly waits = new Map<string, Debouncer<(slot: Slot) => void>>();
   private readonly fetchQuote: NonNullable<QuoteBoardOptions["fetchQuote"]>;
   private readonly lang: Lang | undefined;
   private readonly debounceMs: number;
@@ -417,8 +419,8 @@ export class QuoteBoard {
   want(slot: string, ask: QuoteAsk): void {
     const current = this.slots.get(slot);
     if (current && askKey(current.ask) === askKey(ask)) return;
-    this.cancel(current);
-    const next: Slot = { ask, view: { state: "loading" }, timer: null, request: null };
+    this.cancel(slot);
+    const next: Slot = { ask, view: { state: "loading" }, request: null };
     this.slots.set(slot, next);
     if (this.unsupported) return this.show(next, { state: "unsupported" });
     const known = this.answers.get(askKey(ask));
@@ -426,15 +428,15 @@ export class QuoteBoard {
     if (this.now() < this.pausedUntil) return this.show(next, { state: "limited", retryAt: this.pausedUntil });
     this.show(next, { state: "loading" });
     // The first figure of a slot is asked for at once; a change waits for the buyer to stop changing it.
-    if (current) next.timer = setTimeout(() => this.send(slot, next), this.debounceMs);
+    if (current) this.wait(slot).maybeExecute(next);
     else this.send(slot, next);
   }
 
   /** The page no longer shows this figure: its request is cancelled and its view goes away. */
   drop(slot: string): void {
-    const current = this.slots.get(slot);
-    if (!current) return;
-    this.cancel(current);
+    if (!this.slots.has(slot)) return;
+    this.cancel(slot);
+    this.waits.delete(slot);
     this.slots.delete(slot);
     this.publish();
   }
@@ -444,17 +446,29 @@ export class QuoteBoard {
    * usable (React runs an effect's cleanup and the effect again in development), and what was answered stays remembered.
    */
   clear(): void {
-    for (const slot of this.slots.values()) this.cancel(slot);
+    for (const name of this.slots.keys()) this.cancel(name);
     if (this.resume) clearTimeout(this.resume);
     this.resume = null;
+    this.waits.clear();
     this.slots.clear();
     this.publish();
   }
 
-  private cancel(slot: Slot | undefined): void {
+  /** The wait for a slot's changes, made the first time the slot changes. */
+  private wait(name: string): Debouncer<(slot: Slot) => void> {
+    let wait = this.waits.get(name);
+    if (!wait) {
+      wait = new Debouncer((slot: Slot) => this.send(name, slot), { wait: this.debounceMs });
+      this.waits.set(name, wait);
+    }
+    return wait;
+  }
+
+  /** Stops a slot's waiting change and its request in flight. */
+  private cancel(name: string): void {
+    this.waits.get(name)?.cancel();
+    const slot = this.slots.get(name);
     if (!slot) return;
-    if (slot.timer) clearTimeout(slot.timer);
-    slot.timer = null;
     slot.request?.abort();
     slot.request = null;
   }
@@ -509,7 +523,7 @@ export class QuoteBoard {
     this.note(productId, undefined, error);
     this.answers.clear();
     for (const [name, slot] of this.slots) {
-      this.cancel(slot);
+      this.cancel(name);
       slot.view = { state: "loading" };
       this.send(name, slot);
     }
@@ -522,7 +536,6 @@ export class QuoteBoard {
   }
 
   private send(name: string, slot: Slot): void {
-    slot.timer = null;
     if (this.slots.get(name) !== slot) return;
     if (this.unsupported) return this.show(slot, { state: "unsupported" });
     if (this.now() < this.pausedUntil) return this.show(slot, { state: "limited", retryAt: this.pausedUntil });
@@ -562,8 +575,8 @@ export class QuoteBoard {
   /** The backend has no quote endpoint: every figure falls back for good, and what is in flight is cancelled. */
   private noEndpoint(): void {
     this.unsupported = true;
-    for (const slot of this.slots.values()) {
-      this.cancel(slot);
+    for (const [name, slot] of this.slots) {
+      this.cancel(name);
       slot.view = { state: "unsupported" };
     }
     this.publish();
@@ -572,9 +585,9 @@ export class QuoteBoard {
   /** The rate limit: nothing is asked until it has passed, then every figure still waiting is asked about once. */
   private pause(retryAfter: number | null): void {
     this.pausedUntil = this.now() + (retryAfter ?? QUOTE_RETRY_SECONDS) * 1000;
-    for (const slot of this.slots.values()) {
+    for (const [name, slot] of this.slots) {
       if (slot.view.state !== "loading") continue;
-      this.cancel(slot);
+      this.cancel(name);
       slot.view = { state: "limited", retryAt: this.pausedUntil };
     }
     this.publish();

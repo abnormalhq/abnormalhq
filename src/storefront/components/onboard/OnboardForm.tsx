@@ -7,6 +7,7 @@
  * All state changes live in reducer.ts and the submit flow in submit.ts; this file only handles input events, timers, network requests and focus.
  * While a request is in flight the whole form is frozen (fieldset disabled) and nothing can change until the result arrives.
  */
+import { Debouncer, useDebouncer } from "@tanstack/react-pacer";
 import { useEffect, useMemo, useReducer, useRef, type FormEvent } from "react";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
@@ -84,9 +85,11 @@ export function OnboardForm({ lang, apiBase, defaultDomain, supportEmail, homePa
   const stateRef = useRef(state);
   stateRef.current = state;
 
-  const lookupTimer = useRef(0);
+  // A complete code is verified once typing pauses; unmounting cancels the wait.
+  const lookupLater = useDebouncer(() => void lookup(), { wait: LOOKUP_DELAY_MS });
   const lookupAbort = useRef<AbortController | null>(null);
-  const rowTimers = useRef(new Map<number, number>());
+  // Each row waits for its own pause, so typing in one row does not hold back another's check.
+  const rowChecks = useRef(new Map<number, Debouncer<() => void>>());
   const rowAborts = useRef(new Map<number, AbortController>());
 
   const codeInput = useRef<HTMLInputElement>(null);
@@ -107,7 +110,7 @@ export function OnboardForm({ lang, apiBase, defaultDomain, supportEmail, homePa
   /* ---- Redeem code ---- */
 
   function cancelLookup(): void {
-    window.clearTimeout(lookupTimer.current);
+    lookupLater.cancel();
     lookupAbort.current?.abort();
     lookupAbort.current = null;
   }
@@ -146,30 +149,31 @@ export function OnboardForm({ lang, apiBase, defaultDomain, supportEmail, homePa
   function onCodeInput(input: HTMLInputElement): void {
     cancelLookup();
     dispatch({ type: "code/input", value: input.value });
-    if (isCdkComplete(formatCdk(input.value))) {
-      lookupTimer.current = window.setTimeout(() => void lookup(), LOOKUP_DELAY_MS);
-    }
+    if (isCdkComplete(formatCdk(input.value))) lookupLater.maybeExecute();
   }
 
   /* ---- Account rows ---- */
 
   function cancelCheck(id: number): void {
-    window.clearTimeout(rowTimers.current.get(id));
-    rowTimers.current.delete(id);
+    rowChecks.current.get(id)?.cancel();
+    rowChecks.current.delete(id);
     rowAborts.current.get(id)?.abort();
     rowAborts.current.delete(id);
   }
 
   /** After a half-second pause ask the server whether this row is available; re-check the conditions when the time comes. */
   function scheduleCheck(id: number): void {
-    cancelCheck(id);
-    rowTimers.current.set(
-      id,
-      window.setTimeout(() => {
-        rowTimers.current.delete(id);
-        void checkUsername(id);
-      }, USERNAME_DELAY_MS),
-    );
+    rowAborts.current.get(id)?.abort();
+    rowAborts.current.delete(id);
+    const check = (): void => void checkUsername(id);
+    let later = rowChecks.current.get(id);
+    // A row already waiting starts its wait again, with this render's check.
+    if (later) later.fn = check;
+    else {
+      later = new Debouncer(check, { wait: USERNAME_DELAY_MS });
+      rowChecks.current.set(id, later);
+    }
+    later.maybeExecute();
   }
 
   async function checkUsername(id: number): Promise<void> {
@@ -240,7 +244,7 @@ export function OnboardForm({ lang, apiBase, defaultDomain, supportEmail, homePa
   const rowIds = state.rows.map((row) => row.id).join(",");
   useEffect(() => {
     const alive = new Set(rowIds.split(",").map(Number));
-    for (const id of [...rowTimers.current.keys(), ...rowAborts.current.keys()]) if (!alive.has(id)) cancelCheck(id);
+    for (const id of [...rowChecks.current.keys(), ...rowAborts.current.keys()]) if (!alive.has(id)) cancelCheck(id);
   }, [rowIds]);
 
   // The address picked in the address check before buying (src/storefront/lib/address.ts): its username starts the first row.
@@ -254,10 +258,11 @@ export function OnboardForm({ lang, apiBase, defaultDomain, supportEmail, homePa
     if (address && first && !first.username) dispatch({ type: "row/username", id: first.id, value: address.username });
   }, []);
 
+  // The code's wait ends with its debouncer; what is in flight, and every row's wait, end here.
   useEffect(
     () => () => {
-      cancelLookup();
-      for (const id of [...rowTimers.current.keys(), ...rowAborts.current.keys()]) cancelCheck(id);
+      lookupAbort.current?.abort();
+      for (const id of [...rowChecks.current.keys(), ...rowAborts.current.keys()]) cancelCheck(id);
     },
     [],
   );
@@ -339,7 +344,7 @@ export function OnboardForm({ lang, apiBase, defaultDomain, supportEmail, homePa
       state: () => stateRef.current,
       dispatch,
       lookup: (force) => {
-        window.clearTimeout(lookupTimer.current);
+        lookupLater.cancel();
         return lookup(force);
       },
       redeem: (input) => api.redeem(input),
