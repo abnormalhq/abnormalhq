@@ -3,6 +3,7 @@
 import * as React from "react";
 import { MonitorIcon, MoonIcon, SunIcon } from "lucide-react";
 import { Button } from "~/components/ui/button";
+import { DefaultMark } from "~/components/ui/default-mark";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,13 +25,16 @@ type ThemeOptionsProps = {
   onValueChange: (value: ThemePreference) => void;
   /** The three option names, in the page's language. */
   labels: Record<ThemePreference, string>;
+  /** The word that marks system as the default ("Default"), in the page's language; left out, no option is marked. */
+  defaultMark?: React.ReactNode;
 };
 
 /**
  * The three options as menu radio items, for a menu the page already has, such as the "Theme" submenu of an
- * account menu. ThemePicker wraps them in a button of their own.
+ * account menu. ThemePicker wraps them in a button of their own. System is what every product starts on, so with
+ * `defaultMark` it carries a DefaultMark.
  */
-function ThemeOptions({ value, onValueChange, labels }: ThemeOptionsProps) {
+function ThemeOptions({ value, onValueChange, labels, defaultMark }: ThemeOptionsProps) {
   return (
     <DropdownMenuRadioGroup
       value={value ?? "system"}
@@ -44,6 +48,9 @@ function ThemeOptions({ value, onValueChange, labels }: ThemeOptionsProps) {
           <DropdownMenuRadioItem key={preference} value={preference}>
             <Icon aria-hidden="true" />
             {labels[preference]}
+            {preference === "system" && defaultMark !== undefined && defaultMark !== null ? (
+              <DefaultMark>{defaultMark}</DefaultMark>
+            ) : null}
           </DropdownMenuRadioItem>
         );
       })}
@@ -67,6 +74,7 @@ function ThemePicker({
   value,
   onValueChange,
   labels,
+  defaultMark,
   label,
   side,
   align = "end",
@@ -109,8 +117,8 @@ function ThemePicker({
       <LabelTooltip label={tooltip} side={tooltipSide} describe={tooltip !== label}>
         {trigger}
       </LabelTooltip>
-      <DropdownMenuContent side={side} align={align} className="w-36">
-        <ThemeOptions value={value} onValueChange={onValueChange} labels={labels} />
+      <DropdownMenuContent side={side} align={align} className="min-w-36">
+        <ThemeOptions value={value} onValueChange={onValueChange} labels={labels} defaultMark={defaultMark} />
       </DropdownMenuContent>
     </DropdownMenu>
   );

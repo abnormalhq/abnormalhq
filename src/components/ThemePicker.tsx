@@ -15,6 +15,7 @@ export function ThemePicker({ copy, onOpen }: { copy: Copy["theme"]; onOpen?: ()
       value={preference}
       onValueChange={setPreference}
       labels={copy.options}
+      defaultMark={copy.defaultMark}
       label={fillTemplate(copy.ariaTemplate, { label: current }).join("")}
       tooltip={fillTemplate(copy.titleTemplate, { label: current }).join("")}
       onOpenChange={(open) => {
