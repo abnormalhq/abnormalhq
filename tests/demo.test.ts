@@ -32,5 +32,5 @@ test("the demo is WebMail's own demo page in a frame, and this site sends it not
   assert.match(source, /<iframe\b/);
   assert.doesNotMatch(source, /\bfetch\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|postMessage/);
   // It takes its title through props, so the bundle does not carry the copy module.
-  assert.doesNotMatch(source, /from "@\/i18n"(?!\/types)/);
+  assert.doesNotMatch(source, /from "~\/i18n"(?!\/types)/);
 });

@@ -225,7 +225,7 @@ test("the pricing page is rendered per request, HTML and Markdown alike, and the
 test("the pricing section and the address check take their copy through props, not from the copy module", () => {
   for (const file of ["HomePricing", "AddressCheck", "PlanCards"]) {
     const source = readFileSync(`src/components/${file}.tsx`, "utf8");
-    assert.doesNotMatch(source, /from "@\/i18n"|i18n\/(en|zh)|shop-copy|storefront\/lib\/shop"/, file);
+    assert.doesNotMatch(source, /from "~\/i18n"|i18n\/(en|zh)|shop-copy|storefront\/lib\/shop"/, file);
   }
 });
 

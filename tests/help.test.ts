@@ -384,8 +384,8 @@ test("help search: runs in the browser on what the page hands it, and the page w
   const search = readFileSync("src/components/HelpSearch.tsx", "utf8");
   assert.ok(search.startsWith('"use client"'));
   // The client component must not pull the articles of both languages (or the copy) into the browser bundle.
-  assert.doesNotMatch(search, /from "@\/content\//);
-  assert.doesNotMatch(search, /from "@\/i18n"/);
+  assert.doesNotMatch(search, /from "~\/content\//);
+  assert.doesNotMatch(search, /from "~\/i18n"/);
   assert.doesNotMatch(search, /fetch\(|localStorage|sessionStorage/);
   // The number of matches is announced, and the field is labelled and tied to the list it filters.
   assert.match(search, /role="status"/);

@@ -52,8 +52,8 @@ test("dark: utilities follow the system preference like the theme tokens", () =>
 test("registry components are not edited to import site code", () => {
   for (const file of installed) {
     const source = readFileSync(join(componentsDir, "ui", file), "utf8");
-    for (const [, path] of source.matchAll(/from "(@\/[^"]+)"/g)) {
-      assert.match(path!, /^@\/(lib\/utils|components\/ui\/)/, `${file}: ${path}`);
+    for (const [, path] of source.matchAll(/from "(~\/[^"]+)"/g)) {
+      assert.match(path!, /^~\/(lib\/utils|components\/ui\/)/, `${file}: ${path}`);
     }
   }
 });
