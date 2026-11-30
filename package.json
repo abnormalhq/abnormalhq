@@ -60,7 +60,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@typescript/native": "npm:typescript@^7.0.2",
-    "eslint": "^10.15.0",
+    "eslint": "^10.16.0",
     "eslint-config-next": "16.4.6",
     "husky": "^9.1.7",
     "lint-staged": "^17.6.2",
@@ -75,7 +75,7 @@
     "tailwindcss": "^4.3.5",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vitest": "^5.1.2",
-    "wrangler": "^4.168.0"
+    "wrangler": "^4.169.0"
   },
   "packageManager": "pnpm@12.23.0",
   "license": "MIT"
