@@ -294,7 +294,7 @@ export function Shop({ lang }: { lang: Lang }) {
     setCouponError("");
     setApplied(null);
     // The plan the visitor arrived for first, then catalog order; each plan once per way of paying it offers.
-    const products = [...plans].sort((a, b) => Number(b.id === selectedPlan) - Number(a.id === selectedPlan));
+    const products = plans.toSorted((a, b) => Number(b.id === selectedPlan) - Number(a.id === selectedPlan));
     // A way of paying that cannot take a seat plan's quantity is not on offer and is not asked about: mail refuses the
     // whole request for such a total (400 `seat_total_too_large`), and no plan would get its price.
     const offered = products.flatMap((product) => {

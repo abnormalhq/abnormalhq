@@ -32,6 +32,8 @@ export function SiteLayout({ lang, children }: { lang: Lang; children: ReactNode
       {/* This is the App Router root layout skeleton; it only lives under components/, so the path-based rule mistakes it for Pages Router. */}
       {/* eslint-disable-next-line @next/next/no-head-element */}
       <head>
+        {/* The system's text size on phones scales the rem-based type and spacing; browsers without it ignore the tag. */}
+        <meta name="text-scale" content="scale" />
         {/* Follow the visitor's system appearance by default until they pick light or dark in the header. */}
         <ThemeScript />
       </head>
