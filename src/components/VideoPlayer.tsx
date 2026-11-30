@@ -11,6 +11,7 @@ import {
   VolumeXIcon,
 } from "lucide-react";
 import { useHotkeys } from "@tanstack/react-hotkeys";
+import { useDebouncedCallback } from "@tanstack/react-pacer";
 import {
   useCallback,
   useEffect,
@@ -115,18 +116,17 @@ export function VideoPlayer({
   const [idle, setIdle] = useState(false);
   // Keyboard focus inside the bar keeps it up: someone tabbing or seeking with arrows should not lose it mid-use.
   const [barFocused, setBarFocused] = useState(false);
-  const idleTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const overlayRef = useRef<HTMLButtonElement>(null);
   const barPlayRef = useRef<HTMLButtonElement>(null);
   // Set when the big button had focus as it started playback; it unmounts, so focus moves to the bar's play button.
   const refocusBar = useRef(false);
 
+  // The controls go once the pointer and focus have been still for IDLE_MS; unmounting cancels the wait.
+  const sleepLater = useDebouncedCallback(() => setIdle(true), { wait: IDLE_MS });
   const wake = useCallback(() => {
     setIdle(false);
-    clearTimeout(idleTimer.current);
-    idleTimer.current = setTimeout(() => setIdle(true), IDLE_MS);
-  }, []);
-  useEffect(() => () => clearTimeout(idleTimer.current), []);
+    sleepLater();
+  }, [sleepLater]);
 
   // Mirror the element's state; it can also change from outside the controls (the OS media keys, iOS fullscreen).
   useEffect(() => {
