@@ -10,7 +10,7 @@ const support = `[${site.contact.email}](mailto:${site.contact.email})`;
 const webmail = "[Abnormal Mail](https://webmail.abnormalhq.com/)";
 /** 读者在哪里能看到自己邮箱的服务器设置。 */
 const whereSettings =
-  "服务器设置在三个地方可以看到：邮箱开通后的结果页、[我的账户](shop/account/)里的「我的邮箱」，以及网页邮箱的「设置 → 应用与同步」";
+  "服务器设置在三个地方可以看到：邮箱开通后的结果页、[我的账户](shop/account/)里的「我的邮箱」，以及网页邮箱的「设置 → 客户端与同步」";
 
 export const helpZh: HelpContent = {
   categories: {
@@ -36,7 +36,7 @@ export const helpZh: HelpContent = {
             {
               ol: [
                 "在[我的账户](shop/account/?mode=register)用邮箱和密码注册，并打开确认邮件里的链接。链接 15 分钟内有效。",
-                "在[商店](shop/)选择套餐，用 Linux DO Credit、银行卡或 USDT（TRON、BNB Smart Chain、Ethereum 或 Solana）支付。付款前可以先核对订单。",
+                "在[商店](shop/)选择套餐，用 Linux DO Credit 或银行卡支付（商店开放 USDT 时，也可以在 TRON、BNB Smart Chain、Ethereum 或 Solana 上用 USDT 支付）。付款前可以先核对订单。",
                 "支付确认后，打开[我的账户](shop/account/)里的「我的邮箱」，选好用户名和密码，邮箱即刻开通。",
                 `用完整的邮箱地址和这个密码登录网页邮箱：${webmail}。`,
               ],
@@ -112,7 +112,7 @@ export const helpZh: HelpContent = {
             helpIllustration("zh", "apple-profile"),
             {
               ol: [
-                `登录网页邮箱 ${webmail}，打开「设置 → 应用与同步 → 邮件客户端自动设置」。`,
+                `登录网页邮箱 ${webmail}，打开「设置 → 客户端与同步 → 自动配置邮件客户端」。`,
                 "在 Mac 上点「下载描述文件」；在 iPhone 或 iPad 上，用相机扫描那里显示的二维码。两者是同一个链接，30 分钟内有效。",
                 "安装下载的描述文件：iPhone 和 iPad 在「设置」里的「已下载描述文件」；Mac 在「系统设置 → 隐私与安全性 → 描述文件」。设备会提示描述文件未签名，这是正常的。",
                 "按设备提示输入邮箱密码。邮件会问一次；描述文件包含日历和通讯录时，它们各再问一次。",
@@ -122,7 +122,7 @@ export const helpZh: HelpContent = {
               p: "描述文件里不含你的密码。它会添加邮件账户（IMAP 和 SMTP）；如果你的邮件服务器支持，还会添加日历（CalDAV）和通讯录（CardDAV）。重新安装会替换之前添加的账户。",
             },
             {
-              p: "开启了两步验证时，请输入[应用专用密码](help/two-step-verification/)，而不是邮箱密码。如果「设置 → 应用与同步」里没有自动设置这一栏，说明你的域名没有自动设置信息，请按下面的方法手动添加。",
+              p: "开启了两步验证时，请输入[应用专用密码](help/two-step-verification/)，而不是邮箱密码。如果「设置 → 客户端与同步」里没有自动设置这一栏，说明你的域名没有自动设置信息，请按下面的方法手动添加。",
             },
           ],
         },
@@ -146,7 +146,7 @@ export const helpZh: HelpContent = {
           title: "不用描述文件同步日历和通讯录",
           blocks: [
             {
-              p: "网页邮箱的「设置 → 应用与同步」里有「日历同步（CalDAV）」和「通讯录同步（CardDAV）」两张卡片，分别列出服务器和要填写的地址（可一键复制），以及 iPhone、iPad 和 Mac 上的步骤：添加一个 CalDAV 或 CardDAV 账户，填入该服务器，用户名是完整的邮箱地址，密码是邮箱密码（或应用专用密码）。",
+              p: "网页邮箱的「设置 → 客户端与同步」里有「日历同步（CalDAV）」和「通讯录同步（CardDAV）」两张卡片，分别列出服务器和要填写的地址（可一键复制），以及 iPhone、iPad 和 Mac 上的步骤：添加一个 CalDAV 或 CardDAV 账户，填入该服务器，用户名是完整的邮箱地址，密码是邮箱密码（或应用专用密码）。",
             },
           ],
         },
@@ -224,7 +224,7 @@ export const helpZh: HelpContent = {
           title: "日历和通讯录",
           blocks: [
             {
-              p: "Thunderbird 也能同步日历和联系人。网页邮箱的「设置 → 应用与同步」里，「日历同步」卡片给出 CalDAV 地址，「通讯录同步」卡片给出 CardDAV 地址，并附有 Thunderbird 的步骤：用 CalDAV 地址添加一个网络日历，用 CardDAV 地址添加一个 CardDAV 通讯录。用户名是完整的邮箱地址，密码是邮箱密码（或应用专用密码）。",
+              p: "Thunderbird 也能同步日历和联系人。网页邮箱的「设置 → 客户端与同步」里，「日历同步」卡片给出 CalDAV 地址，「通讯录同步」卡片给出 CardDAV 地址，并附有 Thunderbird 的步骤：用 CalDAV 地址添加一个网络日历，用 CardDAV 地址添加一个 CardDAV 通讯录。用户名是完整的邮箱地址，密码是邮箱密码（或应用专用密码）。",
             },
           ],
         },
@@ -264,7 +264,7 @@ export const helpZh: HelpContent = {
           title: "在 Android 上同步日历和通讯录",
           blocks: [
             {
-              p: "Android 通过 DAVx⁵ 应用同步 CalDAV 日历和 CardDAV 通讯录。网页邮箱的「设置 → 应用与同步」里列出 CalDAV 和 CardDAV 地址（可一键复制）以及 Android 上的步骤：在 DAVx⁵ 里添加账户，把该地址填为基础 URL，用户名是完整的邮箱地址，密码是邮箱密码（或应用专用密码）。",
+              p: "Android 通过 DAVx⁵ 应用同步 CalDAV 日历和 CardDAV 通讯录。网页邮箱的「设置 → 客户端与同步」里列出 CalDAV 和 CardDAV 地址（可一键复制）以及 Android 上的步骤：在 DAVx⁵ 里添加账户，把该地址填为基础 URL，用户名是完整的邮箱地址，密码是邮箱密码（或应用专用密码）。",
             },
           ],
         },
@@ -287,7 +287,7 @@ export const helpZh: HelpContent = {
               ul: [
                 "邮箱开通后的结果页；如果当时填了接收邮箱，账户信息邮件里也有；",
                 "[我的账户](shop/account/)里的「我的邮箱」（套餐的购买者可见）；",
-                `网页邮箱 ${webmail} 的「设置 → 应用与同步」，可一键复制。复制的内容不包含你的密码。`,
+                `网页邮箱 ${webmail} 的「设置 → 客户端与同步」，可一键复制。复制的内容不包含你的密码。`,
               ],
             },
           ],
@@ -313,7 +313,7 @@ export const helpZh: HelpContent = {
           title: "日历和通讯录：CalDAV 和 CardDAV",
           blocks: [
             {
-              p: "网页邮箱的「设置 → 应用与同步」里有「日历同步（CalDAV）」和「通讯录同步（CardDAV）」两张卡片，分别列出服务器、账户地址和自动发现地址，以及 iPhone 和 iPad、Mac、Android（DAVx⁵）和 Thunderbird 上的步骤。用户名是完整的邮箱地址，密码是邮箱密码，或权限范围为「日历和通讯录」的应用专用密码。",
+              p: "网页邮箱的「设置 → 客户端与同步」里有「日历同步（CalDAV）」和「通讯录同步（CardDAV）」两张卡片，分别列出服务器、账户地址和自动发现地址，以及 iPhone 和 iPad、Mac、Android（DAVx⁵）和 Thunderbird 上的步骤。用户名是完整的邮箱地址，密码是邮箱密码，或权限范围为「日历和通讯录」的应用专用密码。",
             },
             {
               p: "多数应用只凭服务器名就能找到你的日历和通讯录；如果应用要求完整地址，粘贴卡片上显示的地址即可。",
@@ -433,7 +433,7 @@ export const helpZh: HelpContent = {
             helpIllustration("zh", "migration"),
             {
               ol: [
-                "在网页邮箱里打开「设置 → 应用与同步」，找到「导入与导出」。",
+                "在网页邮箱里打开「设置 → 客户端与同步」，找到「导入与导出」。",
                 "选择原来的邮箱服务商，或选「其他（IMAP）」，然后填写旧邮箱的服务器、端口、加密方式、用户名和密码。",
                 "测试登录。网页邮箱会登录旧邮箱并列出其中的文件夹。",
                 "核对文件夹对应关系。每个文件夹都有一个建议的目标：已发送对应已发送、草稿对应草稿、垃圾邮件对应垃圾邮件，其他文件夹对应同名文件夹。你可以更改任何目标、给新文件夹改名，或跳过某个文件夹。",

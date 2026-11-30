@@ -11,7 +11,7 @@ export const claudeZh: ConnectorContent = {
   title: "Claude 连接器：Abnormal Mail",
   summary:
     "让 Claude 帮你打理 Abnormal 管理控制台里的工作区：域名、邮箱、转发、别名、邮件列表等，说一句话就行。这里说明需要什么、怎么连接、Claude 能做什么不能做什么，以及怎么断开。",
-  reviewed: "2026-11-12",
+  reviewed: "2026-11-30",
   sections: [
     {
       title: "这是什么",
@@ -68,7 +68,7 @@ export const claudeZh: ConnectorContent = {
           ],
         },
         {
-          p: "其他支持 OAuth 的 MCP 客户端，也用同一个地址、同样的方式连接。不能使用 OAuth 的客户端，可以改用控制台「设置 → API 密钥」中创建的 API 密钥，放在 Authorization: Bearer 请求头里发送。",
+          p: "其他支持 OAuth 的 MCP 客户端，也用同一个地址、同样的方式连接。不能使用 OAuth 的客户端，可以改用控制台「设置 → 开发者 → API 密钥」中创建的 API 密钥，放在 Authorization: Bearer 请求头里发送。",
         },
       ],
     },
@@ -152,7 +152,7 @@ export const claudeZh: ConnectorContent = {
         {
           ul: [
             "**在 Claude 中**：打开「Settings → Connectors」，选中这个连接器并断开。",
-            "**在管理控制台中**：「账号设置 → 已连接的应用」列出连接到你账号的应用，撤销后它会在下一次请求时被拒绝。管理员还能在「设置 → API 密钥 → 已连接的应用」中看到整个工作区的连接，并撤销其中任何一个。",
+            "**在管理控制台中**：「个人设置 → 已连接的应用」列出连接到你账号的应用，撤销后它会在下一次请求时被拒绝。管理员还能在「设置 → 开发者 → 已授权应用」中看到整个工作区的连接，并撤销其中任何一个。",
             "**以下情况也会自动结束**：你修改了控制台密码或登录邮箱、失去管理员角色或离开工作区，以及连续 30 天没有使用。",
           ],
         },
