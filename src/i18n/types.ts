@@ -480,7 +480,6 @@ export interface Copy {
     /** Name of the breadcrumb landmark, and its first entry (the home page). */
     breadcrumbLabel: string;
     home: string;
-    /** English label above an article's title. */
     tocLabel: string;
     /** At the foot of the index: on to support. */
     ask: { title: string; body: string };
