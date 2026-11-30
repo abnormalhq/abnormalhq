@@ -602,9 +602,23 @@ function pathStart(node) {
   }
   if (node.type === "BinaryExpression" && node.operator === "+") {
     const left = pathStart(node.left);
-    return left && { value: left.value, exact: false };
+    if (!left || !left.exact) return left && { value: left.value, exact: false };
+    // Constant pieces are joined ("../" + "server/" + name), so a path reads the same however it is split.
+    const right = pathStart(node.right);
+    return right ? { value: left.value + right.value, exact: right.exact } : { value: left.value, exact: false };
   }
   return undefined;
+}
+
+/** Whether a relative path steps above its folder at any point, even one it comes back into (../components/x). */
+function climbs(relative) {
+  let depth = 0;
+  for (const part of relative.split("/")) {
+    if (part === "..") depth -= 1;
+    else if (part !== "." && part !== "") depth += 1;
+    if (depth < 0) return true;
+  }
+  return false;
 }
 
 /** @type {import("eslint").Rule.RuleModule} */
@@ -643,15 +657,20 @@ const noParentImports = {
       // Text that follows at run time names something inside the folder the fixed start reaches, so a stand-in segment
       // takes its place: `../${name}` points into the parent folder, not at it.
       const target = resolvePath(folderOfFile, start.exact ? start.value : start.value + "\u0000");
-      if (target === folderOfFile || within(folderOfFile, target)) return;
-      const alias = aliasFor(target);
+      if (!climbs(start.value)) return;
+      // A path that climbs and comes back into its own folder becomes ./; one into an aliased folder takes the alias.
+      const local = within(folderOfFile, target);
+      const alias = local ? undefined : aliasFor(target);
       // With aliases, a path to a file outside every aliased folder (a config file at the root, a test helper beside
       // the tests) has no alias to take, so it may climb.
-      if (aliases.length > 0 && !alias) return;
+      if (aliases.length > 0 && !local && !alias) return;
+      const rest = (folder) => target.slice(folder.length + 1) + (start.value.endsWith("/") ? "/" : "");
       // A string is rewritten; a template or a joined path is reported and left to a hand edit.
       const replacement =
-        start.exact && node.type === "Literal" && alias
-          ? alias.prefix + target.slice(alias.folder.length + 1) + (start.value.endsWith("/") ? "/" : "")
+        start.exact && node.type === "Literal" && (local || alias)
+          ? local
+            ? "./" + rest(folderOfFile)
+            : alias.prefix + rest(alias.folder)
           : undefined;
       context.report({
         node,
