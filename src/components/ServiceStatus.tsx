@@ -1,12 +1,12 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import type { Copy } from "@/i18n/types";
-import { fillText } from "@/lib/pricing";
-import { formatUptime } from "@/lib/status";
-import { statusQueryOptions } from "@/lib/status-query";
-import { StatusLabel } from "@/components/ui/status-label";
-import { cn } from "@/lib/utils";
+import type { Copy } from "~/i18n/types";
+import { fillText } from "~/lib/pricing";
+import { formatUptime } from "~/lib/status";
+import { statusQueryOptions } from "~/lib/status-query";
+import { StatusLabel } from "~/components/ui/status-label";
+import { cn } from "~/lib/utils";
 
 const TONE = { up: "success", down: "destructive", maintenance: "pending" } as const;
 

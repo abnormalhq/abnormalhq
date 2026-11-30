@@ -6,10 +6,10 @@
  * A token can be used once, so every submit must reset() to get a new one. If the script fails to load (blocked, offline) the submit is not held back; the backend decides.
  */
 import type { ReactNode } from "react";
-import { useTurnstile as useRegistryTurnstile } from "@/components/ui/use-turnstile";
-import type { Lang } from "@/storefront/i18n";
-import type { REDEEM_TURNSTILE_ACTION } from "@/storefront/lib/api";
-import type { LOGIN_TURNSTILE_ACTION } from "@/storefront/lib/shop";
+import { useTurnstile as useRegistryTurnstile } from "~/components/ui/use-turnstile";
+import type { Lang } from "~/storefront/i18n";
+import type { REDEEM_TURNSTILE_ACTION } from "~/storefront/lib/api";
+import type { LOGIN_TURNSTILE_ACTION } from "~/storefront/lib/shop";
 
 /** Each form has its own action; mail only accepts tokens issued for the same form. */
 export type TurnstileAction = typeof REDEEM_TURNSTILE_ACTION | typeof LOGIN_TURNSTILE_ACTION;

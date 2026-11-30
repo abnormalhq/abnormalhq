@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { languageRedirect } from "../src/lib/lang.ts";
-import { legacyPath, legacyRedirect } from "../src/storefront/worker/legacy.ts";
+import { languageRedirect } from "~/lib/lang.ts";
+import { legacyPath, legacyRedirect } from "~/storefront/worker/legacy.ts";
 
 test("old onboard paths map to the same page here: Chinese from the root to /zh/, English from /en/ to the root, the redeem page to redeem/", () => {
   for (const [old, current] of [

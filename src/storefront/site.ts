@@ -2,7 +2,7 @@
  * Addresses of the storefront pages: they live on the main site (abnormalhq.com), at its root, so the site address comes from src/data/site.ts.
  * The API is same-origin at /api/onboard/ and /api/shop/: handled by the Worker in production (src/storefront/worker/) and by the mock API under next dev.
  */
-import { site } from "../data/site.ts";
+import { site } from "~/data/site.ts";
 
 /** Site address, used for canonical links and the Markdown versions. */
 export const siteUrl = site.url;

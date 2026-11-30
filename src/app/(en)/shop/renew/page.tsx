@@ -1,8 +1,8 @@
 import { Suspense } from "react";
-import { ShopRenew } from "@/storefront/components/ShopRenew";
-import { ShopPageLoading } from "@/storefront/components/ShopParts";
-import { StorePage } from "@/storefront/components/StorePage";
-import { shopMetadata } from "@/storefront/server";
+import { ShopRenew } from "~/storefront/components/ShopRenew";
+import { ShopPageLoading } from "~/storefront/components/ShopParts";
+import { StorePage } from "~/storefront/components/StorePage";
+import { shopMetadata } from "~/storefront/server";
 
 export const metadata = shopMetadata("en", "renew");
 

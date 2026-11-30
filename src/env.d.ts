@@ -1,8 +1,8 @@
 // The remark / rehype plugins in next.config.ts export frontmatter and tableOfContents from the legal documents.
 // frontmatter is exported as raw YAML without validation; the pages and the Markdown route read it through parseLegalFrontmatter (src/lib/legal.ts) first.
-declare module "@/content/legal/*.mdx" {
+declare module "~/content/legal/*.mdx" {
   import type { MDXContent } from "mdx/types";
-  import type { LegalHeading } from "@/content/legal/types";
+  import type { LegalHeading } from "~/content/legal/types";
   export const frontmatter: unknown;
   export const tableOfContents: LegalHeading[];
   const Content: MDXContent;

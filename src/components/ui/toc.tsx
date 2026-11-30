@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { cn } from "@/lib/utils";
+import { cn } from "~/lib/utils";
 
 /**
  * Which section the reader is in: the last one whose heading has passed `offset` pixels from the top of the viewport.

@@ -21,7 +21,7 @@ import {
   refreshAccountDomain,
   removeAccountDomain,
   verifyAccountDomain,
-} from "@/storefront/lib/domains";
+} from "~/storefront/lib/domains";
 import {
   createShopOrder,
   getAccountMailboxes,
@@ -29,11 +29,11 @@ import {
   isRefusal,
   REFUSAL_CODES,
   ShopApiError,
-} from "@/storefront/lib/shop";
-import { shopCopy, shopError } from "@/storefront/lib/shop-copy";
-import { MockShopStore, SEAT_PRODUCT } from "@/storefront/mock/shop";
-import { storefrontApi as worker, type StorefrontEnv } from "@/storefront/worker/index";
-import { DOMAIN_ROUTES } from "@/storefront/worker/shop";
+} from "~/storefront/lib/shop";
+import { shopCopy, shopError } from "~/storefront/lib/shop-copy";
+import { MockShopStore, SEAT_PRODUCT } from "~/storefront/mock/shop";
+import { storefrontApi as worker, type StorefrontEnv } from "~/storefront/worker/index";
+import { DOMAIN_ROUTES } from "~/storefront/worker/shop";
 
 /**
  * "Use my own domain" ("Buyer domains" in docs/storefront-api.md, mail's docs/shop.md "Buyer-owned custom domains"): the client

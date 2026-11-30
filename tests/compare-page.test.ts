@@ -8,13 +8,13 @@ import {
   rivalMarks,
   rivals,
   rivalSources,
-} from "../src/content/compare/index.ts";
-import { linksFor, site } from "../src/data/site.ts";
-import { copies, langs, localePath } from "../src/i18n/index.ts";
-import { catalogStorage, compareView } from "../src/lib/compare.ts";
-import { compareMarkdown, homeMarkdown, llmsTxt } from "../src/lib/markdown.ts";
-import { pages } from "../src/lib/pages.ts";
-import { compareStructuredData } from "../src/lib/structured-data.ts";
+} from "~/content/compare/index.ts";
+import { linksFor, site } from "~/data/site.ts";
+import { copies, langs, localePath } from "~/i18n/index.ts";
+import { catalogStorage, compareView } from "~/lib/compare.ts";
+import { compareMarkdown, homeMarkdown, llmsTxt } from "~/lib/markdown.ts";
+import { pages } from "~/lib/pages.ts";
+import { compareStructuredData } from "~/lib/structured-data.ts";
 import { catalog, seatCatalog } from "./support/catalog.ts";
 
 /** Each service's cells may only cite that provider's own pages. */

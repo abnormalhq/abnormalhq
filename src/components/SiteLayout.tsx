@@ -2,18 +2,18 @@
  * HTML skeleton shared by both languages: theme script, font preloads, skip link, header, footer and the inquiry dialog.
  * / (English) and /zh/ (Chinese) each have a root layout (the two route groups under src/app) that only hands the language to this.
  */
-import { SkipLink } from "@/components/ui/skip-link";
-import { ThemeScript } from "@/components/ui/theme-script";
+import { SkipLink } from "~/components/ui/skip-link";
+import { ThemeScript } from "~/components/ui/theme-script";
 import type { ReactNode } from "react";
 import { preload } from "react-dom";
-import type { Lang } from "@/data/site";
-import { getCopy } from "@/i18n";
+import type { Lang } from "~/data/site";
+import { getCopy } from "~/i18n";
 import { Brand } from "./Brand";
 import { Footer } from "./Footer";
 import { Header } from "./Header";
 import { InquiryProvider } from "./InquiryDialog";
 import { QueryProvider } from "./QueryProvider";
-import "@/styles/global.css";
+import "~/styles/global.css";
 
 const fontOptions = { as: "font", type: "font/woff2", crossOrigin: "anonymous" } as const;
 

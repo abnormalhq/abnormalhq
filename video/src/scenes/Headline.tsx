@@ -1,7 +1,7 @@
-import { BrandMark } from "../BrandMark";
-import type { VideoCopy } from "../copy";
-import { color, font, radius } from "../theme";
-import { Eyebrow, Paper, useEnter } from "../ui";
+import { BrandMark } from "~/BrandMark";
+import type { VideoCopy } from "~/copy";
+import { color, font, radius } from "~/theme";
+import { Eyebrow, Paper, useEnter } from "~/ui";
 
 /** Editorial serif cover matching the website's hero: brand bar above, serif headline with one highlighter stroke, and crisp @abnormalhq.com address pill. */
 export function Headline({ t }: { t: VideoCopy }) {

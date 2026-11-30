@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import { Container } from "@/components/ui/container";
-import { PageLead, PageTitle } from "@/components/ui/section-heading";
-import { cn } from "@/lib/utils";
+import { Container } from "~/components/ui/container";
+import { PageLead, PageTitle } from "~/components/ui/section-heading";
+import { cn } from "~/lib/utils";
 
 /**
  * The top of an inner page (pricing, help, download, a document, a legal page): the page's h1 on the registry's

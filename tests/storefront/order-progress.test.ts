@@ -8,8 +8,8 @@ import {
   ORDER_AWAITING_KEY,
   orderSteps,
   takeAwaiting,
-} from "@/storefront/lib/order-progress";
-import { shopCopy } from "@/storefront/lib/shop-copy";
+} from "~/storefront/lib/order-progress";
+import { shopCopy } from "~/storefront/lib/shop-copy";
 
 function memoryStorage(): Storage {
   const items = new Map<string, string>();

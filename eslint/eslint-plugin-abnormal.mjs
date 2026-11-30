@@ -54,6 +54,17 @@
  *   { files: ["**\/*.tsx"], plugins: { abnormal },
  *     rules: { "abnormal/no-native-title": "error", "abnormal/icon-button-label": "error" } },
  *
+ * no-parent-imports reports a module path that climbs out of its file's folder (`../`), in imports, exports, import(),
+ * import types, require() and Vitest's vi.mock family. A climbing path is hard to read and breaks when a file moves:
+ * import through the project's `~` alias for its source root instead (`~/lib/utils`), and across workspace packages
+ * through the package's name. A path into the same folder (`./`) stays allowed. Given `aliases` (folders relative to
+ * where ESLint runs), it reports a climbing path into one of those folders and `eslint --fix` rewrites it through the
+ * alias; a path to a file outside all of them (a config file at the root, a test helper beside the tests) has no alias
+ * to take and may climb. Without `aliases` every climbing path is reported:
+ *
+ *   { files: ["**\/*.{ts,tsx,mts,mjs}"], plugins: { abnormal },
+ *     rules: { "abnormal/no-parent-imports": ["error", { aliases: { "~/": "src" } }] } },
+ *
  * no-native-title reports `title` on HTML elements and on the components that pass it to one (Button, IconButton, Link,
  * Toggle, ToggleGroupItem, ThemePicker, LanguagePicker; the `components` option replaces the list). The browser's title ignores the theme, waits
  * about a second, never opens for the keyboard and can sit over the thing it explains. Use IconButton's label for an
@@ -411,7 +422,7 @@ const noNativeTitle = {
         if (allowed.has(node.loc.start.line) || allowed.has(opening.loc.start.line)) return;
         context.report({
           node,
-          message: `title on <${name}> is the browser's own hint: use IconButton's label for an icon button, TruncatedText for cut text, or wrap the element in LabelTooltip from @/components/ui/tooltip.`,
+          message: `title on <${name}> is the browser's own hint: use IconButton's label for an icon button, TruncatedText for cut text, or wrap the element in LabelTooltip (the tooltip item, components/ui/tooltip).`,
         });
       },
     };
@@ -535,8 +546,155 @@ const iconButtonLabel = {
         context.report({
           node: opening,
           message:
-            "A button that shows only an icon needs its name shown on hover and focus: use IconButton with a label, or wrap the button in LabelTooltip from @/components/ui/tooltip.",
+            "A button that shows only an icon needs its name shown on hover and focus: use IconButton with a label, or wrap the button in LabelTooltip (the tooltip item, components/ui/tooltip).",
         });
+      },
+    };
+  },
+};
+
+/** Calls whose first argument is a module path: require() and Vitest's module mocks. */
+const MODULE_CALLS = new Set([
+  "require",
+  "require.resolve",
+  "vi.mock",
+  "vi.doMock",
+  "vi.unmock",
+  "vi.doUnmock",
+  "vi.importActual",
+  "vi.importMock",
+]);
+
+function calleeName(callee) {
+  if (callee.type === "Identifier") return callee.name;
+  if (
+    callee.type === "MemberExpression" &&
+    !callee.computed &&
+    callee.object.type === "Identifier" &&
+    callee.property.type === "Identifier"
+  )
+    return `${callee.object.name}.${callee.property.name}`;
+  return undefined;
+}
+
+/**
+ * A relative path joined to a folder, as path.posix.resolve does. Written out because the registry's site imports this
+ * file in the browser, where node:path is not there. An absolute path (`/repo/src`, `C:/repo/src`) is kept as it is.
+ */
+function resolvePath(folder, relative) {
+  const parts = relative.startsWith("/") ? [""] : /^[A-Za-z]:\//.test(relative) ? [] : folder.split("/");
+  for (const part of relative.split("/")) {
+    if (part === "..") parts.pop();
+    else if (part !== "." && part !== "") parts.push(part);
+  }
+  return parts.join("/");
+}
+
+/**
+ * The fixed start of a module path: a string, a template's text before its first `${}`, or the leftmost string of a
+ * `+` chain. `exact` is false when more follows at run time.
+ */
+function pathStart(node) {
+  if (node.type === "Literal") return typeof node.value === "string" ? { value: node.value, exact: true } : undefined;
+  if (node.type === "TemplateLiteral") {
+    const value = node.quasis[0]?.value.cooked;
+    return typeof value === "string" ? { value, exact: node.expressions.length === 0 } : undefined;
+  }
+  if (node.type === "BinaryExpression" && node.operator === "+") {
+    const left = pathStart(node.left);
+    if (!left || !left.exact) return left && { value: left.value, exact: false };
+    // Constant pieces are joined ("../" + "server/" + name), so a path reads the same however it is split.
+    const right = pathStart(node.right);
+    return right ? { value: left.value + right.value, exact: right.exact } : { value: left.value, exact: false };
+  }
+  return undefined;
+}
+
+/** Whether a relative path steps above its folder at any point, even one it comes back into (../components/x). */
+function climbs(relative) {
+  let depth = 0;
+  for (const part of relative.split("/")) {
+    if (part === "..") depth -= 1;
+    else if (part !== "." && part !== "") depth += 1;
+    if (depth < 0) return true;
+  }
+  return false;
+}
+
+/** @type {import("eslint").Rule.RuleModule} */
+const noParentImports = {
+  meta: {
+    type: "suggestion",
+    fixable: "code",
+    docs: {
+      description: "Import through the project's ~ alias instead of a path that climbs out of its folder (../).",
+    },
+    schema: [
+      {
+        type: "object",
+        properties: { aliases: { type: "object", additionalProperties: { type: "string" } } },
+        additionalProperties: false,
+      },
+    ],
+  },
+  create(context) {
+    const slashes = (file) => file.replaceAll("\\", "/");
+    const cwd = slashes(context.cwd);
+    const filename = slashes(context.filename);
+    const folderOfFile = filename.slice(0, filename.lastIndexOf("/"));
+    // The deepest folder wins when one alias sits inside another. A folder is relative to where ESLint runs, or absolute
+    // (path.join(import.meta.dirname, "src")) for a config that may run from elsewhere.
+    const aliases = Object.entries(context.options[0]?.aliases ?? {})
+      .map(([prefix, folder]) => ({ prefix, folder: resolvePath(cwd, slashes(folder)) }))
+      .sort((a, b) => b.folder.length - a.folder.length);
+    const within = (folder, target) => target.startsWith(folder + "/");
+    const aliasFor = (target) => aliases.find(({ folder }) => within(folder, target));
+    const check = (node) => {
+      if (!node) return;
+      if (node.type === "TSLiteralType") return check(node.literal);
+      const start = pathStart(node);
+      if (!start || !(start.value === ".." || start.value.startsWith("../") || start.value.startsWith("./"))) return;
+      // Text that follows at run time names something inside the folder the fixed start reaches, so a stand-in segment
+      // takes its place: `../${name}` points into the parent folder, not at it.
+      const target = resolvePath(folderOfFile, start.exact ? start.value : start.value + "\u0000");
+      if (!climbs(start.value)) return;
+      // A path that climbs and comes back into its own folder becomes ./; one into an aliased folder takes the alias.
+      const local = within(folderOfFile, target);
+      const alias = local ? undefined : aliasFor(target);
+      // With aliases, a path to a file outside every aliased folder (a config file at the root, a test helper beside
+      // the tests) has no alias to take, so it may climb.
+      if (aliases.length > 0 && !local && !alias) return;
+      const rest = (folder) => target.slice(folder.length + 1) + (start.value.endsWith("/") ? "/" : "");
+      // A string is rewritten; a template or a joined path is reported and left to a hand edit.
+      const replacement =
+        start.exact && node.type === "Literal" && (local || alias)
+          ? local
+            ? "./" + rest(folderOfFile)
+            : alias.prefix + rest(alias.folder)
+          : undefined;
+      context.report({
+        node,
+        message: replacement
+          ? `"${start.value}" climbs out of this folder: import it as "${replacement}".`
+          : `"${start.value}" climbs out of this folder: import through the project's ~ alias, or a workspace package's name.`,
+        fix: replacement
+          ? (fixer) => {
+              const quote = context.sourceCode.getText(node)[0];
+              const escaped = replacement.replaceAll("\\", "\\\\").replaceAll(quote, "\\" + quote);
+              return fixer.replaceText(node, quote + escaped + quote);
+            }
+          : undefined,
+      });
+    };
+    return {
+      ImportDeclaration: (node) => check(node.source),
+      ExportNamedDeclaration: (node) => check(node.source),
+      ExportAllDeclaration: (node) => check(node.source),
+      ImportExpression: (node) => check(node.source),
+      TSImportType: (node) => check(node.argument),
+      TSExternalModuleReference: (node) => check(node.expression),
+      CallExpression(node) {
+        if (MODULE_CALLS.has(calleeName(node.callee))) check(node.arguments[0]);
       },
     };
   },
@@ -550,6 +708,7 @@ const plugin = {
     "no-hardcoded-css": noHardcodedCss,
     "no-native-title": noNativeTitle,
     "icon-button-label": iconButtonLabel,
+    "no-parent-imports": noParentImports,
   },
 };
 

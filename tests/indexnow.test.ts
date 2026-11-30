@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { site } from "../src/data/site.ts";
-import { indexNowKey, indexNowRequest } from "../src/lib/indexnow.ts";
-import { pages, sessionPagePaths } from "../src/lib/pages.ts";
+import { site } from "~/data/site.ts";
+import { indexNowKey, indexNowRequest } from "~/lib/indexnow.ts";
+import { pages, sessionPagePaths } from "~/lib/pages.ts";
 
 test("the IndexNow key is served from the site root as plain text, and is the only key file", () => {
   assert.match(indexNowKey, /^[0-9a-f]{32}$/);

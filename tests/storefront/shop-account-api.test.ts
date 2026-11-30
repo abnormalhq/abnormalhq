@@ -25,7 +25,7 @@ import {
   startGoogleLogin,
   unlinkGoogle,
   verifyLogin,
-} from "@/storefront/lib/shop";
+} from "~/storefront/lib/shop";
 import {
   ORDER_ID,
   SUBSCRIPTION_ID,

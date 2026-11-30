@@ -3,11 +3,11 @@
  * Each page emits one @graph: the organization and website are the same on every page and reference each other by @id; the home page adds the FAQ, legal pages add breadcrumbs and revision dates.
  * Everything comes from the UI copy and frontmatter; nothing that is not visible on the page is written.
  */
-import { helpArticles, helpPath, type HelpArticle } from "../content/help/index.ts";
-import type { LegalFrontmatter } from "../content/legal/types.ts";
-import { claudeContent } from "../content/claude/index.ts";
-import { compareReviewed } from "../content/compare/index.ts";
-import { securityContent } from "../content/security/index.ts";
+import { helpArticles, helpPath, type HelpArticle } from "~/content/help/index.ts";
+import type { LegalFrontmatter } from "~/content/legal/types.ts";
+import { claudeContent } from "~/content/claude/index.ts";
+import { compareReviewed } from "~/content/compare/index.ts";
+import { securityContent } from "~/content/security/index.ts";
 import {
   absoluteUrl,
   configuredVideo,
@@ -16,14 +16,14 @@ import {
   site,
   type Lang,
   type PromoVideo,
-} from "../data/site.ts";
-import { copies } from "../i18n/index.ts";
-import { langs, localePath } from "../i18n/paths.ts";
+} from "~/data/site.ts";
+import { copies } from "~/i18n/index.ts";
+import { langs, localePath } from "~/i18n/paths.ts";
 import { plainText, sectionId } from "./docs.ts";
 import { socialImage } from "./metadata.ts";
 import type { PlanView } from "./pricing.ts";
 import { linuxDownload, releaseDate, type DesktopReleases } from "./releases.ts";
-import { copy as storeCopy, shopCopy, storeTitle, type StoreMarkdownPath } from "../storefront/content.ts";
+import { copy as storeCopy, shopCopy, storeTitle, type StoreMarkdownPath } from "~/storefront/content.ts";
 
 type Node = Record<string, unknown>;
 

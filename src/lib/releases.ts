@@ -6,7 +6,7 @@
  * it reads this on the Worker on every request, so a new mail release needs no redeploy of the site and shows up within about a minute (see edgeCacheSeconds).
  * Before releases.json existed there was only desktop/latest.json; when the list cannot be read, fall back to it and show only the current version.
  */
-import { desktopDownloads } from "../data/site.ts";
+import { desktopDownloads } from "~/data/site.ts";
 
 export type DesktopPlatform = "macos" | "windows" | "linux";
 

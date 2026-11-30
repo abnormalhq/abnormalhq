@@ -1,16 +1,16 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { FieldMessage } from "@/components/ui/field-message";
-import { InputGroup, InputGroupInput, InputGroupSuffix } from "@/components/ui/input-group";
-import { Label } from "@/components/ui/label";
-import { NativeSelect } from "@/components/ui/native-select";
-import type { Lang } from "@/data/site";
-import type { Copy } from "@/i18n/types";
-import { RichText } from "@/components/RichText";
-import { fillText } from "@/lib/pricing";
-import { cn } from "@/lib/utils";
+import { Button } from "~/components/ui/button";
+import { FieldMessage } from "~/components/ui/field-message";
+import { InputGroup, InputGroupInput, InputGroupSuffix } from "~/components/ui/input-group";
+import { Label } from "~/components/ui/label";
+import { NativeSelect } from "~/components/ui/native-select";
+import type { Lang } from "~/data/site";
+import type { Copy } from "~/i18n/types";
+import { RichText } from "~/components/RichText";
+import { fillText } from "~/lib/pricing";
+import { cn } from "~/lib/utils";
 import {
   rememberAddress,
   shopHref,
@@ -23,7 +23,7 @@ import {
   subscribeCatalog,
   normalizeUsername,
   usernameProblem,
-} from "@/storefront";
+} from "~/storefront";
 import { Icon } from "./Icon";
 
 /** The pause after typing before the server is asked, the same as the redeem form's username check. */

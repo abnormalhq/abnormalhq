@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cn } from "@/lib/utils";
+import { cn } from "~/lib/utils";
 
 /** The lowercase "a" of the brand mark, drawn in the mark's 48×48 grid. */
 const GLYPH_A =

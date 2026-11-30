@@ -5,8 +5,8 @@
  * shop.ts re-exports everything here, so the shop pages keep importing from one place.
  * This file does not depend on the DOM and must not use TypeScript syntax Node cannot run directly; tests and the Worker run it as is.
  */
-import type { Lang } from "../i18n.ts";
-import { apiBase } from "../site.ts";
+import type { Lang } from "~/storefront/i18n.ts";
+import { apiBase } from "~/storefront/site.ts";
 
 export interface ShopProduct {
   id: string;

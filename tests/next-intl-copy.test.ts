@@ -4,13 +4,13 @@ import { createElement } from "react";
 import type { ComponentType, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { NextIntlClientProvider, useTranslations } from "next-intl";
-import { copies, getCopy, langs, localePath, type Lang } from "../src/i18n/index.ts";
-import { messagesFor } from "../src/i18n/messages.ts";
-import { homeMarkdown } from "../src/lib/markdown.ts";
-import { pageMetadata } from "../src/lib/metadata.ts";
-import { fillTemplate } from "../src/lib/template.ts";
-import { copy as redeemCopy } from "../src/storefront/copy.ts";
-import { shopCopy } from "../src/storefront/lib/shop-copy.ts";
+import { copies, getCopy, langs, localePath, type Lang } from "~/i18n/index.ts";
+import { messagesFor } from "~/i18n/messages.ts";
+import { homeMarkdown } from "~/lib/markdown.ts";
+import { pageMetadata } from "~/lib/metadata.ts";
+import { fillTemplate } from "~/lib/template.ts";
+import { copy as redeemCopy } from "~/storefront/copy.ts";
+import { shopCopy } from "~/storefront/lib/shop-copy.ts";
 
 const baselineCases = [
   {

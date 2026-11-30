@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Container } from "@/components/ui/container";
+import { Container } from "~/components/ui/container";
 
 /**
  * The page column of the storefront pages (redeem, guide, shop, orders, renewal, account), inside the site's own <main>.

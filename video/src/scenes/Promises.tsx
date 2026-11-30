@@ -1,6 +1,6 @@
-import type { VideoCopy } from "../copy";
-import { color, font, radius } from "../theme";
-import { Icon, Paper, useEnter } from "../ui";
+import type { VideoCopy } from "~/copy";
+import { color, font, radius } from "~/theme";
+import { Icon, Paper, useEnter } from "~/ui";
 
 /** The value strip: a two-part title with three promises below it. */
 export function Promises({ t }: { t: VideoCopy }) {

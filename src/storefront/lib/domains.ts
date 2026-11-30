@@ -6,7 +6,7 @@
  * domain. Kept apart from shop.ts so that only the account page's bundle carries it.
  * This file must not use TypeScript syntax Node cannot run directly; tests run it as is.
  */
-import type { Lang } from "../i18n.ts";
+import type { Lang } from "~/storefront/i18n.ts";
 import {
   isBoolean,
   isCount,

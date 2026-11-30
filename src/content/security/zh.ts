@@ -2,8 +2,8 @@
  * 安全与隐私概览（/security/），中文。来源与约束见 en.ts：只写本仓库和 mail 文档能够印证的内容，不作任何合规或认证声明，
  * 并明确说明不提供什么。来源有变化时，两种语言逐句核对，并更新 `reviewed`。
  */
-import { site } from "../../data/site.ts";
-import type { SecurityContent } from "../help/types.ts";
+import { site } from "~/data/site.ts";
+import type { SecurityContent } from "~/content/help/types.ts";
 
 /** The report address with the subject the paragraph asks for already filled in. */
 const supportReport = `[${site.contact.email}](mailto:${site.contact.email}?subject=%E5%AE%89%E5%85%A8)`;

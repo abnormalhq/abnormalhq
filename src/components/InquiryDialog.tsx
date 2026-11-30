@@ -7,8 +7,8 @@
 import dynamic from "next/dynamic";
 import { Slot } from "radix-ui";
 import { createContext, use, useRef, useState, type ComponentProps, type ReactNode } from "react";
-import type { Lang } from "@/data/site";
-import type { Copy } from "@/i18n/types";
+import type { Lang } from "~/data/site";
+import type { Copy } from "~/i18n/types";
 
 type OpenInquiry = (selection: string | undefined, trigger: HTMLElement) => void;
 

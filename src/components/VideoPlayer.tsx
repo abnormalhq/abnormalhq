@@ -22,12 +22,12 @@ import {
   type ReactNode,
   type Ref,
 } from "react";
-import { Spinner } from "@/components/ui/spinner";
-import type { Copy } from "@/i18n/types";
-import { fillTemplate } from "@/lib/template";
-import { formatTime } from "@/lib/time";
-import { cn } from "@/lib/utils";
-import { LabelTooltip, Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Spinner } from "~/components/ui/spinner";
+import type { Copy } from "~/i18n/types";
+import { fillTemplate } from "~/lib/template";
+import { formatTime } from "~/lib/time";
+import { cn } from "~/lib/utils";
+import { LabelTooltip, Tooltip, TooltipContent, TooltipTrigger } from "~/components/ui/tooltip";
 import { usePageTheme } from "./use-page-theme";
 
 /** The strings the player needs; PromoVideo passes them in so the browser bundle does not carry the whole copy. */

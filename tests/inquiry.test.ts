@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { describeContact, formatInquiry, getContactLink, getTelegramUrl } from "../src/lib/inquiry.ts";
+import { describeContact, formatInquiry, getContactLink, getTelegramUrl } from "~/lib/inquiry.ts";
 
 const emptyContact = { wechat: "", email: "", telegram: "" };
 const inquiry = {

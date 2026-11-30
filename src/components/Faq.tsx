@@ -1,11 +1,11 @@
-import { Container } from "@/components/ui/container";
-import { Disclosure, DisclosureContent, DisclosureList, DisclosureTrigger } from "@/components/ui/disclosure";
-import { SectionTitle, sectionSpaceClassName } from "@/components/ui/section-heading";
-import { TextLink } from "@/components/ui/text-link";
-import type { Lang } from "@/data/site";
-import { getCopy } from "@/i18n";
-import { reveal } from "@/lib/reveal";
-import { cn } from "@/lib/utils";
+import { Container } from "~/components/ui/container";
+import { Disclosure, DisclosureContent, DisclosureList, DisclosureTrigger } from "~/components/ui/disclosure";
+import { SectionTitle, sectionSpaceClassName } from "~/components/ui/section-heading";
+import { TextLink } from "~/components/ui/text-link";
+import type { Lang } from "~/data/site";
+import { getCopy } from "~/i18n";
+import { reveal } from "~/lib/reveal";
+import { cn } from "~/lib/utils";
 import { Icon } from "./Icon";
 import { InquiryButton } from "./InquiryDialog";
 

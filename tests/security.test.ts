@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { withSecurityHeaders } from "../src/lib/security.ts";
+import { withSecurityHeaders } from "~/lib/security.ts";
 
 test("every response carries the security headers, with its status, body and own headers kept", async () => {
   const page = withSecurityHeaders(

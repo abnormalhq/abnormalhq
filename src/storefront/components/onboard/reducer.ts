@@ -4,8 +4,8 @@
  * and is ignored on arrival if the input has changed since. Activation results are matched to the rows as submitted (submitted), not to the rows' current positions. tests/reducer.test.ts runs this directly, so no
  * TypeScript syntax Node cannot run directly (enum, parameter properties).
  */
-import type { Copy } from "@/storefront/i18n";
-import type { CdkInfo, ErrorField, RedeemNotification, RedeemResult, ServerEndpoint } from "@/storefront/lib/api";
+import type { Copy } from "~/storefront/i18n";
+import type { CdkInfo, ErrorField, RedeemNotification, RedeemResult, ServerEndpoint } from "~/storefront/lib/api";
 import {
   REDEEM_MAX_MAILBOXES,
   emailAddress,
@@ -18,7 +18,7 @@ import {
   passwordMissing,
   passwordProblem,
   usernameProblem,
-} from "@/storefront/lib/onboard";
+} from "~/storefront/lib/onboard";
 
 export type MsgState = "" | "ok" | "error" | "busy";
 

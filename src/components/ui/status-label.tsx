@@ -1,6 +1,6 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
-import { cn } from "@/lib/utils";
+import { cn } from "~/lib/utils";
 
 /**
  * Status label: a dot + one word, always together: the dot's color carries the status, and the word confirms it.

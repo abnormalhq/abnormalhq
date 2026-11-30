@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
-import { defaultDomain } from "@/storefront/config";
-import { copy } from "@/storefront/copy";
-import type { RedeemResult } from "@/storefront/lib/api";
+import { defaultDomain } from "~/storefront/config";
+import { copy } from "~/storefront/copy";
+import type { RedeemResult } from "~/storefront/lib/api";
 import {
   allowedCount,
   createReducer,
@@ -9,7 +9,7 @@ import {
   initialState,
   type Action,
   type State,
-} from "@/storefront/components/onboard/reducer";
+} from "~/storefront/components/onboard/reducer";
 
 const t = copy.zh;
 const reduce = createReducer(t);

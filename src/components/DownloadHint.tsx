@@ -1,10 +1,10 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
-import { TextLink } from "@/components/ui/text-link";
-import { detectDevice, type DesktopPlatform, type VisitorDevice } from "@/lib/platform";
+import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
+import { Badge } from "~/components/ui/badge";
+import { TextLink } from "~/components/ui/text-link";
+import { detectDevice, type DesktopPlatform, type VisitorDevice } from "~/lib/platform";
 import { Icon } from "./Icon";
 
 const noSubscription = () => () => {};

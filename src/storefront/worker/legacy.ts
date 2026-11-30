@@ -9,8 +9,8 @@
  * kept as they are. A /zh/ path on the old host is also understood, for links mail builds in the new layout before the
  * shop address in its sales settings is changed.
  */
-import { site, type Lang } from "../../data/site.ts";
-import { localePath } from "../../i18n/paths.ts";
+import { site, type Lang } from "~/data/site.ts";
+import { localePath } from "~/i18n/paths.ts";
 
 export const legacyHosts: readonly string[] = ["onboard.abnormalhq.com"];
 

@@ -1,19 +1,19 @@
 /** Layout shared by the shop pages: page skeleton, panels, notices and order details. */
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
-import { Alert } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { FieldMessage } from "@/components/ui/field-message";
-import { Label } from "@/components/ui/label";
-import { DescriptionItem, DescriptionList } from "@/components/ui/description-list";
-import { Eyebrow, PageLead, PageTitle } from "@/components/ui/section-heading";
-import { Spinner } from "@/components/ui/spinner";
-import { StatusLabel } from "@/components/ui/status-label";
-import { Stepper, StepperContent, StepperIndicator, StepperItem, StepperTitle } from "@/components/ui/stepper";
-import { TextLink } from "@/components/ui/text-link";
-import { cn } from "@/lib/utils";
+import { Alert } from "~/components/ui/alert";
+import { Badge } from "~/components/ui/badge";
+import { Button } from "~/components/ui/button";
+import { Card } from "~/components/ui/card";
+import { FieldMessage } from "~/components/ui/field-message";
+import { Label } from "~/components/ui/label";
+import { DescriptionItem, DescriptionList } from "~/components/ui/description-list";
+import { Eyebrow, PageLead, PageTitle } from "~/components/ui/section-heading";
+import { Spinner } from "~/components/ui/spinner";
+import { StatusLabel } from "~/components/ui/status-label";
+import { Stepper, StepperContent, StepperIndicator, StepperItem, StepperTitle } from "~/components/ui/stepper";
+import { TextLink } from "~/components/ui/text-link";
+import { cn } from "~/lib/utils";
 
 export const shopPageClass = "pt-9 max-narrow:pt-5.5";
 export const shopOrderPageClass = cn(shopPageClass, "mx-auto max-w-195");

@@ -1,6 +1,6 @@
-import { markdownResponse } from "@/lib/markdown-response";
-import { isPrerendered, pageMarkdown } from "@/lib/page-markdown";
-import { pages, type Page } from "@/lib/pages";
+import { markdownResponse } from "~/lib/markdown-response";
+import { isPrerendered, pageMarkdown } from "~/lib/page-markdown";
+import { pages, type Page } from "~/lib/pages";
 
 export const dynamic = "force-static";
 export const dynamicParams = false;

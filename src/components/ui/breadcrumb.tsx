@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Slot } from "radix-ui";
-import { cn } from "@/lib/utils";
+import { cn } from "~/lib/utils";
 
 /**
  * Where a page sits: a navigation landmark holding an ordered list of links, ending in the page itself.

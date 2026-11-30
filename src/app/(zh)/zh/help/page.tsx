@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { HelpCenter } from "@/components/HelpCenter";
-import { copies } from "@/i18n";
-import { pageMetadata } from "@/lib/metadata";
+import { HelpCenter } from "~/components/HelpCenter";
+import { copies } from "~/i18n";
+import { pageMetadata } from "~/lib/metadata";
 
 const t = copies.zh.help;
 

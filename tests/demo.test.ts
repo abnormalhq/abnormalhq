@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { copies, langs } from "../src/i18n/index.ts";
+import { copies, langs } from "~/i18n/index.ts";
 
 const weeks = langs.map((lang) => [lang, copies[lang].features.samples] as const);
 
@@ -32,5 +32,5 @@ test("the demo is WebMail's own demo page in a frame, and this site sends it not
   assert.match(source, /<iframe\b/);
   assert.doesNotMatch(source, /\bfetch\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|postMessage/);
   // It takes its title through props, so the bundle does not carry the copy module.
-  assert.doesNotMatch(source, /from "@\/i18n"(?!\/types)/);
+  assert.doesNotMatch(source, /from "~\/i18n"(?!\/types)/);
 });

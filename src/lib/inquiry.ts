@@ -1,4 +1,4 @@
-import type { Contact, Lang } from "../data/site.ts";
+import type { Contact, Lang } from "~/data/site.ts";
 import { createTranslator } from "use-intl/core";
 import { inquiryMessages } from "./inquiry-messages.ts";
 

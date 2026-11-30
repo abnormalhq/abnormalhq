@@ -5,7 +5,7 @@
  * A good answer is shared for a minute only, as on the pricing page (catalog-server.ts): this module lives as long as the tab does,
  * across client-side navigation, and a home page opened again later must not show the prices of the first visit.
  */
-import type { Lang } from "../i18n.ts";
+import type { Lang } from "~/storefront/i18n.ts";
 import { getShopCatalog, type ShopCatalog } from "./catalog.ts";
 
 export const SHARED_CATALOG_SECONDS = 60;

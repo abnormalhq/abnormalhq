@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Icon } from "@/components/Icon";
-import { Button } from "@/components/ui/button";
-import { TextLink } from "@/components/ui/text-link";
-import { ThemeScript } from "@/components/ui/theme-script";
+import { Icon } from "~/components/Icon";
+import { Button } from "~/components/ui/button";
+import { TextLink } from "~/components/ui/text-link";
+import { ThemeScript } from "~/components/ui/theme-script";
 import {
   NotFound,
   NotFoundActions,
@@ -11,9 +11,9 @@ import {
   NotFoundCode,
   NotFoundDescription,
   NotFoundTitle,
-} from "@/components/ui/not-found";
+} from "~/components/ui/not-found";
 
-import "@/styles/global.css";
+import "~/styles/global.css";
 
 export const metadata: Metadata = {
   title: "Page not found · 页面不存在 — Abnormal",

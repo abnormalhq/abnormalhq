@@ -1,14 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import type { DocBlock, DocSection } from "../src/content/help/index.ts";
-import { securityContent } from "../src/content/security/index.ts";
-import { linksFor, site } from "../src/data/site.ts";
-import { copies, langs, localePath } from "../src/i18n/index.ts";
-import { blockTexts, linkTargets, sectionId, withAbsoluteLinks } from "../src/lib/docs.ts";
-import { homeMarkdown, llmsTxt, securityMarkdown } from "../src/lib/markdown.ts";
-import { pageUrls, pages } from "../src/lib/pages.ts";
-import { securityStructuredData } from "../src/lib/structured-data.ts";
+import type { DocBlock, DocSection } from "~/content/help/index.ts";
+import { securityContent } from "~/content/security/index.ts";
+import { linksFor, site } from "~/data/site.ts";
+import { copies, langs, localePath } from "~/i18n/index.ts";
+import { blockTexts, linkTargets, sectionId, withAbsoluteLinks } from "~/lib/docs.ts";
+import { homeMarkdown, llmsTxt, securityMarkdown } from "~/lib/markdown.ts";
+import { pageUrls, pages } from "~/lib/pages.ts";
+import { securityStructuredData } from "~/lib/structured-data.ts";
 
 const texts = (sections: readonly DocSection[]) =>
   sections.flatMap((section) => [section.title, ...section.blocks.flatMap((block) => blockTexts(block))]);

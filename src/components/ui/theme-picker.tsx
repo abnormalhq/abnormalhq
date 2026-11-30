@@ -2,15 +2,15 @@
 
 import * as React from "react";
 import { MonitorIcon, MoonIcon, SunIcon } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "~/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { LabelTooltip } from "@/components/ui/tooltip";
+} from "~/components/ui/dropdown-menu";
+import { LabelTooltip } from "~/components/ui/tooltip";
 
 type ThemePreference = "system" | "light" | "dark";
 

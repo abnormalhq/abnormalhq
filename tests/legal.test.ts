@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { evaluate } from "@mdx-js/mdx";
 import * as runtime from "react/jsx-runtime";
-import { rehypePlugins, remarkPlugins } from "../src/content/legal/mdx.ts";
-import type { LegalHeading } from "../src/content/legal/types.ts";
-import { legalSections, parseLegalFrontmatter } from "../src/lib/legal.ts";
+import { rehypePlugins, remarkPlugins } from "~/content/legal/mdx.ts";
+import type { LegalHeading } from "~/content/legal/types.ts";
+import { legalSections, parseLegalFrontmatter } from "~/lib/legal.ts";
 
 const valid = {
   title: "隐私政策",

@@ -2,8 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Checkbox } from "@/components/ui/checkbox";
-import { LANG_PATHS, type Lang } from "@/storefront/i18n";
+import { Checkbox } from "~/components/ui/checkbox";
+import { LANG_PATHS, type Lang } from "~/storefront/i18n";
 import {
   addSeats,
   formatAmount,
@@ -17,8 +17,8 @@ import {
   type AccountMailbox,
   type AccountSeats,
   type SeatQuote,
-} from "@/storefront/lib/shop";
-import { describeShopError } from "@/storefront/lib/shop-error";
+} from "~/storefront/lib/shop";
+import { describeShopError } from "~/storefront/lib/shop-error";
 import { useShopCopy } from "./copy/hooks";
 import { ShopActions, ShopAlert, ShopButton, ShopField, ShopMeta, ShopMetaRow, shopTextClass } from "./ShopParts";
 import { ShopSeatStepper } from "./ShopSeatStepper";

@@ -1,10 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import config from "../next.config.ts";
-import { developersSite, linksFor } from "../src/data/site.ts";
-import { copies, langs } from "../src/i18n/index.ts";
-import { llmsTxt } from "../src/lib/markdown.ts";
-import { pages } from "../src/lib/pages.ts";
+import { developersSite, linksFor } from "~/data/site.ts";
+import { copies, langs } from "~/i18n/index.ts";
+import { llmsTxt } from "~/lib/markdown.ts";
+import { pages } from "~/lib/pages.ts";
 
 test("the developer documentation lives on its own site: every old address redirects there, permanently", async () => {
   const redirects = await config("phase-production-build").redirects!();

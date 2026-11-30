@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { BrandMark, BrandName } from "@/components/ui/brand-mark";
-import type { Lang } from "@/data/site";
-import { getCopy } from "@/i18n";
+import { BrandMark, BrandName } from "~/components/ui/brand-mark";
+import type { Lang } from "~/data/site";
+import { getCopy } from "~/i18n";
 
 export function Brand({ lang }: { lang: Lang }) {
   const { t, path } = getCopy(lang);

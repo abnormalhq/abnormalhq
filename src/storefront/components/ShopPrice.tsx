@@ -1,8 +1,8 @@
-import { Badge } from "@/components/ui/badge";
-import { PricingPrice } from "@/components/ui/pricing-card";
-import { cn } from "@/lib/utils";
+import { Badge } from "~/components/ui/badge";
+import { PricingPrice } from "~/components/ui/pricing-card";
+import { cn } from "~/lib/utils";
 import { useShopCopy } from "./copy/hooks";
-import { formatCredits, type ShopProduct } from "@/storefront/lib/shop";
+import { formatCredits, type ShopProduct } from "~/storefront/lib/shop";
 
 /**
  * A plan's or an order's LDC price: the registry's PricingPrice, the amount first and the discount on one line below it, so

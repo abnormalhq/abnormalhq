@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { readFileSync } from "node:fs";
-import { parseShopCatalog, ShopApiError, validPrice } from "@/storefront/lib/catalog";
+import { parseShopCatalog, ShopApiError, validPrice } from "~/storefront/lib/catalog";
 import {
   COUPON_MAX_LENGTH,
   COUPON_STORAGE_KEY,
@@ -9,7 +9,7 @@ import {
   orderCoupon,
   recallCoupon,
   rememberCoupon,
-} from "@/storefront/lib/coupon";
+} from "~/storefront/lib/coupon";
 import {
   catalogPlans,
   COUPON_PREVIEW_PLANS,
@@ -23,10 +23,10 @@ import {
   previewCouponPlans,
   previewCoupons,
   type CouponAsk,
-} from "@/storefront/lib/shop";
-import { shopCopy } from "@/storefront/lib/shop-copy";
-import { MockShopStore, MOCK_COUPONS } from "@/storefront/mock/shop";
-import { storefrontApi as worker, type StorefrontEnv } from "@/storefront/worker/index";
+} from "~/storefront/lib/shop";
+import { shopCopy } from "~/storefront/lib/shop-copy";
+import { MockShopStore, MOCK_COUPONS } from "~/storefront/mock/shop";
+import { storefrontApi as worker, type StorefrontEnv } from "~/storefront/worker/index";
 import { catalogResponse, orderResponse } from "./fixtures/shop-contract";
 
 const siteOrigin = "https://abnormalhq.com";

@@ -4,9 +4,9 @@
  * The rows' ids and usernames are recorded at submit time (submitted); results and errors are matched to that, not to the rows' current positions.
  * When the backend has human verification on, the activation request carries the Turnstile token; a token can be used once, so a new one is fetched after the request whether it succeeded or not.
  */
-import type { Copy, Lang } from "@/storefront/i18n";
-import { forgetCreatedAddress } from "@/storefront/lib/address";
-import { ApiError, type CdkInfo, type RedeemInput, type RedeemResult } from "@/storefront/lib/api";
+import type { Copy, Lang } from "~/storefront/i18n";
+import { forgetCreatedAddress } from "~/storefront/lib/address";
+import { ApiError, type CdkInfo, type RedeemInput, type RedeemResult } from "~/storefront/lib/api";
 import {
   REDEEM_MAX_MAILBOXES,
   isCdkComplete,
@@ -16,7 +16,7 @@ import {
   notifyProblem,
   passwordProblem,
   usernameProblem,
-} from "@/storefront/lib/onboard";
+} from "~/storefront/lib/onboard";
 import { currentDomain, duplicateOf, type Action, type State, type SubmittedRow } from "./reducer";
 
 export interface SubmitDeps {

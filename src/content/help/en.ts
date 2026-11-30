@@ -5,7 +5,7 @@
  * Values that differ per deployment, above all the IMAP / SMTP / CalDAV / CardDAV server names, are never written here: the
  * articles say where the reader sees their own. When mail changes a limit named here, change it in both languages.
  */
-import { site } from "../../data/site.ts";
+import { site } from "~/data/site.ts";
 import { helpIllustration, helpScreenshot } from "./illustrations.ts";
 import type { HelpContent } from "./types.ts";
 

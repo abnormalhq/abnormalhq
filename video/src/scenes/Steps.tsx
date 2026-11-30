@@ -1,7 +1,7 @@
 import { interpolate, useCurrentFrame } from "remotion";
-import type { VideoCopy } from "../copy";
-import { color, font, radius } from "../theme";
-import { Eyebrow, Icon, Paper, useEnter } from "../ui";
+import type { VideoCopy } from "~/copy";
+import { color, font, radius } from "~/theme";
+import { Eyebrow, Icon, Paper, useEnter } from "~/ui";
 
 const icons = ["user", "cart", "mail", "book"] as const;
 

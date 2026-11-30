@@ -1,14 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { claudeCodeAdd, claudeCodeRemove, claudeContent, connectorUrl } from "../src/content/claude/index.ts";
-import type { DocBlock, DocSection } from "../src/content/help/index.ts";
-import { linksFor, site } from "../src/data/site.ts";
-import { copies, langs, localePath } from "../src/i18n/index.ts";
-import { blockTexts, linkTargets, withAbsoluteLinks } from "../src/lib/docs.ts";
-import { claudeMarkdown, homeMarkdown, llmsTxt } from "../src/lib/markdown.ts";
-import { pageUrls, pages } from "../src/lib/pages.ts";
-import { claudeStructuredData } from "../src/lib/structured-data.ts";
+import { claudeCodeAdd, claudeCodeRemove, claudeContent, connectorUrl } from "~/content/claude/index.ts";
+import type { DocBlock, DocSection } from "~/content/help/index.ts";
+import { linksFor, site } from "~/data/site.ts";
+import { copies, langs, localePath } from "~/i18n/index.ts";
+import { blockTexts, linkTargets, withAbsoluteLinks } from "~/lib/docs.ts";
+import { claudeMarkdown, homeMarkdown, llmsTxt } from "~/lib/markdown.ts";
+import { pageUrls, pages } from "~/lib/pages.ts";
+import { claudeStructuredData } from "~/lib/structured-data.ts";
 
 const texts = (sections: readonly DocSection[]) =>
   sections.flatMap((section) => [section.title, ...section.blocks.flatMap((block) => blockTexts(block))]);

@@ -1,11 +1,11 @@
-import { TextLink } from "@/components/ui/text-link";
-import { helpArticles, helpCategoryIds, helpContent, helpPath } from "@/content/help";
-import { site, type Lang } from "@/data/site";
-import { getCopy } from "@/i18n";
-import { helpIndexStructuredData } from "@/lib/structured-data";
+import { TextLink } from "~/components/ui/text-link";
+import { helpArticles, helpCategoryIds, helpContent, helpPath } from "~/content/help";
+import { site, type Lang } from "~/data/site";
+import { getCopy } from "~/i18n";
+import { helpIndexStructuredData } from "~/lib/structured-data";
 import { HelpSearch } from "./HelpSearch";
 import { Icon } from "./Icon";
-import { JsonLd } from "@/components/ui/json-ld";
+import { JsonLd } from "~/components/ui/json-ld";
 
 /**
  * The help center's index (/help/, /zh/help/): every article by topic, with search-as-you-type. The list is prerendered whole

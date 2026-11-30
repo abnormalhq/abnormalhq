@@ -5,8 +5,8 @@
  * The plan cards also render in the browser (the home page's section), so this file takes the copy as an argument instead of
  * importing it, and must not use TypeScript syntax Node cannot run directly; tests run it as is.
  */
-import type { Lang } from "../data/site.ts";
-import type { Copy } from "../i18n/types.ts";
+import type { Lang } from "~/data/site.ts";
+import type { Copy } from "~/i18n/types.ts";
 import {
   catalogPlans,
   formatCredits,
@@ -16,7 +16,7 @@ import {
   type ShopCatalog,
   type ShopProduct,
   shopHref,
-} from "../storefront/index.ts";
+} from "~/storefront/index.ts";
 import { fillTemplate, type Template } from "./template.ts";
 
 type PlanCopy = Copy["pricing"]["plan"];

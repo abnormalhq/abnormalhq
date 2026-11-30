@@ -1,4 +1,4 @@
-import { FieldMessage } from "@/components/ui/field-message";
+import { FieldMessage } from "~/components/ui/field-message";
 import type { Note } from "./reducer";
 
 interface Props {

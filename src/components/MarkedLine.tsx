@@ -1,4 +1,4 @@
-import { Marker } from "@/components/ui/marker";
+import { Marker } from "~/components/ui/marker";
 
 /**
  * A headline's line with its one word under the highlighter: the public pages' one stroke of yellow. On warm paper

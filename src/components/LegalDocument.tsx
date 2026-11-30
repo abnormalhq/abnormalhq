@@ -1,26 +1,26 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Card } from "@/components/ui/card";
+import { Card } from "~/components/ui/card";
 import {
   DescriptionDetails,
   DescriptionItem,
   DescriptionList,
   DescriptionTerm,
-} from "@/components/ui/description-list";
-import { Container } from "@/components/ui/container";
-import { Prose } from "@/components/ui/prose";
-import { sectionSpaceClassName } from "@/components/ui/section-heading";
-import { TextLink } from "@/components/ui/text-link";
-import type { LegalFrontmatter, LegalHeading } from "@/content/legal/types";
-import { site, type Lang } from "@/data/site";
-import { getCopy } from "@/i18n";
-import { contactChannels } from "@/lib/inquiry";
-import { legalSections } from "@/lib/legal";
-import { legalStructuredData } from "@/lib/structured-data";
-import { cn } from "@/lib/utils";
+} from "~/components/ui/description-list";
+import { Container } from "~/components/ui/container";
+import { Prose } from "~/components/ui/prose";
+import { sectionSpaceClassName } from "~/components/ui/section-heading";
+import { TextLink } from "~/components/ui/text-link";
+import type { LegalFrontmatter, LegalHeading } from "~/content/legal/types";
+import { site, type Lang } from "~/data/site";
+import { getCopy } from "~/i18n";
+import { contactChannels } from "~/lib/inquiry";
+import { legalSections } from "~/lib/legal";
+import { legalStructuredData } from "~/lib/structured-data";
+import { cn } from "~/lib/utils";
 import { Icon } from "./Icon";
 import { PageHeader } from "./PageHeader";
-import { JsonLd } from "@/components/ui/json-ld";
+import { JsonLd } from "~/components/ui/json-ld";
 import { SectionToc } from "./SectionToc";
 
 export function LegalDocument({

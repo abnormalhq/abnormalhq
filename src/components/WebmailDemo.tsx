@@ -1,6 +1,6 @@
 "use client";
 
-import type { Lang } from "@/data/site";
+import type { Lang } from "~/data/site";
 import { usePageTheme } from "./use-page-theme";
 
 /**

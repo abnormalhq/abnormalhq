@@ -10,8 +10,8 @@ import {
   peekLogin,
   requestLogin,
   verifyLogin,
-} from "@/storefront/lib/shop";
-import { MockShopStore } from "@/storefront/mock/shop";
+} from "~/storefront/lib/shop";
+import { MockShopStore } from "~/storefront/mock/shop";
 
 const ORIGIN = "http://localhost:4321";
 const NOW = Date.parse("2026-09-22T00:00:00Z");

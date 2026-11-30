@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { shopCopy, shopError } from "@/storefront/lib/shop-copy";
+import { shopCopy, shopError } from "~/storefront/lib/shop-copy";
 import {
   createShopOrder,
   getShopCatalog,
@@ -10,8 +10,8 @@ import {
   startStripePayment,
   startUsdtPayment,
   type ShopProduct,
-} from "@/storefront/lib/shop";
-import { REQUEST_TIMEOUT_MS } from "@/storefront/lib/catalog";
+} from "~/storefront/lib/shop";
+import { REQUEST_TIMEOUT_MS } from "~/storefront/lib/catalog";
 
 const PRODUCT: ShopProduct = {
   id: "demoproduct0001",

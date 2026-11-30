@@ -1,5 +1,5 @@
-import type { Lang } from "@/storefront/i18n";
-import { earlyCatalogScript } from "@/storefront/lib/catalog";
+import type { Lang } from "~/storefront/i18n";
+import { earlyCatalogScript } from "~/storefront/lib/catalog";
 
 /**
  * Starts the shop page's catalog request from the HTML itself, as the browser parses it, instead of after the page's scripts have

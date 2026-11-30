@@ -1,4 +1,4 @@
-import { site } from "../data/site.ts";
+import { site } from "~/data/site.ts";
 import type { Page } from "./pages.ts";
 
 /** Markdown responses under /md/, with the same content as the HTML page and a canonical pointing back to the HTML address. */

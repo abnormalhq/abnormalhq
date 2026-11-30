@@ -11,18 +11,18 @@ import {
   storedAddress,
   subscribeAddress,
   withoutAddress,
-} from "@/storefront/lib/address";
-import { catalogDomains, checkAddress, getShopCatalog, parseShopCatalog, ShopApiError } from "@/storefront/lib/catalog";
+} from "~/storefront/lib/address";
+import { catalogDomains, checkAddress, getShopCatalog, parseShopCatalog, ShopApiError } from "~/storefront/lib/catalog";
 import {
   CATALOG_CACHE_SECONDS,
   catalogCacheKey,
   readCatalog,
   type CatalogCache,
-} from "@/storefront/lib/catalog-server";
-import { switchHref } from "@/i18n/paths";
-import { LOCAL_PART_PATTERN } from "@/storefront/lib/onboard";
-import { MockShopStore } from "@/storefront/mock/shop";
-import { storefrontApi as worker, type StorefrontEnv } from "@/storefront/worker/index";
+} from "~/storefront/lib/catalog-server";
+import { switchHref } from "~/i18n/paths";
+import { LOCAL_PART_PATTERN } from "~/storefront/lib/onboard";
+import { MockShopStore } from "~/storefront/mock/shop";
+import { storefrontApi as worker, type StorefrontEnv } from "~/storefront/worker/index";
 import { catalogResponse } from "./fixtures/shop-contract";
 
 const siteOrigin = "https://abnormalhq.com";
@@ -171,7 +171,7 @@ test("catalog client: the address check exists only when the backend says so", a
 /** The module keeps its requests for as long as it lives: each test starts with a fresh one. */
 async function freshSharedCatalog() {
   vi.resetModules();
-  return import("@/storefront/lib/catalog-shared");
+  return import("~/storefront/lib/catalog-shared");
 }
 
 beforeEach(() => {

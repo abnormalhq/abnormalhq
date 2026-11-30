@@ -9,12 +9,12 @@ import {
   removeDomainGroup,
   setDomainCatchAll,
   updateDomainGroup,
-} from "@/storefront/lib/domain-addresses";
-import { addAccountDomain, verifyAccountDomain } from "@/storefront/lib/domains";
-import { createShopOrder, ShopApiError } from "@/storefront/lib/shop";
-import { shopCopy } from "@/storefront/lib/shop-copy";
-import { MockShopStore, SEAT_PRODUCT } from "@/storefront/mock/shop";
-import { DOMAIN_ROUTES, SHOP_ROUTES } from "@/storefront/worker/shop";
+} from "~/storefront/lib/domain-addresses";
+import { addAccountDomain, verifyAccountDomain } from "~/storefront/lib/domains";
+import { createShopOrder, ShopApiError } from "~/storefront/lib/shop";
+import { shopCopy } from "~/storefront/lib/shop-copy";
+import { MockShopStore, SEAT_PRODUCT } from "~/storefront/mock/shop";
+import { DOMAIN_ROUTES, SHOP_ROUTES } from "~/storefront/worker/shop";
 
 /**
  * The addresses on a live buyer domain ("Addresses on a buyer domain" in docs/storefront-api.md; mail's

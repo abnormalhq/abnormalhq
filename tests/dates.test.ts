@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { test } from "node:test";
-import { localDate, localDateTime } from "../src/lib/dates.ts";
+import { localDate, localDateTime } from "~/lib/dates.ts";
 
 // In the runtime's own time zone, so only the shape is fixed here.
 const at = "2026-11-13T16:05:30.000Z";

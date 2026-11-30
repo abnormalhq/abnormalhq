@@ -17,6 +17,27 @@ const scripts = (configs) =>
       : { ...config, files: SCRIPTS },
   );
 
+/** Module paths never climb into src/: import through ~. `eslint --fix` rewrites a climbing path. */
+const importRules = [
+  {
+    files: SCRIPTS,
+    plugins: { abnormal },
+    rules: { "abnormal/no-parent-imports": ["error", { aliases: { "~/": "src" } }] },
+  },
+  {
+    // next.config.ts loads these through Next's config transpiler, which rewrites `~/` against the project root but then
+    // requires the result from the importing file's folder, so they keep relative paths.
+    files: [
+      "src/lib/pages.ts",
+      "src/i18n/paths.ts",
+      "src/data/site.ts",
+      "src/content/help/types.ts",
+      "src/content/legal/mdx.ts",
+    ],
+    rules: { "abnormal/no-parent-imports": "off" },
+  },
+];
+
 /**
  * The theme's semantic colors, type scale, spacing steps, radii, shadows and layers instead of hand-picked values
  * (eslint/eslint-plugin-abnormal.mjs, installed from abnormalhq/ui). A value that has to stay takes a comment containing
@@ -91,7 +112,7 @@ const eslintConfig = defineConfig([
         "error",
         {
           selector: "JSXOpeningElement[name.name='select']",
-          message: "Use NativeSelect from @/components/ui/native-select instead of a bare <select>.",
+          message: "Use NativeSelect from ~/components/ui/native-select instead of a bare <select>.",
         },
       ],
     },
@@ -109,9 +130,9 @@ const eslintConfig = defineConfig([
           patterns: [
             {
               regex:
-                "^(?:@/|(?:\\.\\./)+)storefront/(?!(?:index|content|server)(?:\\.ts)?$|components/(?:StorePage|Guide|Onboard|Shop|ShopAccount|ShopOrder|ShopRenew|ShopParts|ShopSeatStepper|ShopCatalogPrefetch|copy/[a-z-]+)$)",
+                "^(?:~/|(?:\\.\\./)+)storefront/(?!(?:index|content|server)(?:\\.ts)?$|components/(?:StorePage|Guide|Onboard|Shop|ShopAccount|ShopOrder|ShopRenew|ShopParts|ShopSeatStepper|ShopCatalogPrefetch|copy/[a-z-]+)$)",
               message:
-                "Import the storefront through @/storefront, @/storefront/content, @/storefront/server or one of its page components.",
+                "Import the storefront through ~/storefront, ~/storefront/content, ~/storefront/server or one of its page components.",
             },
           ],
         },
@@ -119,6 +140,7 @@ const eslintConfig = defineConfig([
     },
   },
   ...themeRules,
+  ...importRules,
   globalIgnores([
     ".next/**",
     ".open-next/**",

@@ -7,7 +7,7 @@
  * Kept apart from domains.ts so that only the domain card's code carries it.
  * This file must not use TypeScript syntax Node cannot run directly; tests run it as is.
  */
-import type { Lang } from "../i18n.ts";
+import type { Lang } from "~/storefront/i18n.ts";
 import { isBoolean, isCount, isNullableString, isString, isStrings, record, request, ShopApiError } from "./catalog.ts";
 
 export interface DomainAlias {

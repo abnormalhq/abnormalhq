@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Toc, TocLink, TocList, TocTitle } from "@/components/ui/toc";
+import { Toc, TocLink, TocList, TocTitle } from "~/components/ui/toc";
 
 /**
  * The table of contents beside a help article, the security overview, the Claude connector page and the legal documents: the

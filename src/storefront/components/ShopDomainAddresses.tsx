@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useId, useState, type ReactNode } from "react";
-import { Badge } from "@/components/ui/badge";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
-import { InputGroup, InputGroupInput, InputGroupSuffix } from "@/components/ui/input-group";
-import { NativeSelect } from "@/components/ui/native-select";
-import type { Lang } from "@/storefront/i18n";
+import { Badge } from "~/components/ui/badge";
+import { Checkbox } from "~/components/ui/checkbox";
+import { Input } from "~/components/ui/input";
+import { InputGroup, InputGroupInput, InputGroupSuffix } from "~/components/ui/input-group";
+import { NativeSelect } from "~/components/ui/native-select";
+import type { Lang } from "~/storefront/i18n";
 import {
   addDomainAlias,
   addDomainGroup,
@@ -18,10 +18,10 @@ import {
   updateDomainGroup,
   type DomainAddresses,
   type DomainGroup,
-} from "@/storefront/lib/domain-addresses";
-import { describeShopError } from "@/storefront/lib/shop-error";
+} from "~/storefront/lib/domain-addresses";
+import { describeShopError } from "~/storefront/lib/shop-error";
 import { useShopCopy } from "./copy/hooks";
-import { cn } from "@/lib/utils";
+import { cn } from "~/lib/utils";
 import { ShopActions, ShopAlert, ShopButton, ShopField, shopChipClass, shopInputClass } from "./ShopParts";
 
 type Busy = "alias" | "group" | "catch-all" | `remove:${string}` | `save:${string}` | null;

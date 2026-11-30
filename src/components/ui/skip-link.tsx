@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cn } from "@/lib/utils";
+import { cn } from "~/lib/utils";
 
 /**
  * The first link on a page, for the keyboard: it waits above the top edge until it takes the focus, then drops into

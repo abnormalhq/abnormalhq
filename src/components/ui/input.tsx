@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cn } from "@/lib/utils";
+import { cn } from "~/lib/utils";
 
 /** Plain classes rather than data-[size=…] variants, so a caller's className (pl-9 beside an icon, text-sm) still wins. */
 const INPUT_SIZES = {

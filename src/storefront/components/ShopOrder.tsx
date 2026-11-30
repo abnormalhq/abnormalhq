@@ -4,15 +4,15 @@ import { CheckIcon } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Badge } from "@/components/ui/badge";
-import { EmptyState, EmptyStateActions, EmptyStateDescription } from "@/components/ui/empty-state";
-import { CopyButton } from "@/components/ui/copy-button";
-import { PricingPrice } from "@/components/ui/pricing-card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Spinner } from "@/components/ui/spinner";
-import { LANG_PATHS, storePath, type Lang } from "@/storefront/i18n";
+import { Badge } from "~/components/ui/badge";
+import { EmptyState, EmptyStateActions, EmptyStateDescription } from "~/components/ui/empty-state";
+import { CopyButton } from "~/components/ui/copy-button";
+import { PricingPrice } from "~/components/ui/pricing-card";
+import { Input } from "~/components/ui/input";
+import { Label } from "~/components/ui/label";
+import { Skeleton } from "~/components/ui/skeleton";
+import { Spinner } from "~/components/ui/spinner";
+import { LANG_PATHS, storePath, type Lang } from "~/storefront/i18n";
 import {
   getShopOrder,
   reconcileShopOrder,
@@ -22,8 +22,8 @@ import {
   formatCredits,
   formatDateTime,
   formatMoney,
-} from "@/storefront/lib/shop";
-import { orderCoupon, recallCoupon } from "@/storefront/lib/coupon";
+} from "~/storefront/lib/shop";
+import { orderCoupon, recallCoupon } from "~/storefront/lib/coupon";
 import {
   CARD_POLL_LIMIT_MS,
   CARD_POLL_MS,
@@ -31,11 +31,11 @@ import {
   markAwaiting,
   orderSteps,
   takeAwaiting,
-} from "@/storefront/lib/order-progress";
-import { describeShopError } from "@/storefront/lib/shop-error";
+} from "~/storefront/lib/order-progress";
+import { describeShopError } from "~/storefront/lib/shop-error";
 import { useShopCopy } from "./copy/hooks";
-import { cn } from "@/lib/utils";
-import { withBase } from "@/storefront/site";
+import { cn } from "~/lib/utils";
+import { withBase } from "~/storefront/site";
 import { celebrate } from "./onboard/celebrate";
 import { ShopDetails } from "./ShopDetails";
 import {

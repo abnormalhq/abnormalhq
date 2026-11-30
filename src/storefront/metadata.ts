@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { pageMetadata } from "@/lib/metadata";
+import { pageMetadata } from "~/lib/metadata";
 import { copy } from "./copy";
 import type { Lang } from "./i18n";
 import { shopCopy } from "./lib/shop-copy";

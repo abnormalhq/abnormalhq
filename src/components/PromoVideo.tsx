@@ -1,9 +1,9 @@
-import { Container } from "@/components/ui/container";
-import { sectionSpaceClassName } from "@/components/ui/section-heading";
-import { TextLink } from "@/components/ui/text-link";
-import { configuredVideo, videoMimeType, type Lang, type PromoVideo as Video } from "@/data/site";
-import { getCopy } from "@/i18n";
-import { reveal } from "@/lib/reveal";
+import { Container } from "~/components/ui/container";
+import { sectionSpaceClassName } from "~/components/ui/section-heading";
+import { TextLink } from "~/components/ui/text-link";
+import { configuredVideo, videoMimeType, type Lang, type PromoVideo as Video } from "~/data/site";
+import { getCopy } from "~/i18n";
+import { reveal } from "~/lib/reveal";
 import { Icon } from "./Icon";
 import { SectionIntro } from "./SectionIntro";
 import { VideoPlayer } from "./VideoPlayer";

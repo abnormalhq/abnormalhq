@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { absoluteUrl, desktopDownloads, linksFor, site } from "../src/data/site.ts";
-import { copies, langs } from "../src/i18n/index.ts";
-import { contactChannels } from "../src/lib/inquiry.ts";
+import { absoluteUrl, desktopDownloads, linksFor, site } from "~/data/site.ts";
+import { copies, langs } from "~/i18n/index.ts";
+import { contactChannels } from "~/lib/inquiry.ts";
 import {
   downloadMarkdown,
   homeMarkdown,
@@ -12,12 +12,12 @@ import {
   llmsTxt,
   pricingMarkdown,
   stripFrontmatter,
-} from "../src/lib/markdown.ts";
-import { markdownUrl, varyOnAccept, wantsMarkdown } from "../src/lib/negotiate.ts";
-import { helpSlugs } from "../src/content/help/index.ts";
-import { pages } from "../src/lib/pages.ts";
-import { storeMarkdown, storeMarkdownPaths } from "../src/storefront/lib/markdown.ts";
-import { parseReleaseIndex } from "../src/lib/releases.ts";
+} from "~/lib/markdown.ts";
+import { markdownUrl, varyOnAccept, wantsMarkdown } from "~/lib/negotiate.ts";
+import { helpSlugs } from "~/content/help/index.ts";
+import { pages } from "~/lib/pages.ts";
+import { storeMarkdown, storeMarkdownPaths } from "~/storefront/lib/markdown.ts";
+import { parseReleaseIndex } from "~/lib/releases.ts";
 import { releaseIndex, releaseIndexWithLinux } from "./support/releases.ts";
 import { catalog, seatCatalog, seatPlan } from "./support/catalog.ts";
 

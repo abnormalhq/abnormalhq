@@ -1,8 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { Button } from "@/components/ui/button";
-import { LabelTooltip } from "@/components/ui/tooltip";
+import { Button } from "~/components/ui/button";
+import { LabelTooltip } from "~/components/ui/tooltip";
 
 /**
  * A button that shows only an icon, with the name it needs: `label` is its accessible name and the tooltip it shows on

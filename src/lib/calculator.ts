@@ -5,8 +5,8 @@
  * shown as an estimate: the shop asks mail for the order's price before checkout, and mail's is the one charged.
  * Like pricing.ts, this takes the copy as an argument and must not use TypeScript syntax Node cannot run directly.
  */
-import type { Lang } from "../data/site.ts";
-import type { Copy } from "../i18n/types.ts";
+import type { Lang } from "~/data/site.ts";
+import type { Copy } from "~/i18n/types.ts";
 import {
   catalogPlans,
   formatCredits,
@@ -17,7 +17,7 @@ import {
   type ShopProduct,
   type SeatProduct,
   shopHref,
-} from "../storefront/index.ts";
+} from "~/storefront/index.ts";
 import { fillText, planView } from "./pricing.ts";
 
 type PricingCopy = Pick<Copy["pricing"], "plan" | "compare" | "calculator">;

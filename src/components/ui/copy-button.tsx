@@ -3,9 +3,9 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { CheckIcon, CopyIcon, XIcon } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
-import { LabelTooltip } from "@/components/ui/tooltip";
+import { cn } from "~/lib/utils";
+import { Button } from "~/components/ui/button";
+import { LabelTooltip } from "~/components/ui/tooltip";
 
 type Feedback = "idle" | "copied" | "failed";
 

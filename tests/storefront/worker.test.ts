@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test, vi } from "vitest";
-import { storefrontApi as worker, type StorefrontEnv } from "@/storefront/worker/index";
+import { storefrontApi as worker, type StorefrontEnv } from "~/storefront/worker/index";
 import {
   BUYER_COOKIE,
   BUYER_TOKEN,
@@ -16,7 +16,7 @@ import {
   ORDER_PAGE,
   paymentLocation,
   SHOP_ROUTES,
-} from "@/storefront/worker/shop";
+} from "~/storefront/worker/shop";
 
 /** docs/onboard-contract.json: the values mail and this Worker must agree on (mail keeps an identical copy). */
 const contract = JSON.parse(readFileSync("docs/onboard-contract.json", "utf8")) as {

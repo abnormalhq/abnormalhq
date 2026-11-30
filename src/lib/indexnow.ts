@@ -6,7 +6,7 @@
  * The key proves the site is ours: it is served as plain text at keyLocation (public/<key>.txt), and is public by design.
  * Changing it means renaming that file to the new key in the same commit.
  */
-import { site } from "../data/site.ts";
+import { site } from "~/data/site.ts";
 import { pages } from "./pages.ts";
 
 export const indexNowKey = "92d5167e39648bbd65623cd32ea20faa";

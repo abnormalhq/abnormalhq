@@ -2,7 +2,7 @@ import {
   createTranslationFacade,
   type DynamicMessageFormatters,
   type MessageTranslator,
-} from "../i18n/translation-facade.ts";
+} from "~/i18n/translation-facade.ts";
 import { withoutPeriod, type Copy, type Lang } from "./i18n.ts";
 import { shopCopyArgumentNames, type ShopCopy } from "./lib/shop-copy.types.ts";
 

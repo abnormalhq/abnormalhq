@@ -2,9 +2,9 @@ import { QueryClient, QueryObserver, focusManager, useQueryClient } from "@tanst
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { afterEach, expect, test, vi } from "vitest";
-import { QueryProvider } from "@/components/QueryProvider";
-import { STATUS_API_PATH, STATUS_MAX_AGE_SECONDS, type StatusSummary } from "@/lib/status";
-import { STATUS_QUERY_KEY, statusQueryOptions } from "@/lib/status-query";
+import { QueryProvider } from "~/components/QueryProvider";
+import { STATUS_API_PATH, STATUS_MAX_AGE_SECONDS, type StatusSummary } from "~/lib/status";
+import { STATUS_QUERY_KEY, statusQueryOptions } from "~/lib/status-query";
 
 vi.hoisted(() => {
   Object.defineProperty(globalThis, "window", { configurable: true, value: {} });

@@ -1,8 +1,8 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
-import { cn } from "@/lib/utils";
+import { cn } from "~/lib/utils";
 import { Slot } from "radix-ui";
-import { Spinner } from "@/components/ui/spinner";
+import { Spinner } from "~/components/ui/spinner";
 
 /**
  * A uniform 32px height and control radius. The primary action is solid ink (weight 600).

@@ -1,15 +1,15 @@
 "use client";
 
 import { useId, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import type { Lang } from "@/data/site";
-import type { Copy } from "@/i18n/types";
-import { calculatorOptions, calculatorRange } from "@/lib/calculator";
-import { cn } from "@/lib/utils";
-import type { ShopCatalog } from "@/storefront";
-import { ShopSeatStepper } from "@/storefront/components/ShopSeatStepper";
-import { fillTemplate } from "@/lib/template";
+import { Button } from "~/components/ui/button";
+import { Label } from "~/components/ui/label";
+import type { Lang } from "~/data/site";
+import type { Copy } from "~/i18n/types";
+import { calculatorOptions, calculatorRange } from "~/lib/calculator";
+import { cn } from "~/lib/utils";
+import type { ShopCatalog } from "~/storefront";
+import { ShopSeatStepper } from "~/storefront/components/ShopSeatStepper";
+import { fillTemplate } from "~/lib/template";
 import { Icon } from "./Icon";
 
 export type PriceCalculatorCopy = Pick<Copy["pricing"], "plan" | "compare" | "calculator">;

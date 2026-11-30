@@ -1,6 +1,6 @@
 import { test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
-import { desktopDownloads } from "../src/data/site.ts";
+import { desktopDownloads } from "~/data/site.ts";
 import {
   fetchDesktopReleases,
   fileLabel,
@@ -9,7 +9,7 @@ import {
   parseManifest,
   parseReleaseIndex,
   releaseDate,
-} from "../src/lib/releases.ts";
+} from "~/lib/releases.ts";
 import { releaseIndex, releaseIndexWithLinux } from "./support/releases.ts";
 
 test("the release index splits into the current version and the previous ones", () => {

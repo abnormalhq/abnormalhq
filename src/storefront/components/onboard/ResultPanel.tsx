@@ -2,22 +2,22 @@
 
 import { CheckIcon } from "lucide-react";
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { REDEEM_PATH, type Copy } from "@/storefront/i18n";
-import type { ServerEndpoint } from "@/storefront/lib/api";
-import { cn } from "@/lib/utils";
-import { RichText } from "@/components/RichText";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { CopyButton } from "@/components/ui/copy-button";
+import { REDEEM_PATH, type Copy } from "~/storefront/i18n";
+import type { ServerEndpoint } from "~/storefront/lib/api";
+import { cn } from "~/lib/utils";
+import { RichText } from "~/components/RichText";
+import { Button } from "~/components/ui/button";
+import { Card } from "~/components/ui/card";
+import { CopyButton } from "~/components/ui/copy-button";
 import {
   DescriptionDetails,
   DescriptionItem,
   DescriptionList,
   DescriptionTerm,
-} from "@/components/ui/description-list";
-import { InputGroupButton } from "@/components/ui/input-group";
-import { Eyebrow } from "@/components/ui/section-heading";
-import { TextLink } from "@/components/ui/text-link";
+} from "~/components/ui/description-list";
+import { InputGroupButton } from "~/components/ui/input-group";
+import { Eyebrow } from "~/components/ui/section-heading";
+import { TextLink } from "~/components/ui/text-link";
 import { inputActionClass } from "./AccountRow";
 import { Msg } from "./Msg";
 import { NO_NOTE, note, type Issued, type Outcome } from "./reducer";

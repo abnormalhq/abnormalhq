@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cn } from "@/lib/utils";
+import { cn } from "~/lib/utils";
 
 /**
  * Long-form copy such as legal documents, styled through its element tags so it works on rendered MDX.

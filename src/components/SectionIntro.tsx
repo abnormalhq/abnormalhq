@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { SectionTitle } from "@/components/ui/section-heading";
-import { reveal } from "@/lib/reveal";
+import { SectionTitle } from "~/components/ui/section-heading";
+import { reveal } from "~/lib/reveal";
 
 /**
  * The opening of a home page section: the title on the left, the lead in a fixed right-hand column, its

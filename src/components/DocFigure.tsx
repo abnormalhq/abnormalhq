@@ -1,6 +1,6 @@
-import type { DocImage } from "@/content/help/types";
-import type { Lang } from "@/data/site";
-import { cn } from "@/lib/utils";
+import type { DocImage } from "~/content/help/types";
+import type { Lang } from "~/data/site";
+import { cn } from "~/lib/utils";
 import { RichText } from "./RichText";
 import { ThemedImage } from "./ThemedImage";
 

@@ -1,9 +1,9 @@
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import type { Copy } from "@/i18n/types";
-import { trialText } from "@/lib/pricing";
-import { cn } from "@/lib/utils";
-import type { ShopCatalog } from "@/storefront";
+import { Button } from "~/components/ui/button";
+import { Card } from "~/components/ui/card";
+import type { Copy } from "~/i18n/types";
+import { trialText } from "~/lib/pricing";
+import { cn } from "~/lib/utils";
+import type { ShopCatalog } from "~/storefront";
 import { Icon } from "./Icon";
 
 /**

@@ -16,16 +16,16 @@ import {
   seatOrderPrice,
   seatTotals,
   ShopApiError,
-} from "@/storefront/lib/shop";
-import { shopCopy, shopError } from "@/storefront/lib/shop-copy";
+} from "~/storefront/lib/shop";
+import { shopCopy, shopError } from "~/storefront/lib/shop-copy";
 import {
   MOCK_SEATS_CARD_DECLINED,
   MOCK_SEATS_PAYMENT_REQUIRED,
   MockShopStore,
   SEAT_PRODUCT,
-} from "@/storefront/mock/shop";
-import { storefrontApi as worker, type StorefrontEnv } from "@/storefront/worker/index";
-import { SEAT_ROUTES } from "@/storefront/worker/shop";
+} from "~/storefront/mock/shop";
+import { storefrontApi as worker, type StorefrontEnv } from "~/storefront/worker/index";
+import { SEAT_ROUTES } from "~/storefront/worker/shop";
 import { catalogResponse } from "./fixtures/shop-contract";
 
 /**

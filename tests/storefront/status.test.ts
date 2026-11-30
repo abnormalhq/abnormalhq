@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { beforeEach, expect, test, vi } from "vitest";
-import { STATUS_FIELDS, STATUS_MAX_AGE_SECONDS, STATUS_STATES, formatUptime, readStatusSummary } from "@/lib/status";
-import { storefrontApi as worker, type StorefrontEnv } from "@/storefront/worker/index";
-import { MAIL_STATUS_PATH, forgetStatus, proxyStatus } from "@/storefront/worker/status";
+import { STATUS_FIELDS, STATUS_MAX_AGE_SECONDS, STATUS_STATES, formatUptime, readStatusSummary } from "~/lib/status";
+import { storefrontApi as worker, type StorefrontEnv } from "~/storefront/worker/index";
+import { MAIL_STATUS_PATH, forgetStatus, proxyStatus } from "~/storefront/worker/status";
 
 /** docs/onboard-contract.json: the values mail and this site must agree on (mail keeps an identical copy). */
 const contract = JSON.parse(readFileSync("docs/onboard-contract.json", "utf8")) as {

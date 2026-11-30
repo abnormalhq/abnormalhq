@@ -1,8 +1,8 @@
 /**
  * Claude 连接器页面（/zh/claude/），中文。来源与英文版相同（见 en.ts 的说明）；两种语言逐块对应，tests/claude-page.test.ts 会检查。
  */
-import { site } from "../../data/site.ts";
-import type { ConnectorContent } from "../help/types.ts";
+import { site } from "~/data/site.ts";
+import type { ConnectorContent } from "~/content/help/types.ts";
 import { claudeCodeAdd, claudeCodeRemove, connectorUrl } from "./commands.ts";
 
 const support = `[${site.contact.email}](mailto:${site.contact.email})`;

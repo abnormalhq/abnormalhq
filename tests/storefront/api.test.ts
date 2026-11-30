@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { ApiError, NetworkError, createApi, readApiError, readCdkInfo, readRedeemResult } from "@/storefront/lib/api";
+import { ApiError, NetworkError, createApi, readApiError, readCdkInfo, readRedeemResult } from "~/storefront/lib/api";
 
 test("error responses: known kind and field are taken as is, unknown ones become other, 429 becomes rate_limited", () => {
   const known = readApiError(409, {

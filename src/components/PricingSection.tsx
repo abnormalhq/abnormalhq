@@ -1,9 +1,9 @@
-import { Container } from "@/components/ui/container";
-import { sectionSpaceClassName } from "@/components/ui/section-heading";
-import { TextLink } from "@/components/ui/text-link";
-import type { Lang } from "@/data/site";
-import { getCopy } from "@/i18n";
-import { reveal } from "@/lib/reveal";
+import { Container } from "~/components/ui/container";
+import { sectionSpaceClassName } from "~/components/ui/section-heading";
+import { TextLink } from "~/components/ui/text-link";
+import type { Lang } from "~/data/site";
+import { getCopy } from "~/i18n";
+import { reveal } from "~/lib/reveal";
 import { HomePricing } from "./HomePricing";
 import { Icon } from "./Icon";
 import { SectionIntro } from "./SectionIntro";

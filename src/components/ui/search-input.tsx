@@ -2,10 +2,10 @@
 
 import * as React from "react";
 import { SearchIcon, XIcon } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { Input } from "@/components/ui/input";
-import { useFormReset } from "@/components/ui/use-form-reset";
-import { LabelTooltip } from "@/components/ui/tooltip";
+import { cn } from "~/lib/utils";
+import { Input } from "~/components/ui/input";
+import { useFormReset } from "~/components/ui/use-form-reset";
+import { LabelTooltip } from "~/components/ui/tooltip";
 
 /** Per size: the input's padding around the icon and the clear button, the icon's place, and the clear button's box. */
 const SEARCH_INPUT_SIZES = {

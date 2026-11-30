@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Slot } from "radix-ui";
-import { BrandMark } from "@/components/ui/brand-mark";
-import { cn } from "@/lib/utils";
+import { BrandMark } from "~/components/ui/brand-mark";
+import { cn } from "~/lib/utils";
 
 /**
  * The page a product shows for an address it does not have: the brand mark, the status code, a title that says so, a

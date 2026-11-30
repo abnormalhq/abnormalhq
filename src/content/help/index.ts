@@ -1,4 +1,4 @@
-import type { Lang } from "../../data/site.ts";
+import type { Lang } from "~/data/site.ts";
 import { helpEn } from "./en.ts";
 import { helpPath, helpSlugs, type HelpArticle, type HelpContent, type HelpSlug } from "./types.ts";
 import { helpZh } from "./zh.ts";

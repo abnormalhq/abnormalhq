@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { Compare } from "@/components/Compare";
-import { copies } from "@/i18n";
-import { pageMetadata } from "@/lib/metadata";
-import { liveCatalog } from "@/storefront/server";
+import { Compare } from "~/components/Compare";
+import { copies } from "~/i18n";
+import { pageMetadata } from "~/lib/metadata";
+import { liveCatalog } from "~/storefront/server";
 
 const t = copies.zh.compare;
 

@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { langs } from "../src/i18n/index.ts";
-import { screens, screenSrc, screenSrcSet, screenThemes, screenWidths } from "../src/lib/screens.ts";
+import { langs } from "~/i18n/index.ts";
+import { screens, screenSrc, screenSrcSet, screenThemes, screenWidths } from "~/lib/screens.ts";
 
 /** Every file the pages use: each language, picture, theme and width. */
 const files = langs.flatMap((lang) =>
