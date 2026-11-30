@@ -1,14 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
-import { linksFor } from "../src/data/site.ts";
-import { en } from "../src/i18n/en.ts";
-import { defaultLang, langs, localePath, stripLocale, switchPath, toLang } from "../src/i18n/index.ts";
-import type { Copy } from "../src/i18n/types.ts";
-import { zh } from "../src/i18n/zh.ts";
-import { describeContact, formatInquiry } from "../src/lib/inquiry.ts";
-import { pages, sessionPagePaths } from "../src/lib/pages.ts";
-import { fillTemplate, type TemplateSlot } from "../src/lib/template.ts";
+import { linksFor } from "~/data/site.ts";
+import { en } from "~/i18n/en.ts";
+import { defaultLang, langs, localePath, stripLocale, switchPath, toLang } from "~/i18n/index.ts";
+import type { Copy } from "~/i18n/types.ts";
+import { zh } from "~/i18n/zh.ts";
+import { describeContact, formatInquiry } from "~/lib/inquiry.ts";
+import { pages, sessionPagePaths } from "~/lib/pages.ts";
+import { fillTemplate, type TemplateSlot } from "~/lib/template.ts";
 
 test("English is the default at the root and Chinese lives under /zh/", () => {
   assert.equal(defaultLang, "en");

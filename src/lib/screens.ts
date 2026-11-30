@@ -1,4 +1,4 @@
-import type { Lang } from "../data/site.ts";
+import type { Lang } from "~/data/site.ts";
 
 /**
  * The WebMail screenshots of the home page (the hero's inbox) and the help center. Each is taken in both languages and both themes from

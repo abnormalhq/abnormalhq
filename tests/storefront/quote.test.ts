@@ -9,8 +9,8 @@ import {
   seatOrderPrice,
   seatTotals,
   SHOP_PRICE_MAX_CENTS,
-} from "@/storefront/lib/catalog";
-import { LANGS } from "@/storefront/i18n";
+} from "~/storefront/lib/catalog";
+import { LANGS } from "~/storefront/i18n";
 import {
   parsePurchaseQuote,
   QUOTE_DEBOUNCE_MS,
@@ -28,7 +28,7 @@ import {
   type PurchaseQuote,
   type QuoteAsk,
   type QuoteView,
-} from "@/storefront/lib/quote";
+} from "~/storefront/lib/quote";
 import {
   createShopOrder,
   getAccountMailboxes,
@@ -40,11 +40,11 @@ import {
   previewCoupon,
   previewCouponPlans,
   ShopApiError,
-} from "@/storefront/lib/shop";
-import { shopCopy, shopError } from "@/storefront/lib/shop-copy";
-import { MockShopStore, SEAT_PRODUCT } from "@/storefront/mock/shop";
-import { storefrontApi as worker, type StorefrontEnv } from "@/storefront/worker/index";
-import { QUOTE_ROUTE } from "@/storefront/worker/shop";
+} from "~/storefront/lib/shop";
+import { shopCopy, shopError } from "~/storefront/lib/shop-copy";
+import { MockShopStore, SEAT_PRODUCT } from "~/storefront/mock/shop";
+import { storefrontApi as worker, type StorefrontEnv } from "~/storefront/worker/index";
+import { QUOTE_ROUTE } from "~/storefront/worker/shop";
 import { catalogResponse } from "./fixtures/shop-contract";
 
 /**

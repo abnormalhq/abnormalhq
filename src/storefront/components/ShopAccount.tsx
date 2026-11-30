@@ -4,12 +4,12 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CheckIcon } from "lucide-react";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { LANG_PATHS, type Lang } from "@/storefront/i18n";
+import { Alert, AlertDescription } from "~/components/ui/alert";
+import { Button } from "~/components/ui/button";
+import { Card } from "~/components/ui/card";
+import { Input } from "~/components/ui/input";
+import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group";
+import { LANG_PATHS, type Lang } from "~/storefront/i18n";
 import {
   ACCOUNT_PASSWORD_MAX,
   ACCOUNT_PASSWORD_MIN,
@@ -36,12 +36,12 @@ import {
   unlinkGoogle,
   verifyLogin,
   type CustomerAccount,
-} from "@/storefront/lib/shop";
-import { describeShopError } from "@/storefront/lib/shop-error";
-import type { ShopCopy } from "@/storefront/lib/shop-copy.types";
+} from "~/storefront/lib/shop";
+import { describeShopError } from "~/storefront/lib/shop-error";
+import type { ShopCopy } from "~/storefront/lib/shop-copy.types";
 import { useShopCopy } from "./copy/hooks";
-import { cn } from "@/lib/utils";
-import { withBase } from "@/storefront/site";
+import { cn } from "~/lib/utils";
+import { withBase } from "~/storefront/site";
 import {
   ShopActions,
   ShopAlert,

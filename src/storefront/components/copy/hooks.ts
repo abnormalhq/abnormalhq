@@ -2,10 +2,10 @@
 
 import { useLocale, useMessages, useTranslations } from "next-intl";
 import { useMemo } from "react";
-import type { MessageTranslator } from "@/i18n/translation-facade";
-import type { Copy, Lang } from "@/storefront/i18n";
-import type { ShopCopy } from "@/storefront/lib/shop-copy.types";
-import { createOnboardCopyFacade, createShopCopyFacade } from "@/storefront/copy-facade";
+import type { MessageTranslator } from "~/i18n/translation-facade";
+import type { Copy, Lang } from "~/storefront/i18n";
+import type { ShopCopy } from "~/storefront/lib/shop-copy.types";
+import { createOnboardCopyFacade, createShopCopyFacade } from "~/storefront/copy-facade";
 
 export function useShopCopy(): ShopCopy {
   const t = useTranslations("storefront.shop");

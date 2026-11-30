@@ -3,17 +3,17 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ChevronRightIcon } from "lucide-react";
-import { TextLink } from "@/components/ui/text-link";
-import { Button } from "@/components/ui/button";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { CopyButton } from "@/components/ui/copy-button";
-import { Input } from "@/components/ui/input";
-import { InputGroup, InputGroupButton, InputGroupInput, InputGroupSuffix } from "@/components/ui/input-group";
-import { NativeSelect } from "@/components/ui/native-select";
-import { PasswordInput } from "@/components/ui/password-input";
-import { LANG_PATHS, type Lang } from "@/storefront/i18n";
-import { forgetAddress, recallAddress } from "@/storefront/lib/address";
-import { generatePassword, normalizeUsername, passwordProblem, usernameProblem } from "@/storefront/lib/onboard";
+import { TextLink } from "~/components/ui/text-link";
+import { Button } from "~/components/ui/button";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "~/components/ui/collapsible";
+import { CopyButton } from "~/components/ui/copy-button";
+import { Input } from "~/components/ui/input";
+import { InputGroup, InputGroupButton, InputGroupInput, InputGroupSuffix } from "~/components/ui/input-group";
+import { NativeSelect } from "~/components/ui/native-select";
+import { PasswordInput } from "~/components/ui/password-input";
+import { LANG_PATHS, type Lang } from "~/storefront/i18n";
+import { forgetAddress, recallAddress } from "~/storefront/lib/address";
+import { generatePassword, normalizeUsername, passwordProblem, usernameProblem } from "~/storefront/lib/onboard";
 import {
   createAccountMailbox,
   deleteAccountMailbox,
@@ -24,11 +24,11 @@ import {
   type AccountMailboxGroup,
   type AccountMailboxes,
   ShopApiError,
-} from "@/storefront/lib/shop";
-import { describeShopError } from "@/storefront/lib/shop-error";
-import type { ShopCopy } from "@/storefront/lib/shop-copy.types";
+} from "~/storefront/lib/shop";
+import { describeShopError } from "~/storefront/lib/shop-error";
+import type { ShopCopy } from "~/storefront/lib/shop-copy.types";
 import { useShopCopy } from "./copy/hooks";
-import { cn } from "@/lib/utils";
+import { cn } from "~/lib/utils";
 import { inputActionClass } from "./onboard/AccountRow";
 import {
   ShopActions,

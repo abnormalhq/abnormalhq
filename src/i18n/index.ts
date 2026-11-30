@@ -2,7 +2,7 @@
  * Server-side compatibility facade backed by next-intl messages. Client components receive only selected copy through props or the locale provider.
  */
 import { createTranslator } from "use-intl/core";
-import { linksFor, type Lang } from "../data/site.ts";
+import { linksFor, type Lang } from "~/data/site.ts";
 import { messagesFor } from "./messages.ts";
 import { localePath, toLang } from "./paths.ts";
 import {

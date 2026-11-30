@@ -1,6 +1,6 @@
 import * as React from "react";
 import { encode } from "uqr";
-import { cn } from "@/lib/utils";
+import { cn } from "~/lib/utils";
 
 /**
  * A QR code for a link, an address or a setup key, drawn as inline SVG on the server: the value never goes to an

@@ -1,22 +1,22 @@
-import { Badge } from "@/components/ui/badge";
-import { BrandArrow } from "@/components/ui/brand-mark";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Container } from "@/components/ui/container";
-import { sectionSpaceClassName } from "@/components/ui/section-heading";
-import { TextLink } from "@/components/ui/text-link";
-import { desktopDownloads, type Lang } from "@/data/site";
-import { getCopy } from "@/i18n";
-import { fileLabel, formatSize, linuxDownload, releaseDate, type DesktopReleases } from "@/lib/releases";
-import type { DesktopPlatform } from "@/lib/platform";
-import { fillTemplate } from "@/lib/template";
-import { downloadStructuredData } from "@/lib/structured-data";
-import { cn } from "@/lib/utils";
+import { Badge } from "~/components/ui/badge";
+import { BrandArrow } from "~/components/ui/brand-mark";
+import { Button } from "~/components/ui/button";
+import { Card } from "~/components/ui/card";
+import { Container } from "~/components/ui/container";
+import { sectionSpaceClassName } from "~/components/ui/section-heading";
+import { TextLink } from "~/components/ui/text-link";
+import { desktopDownloads, type Lang } from "~/data/site";
+import { getCopy } from "~/i18n";
+import { fileLabel, formatSize, linuxDownload, releaseDate, type DesktopReleases } from "~/lib/releases";
+import type { DesktopPlatform } from "~/lib/platform";
+import { fillTemplate } from "~/lib/template";
+import { downloadStructuredData } from "~/lib/structured-data";
+import { cn } from "~/lib/utils";
 import { CommandLine } from "./CommandLine";
 import { ForThisComputer, PhoneNote } from "./DownloadHint";
 import { Icon } from "./Icon";
 import { PageHeader } from "./PageHeader";
-import { JsonLd } from "@/components/ui/json-ld";
+import { JsonLd } from "~/components/ui/json-ld";
 
 /**
  * Desktop client download page: current version number, one card per platform, sign-in notes, past releases and checksums.

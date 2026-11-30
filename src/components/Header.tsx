@@ -5,24 +5,24 @@ import { ChevronDownIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode, type SyntheticEvent } from "react";
-import { BrandArrow } from "@/components/ui/brand-mark";
-import { Button } from "@/components/ui/button";
-import { Container } from "@/components/ui/container";
+import { BrandArrow } from "~/components/ui/brand-mark";
+import { Button } from "~/components/ui/button";
+import { Container } from "~/components/ui/container";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { linksFor, type Lang } from "@/data/site";
-import { isCurrentSection, localePath, switchHref } from "@/i18n/paths";
-import type { Copy } from "@/i18n/types";
-import { cn } from "@/lib/utils";
+} from "~/components/ui/dropdown-menu";
+import { linksFor, type Lang } from "~/data/site";
+import { isCurrentSection, localePath, switchHref } from "~/i18n/paths";
+import type { Copy } from "~/i18n/types";
+import { cn } from "~/lib/utils";
 import { Icon } from "./Icon";
 import { ThemePicker } from "./ThemePicker";
-import { LabelTooltip } from "@/components/ui/tooltip";
-import { IconButton } from "@/components/ui/icon-button";
+import { LabelTooltip } from "~/components/ui/tooltip";
+import { IconButton } from "~/components/ui/icon-button";
 
 /** The query string of the current address; history changes outside Next.js's router (back / forward) re-render the header. */
 function readSearch(): string {

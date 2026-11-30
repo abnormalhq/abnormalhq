@@ -8,7 +8,7 @@ import {
   livePageEdgeCacheControl,
   serveLivePage,
   type EdgeCache,
-} from "../src/lib/edge-cache.ts";
+} from "~/lib/edge-cache.ts";
 
 const page = (path: string, headers: Record<string, string> = {}, method = "GET") =>
   new Request(`https://abnormalhq.com${path}`, { method, headers });

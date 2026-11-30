@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Slot } from "radix-ui";
-import { cn } from "@/lib/utils";
+import { cn } from "~/lib/utils";
 
 /** Section spacing that grows with the viewport. */
 const sectionSpaceClassName = "py-16 md:py-20 lg:py-24";

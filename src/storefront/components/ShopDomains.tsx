@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { Badge } from "@/components/ui/badge";
-import { CopyButton } from "@/components/ui/copy-button";
-import { Input } from "@/components/ui/input";
-import { InputGroup, InputGroupInput } from "@/components/ui/input-group";
-import type { Lang } from "@/storefront/i18n";
+import { Badge } from "~/components/ui/badge";
+import { CopyButton } from "~/components/ui/copy-button";
+import { Input } from "~/components/ui/input";
+import { InputGroup, InputGroupInput } from "~/components/ui/input-group";
+import type { Lang } from "~/storefront/i18n";
 import {
   addAccountDomain,
   checkAccountDomain,
@@ -22,12 +22,12 @@ import {
   type DomainCheckBudget,
   type DomainCheck,
   type DomainRecord,
-} from "@/storefront/lib/domains";
-import { formatDateTime, isRefusal } from "@/storefront/lib/shop";
-import { describeShopError } from "@/storefront/lib/shop-error";
+} from "~/storefront/lib/domains";
+import { formatDateTime, isRefusal } from "~/storefront/lib/shop";
+import { describeShopError } from "~/storefront/lib/shop-error";
 import { useShopCopy } from "./copy/hooks";
 import { ShopDomainAddresses } from "./ShopDomainAddresses";
-import { cn } from "@/lib/utils";
+import { cn } from "~/lib/utils";
 import {
   ShopActions,
   ShopAlert,

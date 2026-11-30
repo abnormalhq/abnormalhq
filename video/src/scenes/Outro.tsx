@@ -1,8 +1,8 @@
 import { useCurrentFrame } from "remotion";
-import { BrandMark } from "../BrandMark";
-import type { VideoCopy } from "../copy";
-import { color, font, radius } from "../theme";
-import { Icon, Paper, Rings, useEnter, useSpringAt } from "../ui";
+import { BrandMark } from "~/BrandMark";
+import type { VideoCopy } from "~/copy";
+import { color, font, radius } from "~/theme";
+import { Icon, Paper, Rings, useEnter, useSpringAt } from "~/ui";
 
 /** Closing: the brand mark, the "Your next email starts here." line, the buy button and the site address. */
 export function Outro({ t }: { t: VideoCopy }) {

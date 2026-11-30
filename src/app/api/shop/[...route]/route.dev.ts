@@ -1,5 +1,5 @@
 /** next dev only: excluded by the production pageExtensions/static export. */
-import { MockShopStore } from "@/storefront/mock/shop";
+import { MockShopStore } from "~/storefront/mock/shop";
 
 const store = new MockShopStore();
 

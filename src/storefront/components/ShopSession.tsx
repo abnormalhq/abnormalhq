@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { TextLink } from "@/components/ui/text-link";
-import { Button } from "@/components/ui/button";
-import { LANG_PATHS, type Lang } from "@/storefront/i18n";
-import { getAccount, logoutAccount } from "@/storefront/lib/shop";
-import { describeShopError } from "@/storefront/lib/shop-error";
+import { TextLink } from "~/components/ui/text-link";
+import { Button } from "~/components/ui/button";
+import { LANG_PATHS, type Lang } from "~/storefront/i18n";
+import { getAccount, logoutAccount } from "~/storefront/lib/shop";
+import { describeShopError } from "~/storefront/lib/shop-error";
 import { useShopCopy } from "./copy/hooks";
 
 /**

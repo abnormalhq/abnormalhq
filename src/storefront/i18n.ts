@@ -3,8 +3,8 @@
  * Tone follows the design system's content guidelines: short sentences ending in full stops, no exclamation marks or emoji; full-width punctuation in Chinese; product names are not translated.
  */
 
-import { localDate } from "../lib/dates.ts";
-import type { MessageTree } from "../i18n/message-types.ts";
+import { localDate } from "~/lib/dates.ts";
+import type { MessageTree } from "~/i18n/message-types.ts";
 
 export type Lang = "zh" | "en";
 export const LANGS: readonly Lang[] = ["en", "zh"];

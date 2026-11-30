@@ -1,5 +1,5 @@
-import type { Lang } from "../../data/site.ts";
-import type { ConnectorContent } from "../help/types.ts";
+import type { Lang } from "~/data/site.ts";
+import type { ConnectorContent } from "~/content/help/types.ts";
 import { claudeEn } from "./en.ts";
 import { claudeZh } from "./zh.ts";
 

@@ -34,8 +34,8 @@ import {
   XIcon,
   type LucideIcon,
 } from "lucide-react";
-import type { IconName } from "@/i18n/types";
-import { cn } from "@/lib/utils";
+import type { IconName } from "~/i18n/types";
+import { cn } from "~/lib/utils";
 
 const icons: Record<IconName, LucideIcon> = {
   arrow: ArrowRightIcon,

@@ -1,7 +1,7 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Slot } from "radix-ui";
-import { cn } from "@/lib/utils";
+import { cn } from "~/lib/utils";
 
 /**
  * What a list, a search or a page shows when it has nothing to show: an icon, a title, a sentence and the next step

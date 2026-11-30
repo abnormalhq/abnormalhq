@@ -1,5 +1,5 @@
 import { SHOP_PRICE_MAX_CENTS, isCount, isString, isStrings, record, request, ShopApiError } from "./catalog.ts";
-import type { Lang } from "../i18n.ts";
+import type { Lang } from "~/storefront/i18n.ts";
 
 export type TrialOffer =
   | { claimed: true; orderId: string }

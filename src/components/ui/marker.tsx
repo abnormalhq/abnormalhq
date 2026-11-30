@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cn } from "@/lib/utils";
+import { cn } from "~/lib/utils";
 
 /**
  * A stroke of the highlighter under a number or a single word: a band of yellow across the lower half of the text,

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { CN_LAYERS, CN_THEME, cn } from "../src/lib/utils.ts";
+import { CN_LAYERS, CN_THEME, cn } from "~/lib/utils.ts";
 
 const componentsDir = "src/components";
 const ownComponents = readdirSync(componentsDir).filter((file) => file.endsWith(".tsx"));

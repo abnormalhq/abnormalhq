@@ -2,12 +2,12 @@
  * The shop copy facade for server code and tests, formatted from the shared next-intl message sources.
  */
 import { createTranslator } from "use-intl/core";
-import type { MessageTranslator } from "../../i18n/translation-facade.ts";
-import type { Lang } from "../i18n.ts";
+import type { MessageTranslator } from "~/i18n/translation-facade.ts";
+import type { Lang } from "~/storefront/i18n.ts";
 import { describeShopError } from "./shop-error.ts";
-import { createShopCopyFacade } from "../copy-facade.ts";
+import { createShopCopyFacade } from "~/storefront/copy-facade.ts";
 import type { ShopCopy } from "./shop-copy.types.ts";
-import { storefrontMessages } from "../messages.ts";
+import { storefrontMessages } from "~/storefront/messages.ts";
 
 export type { ShopCopy };
 

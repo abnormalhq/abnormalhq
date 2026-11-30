@@ -1,8 +1,8 @@
 import * as React from "react";
-import { cn } from "@/lib/utils";
-import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
-import { Marker } from "@/components/ui/marker";
+import { cn } from "~/lib/utils";
+import { Badge } from "~/components/ui/badge";
+import { Card } from "~/components/ui/card";
+import { Marker } from "~/components/ui/marker";
 
 /**
  * One plan on a pricing page: its name, its price and period, what it includes, and the button that starts it.

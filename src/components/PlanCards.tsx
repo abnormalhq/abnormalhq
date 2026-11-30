@@ -1,19 +1,19 @@
 import type { ReactNode } from "react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Badge } from "~/components/ui/badge";
+import { Button } from "~/components/ui/button";
+import { Card } from "~/components/ui/card";
 import {
   DescriptionDetails,
   DescriptionItem,
   DescriptionList,
   DescriptionTerm,
-} from "@/components/ui/description-list";
-import { EmptyState, EmptyStateActions, EmptyStateDescription, EmptyStateTitle } from "@/components/ui/empty-state";
-import { PricingPrice } from "@/components/ui/pricing-card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import type { Copy } from "@/i18n/types";
-import { planRows, planRowsFor, type PlanRow, type PlanView } from "@/lib/pricing";
-import { cn } from "@/lib/utils";
+} from "~/components/ui/description-list";
+import { EmptyState, EmptyStateActions, EmptyStateDescription, EmptyStateTitle } from "~/components/ui/empty-state";
+import { PricingPrice } from "~/components/ui/pricing-card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/components/ui/table";
+import type { Copy } from "~/i18n/types";
+import { planRows, planRowsFor, type PlanRow, type PlanView } from "~/lib/pricing";
+import { cn } from "~/lib/utils";
 import { Icon } from "./Icon";
 
 /** What the cards and the table need from the copy; the home page's client section passes exactly this through props. */

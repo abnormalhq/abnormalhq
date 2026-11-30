@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Slot } from "radix-ui";
-import { cn } from "@/lib/utils";
+import { cn } from "~/lib/utils";
 
 /** The page column: at most 1184px, with gutters that tighten from 40px to 24px and 16px on narrow screens. */
 function Container({ className, asChild = false, ...props }: React.ComponentProps<"div"> & { asChild?: boolean }) {

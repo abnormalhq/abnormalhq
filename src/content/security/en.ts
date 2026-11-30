@@ -6,8 +6,8 @@
  * It makes no compliance or certification claim, and says plainly what is not offered. When any of those sources changes,
  * check every sentence here against it, in both languages, and update `reviewed`.
  */
-import { site } from "../../data/site.ts";
-import type { SecurityContent } from "../help/types.ts";
+import { site } from "~/data/site.ts";
+import type { SecurityContent } from "~/content/help/types.ts";
 
 /** The report address with the subject the paragraph asks for already filled in. */
 const supportReport = `[${site.contact.email}](mailto:${site.contact.email}?subject=Security)`;

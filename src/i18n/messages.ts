@@ -1,7 +1,7 @@
 import { en as marketingEn } from "./en.ts";
 import { zh as marketingZh } from "./zh.ts";
-import { storefrontMessages } from "../storefront/content.ts";
-import type { Lang } from "../data/site.ts";
+import { storefrontMessages } from "~/storefront/content.ts";
+import type { Lang } from "~/data/site.ts";
 
 export const messages = {
   en: {

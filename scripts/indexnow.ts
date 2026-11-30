@@ -2,12 +2,12 @@
  * Submits every page to IndexNow (src/lib/indexnow.ts). Runs after the deploy in `pnpm cf:deploy`, which the Deploy workflow
  * runs, so each production release is announced once it is live; it can also be run by hand:
  *
- *   node scripts/indexnow.ts
+ *   node --import ./scripts/alias.ts scripts/indexnow.ts
  *
  * The deploy has already happened when this runs, so it never fails: a refused or unreachable endpoint is reported and the exit
  * code stays 0. The crawlers simply come back on their own schedule, as without it.
  */
-import { indexNowEndpoint, indexNowRequest } from "../src/lib/indexnow.ts";
+import { indexNowEndpoint, indexNowRequest } from "~/lib/indexnow.ts";
 
 const body = indexNowRequest();
 try {

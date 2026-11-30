@@ -11,15 +11,15 @@ import {
   helpSlugs,
   type DocBlock,
   type DocSection,
-} from "../src/content/help/index.ts";
-import { linksFor, site } from "../src/data/site.ts";
-import { copies, langs, localePath } from "../src/i18n/index.ts";
-import { blockTexts, linkTargets, plainText, sectionId, withAbsoluteLinks } from "../src/lib/docs.ts";
-import { matchesQuery, normalizeQuery, queryWords } from "../src/lib/help-search.ts";
-import { helpArticleMarkdown, helpIndexMarkdown, homeMarkdown, llmsTxt } from "../src/lib/markdown.ts";
-import { pageUrls, pages } from "../src/lib/pages.ts";
-import { helpArticleStructuredData, helpIndexStructuredData } from "../src/lib/structured-data.ts";
-import { storeMarkdown } from "../src/storefront/lib/markdown.ts";
+} from "~/content/help/index.ts";
+import { linksFor, site } from "~/data/site.ts";
+import { copies, langs, localePath } from "~/i18n/index.ts";
+import { blockTexts, linkTargets, plainText, sectionId, withAbsoluteLinks } from "~/lib/docs.ts";
+import { matchesQuery, normalizeQuery, queryWords } from "~/lib/help-search.ts";
+import { helpArticleMarkdown, helpIndexMarkdown, homeMarkdown, llmsTxt } from "~/lib/markdown.ts";
+import { pageUrls, pages } from "~/lib/pages.ts";
+import { helpArticleStructuredData, helpIndexStructuredData } from "~/lib/structured-data.ts";
+import { storeMarkdown } from "~/storefront/lib/markdown.ts";
 
 const cjk = /[㐀-鿿]/;
 const texts = (sections: readonly DocSection[]) =>

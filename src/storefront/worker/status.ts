@@ -1,4 +1,4 @@
-import { STATUS_MAX_AGE_SECONDS, readStatusSummary, type StatusSummary } from "../../lib/status.ts";
+import { STATUS_MAX_AGE_SECONDS, readStatusSummary, type StatusSummary } from "~/lib/status.ts";
 import { localizer, mediaType, unavailableMessage, type StorefrontEnv } from "./proxy";
 
 /**

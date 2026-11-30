@@ -1,11 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { cn } from "@/lib/utils";
+import { cn } from "~/lib/utils";
 import { Dialog as DialogPrimitive } from "radix-ui";
 
-import { Button } from "@/components/ui/button";
-import { IconButton } from "@/components/ui/icon-button";
+import { Button } from "~/components/ui/button";
+import { IconButton } from "~/components/ui/icon-button";
 import { XIcon } from "lucide-react";
 
 /** Dialog is a raised surface: panel radius, 1px hairline, soft shadow, fading in from 2px below. */

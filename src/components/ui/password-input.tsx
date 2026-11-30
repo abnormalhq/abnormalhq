@@ -2,10 +2,10 @@
 
 import * as React from "react";
 import { EyeIcon, EyeOffIcon } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { InputGroup, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
-import { useFormReset } from "@/components/ui/use-form-reset";
-import { LabelTooltip } from "@/components/ui/tooltip";
+import { cn } from "~/lib/utils";
+import { InputGroup, InputGroupButton, InputGroupInput } from "~/components/ui/input-group";
+import { useFormReset } from "~/components/ui/use-form-reset";
+import { LabelTooltip } from "~/components/ui/tooltip";
 
 /**
  * A password field with a button that shows and hides what was typed, inside the same border (InputGroup). The

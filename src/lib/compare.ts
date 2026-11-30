@@ -15,9 +15,9 @@ import {
   rivals,
   rivalSources,
   type Rival,
-} from "../content/compare/index.ts";
-import type { Lang } from "../data/site.ts";
-import { catalogPlans, type ShopCatalog } from "../storefront/index.ts";
+} from "~/content/compare/index.ts";
+import type { Lang } from "~/data/site.ts";
+import { catalogPlans, type ShopCatalog } from "~/storefront/index.ts";
 import { fillText, sizeLabel } from "./pricing.ts";
 
 export interface CompareCell {

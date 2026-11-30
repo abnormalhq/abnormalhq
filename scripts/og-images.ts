@@ -6,7 +6,7 @@
  * folder's node_modules so the script can load it (pnpm's global packages are isolated, so `pnpm root -g` would not work):
  *
  *   og=$(mktemp -d) && pnpm --dir "$og" add playwright && pnpm --dir "$og" exec playwright install chromium
- *   NODE_PATH="$og/node_modules" node scripts/og-images.ts
+ *   NODE_PATH="$og/node_modules" node --import ./scripts/alias.ts scripts/og-images.ts
  *
  * Display serif glyphs come from Newsreader and Noto Serif SC on Google Fonts, so generating needs network access. Chinese body text
  * uses PingFang SC where it is installed and Noto Sans SC (also from Google Fonts) elsewhere, so a machine without either does not
@@ -15,10 +15,10 @@
 import { mkdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
-import { site, type Lang } from "../src/data/site.ts";
-import { en } from "../src/i18n/en.ts";
-import type { CopyMessages } from "../src/i18n/types.ts";
-import { zh } from "../src/i18n/zh.ts";
+import { site, type Lang } from "~/data/site.ts";
+import { en } from "~/i18n/en.ts";
+import type { CopyMessages } from "~/i18n/types.ts";
+import { zh } from "~/i18n/zh.ts";
 
 // Loaded with require so a Playwright outside the repository (NODE_PATH) is found too.
 // This repository does not depend on Playwright, so only the parts used here are typed.

@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { Lang } from "@/storefront/i18n";
-import { claimTrial, getTrial, type TrialOffer } from "@/storefront/lib/trial";
-import { describeShopError } from "@/storefront/lib/shop-error";
+import type { Lang } from "~/storefront/i18n";
+import { claimTrial, getTrial, type TrialOffer } from "~/storefront/lib/trial";
+import { describeShopError } from "~/storefront/lib/shop-error";
 import { useShopCopy } from "./copy/hooks";
 import { ShopAlert, ShopButton, ShopPanel, shopHeadingClass, shopTextClass } from "./ShopParts";
 

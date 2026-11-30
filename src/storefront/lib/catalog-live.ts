@@ -4,7 +4,7 @@
  */
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { headers } from "next/headers";
-import type { Lang } from "../i18n";
+import type { Lang } from "~/storefront/i18n";
 import { readCatalog, type CatalogCache, type CatalogSource } from "./catalog-server";
 import type { ShopCatalog } from "./catalog";
 

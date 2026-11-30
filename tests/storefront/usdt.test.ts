@@ -27,11 +27,11 @@ import {
   USDT_CURRENCY,
   usdtDecimal,
   usdtUnits,
-} from "@/storefront/lib/shop";
-import { TRON_ADDRESS, USDT_CHAINS, USDT_NETWORKS } from "@/storefront/lib/catalog";
-import { orderCoupon } from "@/storefront/lib/coupon";
-import { parsePurchaseQuote, quotePurchase, type QuoteAsk } from "@/storefront/lib/quote";
-import { shopCopy } from "@/storefront/lib/shop-copy";
+} from "~/storefront/lib/shop";
+import { TRON_ADDRESS, USDT_CHAINS, USDT_NETWORKS } from "~/storefront/lib/catalog";
+import { orderCoupon } from "~/storefront/lib/coupon";
+import { parsePurchaseQuote, quotePurchase, type QuoteAsk } from "~/storefront/lib/quote";
+import { shopCopy } from "~/storefront/lib/shop-copy";
 import {
   MOCK_USDT_ADDRESS,
   MOCK_USDT_CONTRACT,
@@ -39,10 +39,10 @@ import {
   MOCK_USDT_SEEN_AT,
   MockShopStore,
   SEAT_PRODUCT,
-} from "@/storefront/mock/shop";
-import { storefrontApi as worker, type StorefrontEnv } from "@/storefront/worker/index";
-import { SHOP_ROUTES, USDT_ROUTE } from "@/storefront/worker/shop";
-import { USDT_POLL_LIMIT_MS, USDT_POLL_MS } from "@/storefront/components/ShopUsdtCheckout";
+} from "~/storefront/mock/shop";
+import { storefrontApi as worker, type StorefrontEnv } from "~/storefront/worker/index";
+import { SHOP_ROUTES, USDT_ROUTE } from "~/storefront/worker/shop";
+import { USDT_POLL_LIMIT_MS, USDT_POLL_MS } from "~/storefront/components/ShopUsdtCheckout";
 import { catalogResponse, usdtCatalogChains, usdtCatalogPayment, usdtPayResponse } from "./fixtures/shop-contract";
 
 const contract = JSON.parse(readFileSync("docs/onboard-contract.json", "utf8")) as {

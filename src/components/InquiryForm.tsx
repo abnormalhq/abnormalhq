@@ -5,20 +5,20 @@
  * dialog first opens, or when a pointer or focus reaches an inquiry button, so no page ships it up front.
  */
 import { Fragment, useState, type RefObject } from "react";
-import { TextLink } from "@/components/ui/text-link";
-import { Button } from "@/components/ui/button";
-import { CopyButton } from "@/components/ui/copy-button";
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { IconTile } from "@/components/ui/icon-tile";
-import { NativeSelect } from "@/components/ui/native-select";
+import { TextLink } from "~/components/ui/text-link";
+import { Button } from "~/components/ui/button";
+import { CopyButton } from "~/components/ui/copy-button";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "~/components/ui/dialog";
+import { IconTile } from "~/components/ui/icon-tile";
+import { NativeSelect } from "~/components/ui/native-select";
 
-import { Textarea } from "@/components/ui/textarea";
-import { site } from "@/data/site";
-import { describeContact, formatInquiry, getContactLink } from "@/lib/inquiry";
-import { fillTemplate } from "@/lib/template";
+import { Textarea } from "~/components/ui/textarea";
+import { site } from "~/data/site";
+import { describeContact, formatInquiry, getContactLink } from "~/lib/inquiry";
+import { fillTemplate } from "~/lib/template";
 import type { InquiryProps } from "./InquiryDialog";
 import { Icon } from "./Icon";
-import { IconButton } from "@/components/ui/icon-button";
+import { IconButton } from "~/components/ui/icon-button";
 
 const fieldClass = "block min-w-0 text-sm/body font-medium";
 

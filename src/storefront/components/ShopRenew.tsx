@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { EmptyState, EmptyStateDescription } from "@/components/ui/empty-state";
-import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/native-select";
-import { LANG_PATHS, type Lang } from "@/storefront/i18n";
+import { EmptyState, EmptyStateDescription } from "~/components/ui/empty-state";
+import { Card } from "~/components/ui/card";
+import { Input } from "~/components/ui/input";
+import { NativeSelect } from "~/components/ui/native-select";
+import { LANG_PATHS, type Lang } from "~/storefront/i18n";
 import {
   createRenewalOrder,
   formatCredits,
@@ -17,12 +17,12 @@ import {
   formatDateTime,
   getRenewal,
   type RenewalSummary,
-} from "@/storefront/lib/shop";
-import { QuoteBoard, upgradePeriodPrices, viewOf } from "@/storefront/lib/quote";
-import { describeShopError } from "@/storefront/lib/shop-error";
-import type { ShopCopy } from "@/storefront/lib/shop-copy.types";
+} from "~/storefront/lib/shop";
+import { QuoteBoard, upgradePeriodPrices, viewOf } from "~/storefront/lib/quote";
+import { describeShopError } from "~/storefront/lib/shop-error";
+import type { ShopCopy } from "~/storefront/lib/shop-copy.types";
 import { useShopCopy } from "./copy/hooks";
-import { cn } from "@/lib/utils";
+import { cn } from "~/lib/utils";
 import {
   ShopActions,
   ShopAlert,
@@ -48,8 +48,8 @@ import {
   shopPriceUnitClass,
   shopTextClass,
 } from "./ShopParts";
-import { COUPON_MAX_LENGTH, normalizeCoupon } from "@/storefront/lib/coupon";
-import { paidPeriodLimit } from "@/storefront/lib/trial";
+import { COUPON_MAX_LENGTH, normalizeCoupon } from "~/storefront/lib/coupon";
+import { paidPeriodLimit } from "~/storefront/lib/trial";
 import { ShopSeatStepper } from "./ShopSeatStepper";
 import { ShopSession } from "./ShopSession";
 

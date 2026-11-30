@@ -1,8 +1,8 @@
-import { Container } from "@/components/ui/container";
-import { sectionSpaceClassName } from "@/components/ui/section-heading";
-import type { Lang } from "@/data/site";
-import { getCopy } from "@/i18n";
-import { reveal } from "@/lib/reveal";
+import { Container } from "~/components/ui/container";
+import { sectionSpaceClassName } from "~/components/ui/section-heading";
+import type { Lang } from "~/data/site";
+import { getCopy } from "~/i18n";
+import { reveal } from "~/lib/reveal";
 import { SectionIntro } from "./SectionIntro";
 import { WebmailDemo } from "./WebmailDemo";
 

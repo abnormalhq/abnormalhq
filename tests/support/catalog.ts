@@ -2,7 +2,7 @@
  * A catalog as GET /api/shop/catalog answers it (mail's getPublicShop), already through the client's parser: a discounted one-time plan
  * sold for LDC only, and a subscription that can also be bought by card and renews for less than its first period.
  */
-import type { SeatProduct, ShopCatalog } from "../../src/storefront/lib/catalog.ts";
+import type { SeatProduct, ShopCatalog } from "~/storefront/lib/catalog.ts";
 
 export const catalog: ShopCatalog = {
   available: true,

@@ -15,7 +15,7 @@ import {
   passwordMissing,
   passwordProblem,
   usernameProblem,
-} from "@/storefront/lib/onboard";
+} from "~/storefront/lib/onboard";
 
 test("redeem code: strips separators and case differences, displayed in groups of 4", () => {
   expect(normalizeCdk(" abcd-efgh jklm_npqr ")).toBe("ABCDEFGHJKLMNPQR");

@@ -54,6 +54,17 @@
  *   { files: ["**\/*.tsx"], plugins: { abnormal },
  *     rules: { "abnormal/no-native-title": "error", "abnormal/icon-button-label": "error" } },
  *
+ * no-parent-imports reports a module path that climbs out of its file's folder (`../`), in imports, exports, import(),
+ * import types, require() and Vitest's vi.mock family. A climbing path is hard to read and breaks when a file moves:
+ * import through the project's `~` alias for its source root instead (`~/lib/utils`), and across workspace packages
+ * through the package's name. A path into the same folder (`./`) stays allowed. Given `aliases` (folders relative to
+ * where ESLint runs), it reports a climbing path into one of those folders and `eslint --fix` rewrites it through the
+ * alias; a path to a file outside all of them (a config file at the root, a test helper beside the tests) has no alias
+ * to take and may climb. Without `aliases` every climbing path is reported:
+ *
+ *   { files: ["**\/*.{ts,tsx,mts,mjs}"], plugins: { abnormal },
+ *     rules: { "abnormal/no-parent-imports": ["error", { aliases: { "~/": "src" } }] } },
+ *
  * no-native-title reports `title` on HTML elements and on the components that pass it to one (Button, IconButton, Link,
  * Toggle, ToggleGroupItem, ThemePicker, LanguagePicker; the `components` option replaces the list). The browser's title ignores the theme, waits
  * about a second, never opens for the keyboard and can sit over the thing it explains. Use IconButton's label for an
@@ -542,6 +553,114 @@ const iconButtonLabel = {
   },
 };
 
+/** Calls whose first argument is a module path: require() and Vitest's module mocks. */
+const MODULE_CALLS = new Set([
+  "require",
+  "require.resolve",
+  "vi.mock",
+  "vi.doMock",
+  "vi.unmock",
+  "vi.doUnmock",
+  "vi.importActual",
+  "vi.importMock",
+]);
+
+function calleeName(callee) {
+  if (callee.type === "Identifier") return callee.name;
+  if (
+    callee.type === "MemberExpression" &&
+    !callee.computed &&
+    callee.object.type === "Identifier" &&
+    callee.property.type === "Identifier"
+  )
+    return `${callee.object.name}.${callee.property.name}`;
+  return undefined;
+}
+
+/**
+ * A relative path joined to a folder, as path.posix.resolve does. Written out because the registry's site imports this
+ * file in the browser, where node:path is not there.
+ */
+function resolvePath(folder, relative) {
+  const parts = relative.startsWith("/") ? [""] : folder.split("/");
+  for (const part of relative.split("/")) {
+    if (part === "..") parts.pop();
+    else if (part !== "." && part !== "") parts.push(part);
+  }
+  return parts.join("/");
+}
+
+/** @type {import("eslint").Rule.RuleModule} */
+const noParentImports = {
+  meta: {
+    type: "suggestion",
+    fixable: "code",
+    docs: {
+      description: "Import through the project's ~ alias instead of a path that climbs out of its folder (../).",
+    },
+    schema: [
+      {
+        type: "object",
+        properties: { aliases: { type: "object", additionalProperties: { type: "string" } } },
+        additionalProperties: false,
+      },
+    ],
+  },
+  create(context) {
+    const slashes = (file) => file.replaceAll("\\", "/");
+    const cwd = slashes(context.cwd);
+    const filename = slashes(context.filename);
+    // The deepest folder wins when one alias sits inside another.
+    const aliases = Object.entries(context.options[0]?.aliases ?? {})
+      .map(([prefix, folder]) => ({ prefix, folder: resolvePath(cwd, slashes(folder)) }))
+      .sort((a, b) => b.folder.length - a.folder.length);
+    const aliased = (specifier) => {
+      const target = resolvePath(filename.slice(0, filename.lastIndexOf("/")), specifier);
+      const alias = aliases.find(({ folder }) => target.startsWith(folder + "/"));
+      return alias && alias.prefix + target.slice(alias.folder.length + 1);
+    };
+    const check = (node) => {
+      if (!node) return;
+      if (node.type === "TSLiteralType") return check(node.literal);
+      // A template (`../demos/${name}.tsx`) is reported but left to a hand edit.
+      const value =
+        node.type === "Literal"
+          ? node.value
+          : node.type === "TemplateLiteral"
+            ? node.quasis[0]?.value.cooked
+            : undefined;
+      if (typeof value !== "string" || !value.startsWith("../")) return;
+      const replacement = node.type === "Literal" ? aliased(value) : undefined;
+      // With aliases, a path to a file outside every aliased folder (a config file at the root, a test helper beside
+      // the tests) has no alias to take, so it may climb. A template is checked by its fixed start.
+      if (aliases.length > 0 && aliased(value) === undefined) return;
+      context.report({
+        node,
+        message: replacement
+          ? `"${value}" climbs out of this folder: import it as "${replacement}".`
+          : `"${value}" climbs out of this folder: import through the project's ~ alias, or a workspace package's name.`,
+        fix: replacement
+          ? (fixer) => {
+              const quote = context.sourceCode.getText(node)[0];
+              return fixer.replaceText(node, quote + replacement + quote);
+            }
+          : undefined,
+      });
+    };
+    return {
+      ImportDeclaration: (node) => check(node.source),
+      ExportNamedDeclaration: (node) => check(node.source),
+      ExportAllDeclaration: (node) => check(node.source),
+      ImportExpression: (node) => check(node.source),
+      TSImportType: (node) => check(node.argument),
+      TSExternalModuleReference: (node) => check(node.expression),
+      CallExpression(node) {
+        if (MODULE_CALLS.has(calleeName(node.callee))) check(node.arguments[0]);
+      },
+    };
+  },
+};
+
 /** @type {import("eslint").ESLint.Plugin} */
 const plugin = {
   meta: { name: "eslint-plugin-abnormal" },
@@ -550,6 +669,7 @@ const plugin = {
     "no-hardcoded-css": noHardcodedCss,
     "no-native-title": noNativeTitle,
     "icon-button-label": iconButtonLabel,
+    "no-parent-imports": noParentImports,
   },
 };
 

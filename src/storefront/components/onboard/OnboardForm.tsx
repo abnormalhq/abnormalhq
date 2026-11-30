@@ -8,17 +8,17 @@
  * While a request is in flight the whole form is frozen (fieldset disabled) and nothing can change until the result arrives.
  */
 import { useEffect, useMemo, useReducer, useRef, type FormEvent } from "react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { FieldMessage } from "@/components/ui/field-message";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { NativeSelect } from "@/components/ui/native-select";
-import { Spinner } from "@/components/ui/spinner";
-import { formatDate, type Lang } from "@/storefront/i18n";
-import { recallAddress } from "@/storefront/lib/address";
-import { ApiError, NetworkError, REDEEM_TURNSTILE_ACTION, createApi, type CdkInfo } from "@/storefront/lib/api";
+import { Badge } from "~/components/ui/badge";
+import { Button } from "~/components/ui/button";
+import { Card } from "~/components/ui/card";
+import { FieldMessage } from "~/components/ui/field-message";
+import { Input } from "~/components/ui/input";
+import { Label } from "~/components/ui/label";
+import { NativeSelect } from "~/components/ui/native-select";
+import { Spinner } from "~/components/ui/spinner";
+import { formatDate, type Lang } from "~/storefront/i18n";
+import { recallAddress } from "~/storefront/lib/address";
+import { ApiError, NetworkError, REDEEM_TURNSTILE_ACTION, createApi, type CdkInfo } from "~/storefront/lib/api";
 import {
   REDEEM_MAX_MAILBOXES,
   formatCdk,
@@ -27,10 +27,10 @@ import {
   normalizeCdk,
   normalizeUsername,
   usernameProblem,
-} from "@/storefront/lib/onboard";
-import { cn } from "@/lib/utils";
-import { useOnboardCopy } from "../copy/hooks";
-import { useTurnstile } from "../Turnstile";
+} from "~/storefront/lib/onboard";
+import { cn } from "~/lib/utils";
+import { useOnboardCopy } from "~/storefront/components/copy/hooks";
+import { useTurnstile } from "~/storefront/components/Turnstile";
 import { AccountRow, fieldLabelClass, type RowInputs } from "./AccountRow";
 import { celebrate } from "./celebrate";
 import { Msg } from "./Msg";

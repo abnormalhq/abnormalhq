@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { serializeJsonLd } from "@/components/ui/json-ld";
+import { serializeJsonLd } from "~/components/ui/json-ld";
 
 // The pages write structured data through the registry's JsonLd; the copy must not be able to end its script element.
 test("serialized JSON-LD cannot close its script tag", () => {

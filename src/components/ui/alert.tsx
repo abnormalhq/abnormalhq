@@ -1,6 +1,6 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
-import { cn } from "@/lib/utils";
+import { cn } from "~/lib/utils";
 
 /**
  * Notice block: surface background, 1px border, the shared control radius, and a 14px outlined icon on the left.

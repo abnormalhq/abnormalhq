@@ -1,8 +1,8 @@
 import { interpolate, useCurrentFrame } from "remotion";
-import { BrandMark } from "../BrandMark";
-import type { VideoCopy } from "../copy";
-import { color, font } from "../theme";
-import { Paper, useEnter, useSpringAt } from "../ui";
+import { BrandMark } from "~/BrandMark";
+import type { VideoCopy } from "~/copy";
+import { color, font } from "~/theme";
+import { Paper, useEnter, useSpringAt } from "~/ui";
 
 const WORD = "abnormal";
 

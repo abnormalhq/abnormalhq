@@ -1,10 +1,10 @@
-import { BrandArrow } from "@/components/ui/brand-mark";
-import { Button } from "@/components/ui/button";
-import { Container } from "@/components/ui/container";
-import { TextLink } from "@/components/ui/text-link";
-import type { Lang } from "@/data/site";
-import { getCopy } from "@/i18n";
-import { screens, screenSrc, screenSrcSet } from "@/lib/screens";
+import { BrandArrow } from "~/components/ui/brand-mark";
+import { Button } from "~/components/ui/button";
+import { Container } from "~/components/ui/container";
+import { TextLink } from "~/components/ui/text-link";
+import type { Lang } from "~/data/site";
+import { getCopy } from "~/i18n";
+import { screens, screenSrc, screenSrcSet } from "~/lib/screens";
 import { AddressCheck } from "./AddressCheck";
 import { Icon } from "./Icon";
 import { MarkedLine } from "./MarkedLine";

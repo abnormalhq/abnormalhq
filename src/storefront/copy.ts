@@ -4,7 +4,7 @@
 import { createTranslator } from "use-intl/core";
 import type { Copy, Lang } from "./i18n.ts";
 import { createOnboardCopyFacade } from "./copy-facade.ts";
-import type { MessageTranslator } from "../i18n/translation-facade.ts";
+import type { MessageTranslator } from "~/i18n/translation-facade.ts";
 import { storefrontMessages } from "./messages.ts";
 
 function copyFor(locale: Lang): Copy {

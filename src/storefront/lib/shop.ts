@@ -2,8 +2,8 @@
  * Browser clients of the shop API that need a purchase or sign-in session: orders, renewals, the buyer account and its mailboxes.
  * The catalog, the response validators and the money formatters live in catalog.ts and are re-exported here.
  */
-import { localDateTime } from "../../lib/dates.ts";
-import type { Lang } from "../i18n.ts";
+import { localDateTime } from "~/lib/dates.ts";
+import type { Lang } from "~/storefront/i18n.ts";
 import {
   compact,
   currencyFits,

@@ -1,5 +1,5 @@
-import type { Lang } from "@/data/site";
-import { getCopy } from "@/i18n";
+import type { Lang } from "~/data/site";
+import { getCopy } from "~/i18n";
 
 /**
  * "What every mailbox gets": the limits and terms that hold on every plan (own storage, the username rules, the 7-day grace period and

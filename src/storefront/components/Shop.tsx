@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { LANG_PATHS, storePath, type Lang } from "@/storefront/i18n";
+import { Alert, AlertDescription } from "~/components/ui/alert";
+import { Badge } from "~/components/ui/badge";
+import { Button } from "~/components/ui/button";
+import { LANG_PATHS, storePath, type Lang } from "~/storefront/i18n";
 import {
   catalogPlans,
   clampSeats,
@@ -22,11 +22,11 @@ import {
   formatMoney,
   formatUsdt,
   type ShopPaymentProvider,
-} from "@/storefront/lib/shop";
-import { COUPON_MAX_LENGTH, couponVerdict, normalizeCoupon, rememberCoupon } from "@/storefront/lib/coupon";
-import { QuoteBoard, seatFigure, seatRefusal, seatTerms, viewOf, type SeatFigure } from "@/storefront/lib/quote";
-import { takeEarlyCatalog } from "@/storefront/lib/catalog";
-import { describeShopError } from "@/storefront/lib/shop-error";
+} from "~/storefront/lib/shop";
+import { COUPON_MAX_LENGTH, couponVerdict, normalizeCoupon, rememberCoupon } from "~/storefront/lib/coupon";
+import { QuoteBoard, seatFigure, seatRefusal, seatTerms, viewOf, type SeatFigure } from "~/storefront/lib/quote";
+import { takeEarlyCatalog } from "~/storefront/lib/catalog";
+import { describeShopError } from "~/storefront/lib/shop-error";
 import { useShopCopy } from "./copy/hooks";
 import {
   ADDRESS_PARAM,
@@ -40,13 +40,13 @@ import {
   storedAddress,
   subscribeAddress,
   withoutAddress,
-} from "@/storefront/lib/address";
-import { cn } from "@/lib/utils";
-import { EmptyState, EmptyStateActions, EmptyStateDescription, EmptyStateTitle } from "@/components/ui/empty-state";
-import { Card } from "@/components/ui/card";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
+} from "~/storefront/lib/address";
+import { cn } from "~/lib/utils";
+import { EmptyState, EmptyStateActions, EmptyStateDescription, EmptyStateTitle } from "~/components/ui/empty-state";
+import { Card } from "~/components/ui/card";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "~/components/ui/collapsible";
+import { Input } from "~/components/ui/input";
+import { Skeleton } from "~/components/ui/skeleton";
 import { ShopDetails } from "./ShopDetails";
 import {
   ShopAlert,

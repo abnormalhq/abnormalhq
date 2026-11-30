@@ -11,7 +11,7 @@
  * The edge copy is keyed by the deployment's version as well: HTML from before a deploy names script and style files the new deployment no
  * longer has (see cache.ts), so it must never outlive the deploy.
  */
-import { langs, localePath } from "../i18n/paths.ts";
+import { langs, localePath } from "~/i18n/paths.ts";
 
 /** What browsers get: revalidate every time, so a page never outlives the deployment whose script and style files it names. */
 export const livePageCacheControl = "public, max-age=0, must-revalidate";

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import { createApi } from "@/storefront/lib/api";
-import { MOCK_NO_QUOTA_DOMAIN, MockStore, mockLang, sampleCodes } from "@/storefront/mock/api";
+import { createApi } from "~/storefront/lib/api";
+import { MOCK_NO_QUOTA_DOMAIN, MockStore, mockLang, sampleCodes } from "~/storefront/mock/api";
 
 const NOW = Date.parse("2026-09-20T00:00:00Z");
 const store = () => new MockStore(sampleCodes(NOW), [], () => NOW);

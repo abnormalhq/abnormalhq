@@ -21,8 +21,8 @@
  * or below them), are refused when adding, like mail refuses them.
  */
 import { randomBytes } from "node:crypto";
-import type { DomainAddresses, DomainAlias, DomainGroup } from "@/storefront/lib/domain-addresses";
-import type { AccountDomain, DomainCheck, DomainRecord } from "@/storefront/lib/domains";
+import type { DomainAddresses, DomainAlias, DomainGroup } from "~/storefront/lib/domain-addresses";
+import type { AccountDomain, DomainCheck, DomainRecord } from "~/storefront/lib/domains";
 
 type Say = (zh: string, en: string) => string;
 

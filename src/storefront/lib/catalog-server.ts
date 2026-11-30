@@ -7,8 +7,8 @@
  * No answer within the timeout, an error status or an unknown shape gives null, and the page says prices could not be loaded.
  * This file has no dependency on Next.js or the Worker runtime; catalog-live.ts supplies the binding and the cache. Tests run it as is.
  */
-import type { Lang } from "../i18n.ts";
-import { site } from "../../data/site.ts";
+import type { Lang } from "~/storefront/i18n.ts";
+import { site } from "~/data/site.ts";
 import { parseShopCatalog, type ShopCatalog } from "./catalog.ts";
 
 /** How long a catalog answer may be reused: a price change shows on the pricing page within a minute. */

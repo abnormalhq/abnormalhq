@@ -7,7 +7,7 @@ import {
   REDEEM_TURNSTILE_ACTION,
   createApi,
   readApiError,
-} from "@/storefront/lib/api";
+} from "~/storefront/lib/api";
 import {
   CDK_ALPHABET,
   CDK_GROUP,
@@ -19,7 +19,7 @@ import {
   PASSWORD_FIELD_MAX,
   PASSWORD_MIN_LENGTH,
   REDEEM_MAX_MAILBOXES,
-} from "@/storefront/lib/onboard";
+} from "~/storefront/lib/onboard";
 import {
   CODE_STATUSES,
   getShopCatalog,
@@ -32,9 +32,9 @@ import {
   requestPasswordReset,
   ShopApiError,
   SUBSCRIPTION_STATES,
-} from "@/storefront/lib/shop";
-import { KIND_STATUS, sampleCodes } from "@/storefront/mock/api";
-import { RENEW_MAX_PERIODS } from "@/storefront/mock/shop";
+} from "~/storefront/lib/shop";
+import { KIND_STATUS, sampleCodes } from "~/storefront/mock/api";
+import { RENEW_MAX_PERIODS } from "~/storefront/mock/shop";
 import { catalogResponse, orderResponse } from "./fixtures/shop-contract";
 
 /**

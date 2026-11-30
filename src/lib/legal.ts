@@ -1,4 +1,4 @@
-import type { LegalFrontmatter, LegalHeading } from "../content/legal/types.ts";
+import type { LegalFrontmatter, LegalHeading } from "~/content/legal/types.ts";
 
 const isoDate = /^\d{4}-\d{2}-\d{2}$/;
 

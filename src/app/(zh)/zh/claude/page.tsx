@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { ClaudeConnector } from "@/components/ClaudeConnector";
-import { copies } from "@/i18n";
-import { pageMetadata } from "@/lib/metadata";
+import { ClaudeConnector } from "~/components/ClaudeConnector";
+import { copies } from "~/i18n";
+import { pageMetadata } from "~/lib/metadata";
 
 const t = copies.zh.claude;
 

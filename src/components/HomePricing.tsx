@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
-import type { Lang } from "@/data/site";
-import type { Copy } from "@/i18n/types";
-import { planViews } from "@/lib/pricing";
-import { sharedCatalog, type ShopCatalog } from "@/storefront";
+import { Button } from "~/components/ui/button";
+import type { Lang } from "~/data/site";
+import type { Copy } from "~/i18n/types";
+import { planViews } from "~/lib/pricing";
+import { sharedCatalog, type ShopCatalog } from "~/storefront";
 import { Icon } from "./Icon";
 import { PlanNotice, type PlanCopy } from "./PlanCards";
 import { PriceCalculator } from "./PriceCalculator";

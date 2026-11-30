@@ -8,7 +8,7 @@
  * and seatCardPrice in catalog.ts), and they show the same estimate while a quote is on its way or cannot be had.
  * This file does not depend on the DOM and must not use TypeScript syntax Node cannot run directly; tests run it as is.
  */
-import type { Lang } from "../i18n.ts";
+import type { Lang } from "~/storefront/i18n.ts";
 import {
   currencyFits,
   isBoolean,

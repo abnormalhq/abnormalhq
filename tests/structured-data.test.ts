@@ -1,20 +1,20 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { desktopAppName, desktopDownloads, site } from "../src/data/site.ts";
-import { copies } from "../src/i18n/index.ts";
-import { linksFor } from "../src/data/site.ts";
-import { planViews } from "../src/lib/pricing.ts";
-import { parseReleaseIndex } from "../src/lib/releases.ts";
-import { copy as storeCopy } from "../src/storefront/copy.ts";
-import { shopCopy } from "../src/storefront/lib/shop-copy.ts";
-import { storeMarkdownPaths } from "../src/storefront/lib/markdown.ts";
+import { desktopAppName, desktopDownloads, site } from "~/data/site.ts";
+import { copies } from "~/i18n/index.ts";
+import { linksFor } from "~/data/site.ts";
+import { planViews } from "~/lib/pricing.ts";
+import { parseReleaseIndex } from "~/lib/releases.ts";
+import { copy as storeCopy } from "~/storefront/copy.ts";
+import { shopCopy } from "~/storefront/lib/shop-copy.ts";
+import { storeMarkdownPaths } from "~/storefront/lib/markdown.ts";
 import {
   downloadStructuredData,
   homeStructuredData,
   legalStructuredData,
   pricingStructuredData,
   storeStructuredData,
-} from "../src/lib/structured-data.ts";
+} from "~/lib/structured-data.ts";
 import { catalog, seatCatalog } from "./support/catalog.ts";
 import { releaseIndex, releaseIndexWithLinux } from "./support/releases.ts";
 

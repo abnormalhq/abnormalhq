@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cn } from "@/lib/utils";
+import { cn } from "~/lib/utils";
 
 /** Plain classes, as in Input, so a caller's className still wins. The heights are Input's: sm 28px, default 32px, lg 40px. */
 const INPUT_GROUP_SIZES = { sm: "min-h-7", default: "min-h-8", lg: "min-h-10" };

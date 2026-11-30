@@ -2,9 +2,9 @@ import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { expect, test, vi } from "vitest";
-import { QueryProvider } from "@/components/QueryProvider";
-import { ServiceStatus } from "@/components/ServiceStatus";
-import type { Copy } from "@/i18n/types";
+import { QueryProvider } from "~/components/QueryProvider";
+import { ServiceStatus } from "~/components/ServiceStatus";
+import type { Copy } from "~/i18n/types";
 
 const summary = {
   status: "up",

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { Download } from "@/components/Download";
-import { copies } from "@/i18n";
-import { pageMetadata } from "@/lib/metadata";
-import { fetchDesktopReleases } from "@/lib/releases";
+import { Download } from "~/components/Download";
+import { copies } from "~/i18n";
+import { pageMetadata } from "~/lib/metadata";
+import { fetchDesktopReleases } from "~/lib/releases";
 
 const t = copies.en.download;
 

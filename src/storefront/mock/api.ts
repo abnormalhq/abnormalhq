@@ -4,8 +4,8 @@
  * MockStore is pure logic (tests/mock.test.ts tests it directly); the endpoint src/app/api/onboard/[route]/route.dev.ts, which exists only under next dev,
  * hands requests to it, and production builds leave it out. Data lives in memory only and resets on restart.
  */
-import { webmailUrl } from "@/storefront/config";
-import type { ErrorKind } from "@/storefront/lib/api";
+import { webmailUrl } from "~/storefront/config";
+import type { ErrorKind } from "~/storefront/lib/api";
 import {
   CDK_LENGTH,
   REDEEM_MAX_MAILBOXES,
@@ -16,7 +16,7 @@ import {
   notifyProblem,
   passwordProblem,
   usernameProblem,
-} from "@/storefront/lib/onboard";
+} from "~/storefront/lib/onboard";
 
 export interface MockCode {
   domains: string[];

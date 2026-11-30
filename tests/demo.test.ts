@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { copies, langs } from "../src/i18n/index.ts";
+import { copies, langs } from "~/i18n/index.ts";
 
 const weeks = langs.map((lang) => [lang, copies[lang].features.samples] as const);
 

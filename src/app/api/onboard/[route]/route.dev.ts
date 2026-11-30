@@ -10,7 +10,7 @@ import {
   mockLang,
   type MockNotification,
   type MockReply,
-} from "@/storefront/mock/api";
+} from "~/storefront/mock/api";
 
 const store = new MockStore();
 const HEADERS = {

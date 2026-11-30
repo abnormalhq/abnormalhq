@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Slot } from "radix-ui";
-import { cn } from "@/lib/utils";
+import { cn } from "~/lib/utils";
 
 /**
  * A wall of feature tiles on a landing page: one column on phones, two from `sm` and three from `lg`. Tiles are columns

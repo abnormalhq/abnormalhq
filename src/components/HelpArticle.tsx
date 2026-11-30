@@ -1,15 +1,15 @@
 import Link from "next/link";
-import { Card } from "@/components/ui/card";
-import { TextLink } from "@/components/ui/text-link";
-import { helpArticles, helpContent, helpPath, type HelpArticle as Article } from "@/content/help";
-import { site, type Lang } from "@/data/site";
-import { getCopy } from "@/i18n";
-import { helpArticleStructuredData } from "@/lib/structured-data";
-import { fillTemplate } from "@/lib/template";
+import { Card } from "~/components/ui/card";
+import { TextLink } from "~/components/ui/text-link";
+import { helpArticles, helpContent, helpPath, type HelpArticle as Article } from "~/content/help";
+import { site, type Lang } from "~/data/site";
+import { getCopy } from "~/i18n";
+import { helpArticleStructuredData } from "~/lib/structured-data";
+import { fillTemplate } from "~/lib/template";
 import { DocArticle } from "./DocArticle";
 import { HelpLinks } from "./HelpLinks";
 import { Icon } from "./Icon";
-import { JsonLd } from "@/components/ui/json-ld";
+import { JsonLd } from "~/components/ui/json-ld";
 
 /** At most this many related articles under an article; a topic has up to five. */
 const RELATED_MAX = 3;

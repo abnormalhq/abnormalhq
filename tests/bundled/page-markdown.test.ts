@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, test, vi } from "vitest";
-import type { Lang } from "@/data/site";
+import type { Lang } from "~/data/site";
 import {
   compareMarkdown,
   downloadMarkdown,
@@ -8,21 +8,21 @@ import {
   llmsFullTxt,
   pricingMarkdown,
   stripFrontmatter,
-} from "@/lib/markdown";
-import { isPrerendered, pageMarkdown, type LiveData } from "@/lib/page-markdown";
-import { pages } from "@/lib/pages";
-import { legalFrontmatters } from "@/content/legal/frontmatter";
-import { parseReleaseIndex } from "@/lib/releases";
+} from "~/lib/markdown";
+import { isPrerendered, pageMarkdown, type LiveData } from "~/lib/page-markdown";
+import { pages } from "~/lib/pages";
+import { legalFrontmatters } from "~/content/legal/frontmatter";
+import { parseReleaseIndex } from "~/lib/releases";
 import { catalog, seatCatalog } from "../support/catalog.ts";
 import { releaseIndex } from "../support/releases.ts";
 
 // The legal documents only load through the bundler: the sources are inlined by raw-loader and the frontmatter is the MDX loader's
 // export. Here the sources are the same files read from disk, and the frontmatter is compiled from them with the site's MDX plugins.
-vi.mock("@/content/legal/frontmatter", async () => {
+vi.mock("~/content/legal/frontmatter", async () => {
   const { evaluate } = await import("@mdx-js/mdx");
   const runtime = await import("react/jsx-runtime");
-  const { rehypePlugins, remarkPlugins } = await import("@/content/legal/mdx");
-  const { parseLegalFrontmatter } = await import("@/lib/legal");
+  const { rehypePlugins, remarkPlugins } = await import("~/content/legal/mdx");
+  const { parseLegalFrontmatter } = await import("~/lib/legal");
   // Plugins by package name, as @next/mdx loads the names in next.config.ts.
   const plugins = (names: readonly string[]) =>
     Promise.all(names.map(async (name) => ((await import(name)) as { default: unknown }).default));
@@ -44,7 +44,7 @@ vi.mock("@/content/legal/frontmatter", async () => {
     },
   };
 });
-vi.mock("@/content/legal/sources", () => {
+vi.mock("~/content/legal/sources", () => {
   const read = (lang: Lang, name: string) => readFileSync(`src/content/legal/${lang}/${name}.mdx`, "utf8");
   return {
     legalSources: {

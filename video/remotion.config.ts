@@ -1,3 +1,4 @@
+import path from "node:path";
 import { Config } from "@remotion/cli/config";
 
 // Use the site's self-hosted fonts (public/fonts/) directly instead of copying them.
@@ -12,3 +13,8 @@ Config.setColorSpace("bt709");
 Config.setJpegQuality(88);
 // To stop Remotion downloading its own Chrome (for example in CI or a sandbox that already has Chromium), name the browser with an environment variable.
 if (process.env.REMOTION_BROWSER_EXECUTABLE) Config.setBrowserExecutable(process.env.REMOTION_BROWSER_EXECUTABLE);
+// `~/` is src/, as tsconfig's paths say: Remotion bundles with webpack, which needs the alias spelled out.
+Config.overrideWebpackConfig((config) => ({
+  ...config,
+  resolve: { ...config.resolve, alias: { ...config.resolve?.alias, "~": path.join(process.cwd(), "src") } },
+}));

@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { Fragment } from "react";
-import { TextLink } from "@/components/ui/text-link";
-import { Container } from "@/components/ui/container";
-import { site, type Lang } from "@/data/site";
-import { getCopy } from "@/i18n";
-import { fillTemplate } from "@/lib/template";
+import { TextLink } from "~/components/ui/text-link";
+import { Container } from "~/components/ui/container";
+import { site, type Lang } from "~/data/site";
+import { getCopy } from "~/i18n";
+import { fillTemplate } from "~/lib/template";
 import { Brand } from "./Brand";
 import { CurrentYear } from "./CurrentYear";
 import { Icon } from "./Icon";

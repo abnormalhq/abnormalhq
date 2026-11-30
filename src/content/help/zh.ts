@@ -2,7 +2,7 @@
  * 帮助中心文章（中文）。来源与约束见 en.ts：内容只取自本仓库与 mail 的文档；因部署而异的值（尤其是 IMAP / SMTP / CalDAV / CardDAV
  * 服务器地址）一律不写在这里，只说明读者在哪里能看到自己的。mail 调整了这里提到的上限时，两种语言一起改。
  */
-import { site } from "../../data/site.ts";
+import { site } from "~/data/site.ts";
 import { helpIllustration, helpScreenshot } from "./illustrations.ts";
 import type { HelpContent } from "./types.ts";
 

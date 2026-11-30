@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isCurrentSection, langParam, switchHref } from "../src/i18n/paths.ts";
-import { langCookie, langCookieFrom, langSetCookie, languageRedirect, negotiateLang } from "../src/lib/lang.ts";
+import { isCurrentSection, langParam, switchHref } from "~/i18n/paths.ts";
+import { langCookie, langCookieFrom, langSetCookie, languageRedirect, negotiateLang } from "~/lib/lang.ts";
 
 const origin = "https://abnormalhq.com";
 

@@ -1,6 +1,6 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
-import { cn } from "@/lib/utils";
+import { cn } from "~/lib/utils";
 
 /** A square tile that holds an icon: neutral by default, highlighter yellow for the one item that leads. */
 const iconTileVariants = cva("grid shrink-0 place-items-center rounded-control", {

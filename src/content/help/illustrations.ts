@@ -1,5 +1,5 @@
-import type { Lang } from "../../data/site.ts";
-import { screens, screenSrc, screenSrcSet, type ScreenKey } from "../../lib/screens.ts";
+import type { Lang } from "~/data/site.ts";
+import { screens, screenSrc, screenSrcSet, type ScreenKey } from "~/lib/screens.ts";
 import type { DocImage } from "./types.ts";
 
 export interface Illustration {
@@ -9,7 +9,7 @@ export interface Illustration {
   steps: readonly (readonly [title: string, detail: string])[];
 }
 
-/** Source for the committed SVGs. Regenerate with `node scripts/help-illustrations.ts` after editing either language. */
+/** Source for the committed SVGs. Regenerate with `node --import ./scripts/alias.ts scripts/help-illustrations.ts` after editing either language. */
 export const illustrations = {
   en: {
     "apple-profile": {

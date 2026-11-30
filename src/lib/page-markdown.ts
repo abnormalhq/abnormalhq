@@ -3,10 +3,10 @@
  * download pages take what they show from the live catalog and the release list, which the caller reads for the request; the rest are generated
  * from the copy and content alone. Kept out of markdown.ts because the legal sources are inlined by the bundler (raw-loader).
  */
-import { legalFrontmatters } from "@/content/legal/frontmatter";
-import { legalSources } from "@/content/legal/sources";
-import { helpSlugOf } from "@/content/help";
-import type { Lang } from "@/data/site";
+import { legalFrontmatters } from "~/content/legal/frontmatter";
+import { legalSources } from "~/content/legal/sources";
+import { helpSlugOf } from "~/content/help";
+import type { Lang } from "~/data/site";
 import {
   claudeMarkdown,
   compareMarkdown,
@@ -21,8 +21,8 @@ import {
 } from "./markdown";
 import type { Page } from "./pages";
 import type { DesktopReleases } from "./releases";
-import type { ShopCatalog } from "@/storefront";
-import { storeMarkdown, storeMarkdownPaths, type StoreMarkdownPath } from "@/storefront/content";
+import type { ShopCatalog } from "~/storefront";
+import { storeMarkdown, storeMarkdownPaths, type StoreMarkdownPath } from "~/storefront/content";
 
 /** What the two per-request pages read: the catalog of each language (null when it could not be read) and the release list. */
 export interface LiveData {

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { HelpArticle } from "@/components/HelpArticle";
-import { helpArticle, helpPath, helpSlugOf, helpSlugs } from "@/content/help";
-import { pageMetadata } from "@/lib/metadata";
+import { HelpArticle } from "~/components/HelpArticle";
+import { helpArticle, helpPath, helpSlugOf, helpSlugs } from "~/content/help";
+import { pageMetadata } from "~/lib/metadata";
 
 // One page per article in src/content/help/, all prerendered; any other slug is a 404.
 export const dynamicParams = false;

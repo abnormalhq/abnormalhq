@@ -1,7 +1,7 @@
 import { interpolate, useCurrentFrame } from "remotion";
-import type { VideoCopy } from "../copy";
-import { color, font, radius } from "../theme";
-import { Icon, Paper, panel, useEnter, useSpringAt } from "../ui";
+import type { VideoCopy } from "~/copy";
+import { color, font, radius } from "~/theme";
+import { Icon, Paper, panel, useEnter, useSpringAt } from "~/ui";
 
 const avatars = [
   { icon: "sparkle", color: color.ink },

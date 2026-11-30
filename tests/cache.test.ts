@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { revalidateInBrowser } from "../src/lib/cache.ts";
+import { revalidateInBrowser } from "~/lib/cache.ts";
 
 const withCacheControl = (value: string, init: ResponseInit = {}) =>
   new Response("body", { ...init, headers: { "Cache-Control": value, ETag: '"abc"', Vary: "RSC" } });

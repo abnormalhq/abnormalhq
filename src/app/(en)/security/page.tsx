@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { SecurityOverview } from "@/components/SecurityOverview";
-import { copies } from "@/i18n";
-import { pageMetadata } from "@/lib/metadata";
+import { SecurityOverview } from "~/components/SecurityOverview";
+import { copies } from "~/i18n";
+import { pageMetadata } from "~/lib/metadata";
 
 const t = copies.en.security;
 

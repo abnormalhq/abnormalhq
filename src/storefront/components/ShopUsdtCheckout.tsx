@@ -13,19 +13,19 @@
  */
 import { CheckIcon, TriangleAlertIcon } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
-import { CopyButton } from "@/components/ui/copy-button";
+import { Alert, AlertDescription } from "~/components/ui/alert";
+import { Badge } from "~/components/ui/badge";
+import { CopyButton } from "~/components/ui/copy-button";
 import {
   DescriptionDetails,
   DescriptionItem,
   DescriptionList,
   DescriptionTerm,
-} from "@/components/ui/description-list";
-import { Skeleton } from "@/components/ui/skeleton";
-import { QrCode } from "@/components/ui/qr-code";
-import { Spinner } from "@/components/ui/spinner";
-import type { Lang } from "@/storefront/i18n";
+} from "~/components/ui/description-list";
+import { Skeleton } from "~/components/ui/skeleton";
+import { QrCode } from "~/components/ui/qr-code";
+import { Spinner } from "~/components/ui/spinner";
+import type { Lang } from "~/storefront/i18n";
 import {
   getShopCatalog,
   ShopApiError,
@@ -35,8 +35,8 @@ import {
   type UsdtChain,
   type UsdtChainOption,
   type UsdtPaymentStart,
-} from "@/storefront/lib/shop";
-import { describeShopError } from "@/storefront/lib/shop-error";
+} from "~/storefront/lib/shop";
+import { describeShopError } from "~/storefront/lib/shop-error";
 import { useShopCopy } from "./copy/hooks";
 import { ShopActions, ShopAlert, ShopButton, ShopTestnetBadge, shopArriveClass, shopTextClass } from "./ShopParts";
 

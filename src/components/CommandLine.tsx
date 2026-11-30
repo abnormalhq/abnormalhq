@@ -1,5 +1,5 @@
-import { CodeBlock } from "@/components/ui/code-block";
-import { CopyButton } from "@/components/ui/copy-button";
+import { CodeBlock } from "~/components/ui/code-block";
+import { CopyButton } from "~/components/ui/copy-button";
 
 /**
  * An install command (Homebrew, apt) on the download page and in the documentation: the registry's CodeBlock, named by

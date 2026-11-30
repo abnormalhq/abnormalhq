@@ -6,8 +6,8 @@
  * packages/core/src/lib/api/oauth.ts (token lifetimes, hashes, when a grant ends) and the privacy policy's section on
  * connected apps. When any of those changes, check every sentence here against it, in both languages, and update `reviewed`.
  */
-import { site } from "../../data/site.ts";
-import type { ConnectorContent } from "../help/types.ts";
+import { site } from "~/data/site.ts";
+import type { ConnectorContent } from "~/content/help/types.ts";
 import { claudeCodeAdd, claudeCodeRemove, connectorUrl } from "./commands.ts";
 
 const support = `[${site.contact.email}](mailto:${site.contact.email})`;

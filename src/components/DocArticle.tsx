@@ -7,16 +7,16 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
-import { Container } from "@/components/ui/container";
-import { Prose } from "@/components/ui/prose";
-import { sectionSpaceClassName } from "@/components/ui/section-heading";
-import type { DevDocBlock, DevDocSection, DocSection } from "@/content/help/types";
-import type { Lang } from "@/data/site";
-import { getCopy } from "@/i18n";
-import { docBase, sectionId } from "@/lib/docs";
-import { cn } from "@/lib/utils";
-import { RichText } from "@/components/RichText";
+} from "~/components/ui/breadcrumb";
+import { Container } from "~/components/ui/container";
+import { Prose } from "~/components/ui/prose";
+import { sectionSpaceClassName } from "~/components/ui/section-heading";
+import type { DevDocBlock, DevDocSection, DocSection } from "~/content/help/types";
+import type { Lang } from "~/data/site";
+import { getCopy } from "~/i18n";
+import { docBase, sectionId } from "~/lib/docs";
+import { cn } from "~/lib/utils";
+import { RichText } from "~/components/RichText";
 import { CommandLine } from "./CommandLine";
 import { DocFigure } from "./DocFigure";
 import { PageHeader } from "./PageHeader";

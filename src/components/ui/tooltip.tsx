@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { cn } from "@/lib/utils";
+import { cn } from "~/lib/utils";
 import { Slot, Tooltip as TooltipPrimitive } from "radix-ui";
 
 /** Set by TooltipProvider, so a Tooltip can tell whether one is above it. */

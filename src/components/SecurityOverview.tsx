@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { TextLink } from "@/components/ui/text-link";
-import { securityContent } from "@/content/security";
-import type { Lang } from "@/data/site";
-import { getCopy } from "@/i18n";
-import { securityStructuredData } from "@/lib/structured-data";
+import { TextLink } from "~/components/ui/text-link";
+import { securityContent } from "~/content/security";
+import type { Lang } from "~/data/site";
+import { getCopy } from "~/i18n";
+import { securityStructuredData } from "~/lib/structured-data";
 import { DocArticle } from "./DocArticle";
 import { Icon } from "./Icon";
-import { JsonLd } from "@/components/ui/json-ld";
+import { JsonLd } from "~/components/ui/json-ld";
 
 /**
  * The security and privacy overview (/security/, /zh/security/): what protects a mailbox, what is not offered, where data is

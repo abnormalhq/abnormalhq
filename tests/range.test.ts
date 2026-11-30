@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { configuredVideo } from "../src/data/site.ts";
-import { langs } from "../src/i18n/index.ts";
-import { isRangedAsset, parseRange, serveByteRanges, sliceStream, videoCacheControl } from "../src/lib/range.ts";
+import { configuredVideo } from "~/data/site.ts";
+import { langs } from "~/i18n/index.ts";
+import { isRangedAsset, parseRange, serveByteRanges, sliceStream, videoCacheControl } from "~/lib/range.ts";
 
 const file = Uint8Array.from({ length: 1000 }, (_, index) => index % 251);
 const etag = '"c6a834a2"';

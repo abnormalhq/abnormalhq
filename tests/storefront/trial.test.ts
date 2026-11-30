@@ -1,10 +1,10 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { orderCoupon } from "@/storefront/lib/coupon";
-import { claimTrial, getTrial, paidPeriodLimit } from "@/storefront/lib/trial";
-import { getShopOrder, createRenewalOrder, getRenewal } from "@/storefront/lib/shop";
+import { orderCoupon } from "~/storefront/lib/coupon";
+import { claimTrial, getTrial, paidPeriodLimit } from "~/storefront/lib/trial";
+import { getShopOrder, createRenewalOrder, getRenewal } from "~/storefront/lib/shop";
 import { renewalResponse } from "./fixtures/shop-contract";
-import { parseShopCatalog } from "@/storefront/lib/catalog";
-import { storefrontApi as worker, type StorefrontEnv } from "@/storefront/worker/index";
+import { parseShopCatalog } from "~/storefront/lib/catalog";
+import { storefrontApi as worker, type StorefrontEnv } from "~/storefront/worker/index";
 
 afterEach(() => vi.unstubAllGlobals());
 

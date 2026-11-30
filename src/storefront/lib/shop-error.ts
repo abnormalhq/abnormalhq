@@ -1,4 +1,4 @@
-import type { Lang } from "../i18n.ts";
+import type { Lang } from "~/storefront/i18n.ts";
 import type { ShopCopy } from "./shop-copy.types.ts";
 import { ShopApiError } from "./shop.ts";
 

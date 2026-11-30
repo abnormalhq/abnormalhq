@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cn } from "@/lib/utils";
+import { cn } from "~/lib/utils";
 
 /**
  * Code to read and copy: an install command, a request, a configuration file. A `pre` that scrolls sideways for long

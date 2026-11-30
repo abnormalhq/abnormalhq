@@ -15,7 +15,7 @@
  * the third look and confirms it on the fourth), and a USDT subscription renews and adds seats with USDT.
  */
 import { createHash, randomBytes } from "node:crypto";
-import { normalizeUsername, passwordProblem, usernameProblem } from "@/storefront/lib/onboard";
+import { normalizeUsername, passwordProblem, usernameProblem } from "~/storefront/lib/onboard";
 import type {
   AccountMailbox,
   AccountMailboxes,
@@ -24,14 +24,14 @@ import type {
   RenewalSummary,
   SeatProduct,
   ShopProduct,
-} from "@/storefront/lib/shop";
+} from "~/storefront/lib/shop";
 import {
   isSeatProduct,
   seatCardPrice,
   seatOrderPrice,
   seatUsdtPrice,
   SHOP_PRICE_MAX_CENTS,
-} from "@/storefront/lib/catalog";
+} from "~/storefront/lib/catalog";
 import { ADDRESS_ACTIONS, MockDomains } from "./domains";
 
 const COOKIE = "mailhq_shop";

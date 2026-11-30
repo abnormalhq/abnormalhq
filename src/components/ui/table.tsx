@@ -3,9 +3,9 @@
 import * as React from "react";
 import { ArrowDownIcon, ArrowUpIcon, ChevronsUpDownIcon } from "lucide-react";
 import { Slot } from "radix-ui";
-import { cn } from "@/lib/utils";
-import { LabelTooltip } from "@/components/ui/tooltip";
-import { usePointerFocus } from "@/components/ui/use-scroll-fade";
+import { cn } from "~/lib/utils";
+import { LabelTooltip } from "~/components/ui/tooltip";
+import { usePointerFocus } from "~/components/ui/use-scroll-fade";
 
 type TableVariant = "default" | "plain";
 type TableDensity = "default" | "compact";

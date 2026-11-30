@@ -2,14 +2,14 @@
  * Guide page: the table of contents and the reading column share section anchors; the body reuses guide from i18n.ts.
  */
 import Link from "next/link";
-import { Prose } from "@/components/ui/prose";
-import { Eyebrow, PageLead, PageTitle } from "@/components/ui/section-heading";
-import { TextLink } from "@/components/ui/text-link";
-import { copy } from "@/storefront/copy";
-import { LANG_PATHS, storePath, type GuideBlock, type Lang } from "@/storefront/i18n";
-import { withBase } from "@/storefront/site";
-import { Toc } from "@/components/ui/toc";
-import { RichText } from "@/components/RichText";
+import { Prose } from "~/components/ui/prose";
+import { Eyebrow, PageLead, PageTitle } from "~/components/ui/section-heading";
+import { TextLink } from "~/components/ui/text-link";
+import { copy } from "~/storefront/copy";
+import { LANG_PATHS, storePath, type GuideBlock, type Lang } from "~/storefront/i18n";
+import { withBase } from "~/storefront/site";
+import { Toc } from "~/components/ui/toc";
+import { RichText } from "~/components/RichText";
 
 export function Guide({ lang }: { lang: Lang }) {
   const t = copy[lang].guide;

@@ -1,11 +1,11 @@
 "use client";
 
 import { useId } from "react";
-import { InputGroup, InputGroupButton, InputGroupInput, InputGroupSuffix } from "@/components/ui/input-group";
-import { Label } from "@/components/ui/label";
-import { PasswordInput } from "@/components/ui/password-input";
-import type { Copy } from "@/storefront/i18n";
-import { cn } from "@/lib/utils";
+import { InputGroup, InputGroupButton, InputGroupInput, InputGroupSuffix } from "~/components/ui/input-group";
+import { Label } from "~/components/ui/label";
+import { PasswordInput } from "~/components/ui/password-input";
+import type { Copy } from "~/storefront/i18n";
+import { cn } from "~/lib/utils";
 import { Msg } from "./Msg";
 import type { Row } from "./reducer";
 

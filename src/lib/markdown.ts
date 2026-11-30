@@ -13,7 +13,7 @@ import {
   type Lang,
   type LinkKey,
   type PromoVideo,
-} from "../data/site.ts";
+} from "~/data/site.ts";
 import {
   helpArticle,
   helpArticles,
@@ -21,12 +21,12 @@ import {
   helpContent,
   helpPath,
   type HelpSlug,
-} from "../content/help/index.ts";
-import { claudeContent } from "../content/claude/index.ts";
-import { compareContent, compareRows } from "../content/compare/index.ts";
-import { securityContent } from "../content/security/index.ts";
-import { copies, langs, localePath } from "../i18n/index.ts";
-import type { LegalFrontmatter } from "../content/legal/types.ts";
+} from "~/content/help/index.ts";
+import { claudeContent } from "~/content/claude/index.ts";
+import { compareContent, compareRows } from "~/content/compare/index.ts";
+import { securityContent } from "~/content/security/index.ts";
+import { copies, langs, localePath } from "~/i18n/index.ts";
+import type { LegalFrontmatter } from "~/content/legal/types.ts";
 import { sectionsMarkdown } from "./docs.ts";
 import { contactChannels } from "./inquiry.ts";
 import { markdownResponse } from "./markdown-response.ts";
@@ -41,8 +41,8 @@ import {
 import { pageFor, pagePaths, pages } from "./pages.ts";
 import { compareView } from "./compare.ts";
 import { fillText, planRowsFor, planViews, trialText } from "./pricing.ts";
-import type { ShopCatalog } from "../storefront/index.ts";
-import { storeMarkdownPaths, storeTitle } from "../storefront/content.ts";
+import type { ShopCatalog } from "~/storefront/index.ts";
+import { storeMarkdownPaths, storeTitle } from "~/storefront/content.ts";
 
 const absolute = (path: string) => `${site.url}${path}`;
 /** linksFor gives site paths for the storefront pages; Markdown needs full addresses. */

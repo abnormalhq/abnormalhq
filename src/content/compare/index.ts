@@ -1,4 +1,4 @@
-import type { Lang } from "../../data/site.ts";
+import type { Lang } from "~/data/site.ts";
 import { compareEn } from "./en.ts";
 import type { CompareContent } from "./types.ts";
 import { compareZh } from "./zh.ts";

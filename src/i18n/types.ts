@@ -1,5 +1,5 @@
-import type { LinkKey } from "../data/site.ts";
-import type { Template } from "../lib/template.ts";
+import type { LinkKey } from "~/data/site.ts";
+import type { Template } from "~/lib/template.ts";
 import type { MessageTree } from "./message-types.ts";
 
 /** Icon names the Icon component supports; the entry and process icons in the copy are chosen from these. */

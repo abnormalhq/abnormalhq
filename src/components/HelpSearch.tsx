@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { useId, useSyncExternalStore, type ComponentProps, type ReactNode } from "react";
-import { Bento, BentoTile, BentoTitle } from "@/components/ui/bento";
-import { Container } from "@/components/ui/container";
-import { sectionSpaceClassName } from "@/components/ui/section-heading";
-import { SearchInput } from "@/components/ui/search-input";
-import type { Copy } from "@/i18n/types";
-import { matchesQuery, type HelpSearchEntry } from "@/lib/help-search";
-import { fillTemplate } from "@/lib/template";
+import { Bento, BentoTile, BentoTitle } from "~/components/ui/bento";
+import { Container } from "~/components/ui/container";
+import { sectionSpaceClassName } from "~/components/ui/section-heading";
+import { SearchInput } from "~/components/ui/search-input";
+import type { Copy } from "~/i18n/types";
+import { matchesQuery, type HelpSearchEntry } from "~/lib/help-search";
+import { fillTemplate } from "~/lib/template";
 import { Icon } from "./Icon";
 import { PageHeader } from "./PageHeader";
 

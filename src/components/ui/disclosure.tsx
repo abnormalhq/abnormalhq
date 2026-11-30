@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cn } from "@/lib/utils";
+import { cn } from "~/lib/utils";
 
 /** A list of questions and answers on native <details>: it works before hydration and needs no client JavaScript. */
 function DisclosureList({ className, ...props }: React.ComponentProps<"div">) {

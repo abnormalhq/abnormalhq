@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { InputGroup, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
-import { cn } from "@/lib/utils";
+import { InputGroup, InputGroupButton, InputGroupInput } from "~/components/ui/input-group";
+import { cn } from "~/lib/utils";
 
 /**
  * A whole number inside a range, with a button on either side: how many mailboxes to buy, add or remove. The field is a native

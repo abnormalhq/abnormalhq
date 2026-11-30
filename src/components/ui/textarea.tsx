@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cn } from "@/lib/utils";
+import { cn } from "~/lib/utils";
 
 /** Multi-line input: the same border, radius and hover / invalid states as Input, resizable vertically by default. */
 function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {

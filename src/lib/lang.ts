@@ -10,8 +10,8 @@
  * The cookie's Domain is abnormalhq.com, so the website (with the storefront) and webmail (mail) share one choice.
  * Redirect responses enter no cache: the same address answers differently to different visitors.
  */
-import { site, type Lang } from "../data/site.ts";
-import { defaultLang, langParam, langs, localePath } from "../i18n/paths.ts";
+import { site, type Lang } from "~/data/site.ts";
+import { defaultLang, langParam, langs, localePath } from "~/i18n/paths.ts";
 import { pageUrls } from "./pages.ts";
 
 /** The manually chosen language; without this cookie the browser's Accept-Language decides. Shared by the three sites, the same name as mail's LOCALE_COOKIE. */

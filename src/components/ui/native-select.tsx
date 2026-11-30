@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cn } from "@/lib/utils";
+import { cn } from "~/lib/utils";
 
 /** Plain classes, as in Input, so a caller's className still wins. */
 const NATIVE_SELECT_SIZES = {

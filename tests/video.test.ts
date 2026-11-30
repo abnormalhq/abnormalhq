@@ -1,11 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { absoluteUrl, configuredVideo, promoVideos, site, videoMimeType, type PromoVideo } from "../src/data/site.ts";
-import { copies, langs } from "../src/i18n/index.ts";
-import { homeMarkdown } from "../src/lib/markdown.ts";
-import { homeStructuredData } from "../src/lib/structured-data.ts";
-import { formatTime } from "../src/lib/time.ts";
+import { absoluteUrl, configuredVideo, promoVideos, site, videoMimeType, type PromoVideo } from "~/data/site.ts";
+import { copies, langs } from "~/i18n/index.ts";
+import { homeMarkdown } from "~/lib/markdown.ts";
+import { homeStructuredData } from "~/lib/structured-data.ts";
+import { formatTime } from "~/lib/time.ts";
 
 const sample: PromoVideo = {
   src: "https://downloads.abnormalhq.com/video/abnormal-2026.mp4",

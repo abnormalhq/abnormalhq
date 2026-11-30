@@ -2,7 +2,7 @@
  * The shape of the comparison page (/compare/): Abnormal Mail beside other mail services, row by row. The marks and the sources
  * are the same in both languages and live in ./data.ts; the words of each language are in ./en.ts and ./zh.ts.
  */
-import type { Template } from "../../lib/template.ts";
+import type { Template } from "~/lib/template.ts";
 
 /** The services the page compares Abnormal Mail with, in the order of the table's columns. */
 export const rivals = ["gmail", "outlook", "icloud", "proton", "fastmail"] as const;

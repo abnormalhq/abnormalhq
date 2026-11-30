@@ -5,9 +5,9 @@
  * links need work, since in the content they are relative to the language root (the page resolves them the same way through
  * RichText). Runs in Node as is: the tests, the Markdown routes and the structured data all use it.
  */
-import { site, type Lang } from "../data/site.ts";
-import { localePath } from "../i18n/paths.ts";
-import type { DevDocBlock, DevDocSection, DocSection } from "../content/help/types.ts";
+import { site, type Lang } from "~/data/site.ts";
+import { localePath } from "~/i18n/paths.ts";
+import type { DevDocBlock, DevDocSection, DocSection } from "~/content/help/types.ts";
 
 const LINK = /\[([^\]]+)\]\(([^)\s]+)\)/g;
 const external = (href: string) => /^(https?:|mailto:|#)/.test(href);

@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { en } from "../src/i18n/en.ts";
-import { zh } from "../src/i18n/zh.ts";
-import { pageMetadata } from "../src/lib/metadata.ts";
+import { en } from "~/i18n/en.ts";
+import { zh } from "~/i18n/zh.ts";
+import { pageMetadata } from "~/lib/metadata.ts";
 
 test("a page with its own title and description shares them, not the homepage's", () => {
   const metadata = pageMetadata({

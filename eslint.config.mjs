@@ -17,6 +17,27 @@ const scripts = (configs) =>
       : { ...config, files: SCRIPTS },
   );
 
+/** Module paths never climb into src/: import through ~. `eslint --fix` rewrites a climbing path. */
+const importRules = [
+  {
+    files: SCRIPTS,
+    plugins: { abnormal },
+    rules: { "abnormal/no-parent-imports": ["error", { aliases: { "~/": "src" } }] },
+  },
+  {
+    // next.config.ts loads these through Next's config transpiler, which rewrites `~/` against the project root but then
+    // requires the result from the importing file's folder, so they keep relative paths.
+    files: [
+      "src/lib/pages.ts",
+      "src/i18n/paths.ts",
+      "src/data/site.ts",
+      "src/content/help/types.ts",
+      "src/content/legal/mdx.ts",
+    ],
+    rules: { "abnormal/no-parent-imports": "off" },
+  },
+];
+
 /**
  * The theme's semantic colors, type scale, spacing steps, radii, shadows and layers instead of hand-picked values
  * (eslint/eslint-plugin-abnormal.mjs, installed from abnormalhq/ui). A value that has to stay takes a comment containing
@@ -119,6 +140,7 @@ const eslintConfig = defineConfig([
     },
   },
   ...themeRules,
+  ...importRules,
   globalIgnores([
     ".next/**",
     ".open-next/**",

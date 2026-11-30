@@ -1,19 +1,19 @@
 import { BookOpenIcon, CheckIcon, LockIcon } from "lucide-react";
 import Link from "next/link";
-import { TextLink } from "@/components/ui/text-link";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Disclosure, DisclosureContent, DisclosureList, DisclosureTrigger } from "@/components/ui/disclosure";
-import { IconTile } from "@/components/ui/icon-tile";
-import { Eyebrow, PageTitle } from "@/components/ui/section-heading";
-import { defaultDomain, supportEmail } from "@/storefront/config";
-import { copy } from "@/storefront/copy";
-import { LANG_PATHS, type Lang } from "@/storefront/i18n";
-import { cn } from "@/lib/utils";
-import { shopCopy } from "@/storefront/lib/shop-copy";
-import { apiBase, withBase } from "@/storefront/site";
+import { TextLink } from "~/components/ui/text-link";
+import { Button } from "~/components/ui/button";
+import { Card } from "~/components/ui/card";
+import { Disclosure, DisclosureContent, DisclosureList, DisclosureTrigger } from "~/components/ui/disclosure";
+import { IconTile } from "~/components/ui/icon-tile";
+import { Eyebrow, PageTitle } from "~/components/ui/section-heading";
+import { defaultDomain, supportEmail } from "~/storefront/config";
+import { copy } from "~/storefront/copy";
+import { LANG_PATHS, type Lang } from "~/storefront/i18n";
+import { cn } from "~/lib/utils";
+import { shopCopy } from "~/storefront/lib/shop-copy";
+import { apiBase, withBase } from "~/storefront/site";
 import { OnboardForm } from "./onboard/OnboardForm";
-import { RichText } from "@/components/RichText";
+import { RichText } from "~/components/RichText";
 
 /** Sidebar subheading: heading font, but body size and tracking. */
 const asideTitleClass = "text-sm font-medium tracking-normal";

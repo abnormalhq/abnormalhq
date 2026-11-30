@@ -1,7 +1,7 @@
 /** Generate local, script-free SVG illustrations. Run from the repository root with Node 24. */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { format } from "prettier";
-import { illustrations, illustrationHeight, type Illustration } from "../src/content/help/illustrations.ts";
+import { illustrations, illustrationHeight, type Illustration } from "~/content/help/illustrations.ts";
 
 const escape = (text: string) =>
   text.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[char]!);
