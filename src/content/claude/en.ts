@@ -16,7 +16,7 @@ export const claudeEn: ConnectorContent = {
   title: "Abnormal Mail connector for Claude",
   summary:
     "Let Claude look after your workspace in the Abnormal admin console: domains, mailboxes, forwarding, aliases, lists and more, by asking. What you need, how to connect, what Claude can and cannot do, and how to disconnect.",
-  reviewed: "2026-11-12",
+  reviewed: "2026-11-30",
   sections: [
     {
       title: "What it is",
@@ -73,7 +73,7 @@ export const claudeEn: ConnectorContent = {
           ],
         },
         {
-          p: "Other MCP clients that support OAuth connect to the same URL in the same way. A client that can't use OAuth can send an API key from **Settings → API keys** in the console as an Authorization: Bearer header instead.",
+          p: "Other MCP clients that support OAuth connect to the same URL in the same way. A client that can't use OAuth can send an API key from **Settings → Developers → API keys** in the console as an Authorization: Bearer header instead.",
         },
       ],
     },
@@ -157,7 +157,7 @@ export const claudeEn: ConnectorContent = {
         {
           ul: [
             "**In Claude**: open **Settings → Connectors**, choose the connector and disconnect it.",
-            "**In the admin console**: **Account settings → Connected apps** lists the apps connected to your account; revoke one to cut it off at its next request. Administrators also see the workspace's connections under **Settings → API keys → Connected apps** and can revoke any of them.",
+            "**In the admin console**: **Account settings → Connected apps** lists the apps connected to your account; revoke one to cut it off at its next request. Administrators also see the workspace's connections under **Settings → Developers → Authorized apps** and can revoke any of them.",
             "**It also ends by itself** when you change your console password or sign-in email, when you lose the admin role or leave the workspace, and after 30 days without use.",
           ],
         },
