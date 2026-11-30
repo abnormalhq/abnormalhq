@@ -71,7 +71,6 @@ export const en: CopyMessages = {
     status: "Mail service status",
   },
   video: {
-    eyebrow: "See it in action",
     title: "Watch a short video",
     description:
       "A short film about the Abnormal email service: a mailbox that just works, for everyday life and for work.",
@@ -109,14 +108,12 @@ export const en: CopyMessages = {
     },
   },
   demo: {
-    eyebrow: "Try it yourself",
     title: "Have a go",
     description:
       "This is the real Abnormal Mail with a sample mailbox: open mail, star, archive, filter by category and label, search, reply, or look at the calendar.",
     label: "Interactive Abnormal Mail demo",
   },
   features: {
-    eyebrow: "What's inside",
     title: "Everything a mailbox should do",
     intro: [
       "Sorting, calendars, encryption, privacy and moving in:",
@@ -228,7 +225,6 @@ export const en: CopyMessages = {
       passkeyReady: "Passkey ready",
     },
     privacy: {
-      eyebrow: "Privacy by default",
       title: "Private and protected out of the box",
       intro:
         "Private keys stay in your browser, masked addresses isolate every sign-up, and lookalike senders are flagged before you reply.",
@@ -274,7 +270,6 @@ export const en: CopyMessages = {
     ],
   },
   start: {
-    eyebrow: "Start here",
     title: "Start here",
     intro: ["Sign up, buy, set up and start sending,", "all from this page."],
     entries: [
@@ -545,7 +540,6 @@ export const en: CopyMessages = {
     consultAria: "Ask about this: {name}",
   },
   faq: {
-    eyebrow: "Good questions",
     title: "Questions, answered",
     description: "What's worth knowing before you start.",
     contact: "Something else? Ask us",
@@ -661,7 +655,6 @@ export const en: CopyMessages = {
     securityLink: "Security and privacy overview",
   },
   closing: {
-    eyebrow: "Make every connection count",
     titleLines: ["Less noise,", "more room to focus"],
     marked: "focus",
     body: "Create an account, pick a plan, set mailboxes up in your account once paid and start sending right away. Buying for a team or using your own domain works the same way on plans that include it. Want help setting up? Let's talk.",

@@ -17,7 +17,7 @@ export function Start({ lang }: { lang: Lang }) {
     <section className="border-t border-border" id="start" aria-labelledby="start-title">
       {/* "how-it-works" was the activation steps section this one replaced; the id keeps its saved links landing here. */}
       <Container className={sectionSpaceClassName} id="how-it-works">
-        <SectionIntro eyebrow={s.eyebrow} title={s.title} titleId="start-title">
+        <SectionIntro title={s.title} titleId="start-title">
           <p>
             {s.intro[0]}
             {t.space}

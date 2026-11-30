@@ -156,7 +156,6 @@ export interface Copy {
   };
   /** The promo video section (src/components/PromoVideo.tsx); the video address is promoVideo in src/data/site.ts, and the section is not rendered without one. */
   video: {
-    eyebrow: string;
     title: string;
     description: string;
     /** Accessible name of the <video>, also the text of the video link in the structured data and Markdown. */
@@ -192,7 +191,6 @@ export interface Copy {
    * workspace on a sample mailbox that answers in the visitor's browser and sends nothing.
    */
   demo: {
-    eyebrow: string;
     title: string;
     description: string;
     /** The frame's title, its accessible name. */
@@ -200,7 +198,6 @@ export interface Copy {
   };
   /** The "What's inside" section (src/components/Features.tsx): what a mailbox can do, and where it can be used. */
   features: {
-    eyebrow: string;
     title: string;
     intro: readonly [string, string];
     items: readonly { icon: IconName; title: string; description: string }[];
@@ -238,7 +235,6 @@ export interface Copy {
     };
     /** Second editorial chapter on the deep ink band: encryption, masked addresses, passkeys and phishing warnings. */
     privacy: {
-      eyebrow: string;
       title: string;
       intro: string;
     };
@@ -258,7 +254,6 @@ export interface Copy {
     }[];
   };
   start: {
-    eyebrow: string;
     title: string;
     intro: readonly [string, string];
     entries: readonly {
@@ -456,7 +451,6 @@ export interface Copy {
     consultAria: (name: string) => string;
   };
   faq: {
-    eyebrow: string;
     title: string;
     description: string;
     contact: string;
@@ -545,7 +539,6 @@ export interface Copy {
     securityLink: string;
   };
   closing: {
-    eyebrow: string;
     titleLines: readonly [string, string];
     /** The one word of the second line that the highlighter marks; it must appear in that line. */
     marked: string;

@@ -22,7 +22,7 @@ export function PromoVideo({ lang, video = configuredVideo(lang) }: { lang: Lang
   return (
     <section className="border-t border-border" id="video" aria-labelledby="video-title">
       <Container className={sectionSpaceClassName}>
-        <SectionIntro eyebrow={v.eyebrow} title={v.title} titleId="video-title">
+        <SectionIntro title={v.title} titleId="video-title">
           <p>{v.description}</p>
         </SectionIntro>
         {/* Same treatment as the cards: a thin border, no fill, no shadow. The film is drawn on the page's own paper in each theme, so the background is that paper too and no black bars show. */}

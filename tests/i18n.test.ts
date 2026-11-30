@@ -107,13 +107,7 @@ test('decorative labels are English in both languages, as their lang="en" says',
   for (const copy of [zh, en]) {
     const labels = [
       copy.hero.eyebrow,
-      copy.video.eyebrow,
-      copy.demo.eyebrow,
-      copy.features.eyebrow,
-      copy.start.eyebrow,
       copy.pricing.eyebrow,
-      copy.faq.eyebrow,
-      copy.closing.eyebrow,
       copy.footer.tagline,
       copy.inquiry.kicker,
       copy.legal.tocKicker,

@@ -1,6 +1,5 @@
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
-import { Eyebrow } from "@/components/ui/section-heading";
 import type { Lang } from "@/data/site";
 import { getCopy } from "@/i18n";
 import { reveal } from "@/lib/reveal";
@@ -43,9 +42,8 @@ export function Home({ lang }: { lang: Lang }) {
         <Container>
           {/* The back cover of the magazine: permanent ink surface framing the closing line and its one highlighter stroke. */}
           <div {...reveal()}>
-            <Eyebrow lang="en">{t.closing.eyebrow}</Eyebrow>
             <h2
-              className="mt-6 max-w-[14em] font-serif text-[clamp(2.5rem,5.5vw,4.75rem)] leading-[1.06] font-normal tracking-heading text-balance [&:lang(zh)]:leading-[1.14] [&:lang(zh)]:font-medium [&:lang(zh)]:tracking-normal"
+              className="max-w-[14em] font-serif text-[clamp(2.5rem,5.5vw,4.75rem)] leading-[1.06] font-normal tracking-heading text-balance [&:lang(zh)]:leading-[1.14] [&:lang(zh)]:font-medium [&:lang(zh)]:tracking-normal"
               id="closing-title"
             >
               {t.closing.titleLines[0]}

@@ -20,7 +20,7 @@ export function PricingSection({ lang }: { lang: Lang }) {
     <section className="border-t border-border" id="pricing" aria-labelledby="pricing-title">
       {/* "services" was the mailbox types section this one replaced; the id keeps its saved links landing on the plans. */}
       <Container className={sectionSpaceClassName} id="services">
-        <SectionIntro eyebrow={p.eyebrow} title={p.calculator.title} titleId="pricing-title">
+        <SectionIntro title={p.calculator.title} titleId="pricing-title">
           <p>
             {p.intro[0]}
             {t.space}

@@ -17,7 +17,7 @@ export function Demo({ lang }: { lang: Lang }) {
   return (
     <section className="border-t border-border" id="demo" aria-labelledby="demo-title">
       <Container className={sectionSpaceClassName}>
-        <SectionIntro eyebrow={d.eyebrow} title={d.title} titleId="demo-title">
+        <SectionIntro title={d.title} titleId="demo-title">
           <p>{d.description}</p>
         </SectionIntro>
         <div {...reveal(1)}>

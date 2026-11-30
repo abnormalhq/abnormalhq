@@ -70,7 +70,6 @@ export const zh: CopyMessages = {
     status: "邮箱服务状态",
   },
   video: {
-    eyebrow: "See it in action",
     title: "先看一段视频",
     description: "一段短片，认识 Abnormal 邮箱服务：好用的邮箱，让日常与工作的沟通都更简单。",
     label: "Abnormal 邮箱服务宣传视频",
@@ -105,14 +104,12 @@ export const zh: CopyMessages = {
     },
   },
   demo: {
-    eyebrow: "Try it yourself",
     title: "上手试一试",
     description:
       "这就是真实的 Abnormal Mail，装着一个示例邮箱：打开邮件、加星、归档、按分类和标签筛选、搜索、回复，或者看看日历。",
     label: "Abnormal Mail 交互演示",
   },
   features: {
-    eyebrow: "What's inside",
     title: "一个邮箱，该有的都有",
     intro: ["不只是能收发：分类、日程、加密、隐私与搬家，", "开通后都在 Abnormal Mail 里等你。"],
     items: [
@@ -215,7 +212,6 @@ export const zh: CopyMessages = {
       passkeyReady: "Passkey 就绪",
     },
     privacy: {
-      eyebrow: "Privacy by default",
       title: "把隐私和安全做成默认项",
       intro: "私钥留在你的浏览器里，外站用马甲地址隔开，仿冒发件与弱口令在收件前就被挡住。",
     },
@@ -259,7 +255,6 @@ export const zh: CopyMessages = {
     ],
   },
   start: {
-    eyebrow: "Start here",
     title: "从这里开始",
     intro: ["注册、买邮箱、开通、登录收发，", "都从这一页出发。"],
     entries: [
@@ -515,7 +510,6 @@ export const zh: CopyMessages = {
     consultAria: "咨询这项服务：{name}",
   },
   faq: {
-    eyebrow: "Good questions",
     title: "你可能还想知道",
     description: "关于邮箱，先把问题说清楚。",
     contact: "其他问题，聊聊看",
@@ -630,7 +624,6 @@ export const zh: CopyMessages = {
     securityLink: "安全与隐私概览",
   },
   closing: {
-    eyebrow: "Make every connection count",
     titleLines: ["少一点噪音，", "多一点专注"],
     marked: "专注",
     body: "注册账户、选个套餐，付款后在账户里开通，马上开始收发；给团队购买、使用自己的域名，在包含这些内容的套餐上也是同样的流程；需要配置协助，可以先聊聊。",

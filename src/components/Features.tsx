@@ -242,7 +242,7 @@ export function Features({ lang }: { lang: Lang }) {
     <section className="border-t border-border" id="mail" aria-labelledby="features-title">
       {/* Chapter 01: Warm paper — calm everyday mail workflow. "features" keeps legacy anchor links working. */}
       <Container className={sectionSpaceClassName} id="features">
-        <SectionIntro eyebrow={f.eyebrow} eyebrowClassName="text-clay" title={f.title} titleId="features-title">
+        <SectionIntro title={f.title} titleId="features-title">
           <p>
             {f.intro[0]}
             {t.space}
@@ -302,7 +302,7 @@ export function Features({ lang }: { lang: Lang }) {
       {/* Chapter 02: Intentional deep-ink editorial band for privacy & security — breaks up long-page monotony. */}
       <div className="ink border-y border-border bg-background text-foreground" id="privacy-chapter">
         <Container className={sectionSpaceClassName}>
-          <SectionIntro eyebrow={f.privacy.eyebrow} eyebrowClassName="text-sage" title={f.privacy.title}>
+          <SectionIntro title={f.privacy.title}>
             <p>{f.privacy.intro}</p>
           </SectionIntro>
 
