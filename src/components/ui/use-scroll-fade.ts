@@ -30,16 +30,31 @@ function inlineScroll(element: HTMLElement) {
   return { max, rtl, done: Math.min(max, Math.max(0, rtl ? -element.scrollLeft : element.scrollLeft)) };
 }
 
+// Whether the browser can drive the fade from the box's own scroll position (scroll-driven animations). The theme then
+// draws it from data-scroll-fade (abnormal.css), with no script running on scroll, resize or content changes.
+function cssScrollFade() {
+  return (
+    typeof CSS !== "undefined" && typeof CSS.supports === "function" && CSS.supports("animation-timeline", "scroll()")
+  );
+}
+
 /**
  * Fades the edges of a scrolling box where content is hidden: the end while there is more past it, the start once the
  * box has been scrolled. A box that fits shows no fade. It is a mask, so it works over any background (a translucent
- * sticky bar included), and it is written straight onto the element's style, so scrolling never re-renders it.
+ * sticky bar included). Where scroll-driven animations exist the theme draws it from a data-scroll-fade attribute;
+ * elsewhere a script writes the mask straight onto the element's style, so scrolling never re-renders it.
  * In a right-to-left box the start is the right edge. Pass `null` as the axis to turn it off.
  */
 function useScrollFade(ref: RefObject<HTMLElement | null>, axis: ScrollAxis | null = "x") {
   useEffect(() => {
     const element = ref.current;
     if (!element || axis === null) return;
+    if (cssScrollFade()) {
+      element.dataset.scrollFade = axis;
+      return () => {
+        delete element.dataset.scrollFade;
+      };
+    }
     let frame = 0;
     const update = () => {
       frame = 0;

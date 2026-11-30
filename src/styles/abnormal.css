@@ -103,6 +103,9 @@
   --control: #1414120b;
   --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235c5c55' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   --input: #14141222;
+  /* The scrollbar's thumb: at least 3:1 against every surface it can sit on (page, popover, sidebar, canvas), so the
+     reader can see that a box scrolls and how far along it is. The track stays transparent. */
+  --scrollbar-thumb: #84847c;
   /* Status colors stay at least 4.5:1 on their own 10-25% tints over the page and popovers. */
   --warning: #704800;
   --badge-ink: var(--warning);
@@ -199,6 +202,7 @@
   --control: #f0f0ea0d;
   --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a6a69c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   --input: #f0f0ea1f;
+  --scrollbar-thumb: #72726a;
   --warning: #e8b85a;
   --success: #a8c48f;
   --destructive: #ff8a96;
@@ -271,6 +275,7 @@
     --control: #f0f0ea0d;
     --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a6a69c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     --input: #f0f0ea1f;
+    --scrollbar-thumb: #72726a;
     --warning: #e8b85a;
     --success: #a8c48f;
     --destructive: #ff8a96;
@@ -369,6 +374,7 @@
   --control: #f0f0ea12;
   --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a6a69c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   --input: #f0f0ea1f;
+  --scrollbar-thumb: #72726a;
   --warning: #e8b85a;
   --badge-ink: var(--warning);
   --success: #a8c48f;
@@ -475,34 +481,37 @@
    * text (body and secondary text alike; secondary text is told apart by its color and place, not by a smaller size).
    * Above them: 16px for a lead or a card title, then titles at 20, 24 and 32px. 2xs and xs, sm and base, md and lg are
    * the same step under two names each, so existing classes keep working.
+   * The sizes are written in rem (the pixel values above at the browser's default 16px), like Tailwind's spacing: text
+   * then grows with the reader's own default text size and, where a page opts in with <meta name="text-scale">, with
+   * the system's text size, and the spacing grows with it.
    */
-  --text-2xs: 12px;
+  --text-2xs: 0.75rem;
   --text-2xs--line-height: 1.5;
-  --text-xs: 12px;
+  --text-xs: 0.75rem;
   --text-xs--line-height: 1.5;
-  --text-sm: 14px;
+  --text-sm: 0.875rem;
   --text-sm--line-height: 1.5;
-  --text-base: 14px;
+  --text-base: 0.875rem;
   --text-base--line-height: 1.5;
-  --text-md: 16px;
+  --text-md: 1rem;
   --text-md--line-height: 1.5;
-  --text-lg: 16px;
+  --text-lg: 1rem;
   --text-lg--line-height: 1.45;
-  --text-xl: 20px;
+  --text-xl: 1.25rem;
   --text-xl--line-height: 1.35;
-  --text-2xl: 24px;
+  --text-2xl: 1.5rem;
   --text-2xl--line-height: 1.25;
-  --text-3xl: 32px;
+  --text-3xl: 2rem;
   --text-3xl--line-height: 1.15;
-  --text-4xl: 42px;
+  --text-4xl: 2.625rem;
   --text-4xl--line-height: 1.2;
   /* The display scale, for marketing pages and the rare large line in a product (an empty state, a number that is the
      whole point of a screen): section titles at 34px and 40px, a hero line at 56px. Always in the heading face. */
-  --text-display-sm: 34px;
+  --text-display-sm: 2.125rem;
   --text-display-sm--line-height: 1.3;
-  --text-display: 40px;
+  --text-display: 2.5rem;
   --text-display--line-height: 1.25;
-  --text-display-lg: 56px;
+  --text-display-lg: 3.5rem;
   --text-display-lg--line-height: 1.2;
 
   /* Body text inherits 1.55; long-form copy opens up to 1.8. Use as text-md/prose. */
@@ -798,7 +807,10 @@
 @layer base {
   * {
     border-color: var(--border);
-    scrollbar-color: var(--input) transparent;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+    /* Native checkboxes, radios, ranges and progress bars take the brand ink (paper inside the ink shell). Set on every
+       element rather than inherited from :root, so the shell's own --brand applies inside it. */
+    accent-color: var(--brand);
   }
   html {
     -webkit-text-size-adjust: 100%;
@@ -830,6 +842,12 @@
   h4 {
     font-weight: 600;
     letter-spacing: var(--tracking-heading);
+    /* A heading that wraps splits into lines of about the same length instead of leaving one word on the last line. */
+    text-wrap: balance;
+  }
+  /* Paragraphs avoid a lone word on their last line. A browser without it wraps as before. */
+  p {
+    text-wrap: pretty;
   }
   /* Selected text is the brand's highlighter: yellow with ink text in both themes. */
   ::selection {
@@ -862,10 +880,14 @@
     html {
       scroll-behavior: auto;
     }
-    *:not([data-slot="spinner"], .animate-spin, .animate-progress-sweep),
+    *:not([data-slot="spinner"], .animate-spin, .animate-progress-sweep, [data-scroll-fade]),
     *::before,
     *::after {
       animation: none !important;
+      transition: none !important;
+    }
+    /* The scroll fade is exempt above for its animation only: it follows the reader's own scrolling. */
+    [data-scroll-fade] {
       transition: none !important;
     }
     [data-slot="spinner"],
@@ -886,6 +908,125 @@
         opacity: 0.35;
       }
     }
+  }
+}
+
+/*
+ * The edge fade of a scrolling box (useScrollFade in use-scroll-fade.ts), drawn by the browser: the hook puts
+ * data-scroll-fade="x", "y" or "both" on the box where scroll-driven animations exist, and fades the edges itself with
+ * a script elsewhere. The mask is an opaque layer minus a band at each edge; each band grows from nothing over the first
+ * 24px of scrolling away from its edge and shrinks back over the last 24px before the other, driven by the box's own
+ * scroll position, so scrolling runs no script and a box whose content fits has an inactive timeline and no fade.
+ * Masking only the bands keeps the rest of the box, its focus ring included, untouched. It moves only with the reader's
+ * own scrolling, so reduced motion keeps it (see above). Gradient directions and positions are physical, so a
+ * right-to-left row swaps them. In the base layer, so an animate-* utility on the same element keeps its own animation.
+ */
+@property --scroll-fade-inline-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --scroll-fade-inline-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --scroll-fade-block-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --scroll-fade-block-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@layer base {
+  @supports (animation-timeline: scroll()) {
+    [data-scroll-fade] {
+      --scroll-fade-size: 24px;
+      --scroll-fade-dir: right;
+      --scroll-fade-from: 0;
+      --scroll-fade-to: 100%;
+    }
+    [data-scroll-fade]:dir(rtl) {
+      --scroll-fade-dir: left;
+      --scroll-fade-from: 100%;
+      --scroll-fade-to: 0;
+    }
+    /* The scroll padding keeps an item that keyboard focus or scrollIntoView brings into view out of the bands. */
+    [data-scroll-fade="x"] {
+      scroll-padding-inline: var(--scroll-fade-size);
+      mask:
+        linear-gradient(#000, #000) no-clip subtract,
+        linear-gradient(to var(--scroll-fade-dir), #000, transparent) var(--scroll-fade-from) 0 /
+          var(--scroll-fade-inline-start) 100% no-repeat no-clip,
+        linear-gradient(to var(--scroll-fade-dir), transparent, #000) var(--scroll-fade-to) 0 /
+          var(--scroll-fade-inline-end) 100% no-repeat no-clip;
+      animation:
+        scroll-fade-inline-start linear both,
+        scroll-fade-inline-end linear both;
+      animation-timeline: scroll(self inline), scroll(self inline);
+      animation-range:
+        0 var(--scroll-fade-size),
+        calc(100% - var(--scroll-fade-size)) 100%;
+    }
+    [data-scroll-fade="y"] {
+      scroll-padding-block: var(--scroll-fade-size);
+      mask:
+        linear-gradient(#000, #000) no-clip subtract,
+        linear-gradient(to bottom, #000, transparent) 0 0 / 100% var(--scroll-fade-block-start) no-repeat no-clip,
+        linear-gradient(to bottom, transparent, #000) 0 100% / 100% var(--scroll-fade-block-end) no-repeat no-clip;
+      animation:
+        scroll-fade-block-start linear both,
+        scroll-fade-block-end linear both;
+      animation-timeline: scroll(self block), scroll(self block);
+      animation-range:
+        0 var(--scroll-fade-size),
+        calc(100% - var(--scroll-fade-size)) 100%;
+    }
+    [data-scroll-fade="both"] {
+      scroll-padding: var(--scroll-fade-size);
+      mask:
+        linear-gradient(#000, #000) no-clip subtract,
+        linear-gradient(to var(--scroll-fade-dir), #000, transparent) var(--scroll-fade-from) 0 /
+          var(--scroll-fade-inline-start) 100% no-repeat no-clip,
+        linear-gradient(to var(--scroll-fade-dir), transparent, #000) var(--scroll-fade-to) 0 /
+          var(--scroll-fade-inline-end) 100% no-repeat no-clip,
+        linear-gradient(to bottom, #000, transparent) 0 0 / 100% var(--scroll-fade-block-start) no-repeat no-clip,
+        linear-gradient(to bottom, transparent, #000) 0 100% / 100% var(--scroll-fade-block-end) no-repeat no-clip;
+      animation:
+        scroll-fade-inline-start linear both,
+        scroll-fade-inline-end linear both,
+        scroll-fade-block-start linear both,
+        scroll-fade-block-end linear both;
+      animation-timeline: scroll(self inline), scroll(self inline), scroll(self block), scroll(self block);
+      animation-range:
+        0 var(--scroll-fade-size),
+        calc(100% - var(--scroll-fade-size)) 100%,
+        0 var(--scroll-fade-size),
+        calc(100% - var(--scroll-fade-size)) 100%;
+    }
+  }
+}
+@keyframes scroll-fade-inline-start {
+  to {
+    --scroll-fade-inline-start: var(--scroll-fade-size);
+  }
+}
+@keyframes scroll-fade-inline-end {
+  from {
+    --scroll-fade-inline-end: var(--scroll-fade-size);
+  }
+}
+@keyframes scroll-fade-block-start {
+  to {
+    --scroll-fade-block-start: var(--scroll-fade-size);
+  }
+}
+@keyframes scroll-fade-block-end {
+  from {
+    --scroll-fade-block-end: var(--scroll-fade-size);
   }
 }
 
@@ -913,18 +1054,18 @@
  */
 @media (pointer: fine) {
   [data-ui-density="compact"] {
-    --spacing: 3.5px;
-    --text-sm: 13px;
+    --spacing: 0.21875rem;
+    --text-sm: 0.8125rem;
     --text-sm--line-height: 1.45;
-    --text-base: 13px;
+    --text-base: 0.8125rem;
     --text-base--line-height: 1.45;
-    --text-md: 15px;
+    --text-md: 0.9375rem;
     --text-md--line-height: 1.45;
-    --text-lg: 15px;
+    --text-lg: 0.9375rem;
     --text-lg--line-height: 1.4;
-    --text-3xl: 28px;
+    --text-3xl: 1.75rem;
     --text-3xl--line-height: 1.15;
-    --text-4xl: 36px;
+    --text-4xl: 2.25rem;
     --text-4xl--line-height: 1.2;
     --leading-body: 1.45;
   }
@@ -947,14 +1088,19 @@
 }
 
 /*
- * Keep phone inputs at 16px, to stop iOS zooming the whole page on focus.
+ * Keep phone inputs at 16px or more, to stop iOS zooming the whole page on focus: max() keeps the floor while a larger
+ * default or system text size still makes them larger.
+ * Only where the primary pointer is touch: the zoom comes with a tap, so a narrow desktop window keeps its inputs at the size
+ * of the buttons and chips beside them instead of a field 3-4px larger than its row.
+ * The width is Tailwind's sm breakpoint as Tailwind writes it (in rem), so a `max-sm:pointer-coarse:` class beside these controls
+ * switches at the same width whatever the browser's default text size.
  * Outside any layer on purpose: the controls set their size with text-base, and a utility beats anything in @layer base.
  */
-@media (max-width: 639px) {
+@media (width < 40rem) and (pointer: coarse) {
   [data-slot="input"],
   [data-slot="textarea"],
   [data-slot="native-select"],
   [data-slot="select-trigger"] {
-    font-size: 16px;
+    font-size: max(16px, 1rem);
   }
 }

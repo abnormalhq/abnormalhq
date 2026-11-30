@@ -216,7 +216,7 @@ export function Header({
         </div>
       </Container>
       <nav
-        className="absolute inset-x-0 top-full max-h-[calc(100dvh-65px)] overflow-y-auto overscroll-contain border-b border-border bg-background nav:hidden"
+        className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem-1px)] overflow-y-auto overscroll-contain border-b border-border bg-background nav:hidden"
         id="mobile-nav"
         aria-label={copy.mobileNavLabel}
         hidden={!menuOpen}

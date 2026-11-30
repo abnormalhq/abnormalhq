@@ -34,6 +34,7 @@ export default function GlobalNotFound() {
     <html lang="en" suppressHydrationWarning>
       <head>
         <ThemeScript />
+        <meta name="text-scale" content="scale" />
       </head>
       <body>
         <NotFound className="min-h-svh">
