@@ -62,7 +62,8 @@ function weekSample(s: Samples): ReactNode {
                   <span
                     key={event.title}
                     className={cn(
-                      "absolute inset-x-1 overflow-hidden rounded-chip px-1.5 py-0.5 text-2xs/[1.35]",
+                      // On phones a chip grows to fit its title on up to two lines: the columns are too narrow for one.
+                      "absolute inset-x-1 overflow-hidden rounded-chip px-1.5 py-0.5 text-2xs/[1.35] max-sm:h-auto!",
                       event.location
                         ? "bg-highlight font-medium text-highlight-foreground"
                         : (DAY_EVENT_TONES[day] ?? DAY_EVENT_TONES[0]),
@@ -72,7 +73,7 @@ function weekSample(s: Samples): ReactNode {
                       height: `calc(${((event.end - event.start) / span) * 100}% - 2px)`,
                     }}
                   >
-                    <span className="block truncate">{event.title}</span>
+                    <span className="block truncate max-sm:line-clamp-2 max-sm:whitespace-normal">{event.title}</span>
                   </span>
                 ))}
             </div>
