@@ -12,7 +12,8 @@ const ToggleGroupContext = React.createContext<VariantProps<typeof toggleVariant
 /**
  * Toggles joined into one control: one pressed at a time (type="single", such as a view switcher) or several
  * (type="multiple", such as text styles). `outline` is a segmented control: a sunken track at the control height
- * with the pressed segment raised on it in the popover color.
+ * with the pressed segment raised on it (`--segment`: white in light, a lighter step in dark, so it reads as raised in a
+ * dialog too).
  */
 function ToggleGroup({
   className,
@@ -53,12 +54,16 @@ function ToggleGroupItem({
       data-size={resolved.size}
       className={cn(
         toggleVariants(resolved),
-        "min-w-0 flex-1 focus-visible:z-raised",
+        // Items share the group's width equally, but never shrink below their label: a fitted group gives each its own
+        // width, and a full-width group equal parts. With min-w-0, a fitted group split into equal thirds that cramped a
+        // long label and padded a short one.
+        "min-w-max flex-1 focus-visible:z-raised",
         // Plain items join squared where they meet. In the outline track each item is a segment 4px shorter than the size,
         // so the track keeps the control height, and the pressed one is raised on it. Picked here rather than with
         // data-variant selectors, so that a page's own corners or pressed surface on an item still win over these.
+        // The pressed surface falls back to the popover color for a project whose theme predates --segment.
         resolved.variant === "outline"
-          ? "rounded-chip border-0 bg-transparent hover:bg-transparent data-[size=default]:h-7 data-[size=lg]:h-9 data-[size=sm]:h-6 data-[size=sm]:min-h-[24px] data-[state=on]:bg-popover data-[state=on]:shadow-control data-[state=on]:hover:bg-popover"
+          ? "rounded-chip border-0 bg-transparent hover:bg-transparent data-[size=default]:h-7 data-[size=lg]:h-9 data-[size=sm]:h-6 data-[size=sm]:min-h-[24px] data-[state=on]:bg-[color:var(--segment,var(--popover))] data-[state=on]:shadow-control data-[state=on]:hover:bg-[color:var(--segment,var(--popover))]"
           : "rounded-none first:rounded-l-control last:rounded-r-control",
         className,
       )}

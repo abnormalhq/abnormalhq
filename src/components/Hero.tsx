@@ -62,6 +62,7 @@ export function Hero({ lang }: { lang: Lang }) {
                 width={inbox.width}
                 height={inbox.height}
                 alt={t.screens.inbox.alt}
+                priority
                 fetchPriority="high"
               />
             </div>

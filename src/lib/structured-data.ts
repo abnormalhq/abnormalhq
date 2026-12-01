@@ -89,6 +89,8 @@ function videoObject(lang: Lang, pageUrl: string, video: PromoVideo): Node {
     contentUrl: absoluteUrl(video.src),
     thumbnailUrl: absoluteUrl(video.poster),
     uploadDate: video.uploadDate,
+    // The film in words, the same text as the page's disclosure under it.
+    transcript: t.video.transcript.join("\n"),
     inLanguage: t.htmlLang,
     publisher: { "@id": organizationId },
   };

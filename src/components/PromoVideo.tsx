@@ -1,3 +1,4 @@
+import { ChevronRightIcon } from "lucide-react";
 import { Container } from "~/components/ui/container";
 import { Section } from "~/components/ui/section";
 import { TextLink } from "~/components/ui/text-link";
@@ -29,6 +30,22 @@ export function PromoVideo({ lang, video = configuredVideo(lang) }: { lang: Lang
           <TextLink href={video.src} download>
             {v.download} <Icon name="up-right" className="size-4" />
           </TextLink>
+          {/* The film has music and no voice; its words, for a visitor who cannot watch it, in a native <details> so it opens
+              without JavaScript too. */}
+          <details className="group/transcript mt-6 text-md/[1.6] text-muted-foreground">
+            <summary className="flex w-fit cursor-pointer list-none items-center gap-1.5 hover:text-foreground [&::-webkit-details-marker]:hidden">
+              <ChevronRightIcon
+                aria-hidden="true"
+                className="size-4 transition-transform duration-100 group-open/transcript:rotate-90"
+              />
+              {v.transcriptTitle}
+            </summary>
+            <div id="video-transcript" className="mt-3 grid max-w-[72ch] gap-2">
+              {v.transcript.map((line) => (
+                <p key={line}>{line}</p>
+              ))}
+            </div>
+          </details>
         </div>
         {/* The film is drawn on the page's own paper in each theme, so the frame's ground is that paper too and no black bars show. */}
         <figure className="overflow-hidden rounded-tile border border-border bg-card lg:col-span-8">

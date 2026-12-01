@@ -81,7 +81,14 @@ export function homeMarkdown(lang: Lang, video: PromoVideo | null = configuredVi
     ),
     `[${t.products.status}](${links.status})`,
     // The promo video appears only when an address is configured (promoVideos in src/data/site.ts).
-    ...(video ? [`## ${t.video.title}`, `${t.video.description} [${t.video.label}](${absoluteUrl(video.src)})`] : []),
+    ...(video
+      ? [
+          `## ${t.video.title}`,
+          `${t.video.description} [${t.video.label}](${absoluteUrl(video.src)})`,
+          `### ${t.video.transcriptTitle}`,
+          ...t.video.transcript,
+        ]
+      : []),
     // Prices are live and this page is prerendered, so they are on the pricing page's own Markdown, linked here.
     `## ${t.pricing.calculator.title}`,
     `${t.pricing.intro.join(t.space)} [${t.pricing.compareLink}](${links.pricing})`,
