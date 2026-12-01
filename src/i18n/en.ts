@@ -90,12 +90,12 @@ export const en: CopyMessages = {
     transcriptTitle: "Text version",
     transcript: [
       "The film has background music and no voice.",
-      "Opening: the Abnormal mark and the line “Abnormally good.”",
-      "“Email, made personal”, then the title “A quiet mailbox, in your own name”. Create an account, buy @abnormalhq.com mailboxes online, and set them up from your account.",
-      "The webmail inbox, “Every email has a home”: three messages arrive one after another: “New connections, new possibilities.” (Make every conversation a good start.), “About our next plan” (Ideas, plans and the news we've waited for.) and “All set. Let's begin.” (Your day starts with a mailbox that just works.) Beside them: your name, your address.",
+      "Opening: the Abnormal mark and the line “Useful tools, simpler days.”",
+      "The title “A mailbox in your own name”: An @abnormalhq.com address with a calendar, contacts and end-to-end encryption when you want it. Use it on the web, on your desktop and in the mail apps you already have. Buttons “Buy a mailbox” and “Try the demo”, and the line “Try a 1 GB mailbox free for 7 days. No card needed.” Beside it, “Check your address”: the name maya is typed in, and maya@abnormalhq.com is available.",
+      "Everything a mailbox should do, shown on an inbox one feature at a time: split inbox (primary mail, newsletters and notifications sort themselves); calendar and contacts (an invitation to the launch review, answered in the message); undo and schedule sends (message sent, undo, scheduled for tomorrow 09:00); fast search (from:maya launch finds and highlights the message).",
       "Four steps to your mailbox: create an account with an email and a password; choose a plan, how many mailboxes, and pay online; set up mailboxes, choosing a username and a password; sign in and send, in webmail or the mail app you already use.",
-      "Less setup hassle, more time to talk: orders and mailboxes in one account, set up in your account once paid, and you pick your own username.",
-      "Closing: “Your next email starts here”, a “Buy a mailbox” button and the address abnormalhq.com.",
+      "Private and protected out of the box: private keys stay in your browser, masked addresses isolate every sign-up, and lookalike senders are flagged before you reply.",
+      "Closing: “Less noise, more room to focus”, buttons “Buy a mailbox” and “Ask for setup help”, the Abnormal mark and the address abnormalhq.com.",
     ],
   },
   screens: {

@@ -3,11 +3,11 @@ import { fade } from "@remotion/transitions/fade";
 import { Audio } from "remotion";
 import music from "../assets/music.wav";
 import { copies, type Lang } from "./copy";
+import { Chapters } from "./scenes/Chapters";
 import { Headline } from "./scenes/Headline";
-import { Inbox } from "./scenes/Inbox";
 import { Intro } from "./scenes/Intro";
 import { Outro } from "./scenes/Outro";
-import { Promises } from "./scenes/Promises";
+import { Statement } from "./scenes/Statement";
 import { Steps } from "./scenes/Steps";
 import { color, themeStyle, type Theme } from "./theme";
 
@@ -15,9 +15,9 @@ import { color, themeStyle, type Theme } from "./theme";
 export const SCENES = [
   { Scene: Intro, frames: 105 },
   { Scene: Headline, frames: 195 },
-  { Scene: Inbox, frames: 255 },
+  { Scene: Chapters, frames: 255 },
   { Scene: Steps, frames: 285 },
-  { Scene: Promises, frames: 135 },
+  { Scene: Statement, frames: 135 },
   { Scene: Outro, frames: 150 },
 ] as const;
 const FADE = 15;
