@@ -10,7 +10,7 @@ import { cn } from "~/lib/utils";
  * sentence ("Remembered it? Sign in"): it keeps the size and weight of the text around it.
  */
 const textLinkVariants = cva(
-  "link-draw cursor-pointer text-foreground [&_svg]:transition-transform [&_svg]:duration-150 hover:[&>svg:last-child]:translate-x-[3px]",
+  "link-draw cursor-pointer text-foreground [&_svg]:transition-transform [&_svg]:duration-150 motion-safe:hover:[&>svg:last-child]:translate-x-[3px]",
   {
     variants: {
       variant: {

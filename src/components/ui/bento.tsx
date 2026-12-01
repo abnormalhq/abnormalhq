@@ -44,7 +44,7 @@ function BentoTile({
       className={cn(
         "relative flex min-w-0 flex-col overflow-hidden rounded-tile border border-border bg-popover p-6 text-left sm:p-7 lg:p-8 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.05)]",
         "[&[href]]:transition-[translate,border-color,box-shadow] [&[href]]:duration-[120ms] [&[href]]:ease-[cubic-bezier(0.2,0.8,0.2,1)]",
-        "[@media(hover:hover)_and_(pointer:fine)]:[&[href]]:hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:[&[href]]:hover:shadow-[0_8px_24px_rgb(20_20_18/0.08)] [&[href]]:hover:border-border-strong [&[href]]:hover:duration-[180ms]",
+        "[@media(hover:hover)_and_(pointer:fine)]:motion-safe:[&[href]]:hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:[&[href]]:hover:shadow-[0_8px_24px_rgb(20_20_18/0.08)] [&[href]]:hover:border-border-strong [&[href]]:hover:duration-[180ms]",
         wide && "sm:col-span-2",
         className,
       )}
@@ -83,7 +83,7 @@ function BentoDescription({ className, ...props }: React.ComponentProps<"p">) {
  * than a toy in the middle of a box. Set its height with `h-*` and keep it the same across a row. When it only
  * illustrates what the text already says, mark it `aria-hidden`.
  */
-function BentoVisual({ className, children, ...props }: React.ComponentProps<"div">) {
+function BentoVisual({ className, children, ...props }: Omit<React.ComponentProps<"div">, "dangerouslySetInnerHTML">) {
   return (
     <div
       data-slot="bento-visual"
