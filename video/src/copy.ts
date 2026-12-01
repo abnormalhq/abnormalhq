@@ -26,7 +26,15 @@ export interface VideoCopy {
   };
   inbox: {
     tabs: readonly [string, string, string, string];
-    mails: readonly { from: string; subject: string; time: string; tab: 1 | 2 | 3; unread?: boolean }[];
+    /** tab is the split a message sorts into; match marks the one the search finds. */
+    mails: readonly {
+      from: string;
+      subject: string;
+      time: string;
+      tab: 1 | 2 | 3;
+      unread?: boolean;
+      match?: boolean;
+    }[];
     sent: string;
     undo: string;
     scheduled: string;
@@ -63,7 +71,7 @@ export const copies: Record<Lang, VideoCopy> = {
     inbox: {
       tabs: ["全部", "主要", "订阅", "通知"],
       mails: [
-        { from: "陈曼", subject: "下周发布计划", time: "10:07", tab: 1, unread: true },
+        { from: "陈曼", subject: "下周发布计划", time: "10:07", tab: 1, unread: true, match: true },
         { from: "里斯本民宿", subject: "预订已确认：3 晚", time: "09:23", tab: 3, unread: true },
         { from: "妈妈", subject: "周日的照片", time: "07:55", tab: 1 },
         { from: "设计周刊", subject: "第 128 期：安静的界面", time: "05:15", tab: 2 },
@@ -97,7 +105,7 @@ export const copies: Record<Lang, VideoCopy> = {
       { title: "登录收发", description: "网页邮箱或邮件客户端，随时收发。" },
     ],
     statementTitle: "把隐私和安全做成默认项",
-    statement: "私钥留在你的浏览器里，外站用马甲地址隔开，仿冒发件与弱口令在收件前就被挡住。",
+    statement: "私钥留在你的浏览器里，外站用马甲地址隔开，仿冒的发件人在你回复之前就会被标出。",
     closingLines: ["少一点噪音，", "多一点专注"],
     custom: "咨询配置协助",
   },
@@ -120,7 +128,7 @@ export const copies: Record<Lang, VideoCopy> = {
     inbox: {
       tabs: ["Everything", "Primary", "Newsletters", "Notifications"],
       mails: [
-        { from: "Maya Chen", subject: "Launch plan for next week", time: "10:07", tab: 1, unread: true },
+        { from: "Maya Chen", subject: "Launch plan for next week", time: "10:07", tab: 1, unread: true, match: true },
         { from: "Lisbon Stays", subject: "Your booking is confirmed: 3 nights", time: "09:23", tab: 3, unread: true },
         { from: "Mom", subject: "Photos from Sunday", time: "07:55", tab: 1 },
         { from: "Design Weekly", subject: "Issue 128: Quiet interfaces", time: "05:15", tab: 2 },

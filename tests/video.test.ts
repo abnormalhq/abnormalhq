@@ -134,7 +134,7 @@ test("the film's text version carries every line the film shows, in both languag
       film.check.title,
       `${film.check.name}@abnormalhq.com`,
       film.chaptersTitle,
-      ...film.chapters.map((chapter) => chapter.title),
+      ...film.chapters.flatMap((chapter) => [chapter.title, chapter.description.replace(/[.。]$/, "")]),
       film.inbox.search,
       film.stepsTitle,
       ...film.steps.map((step) => step.title),

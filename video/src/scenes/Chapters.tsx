@@ -103,15 +103,15 @@ export function Chapters({ t }: { t: VideoCopy }) {
   );
 }
 
-/** The inbox the chapters play on: tabs, then the rows. Opening the split moves the tabs to Primary; searching highlights a match. */
+/** The inbox the chapters play on: tabs, then the rows. Opening the split moves the tabs to Primary; a search narrows the list to its match. */
 function Inbox({ t, frame, split, search }: { t: VideoCopy; frame: number; split: number; search: number }) {
   const m = t.inbox;
   const tab = split > 0.5 ? 1 : 0;
-  const rows = m.mails.filter((mail) => tab === 0 || mail.tab === tab);
-  const query = m.search.slice(
-    0,
-    Math.round(interpolate(frame, [FIRST + 3 * EACH + 4, FIRST + 3 * EACH + 30], [0, m.search.length], clamp)),
-  );
+  const typing = [FIRST + 3 * EACH + 4, FIRST + 3 * EACH + 22];
+  // Once the query is typed in full, the list holds only what it finds, and the find is highlighted.
+  const found = search > 0 && frame >= typing[1]! + 4;
+  const rows = m.mails.filter((mail) => (found ? mail.match : tab === 0 || mail.tab === tab));
+  const query = m.search.slice(0, Math.round(interpolate(frame, typing, [0, m.search.length], clamp)));
   const dot = [color.sage, color.indigo, color.clay];
   return (
     <div
@@ -173,7 +173,7 @@ function Inbox({ t, frame, split, search }: { t: VideoCopy; frame: number; split
       </div>
       <div style={{ marginTop: 18, display: "grid", gap: 4 }}>
         {rows.map((mail, index) => {
-          const match = search > 0 && index === 0;
+          const match = found && mail.match;
           return (
             <div
               key={mail.subject}
