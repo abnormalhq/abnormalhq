@@ -5,43 +5,55 @@ export type Theme = "light" | "dark";
 
 /**
  * The colors of the site's light and dark themes (the registry's @abnormal/theme). Text on the highlight yellow stays ink in both, as on
- * the site, and the button's text is the color of the button's own foreground (--brand-foreground). The marker under the step numbers is
- * a thick band in light; in dark the numbers are light, so it is the site's thin underline, which leaves them on the page.
+ * the site, and the button's text is the color of the button's own foreground (--brand-foreground). signal is the small mark that must
+ * show on any ground (the wordmark's period, an unread dot): ink in light, yellow in dark.
  */
 const palettes = {
   light: {
     paper: "#f7f7f4",
     ink: "#141412",
     muted: "#5c5c55",
-    border: "#e3e3dc",
     surface: "#ecece6",
+    selected: "#e8e8e3",
+    control: "#1414120b",
+    segment: "#ffffff",
+    popover: "#ffffff",
+    popoverShadow: "0 1px 2px #14141214, 0 16px 48px #14141224",
     highlight: "#ffe14d",
     highlightMuted: "#fff4bf",
+    signal: "#141412",
+    indigo: "#12549d",
+    indigoSoft: "#dfe7f2",
     clay: "#b0502a",
     sage: "#47735a",
-    sageSoft: "#dfeae2",
-    sageInk: "#2a4e3c",
+    success: "#335c24",
     onHighlight: "#141412",
     onInk: "#ffffff",
-    markerFrom: "60%",
-    markerTo: "92%",
+    toast: "#141412",
+    onToast: "#f7f7f4",
   },
   dark: {
     paper: "#141412",
     ink: "#f0f0ea",
     muted: "#a6a69c",
-    border: "#2e2e29",
     surface: "#252520",
+    selected: "#242420",
+    control: "#f0f0ea0d",
+    segment: "#f0f0ea1a",
+    popover: "#1c1c19",
+    popoverShadow: "0 0 0 1px #f0f0ea08, 0 16px 48px #00000080",
     highlight: "#ffe14d",
     highlightMuted: "#34311b",
+    signal: "#ffe14d",
+    indigo: "#89addb",
+    indigoSoft: "#152840",
     clay: "#e48c63",
     sage: "#8ebf9e",
-    sageSoft: "#1b2b22",
-    sageInk: "#bfe0c9",
+    success: "#a8c48f",
     onHighlight: "#141412",
     onInk: "#141412",
-    markerFrom: "84%",
-    markerTo: "95%",
+    toast: "#2e2e29",
+    onToast: "#f0f0ea",
   },
 } as const satisfies Record<Theme, Record<string, string>>;
 
@@ -63,15 +75,20 @@ export const themeStyle = (theme: Theme) =>
 /** The brand mark is the same picture in both themes, as on the site. */
 export const brand = { highlight: "#ffe14d", ink: "#141412", paper: "#f7f7f4" } as const;
 
-export const radius = { chip: 4, control: 6, mark: 8, panel: 12 } as const;
+/** The site's radii at the film's scale: a chip, a control, the brand mark, a popover card and a lit panel (the site's tile). */
+export const radius = { chip: 6, control: 10, mark: 8, card: 18, tile: 36 } as const;
 
-/** Editorial serif for display headlines (Newsreader + Noto Serif SC), Bricolage for the wordmark, Inter for body copy. */
+/**
+ * The site's faces: Albert Sans for display lines and text alike (weights 400 and 500 only), Noto Sans SC for Chinese
+ * (the site's fallback where the system has no PingFang), and Bricolage Grotesque for the wordmark alone.
+ */
 export const font = {
-  body: "Inter, 'Noto Sans SC', sans-serif",
-  heading: "'Bricolage Grotesque', 'Noto Sans SC', sans-serif",
-  serif: "'Newsreader', 'Noto Serif SC', 'Songti SC', Georgia, serif",
-  mono: "'JetBrains Mono', 'Noto Sans SC', monospace",
+  sans: "'Albert Sans Variable', 'Noto Sans SC Variable', sans-serif",
+  wordmark: "'Bricolage Grotesque', 'Noto Sans SC Variable', sans-serif",
 } as const;
+
+/** The two weights the site uses. */
+export const weight = { regular: 400, medium: 500 } as const;
 
 export const FPS = 30;
 export const WIDTH = 1920;

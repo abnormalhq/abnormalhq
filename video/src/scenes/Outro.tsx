@@ -1,69 +1,55 @@
-import { useCurrentFrame } from "remotion";
 import { BrandMark } from "~/BrandMark";
 import type { VideoCopy } from "~/copy";
-import { color, font, radius } from "~/theme";
-import { Icon, Paper, Rings, useEnter, useSpringAt } from "~/ui";
+import { color, font, weight } from "~/theme";
+import { Button, lit, Paper, useEnter } from "~/ui";
 
-/** Closing: the brand mark, the "Your next email starts here." line, the buy button and the site address. */
+/** Closing, on the lit ground as the site's closing line and footer are: the line, the two buttons, then the brand and the address. */
 export function Outro({ t }: { t: VideoCopy }) {
-  const frame = useCurrentFrame();
-  const mark = useSpringAt(0, 30, 14);
-  const title = useEnter(10, { distance: 40 });
-  const button = useEnter(32, { distance: 24 });
-  const url = useEnter(48, { distance: 16 });
+  const line1 = useEnter(0, { distance: 32 });
+  const line2 = useEnter(8, { distance: 32 });
+  const actions = useEnter(26, { distance: 20 });
+  const brand = useEnter(44, { distance: 12 });
   return (
-    <Paper>
-      <Rings size={1000} spin={frame * 0.04} style={{ left: 460, top: 40, opacity: 0.9 }} />
-      <div
-        style={{
-          position: "absolute",
-          inset: 0,
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: 40,
-        }}
-      >
-        <div style={{ transform: `scale(${0.5 + mark * 0.5})`, opacity: Math.min(1, mark * 2) }}>
-          <BrandMark size={120} radius={18} />
-        </div>
+    <Paper style={lit}>
+      <div style={{ position: "absolute", left: 120, top: 200 }}>
         <h2
           style={{
-            ...title,
             margin: 0,
-            textAlign: "center",
-            fontFamily: font.serif,
-            fontWeight: t.htmlLang === "en" ? 400 : 500,
-            fontSize: 112,
-            lineHeight: 1.16,
-            letterSpacing: t.htmlLang === "en" ? "-0.025em" : "0em",
+            fontSize: t.htmlLang === "en" ? 144 : 136,
+            fontWeight: weight.medium,
+            lineHeight: 1.04,
+            letterSpacing: t.htmlLang === "en" ? "-0.035em" : "0",
           }}
         >
-          {t.closingLines[0]}
-          {t.htmlLang === "en" ? " " : ""}
-          <span style={{ color: color.muted }}>{t.closingLines[1]}</span>
+          <span style={{ display: "block", ...line1 }}>{t.closingLines[0]}</span>
+          <span style={{ display: "block", ...line2 }}>{t.closingLines[1]}</span>
         </h2>
-        <div
-          style={{
-            ...button,
-            display: "flex",
-            alignItems: "center",
-            gap: 14,
-            marginTop: 8,
-            padding: "22px 40px",
-            borderRadius: radius.control,
-            backgroundColor: color.ink,
-            color: color.onInk,
-            fontSize: 32,
-            fontWeight: 500,
-          }}
-        >
-          {t.buy} <Icon name="arrow" size={28} strokeWidth={2} />
+        <div style={{ ...actions, display: "flex", gap: 20, marginTop: 72 }}>
+          <Button style={{ height: 96, padding: "0 48px", fontSize: 36 }}>{t.buy}</Button>
+          <Button variant="secondary" style={{ height: 96, padding: "0 48px", fontSize: 36 }}>
+            {t.custom}
+          </Button>
         </div>
-        <div style={{ ...url, fontFamily: font.mono, fontSize: 28, letterSpacing: "0.04em", color: color.muted }}>
-          abnormalhq.com
+      </div>
+      <div
+        style={{
+          ...brand,
+          position: "absolute",
+          left: 120,
+          right: 120,
+          bottom: 110,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
+          <BrandMark size={64} radius={10} />
+          <span style={{ fontFamily: font.wordmark, fontWeight: 600, fontSize: 48, letterSpacing: "-0.02em" }}>
+            abnormal<span style={{ color: color.signal }}>.</span>
+          </span>
         </div>
+        <span style={{ fontSize: 36, color: color.muted }}>abnormalhq.com</span>
       </div>
     </Paper>
   );

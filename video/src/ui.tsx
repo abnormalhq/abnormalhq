@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
-import { color, font, radius } from "./theme";
+import { color, font, radius, weight } from "./theme";
 
 /** Enter from frame `delay`: start transparent and shifted down, then spring into place. Returns values that can be spread onto style. */
 export function useEnter(delay: number, { distance = 28, durationInFrames = 26 } = {}) {
@@ -23,99 +23,66 @@ export function useSpringAt(delay: number, durationInFrames = 30, damping = 200)
   return spring({ frame: frame - delay, fps, durationInFrames, config: { damping } });
 }
 
-/** Clean paper or ink frame bounded by a quiet editorial inset hairline instead of decorative corner crosses. */
+/** The page: the theme's paper, with no frame or rule, as the site's sections have none. */
 export function Paper({ children, style }: { children: ReactNode; style?: CSSProperties }) {
   return (
-    <AbsoluteFill style={{ backgroundColor: color.paper, color: color.ink, fontFamily: font.body, ...style }}>
-      <div
-        style={{
-          position: "absolute",
-          inset: 44,
-          border: `1px solid ${color.border}`,
-          borderRadius: radius.panel,
-          pointerEvents: "none",
-        }}
-      />
+    <AbsoluteFill style={{ backgroundColor: color.paper, color: color.ink, fontFamily: font.sans, ...style }}>
       {children}
     </AbsoluteFill>
   );
 }
 
-/** Eyebrow: small uppercase English label in clay, matching the site's editorial section line without decorative dots. */
-export function Eyebrow({ children, style }: { children: ReactNode; style?: CSSProperties }) {
+/**
+ * The site's lit ground (bg-lit in the theme): a soft mesh of sage tones mixed from the page color, so it follows the
+ * theme. A piece of the product stands on it as on a picture.
+ */
+export const lit: CSSProperties = {
+  backgroundColor: `color-mix(in oklab, ${color.sage} 26%, ${color.paper})`,
+  backgroundImage: [
+    `radial-gradient(70% 90% at 12% 0%, color-mix(in oklab, color-mix(in oklab, ${color.sage} 12%, ${color.paper}) 92%, white), transparent 70%)`,
+    `radial-gradient(60% 80% at 100% 100%, color-mix(in oklab, ${color.sage} 34%, color-mix(in oklab, ${color.sage} 26%, ${color.paper})), transparent 72%)`,
+    `radial-gradient(50% 60% at 85% 10%, color-mix(in oklab, color-mix(in oklab, ${color.sage} 12%, ${color.paper}) 60%, transparent), transparent 70%)`,
+  ].join(", "),
+};
+
+/** The site's buttons at the film's scale: the primary one in the brand ink, the secondary one a tonal step. */
+export function Button({
+  children,
+  variant = "primary",
+  style,
+}: {
+  children: ReactNode;
+  variant?: "primary" | "secondary";
+  style?: CSSProperties;
+}) {
   return (
-    <div
+    <span
       style={{
-        display: "flex",
+        display: "inline-flex",
         alignItems: "center",
-        fontFamily: font.mono,
-        fontSize: 22,
-        letterSpacing: "0.08em",
-        textTransform: "uppercase",
-        color: color.clay,
+        gap: 14,
+        height: 84,
+        padding: "0 40px",
+        borderRadius: radius.control,
+        fontSize: 32,
+        fontWeight: weight.medium,
+        whiteSpace: "nowrap",
+        ...(variant === "primary"
+          ? { backgroundColor: color.ink, color: color.onInk }
+          : { backgroundColor: color.control, color: color.ink }),
         ...style,
       }}
     >
       {children}
-    </div>
+    </span>
   );
 }
 
-/** Decoration: two thin rings with a large light-gray "@" in the middle, turning slowly. */
-export function Rings({ size, style, spin = 0 }: { size: number; style?: CSSProperties; spin?: number }) {
-  return (
-    <div
-      style={{
-        position: "absolute",
-        width: size,
-        height: size,
-        borderRadius: 999,
-        border: `1px solid ${color.border}`,
-        display: "grid",
-        placeItems: "center",
-        ...style,
-      }}
-    >
-      <div
-        style={{ position: "absolute", inset: size * 0.11, borderRadius: 999, border: `1px solid ${color.border}` }}
-      />
-      <span
-        style={{
-          fontFamily: font.heading,
-          fontWeight: 300,
-          fontSize: size * 0.62,
-          lineHeight: 1,
-          color: color.surface,
-          transform: `rotate(${-18 + spin}deg) translateY(-${size * 0.03}px)`,
-        }}
-      >
-        @
-      </span>
-    </div>
-  );
-}
-
-type IconName =
-  "check" | "up-right" | "arrow" | "sparkle" | "chat" | "shield" | "plus" | "user" | "cart" | "mail" | "book";
+type IconName = "check" | "arrow" | "user" | "cart" | "mail" | "book" | "search" | "calendar";
 
 const paths: Record<IconName, ReactNode> = {
   check: <path d="M20 6 9 17l-5-5" />,
-  "up-right": <path d="M7 7h10v10M7 17 17 7" />,
   arrow: <path d="M5 12h14M12 5l7 7-7 7" />,
-  sparkle: <path d="M12 3c.6 4.7 4.3 8.4 9 9-4.7.6-8.4 4.3-9 9-.6-4.7-4.3-8.4-9-9 4.7-.6 8.4-4.3 9-9z" />,
-  chat: (
-    <>
-      <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
-      <path d="M8 12h.01M12 12h.01M16 12h.01" />
-    </>
-  ),
-  shield: (
-    <>
-      <path d="M20 13c0 5-3.5 7.5-7.7 9a.6.6 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z" />
-      <path d="m9 12 2 2 4-4" />
-    </>
-  ),
-  plus: <path d="M12 5v14M5 12h14" />,
   user: (
     <>
       <circle cx="12" cy="8" r="5" />
@@ -133,6 +100,18 @@ const paths: Record<IconName, ReactNode> = {
     <>
       <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
       <rect x="2" y="4" width="20" height="16" rx="2" />
+    </>
+  ),
+  search: (
+    <>
+      <circle cx="11" cy="11" r="8" />
+      <path d="m21 21-4.3-4.3" />
+    </>
+  ),
+  calendar: (
+    <>
+      <rect x="3" y="4" width="18" height="18" rx="2" />
+      <path d="M16 2v4M8 2v4M3 10h18" />
     </>
   ),
   book: (
@@ -170,10 +149,3 @@ export function Icon({
     </svg>
   );
 }
-
-/** A panel with a thin border, no fill and no shadow. */
-export const panel: CSSProperties = {
-  border: `1px solid ${color.border}`,
-  borderRadius: radius.panel,
-  backgroundColor: color.paper,
-};

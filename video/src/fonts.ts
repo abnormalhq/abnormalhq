@@ -1,33 +1,28 @@
-import { loadFont as loadNewsreader } from "@remotion/google-fonts/Newsreader";
-import { loadFont as loadNotoSansSC } from "@remotion/google-fonts/NotoSansSC";
-import { loadFont as loadNotoSerifSC } from "@remotion/google-fonts/NotoSerifSC";
+import "@fontsource-variable/albert-sans/wght.css";
+import "@fontsource-variable/noto-sans-sc/wght.css";
 import { loadFont } from "@remotion/fonts";
-import { staticFile } from "remotion";
+import { continueRender, delayRender, staticFile } from "remotion";
+import { copies } from "./copy";
 
 /**
- * The site's self-hosted variable fonts plus the editorial serifs (Newsreader and Noto Serif SC) and Noto Sans SC for
- * Chinese body copy, matching the website's typography.
+ * The website's faces, from the same npm packages the site uses: Albert Sans, and Noto Sans SC for Chinese, split by
+ * unicode-range into slices a frame only downloads when it shows their characters. The self-hosted Bricolage Grotesque
+ * is for the wordmark. The slices load on demand, so rendering waits until every character of both languages' copy has
+ * loaded in both weights.
  */
 export function loadFonts() {
+  const text = JSON.stringify(copies);
+  const handle = delayRender("Loading the fonts");
   return Promise.all([
-    loadFont({ family: "Inter", url: staticFile("fonts/Inter-Variable.woff2"), weight: "100 900" }),
     loadFont({
       family: "Bricolage Grotesque",
       url: staticFile("fonts/BricolageGrotesque-Variable.woff2"),
       weight: "200 800",
     }),
-    loadFont({ family: "JetBrains Mono", url: staticFile("fonts/JetBrainsMono-Variable.woff2"), weight: "100 800" }),
-    loadNewsreader("normal", {
-      weights: ["400", "500"],
-      subsets: ["latin"],
-    }).waitUntilDone(),
-    loadNotoSerifSC("normal", {
-      weights: ["400", "500", "600"],
-      subsets: ["chinese-simplified", "latin"],
-    }).waitUntilDone(),
-    loadNotoSansSC("normal", {
-      weights: ["400", "500", "600"],
-      subsets: ["chinese-simplified", "latin"],
-    }).waitUntilDone(),
-  ]);
+    ...["400", "500"].flatMap((weight) =>
+      ["Albert Sans Variable", "Noto Sans SC Variable"].map((family) =>
+        document.fonts.load(`${weight} 32px "${family}"`, text),
+      ),
+    ),
+  ]).then(() => continueRender(handle));
 }

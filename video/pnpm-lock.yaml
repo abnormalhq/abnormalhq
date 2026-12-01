@@ -185,13 +185,16 @@ importers:
 
   .:
     dependencies:
+      '@fontsource-variable/albert-sans':
+        specifier: 5.3.0
+        version: 5.3.0
+      '@fontsource-variable/noto-sans-sc':
+        specifier: 5.3.1
+        version: 5.3.1
       '@remotion/cli':
         specifier: 4.0.547
         version: 4.0.547(@typescript/typescript6@6.0.2)(postcss@8.5.33)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@8.1.1)
       '@remotion/fonts':
-        specifier: 4.0.547
-        version: 4.0.547(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@remotion/google-fonts':
         specifier: 4.0.547
         version: 4.0.547(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@remotion/transitions':
@@ -470,6 +473,12 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  '@fontsource-variable/albert-sans@5.3.0':
+    resolution: {integrity: sha512-Uptsmb61n0fXHHqcdGyarvWAGlMd3UEEY3XjwV5gSZrcRxeM1MVKiTtsWhmWmPt4gYV2NWXyxYKu7llZ1Oz9wg==}
+
+  '@fontsource-variable/noto-sans-sc@5.3.1':
+    resolution: {integrity: sha512-UB96JJ17HyD5ehEU7Em0hDdh7fvTMB4B4Hzmq5c4QaNwwSLqTrdM2S+coySeBqCkXwh0DxqXT0b0wMrmzorFpQ==}
+
   '@jridgewell/gen-mapping@0.3.13':
     resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
 
@@ -580,9 +589,6 @@ packages:
 
   '@remotion/fonts@4.0.547':
     resolution: {integrity: sha512-tGZbQXCxCV7EpsflNR0S4bsoKr70qY6V0khLY6JosTVtVAeDq5Zn0ACvgqAmo9A5o+qVLTTgxrmo2b5h7Vulqw==}
-
-  '@remotion/google-fonts@4.0.547':
-    resolution: {integrity: sha512-G4GDg2903D8H270dFWKRnGVNaM3nXH3MxH9aKcZnY89kQN9xTWicIdFBjXCp84ishhzuXtd9VP1pqmw1/Q1S+A==}
 
   '@remotion/licensing@4.0.547':
     resolution: {integrity: sha512-pHwYkDkYvuvIDDk3mGGRWLovlHoAz9FzkzPaWaG7GhFIK45aE93glIrG224XY540AKEbOUWbNBug8PEpHejaMQ==}
@@ -1806,6 +1812,10 @@ snapshots:
   '@esbuild/win32-x64@0.28.1':
     optional: true
 
+  '@fontsource-variable/albert-sans@5.3.0': {}
+
+  '@fontsource-variable/noto-sans-sc@5.3.1': {}
+
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:
       '@jridgewell/sourcemap-codec': 1.6.0
@@ -1975,13 +1985,6 @@ snapshots:
       zod: 4.6.7
 
   '@remotion/fonts@4.0.547(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
-    dependencies:
-      remotion: 4.0.547(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-    transitivePeerDependencies:
-      - react
-      - react-dom
-
-  '@remotion/google-fonts@4.0.547(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       remotion: 4.0.547(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
     transitivePeerDependencies:
