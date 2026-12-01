@@ -26,12 +26,17 @@ export function TrialNote({
   const text = trialText(trial, copy);
   if (!text) return null;
   return (
-    <Card className={cn("flex-row flex-wrap items-center justify-between gap-x-8 gap-y-4 p-6 max-md:px-5", className)}>
+    <Card
+      className={cn(
+        "flex-row flex-wrap items-center justify-between gap-x-8 gap-y-4 rounded-tile p-6 max-md:px-5",
+        className,
+      )}
+    >
       <div className="max-w-160 min-w-0 flex-[1_1_320px]">
-        <p className="text-lg leading-[1.4] font-semibold tracking-title">{text.title}</p>
+        <p className="text-xl/[1.35] font-medium">{text.title}</p>
         <p className="mt-1.5 text-base/prose text-muted-foreground">{text.body}</p>
       </div>
-      <Button asChild variant="outline" size="lg" className="shrink-0 max-md:w-full">
+      <Button asChild variant="secondary" size="cta" className="shrink-0 max-md:w-full">
         <a href={account}>
           {copy.action} <Icon name="arrow" className="size-4" />
         </a>

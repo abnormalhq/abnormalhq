@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Fragment } from "react";
+import { Button } from "~/components/ui/button";
 import { TextLink } from "~/components/ui/text-link";
 import { Container } from "~/components/ui/container";
 import { site, type Lang } from "~/data/site";
@@ -8,10 +9,11 @@ import { fillTemplate } from "~/lib/template";
 import { Brand } from "./Brand";
 import { CurrentYear } from "./CurrentYear";
 import { Icon } from "./Icon";
+import { InquiryButton } from "./InquiryDialog";
 import { ServiceStatus } from "./ServiceStatus";
 
-const labelClass = "mb-3 text-sm/[1.6] text-muted-foreground";
-const linkClass = "text-base/body text-muted-foreground transition-colors duration-150 hover:text-foreground";
+const labelClass = "mb-4 text-label font-medium text-muted-foreground";
+const linkClass = "link-draw text-md/[1.6] text-foreground/80 hover:text-foreground";
 
 export function Footer({ lang }: { lang: Lang }) {
   const { t, links, path } = getCopy(lang);
@@ -21,18 +23,46 @@ export function Footer({ lang }: { lang: Lang }) {
   const supportEmail = site.contact.email.trim();
 
   return (
-    <footer className="mt-4 border-t border-border">
-      <Container>
-        <div className="grid grid-cols-2 gap-8 py-10 md:items-start md:py-14 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
-          <div className="col-span-full lg:col-auto">
+    // The close and the footer are one section on the lit ground, at least a screen tall: the closing line with the one
+    // big button first, then the site's links, then the legal row, parted by space alone.
+    <footer className="flex min-h-svh flex-col bg-lit pt-24 pb-10 sm:pt-30" aria-labelledby="closing-title">
+      <Container className="flex flex-1 flex-col">
+        <div className="grid gap-10 lg:grid-cols-12 lg:gap-6">
+          <h2
+            className="font-display text-[clamp(2.5rem,1.4rem+4.4vw,5.5rem)] leading-[1.02] font-medium tracking-hero text-balance lg:col-span-8 [&:lang(zh)]:leading-[1.15] [&:lang(zh)]:tracking-normal"
+            id="closing-title"
+          >
+            {t.closing.titleLines[0]}
+            {t.space}
+            <br className="hidden md:block" />
+            {t.closing.titleLines[1]}
+          </h2>
+          <div className="lg:col-span-4 lg:self-end">
+            <p className="text-lead text-pretty text-foreground/80">{t.closing.body}</p>
+            <div className="mt-8 flex flex-wrap gap-3 max-sm:grid">
+              <Button asChild size="cta" className="h-14 px-8 text-lg">
+                <a href={links.shop}>
+                  {t.closing.buy} <Icon name="arrow" className="size-4" />
+                </a>
+              </Button>
+              <InquiryButton>
+                <Button variant="secondary" size="cta" className="h-14 px-8 text-lg">
+                  {t.closing.custom}
+                </Button>
+              </InquiryButton>
+            </div>
+          </div>
+        </div>
+        <div className="mt-auto grid grid-cols-2 gap-x-6 gap-y-10 pt-20 md:items-start lg:grid-cols-12">
+          <div className="col-span-full lg:col-span-6">
             <Brand lang={lang} />
-            <p className="mt-4 text-sm/body text-muted-foreground" lang="en">
+            <p className="mt-4 text-md text-muted-foreground" lang="en">
               {f.tagline}
             </p>
           </div>
-          <nav aria-label={f.productLabel}>
+          <nav className="lg:col-span-2" aria-label={f.productLabel}>
             <p className={labelClass}>{f.productLabel}</p>
-            <ul className="grid gap-2">
+            <ul className="grid justify-items-start gap-3">
               {productLinks.map(({ href, label }) => (
                 <li key={label}>
                   <a className={linkClass} href={href}>
@@ -47,9 +77,9 @@ export function Footer({ lang }: { lang: Lang }) {
               </li>
             </ul>
           </nav>
-          <nav aria-label={f.supportLabel}>
+          <nav className="lg:col-span-2" aria-label={f.supportLabel}>
             <p className={labelClass}>{f.supportLabel}</p>
-            <ul className="grid gap-2">
+            <ul className="grid justify-items-start gap-3">
               {supportLinks.map(({ href, label }) => (
                 <li key={label}>
                   <a className={linkClass} href={href}>
@@ -64,12 +94,12 @@ export function Footer({ lang }: { lang: Lang }) {
               </li>
             </ul>
           </nav>
-          <div className="col-span-full lg:col-auto lg:justify-self-end">
+          <div className="col-span-full lg:col-span-2">
             <p className={labelClass}>{f.contactLabel}</p>
             {supportEmail && (
               <TextLink
                 variant="inline"
-                className="text-md/body font-medium wrap-anywhere"
+                className="text-md/[1.6] font-medium wrap-anywhere"
                 href={`mailto:${supportEmail}`}
                 aria-label={f.emailAria(supportEmail)}
               >
@@ -78,7 +108,7 @@ export function Footer({ lang }: { lang: Lang }) {
             )}
           </div>
         </div>
-        <div className="flex flex-col gap-4 border-t border-border py-6 text-sm/[1.7] text-muted-foreground md:flex-row md:items-center md:justify-between md:gap-8">
+        <div className="mt-16 flex flex-col gap-4 text-sm/[1.7] text-muted-foreground md:flex-row md:items-center md:justify-between md:gap-8">
           <span>
             {fillTemplate(f.copyright, {
               // The prerendered year is a placeholder that CurrentYear replaces in the browser.

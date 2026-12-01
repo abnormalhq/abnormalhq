@@ -12,10 +12,12 @@
  * - Selection is ink, not yellow: a selected row, a pressed toggle and the current page of a pager take `selected`, a
  *   quiet ink tint one step deeper than hover. The current navigation item sits on the canvas, so it takes the paper
  *   (`sidebar-accent`), as the open card in a list does.
- * - Three supporting colors sit beside the ink and the yellow, toned to the paper: indigo (information, links in
- *   reading text, keyboard focus), clay (an editorial accent for marketing pages and illustrations) and sage (a calm
- *   counterweight for illustrations and bands). Each has a -soft fill for a band or a callout and an -ink text color
- *   for that fill. They are for meaning and for pages that tell a story, not for decorating every control.
+ * - Three supporting colors sit beside the ink and the yellow, toned to the paper: indigo (information, links in reading
+ *   text, keyboard focus; a deep blue at OKLCH hue 255, kept off the violet hues 270-330 the taste rules leave out, and
+ *   still called indigo so no project has to rename it), clay (an editorial accent for marketing pages and
+ *   illustrations) and sage (a calm counterweight for illustrations and bands). Each has a -soft fill for a band or a
+ *   callout and an -ink text color for that fill. They are for meaning and for pages that tell a story, not for
+ *   decorating every control.
  * - Cards have no fill (card is the page color); layering comes from thin borders.
  * - control and input are semi-transparent ink, so they read the same over the page, the sidebar and popovers.
  * - Status colors: success, destructive and warning (amber: pending, in progress, about to happen). badge-ink is the old
@@ -101,6 +103,10 @@
   --hover: #efefea;
   --popover-hover: #efefea;
   --control: #1414120b;
+  /* The pressed segment of a segmented control or tab strip, raised on the --control track: popover white in light. In
+     dark it is a lighter step laid over the track, because the dark popover is the darkest surface and a pressed segment
+     painted in it read as a hole in the track inside a dialog. */
+  --segment: #ffffff;
   --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235c5c55' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   --input: #14141222;
   /* The scrollbar's thumb: at least 3:1 against every surface it can sit on (page, popover, sidebar, canvas), so the
@@ -126,8 +132,8 @@
   --sidebar-accent: var(--bg);
   /* The ink shell's own color (see .ink): the brand ink on a paper page, one step darker than the page in dark mode. */
   --ink: #141412;
-  /* Focus outline: indigo, 7.2:1 against the paper and 6.3:1 against the canvas, and never mistaken for a border. */
-  --focus: #3a4c9e;
+  /* Focus outline: indigo, 7.0:1 against the paper and 6.1:1 against the canvas, and never mistaken for a border. */
+  --focus: #12549d;
   --panel-shadow: 0 0 #0000;
   /* A raised control (an outline button, a select, the pressed segment of a segmented control): one soft pixel below. */
   --control-shadow: 0 1px 2px #14141214;
@@ -138,9 +144,9 @@
    * Supporting colors. The color itself is text-safe on the paper and popovers (at least 4.8:1), -soft is a fill for a
    * band or a callout, and -ink is the text on that fill (at least 7:1).
    */
-  --indigo: #3a4c9e;
-  --indigo-soft: #e3e6f2;
-  --indigo-ink: #24326e;
+  --indigo: #12549d;
+  --indigo-soft: #dfe7f2;
+  --indigo-ink: #06376d;
   --clay: #b0502a;
   --clay-soft: #f5e3d8;
   --clay-ink: #7a3416;
@@ -200,6 +206,7 @@
   /* hover equals the dark popover color, so rows inside popovers need a step lighter. Text 12.8:1, secondary text 6.0:1. */
   --popover-hover: #292924;
   --control: #f0f0ea0d;
+  --segment: #f0f0ea1a;
   --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a6a69c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   --input: #f0f0ea1f;
   --scrollbar-thumb: #72726a;
@@ -213,13 +220,13 @@
   --canvas: #0b0b0a;
   --ink: #0f0f0d;
   /* 7.9:1 against #141412. */
-  --focus: #9aa7dc;
+  --focus: #89addb;
   --popover-shadow: 0 0 0 1px #f0f0ea08, 0 16px 48px #00000080;
   --control-shadow: 0 1px 2px #00000066;
   --sheet-shadow: 0 0 0 1px #f0f0ea12;
-  --indigo: #9aa7dc;
-  --indigo-soft: #1f2540;
-  --indigo-ink: #c8cff0;
+  --indigo: #89addb;
+  --indigo-soft: #152840;
+  --indigo-ink: #bdd3f0;
   --clay: #e48c63;
   --clay-soft: #3a2419;
   --clay-ink: #f2c0a8;
@@ -273,6 +280,7 @@
     --hover: #1c1c19;
     --popover-hover: #292924;
     --control: #f0f0ea0d;
+    --segment: #f0f0ea1a;
     --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a6a69c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     --input: #f0f0ea1f;
     --scrollbar-thumb: #72726a;
@@ -285,13 +293,13 @@
     --sidebar-accent: #1c1c19;
     --canvas: #0b0b0a;
     --ink: #0f0f0d;
-    --focus: #9aa7dc;
+    --focus: #89addb;
     --popover-shadow: 0 0 0 1px #f0f0ea08, 0 16px 48px #00000080;
     --control-shadow: 0 1px 2px #00000066;
     --sheet-shadow: 0 0 0 1px #f0f0ea12;
-    --indigo: #9aa7dc;
-    --indigo-soft: #1f2540;
-    --indigo-ink: #c8cff0;
+    --indigo: #89addb;
+    --indigo-soft: #152840;
+    --indigo-ink: #bdd3f0;
     --clay: #e48c63;
     --clay-soft: #3a2419;
     --clay-ink: #f2c0a8;
@@ -372,6 +380,7 @@
   --hover: #1c1c19;
   --popover-hover: #292924;
   --control: #f0f0ea12;
+  --segment: #f0f0ea1f;
   --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a6a69c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   --input: #f0f0ea1f;
   --scrollbar-thumb: #72726a;
@@ -380,12 +389,12 @@
   --success: #a8c48f;
   --destructive: #ff8a96;
   --popover-bg: #1c1c19;
-  --focus: #9aa7dc;
+  --focus: #89addb;
   --control-shadow: 0 1px 2px #00000066;
   --sheet-shadow: 0 0 0 1px #f0f0ea12;
-  --indigo: #9aa7dc;
-  --indigo-soft: #1f2540;
-  --indigo-ink: #c8cff0;
+  --indigo: #89addb;
+  --indigo-soft: #152840;
+  --indigo-ink: #bdd3f0;
   --clay: #e48c63;
   --clay-soft: #3a2419;
   --clay-ink: #f2c0a8;
@@ -513,6 +522,23 @@
   --text-display--line-height: 1.25;
   --text-display-lg: 3.5rem;
   --text-display-lg--line-height: 1.2;
+  /*
+   * The landing-page scale (the marketing items): a hero line from 38px on a phone to 72px at 1440, a section title from
+   * 30px to 48px, a sub-heading from 24px to 28px and a lead from 18px to 20px. Each level is at least 1.3 times the one
+   * under it on a wide screen, and nothing a visitor reads on such a page is under 16px: the 12 and 14px steps above are
+   * for a product's dense screens.
+   */
+  --text-hero: clamp(2.375rem, 1.5rem + 3.6vw, 4.5rem);
+  --text-hero--line-height: 1.04;
+  --text-section: clamp(1.875rem, 1.3rem + 2vw, 3rem);
+  --text-section--line-height: 1.1;
+  --text-subhead: clamp(1.5rem, 1.35rem + 0.55vw, 1.75rem);
+  --text-subhead--line-height: 1.2;
+  --text-lead: clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem);
+  --text-lead--line-height: 1.5;
+  /* A label on a landing page (a short tag over a title, a price's unit): 13px, the smallest text such a page shows. */
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.4;
 
   /* Body text inherits 1.55; long-form copy opens up to 1.8. Use as text-md/prose. */
   --leading-body: 1.55;
@@ -525,6 +551,9 @@
   --tracking-title: -0.01em;
   --tracking-heading: -0.02em;
   --tracking-display: -0.03em;
+  /* Landing-page display lines close up further as they grow: a section title at 48px, a hero line at 72px. */
+  --tracking-section: -0.025em;
+  --tracking-hero: -0.035em;
   --tracking-caps: 0.06em;
 
   /*
@@ -568,6 +597,7 @@
   --color-input: var(--input);
   --color-input-hover: var(--input-hover);
   --color-control: var(--control);
+  --color-segment: var(--segment);
   --color-ring: var(--ring);
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
@@ -642,6 +672,20 @@
   --font-serif:
     var(--font-newsreader, "Newsreader Variable"), var(--font-noto-serif-sc, "Noto Serif SC Variable"), "Songti SC",
     "Noto Serif CJK SC", "Source Han Serif SC", "STSong", serif;
+  /*
+   * The face of a landing page's display lines (the marketing items' titles). It is the serif until a page sets
+   * --display-face: the website sets its own sans, the developer site and the status page keep the serif.
+   */
+  --font-display: var(
+    --display-face,
+    var(--font-newsreader, "Newsreader Variable"),
+    var(--font-noto-serif-sc, "Noto Serif SC Variable"),
+    "Songti SC",
+    "Noto Serif CJK SC",
+    "Source Han Serif SC",
+    "STSong",
+    serif
+  );
   --font-mono:
     var(--font-jetbrains-mono, "JetBrains Mono"), ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono",
     "PingFang SC", "Microsoft YaHei", monospace;
@@ -652,6 +696,8 @@
   --radius-mark: 8px;
   --radius-dialog: 12px;
   --radius-panel: 12px;
+  /* A landing page's feature card: the outer corner of the card, its lit panel inside at 12px. */
+  --radius-tile: 20px;
 
   /*
    * Enter and exit animations use transform rather than translate: Tailwind's -translate-x-1/2 sets the CSS translate
@@ -1102,5 +1148,56 @@
   [data-slot="native-select"],
   [data-slot="select-trigger"] {
     font-size: max(16px, 1rem);
+  }
+}
+
+/*
+ * Landing pages (the marketing items). The rules come from a design study of company sites (taste-skill): every link,
+ * button and linked card answers the pointer with one small move, and nothing moves because the page scrolled.
+ *
+ * lit: the ground of a feature card's panel (BentoVisual). A soft mesh of sage tones, mixed from the page color so it
+ * follows the theme: the brightest thing in a card on the dark page, a calm field on the light one. A piece of the
+ * product stands on it as on a picture, never in a box inside a box.
+ */
+@utility bg-lit {
+  --lit-bg: color-mix(in oklab, var(--sage) 26%, var(--background));
+  --lit-surface: color-mix(in oklab, var(--sage) 12%, var(--background));
+  background-color: var(--lit-bg);
+  background-image:
+    radial-gradient(70% 90% at 12% 0%, color-mix(in oklab, var(--lit-surface) 92%, white), transparent 70%),
+    radial-gradient(60% 80% at 100% 100%, color-mix(in oklab, var(--sage) 34%, var(--lit-bg)), transparent 72%),
+    radial-gradient(50% 60% at 85% 10%, color-mix(in oklab, var(--lit-surface) 60%, transparent), transparent 70%);
+}
+
+/*
+ * link-draw: a link rests on a faint 1px line, and on hover an ink line draws under it from the left and leaves to the
+ * right. The line is a background, so it never moves the text or the lines around it.
+ */
+@utility link-draw {
+  text-decoration: none;
+  background-image:
+    linear-gradient(currentColor, currentColor),
+    linear-gradient(
+      color-mix(in oklab, currentColor 28%, transparent),
+      color-mix(in oklab, currentColor 28%, transparent)
+    );
+  background-repeat: no-repeat;
+  background-position:
+    100% 100%,
+    0 100%;
+  background-size:
+    0% 1px,
+    100% 1px;
+  padding-bottom: 2px;
+  transition: background-size 120ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  &:hover,
+  &:focus-visible {
+    background-position:
+      0 100%,
+      0 100%;
+    background-size:
+      100% 1px,
+      100% 1px;
+    transition-duration: 150ms;
   }
 }

@@ -20,9 +20,9 @@ export const en: CopyMessages = {
     navLabel: "Main navigation",
     mobileNavLabel: "Mobile navigation",
     nav: [
-      { anchor: "mail", label: "Mail" },
+      { anchor: "mail", label: "Mail", mega: true },
       { path: "/pricing/", label: "Pricing" },
-      { anchor: "start", wide: "card", label: "Get started" },
+      { path: "/download/", label: "Download" },
       { path: "/help/", label: "Help" },
     ],
     openMenu: "Open menu",
@@ -43,17 +43,16 @@ export const en: CopyMessages = {
     eyebrow: "Useful tools, simpler days",
     mail: {
       tab: "Mail",
-      titleLines: ["A quiet mailbox,", "in your own name"],
-      marked: "name",
+      titleLines: ["A mailbox", "in your own name"],
       description:
-        "An @abnormalhq.com mailbox with a calendar and contacts, end-to-end encryption when you want it, and masked addresses to keep your real one private. Set it up in your account once paid, then use it on the web, on the desktop and in the mail apps you already have.",
+        "An @abnormalhq.com address with a calendar, contacts and end-to-end encryption when you want it. Use it on the web, on your desktop and in the mail apps you already have.",
       buy: "Buy a mailbox",
-      explore: "See what's inside",
+      explore: "Try the demo",
+      fact: "Try a 1 GB mailbox free for 7 days. No card needed.",
     },
     loginPrompt: "Have an account?",
     loginLink: "Manage your mailboxes",
     webmailLink: "Log in to Abnormal Mail",
-    promises: ["Orders and mailboxes in one account", "Set up in your account once paid", "Pick your own username"],
   },
   products: {
     title: "Products",
@@ -231,6 +230,7 @@ export const en: CopyMessages = {
         "Private keys stay in your browser, masked addresses isolate every sign-up, and lookalike senders are flagged before you reply.",
     },
     more: {
+      heading: "Bring your mail, then work faster",
       title: "And also",
       items: [
         "Snooze, and reminders when nobody replies",
@@ -651,7 +651,6 @@ export const en: CopyMessages = {
   },
   closing: {
     titleLines: ["Less noise,", "more room to focus"],
-    marked: "focus",
     body: "Create an account, pick a plan, set mailboxes up in your account once paid and start sending right away. Buying for a team or using your own domain works the same way on plans that include it. Want help setting up? Let's talk.",
     buy: "Buy a mailbox",
     custom: "Ask for setup help",

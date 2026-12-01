@@ -46,14 +46,14 @@ export function PriceCalculator({
   return (
     <div
       className={cn(
-        "grid overflow-hidden rounded-panel border border-border-strong bg-popover shadow-sheet lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]",
+        "grid overflow-hidden rounded-tile border border-border bg-popover shadow-popover lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]",
         className,
       )}
     >
       {/* Left: interactive configuration (quantity + matching plans). */}
-      <div className="flex min-w-0 flex-col gap-7 p-6 md:p-8 lg:border-r lg:border-border">
+      <div className="flex min-w-0 flex-col gap-7 p-6 md:p-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <Label className="text-md/body font-semibold tracking-title" htmlFor={`${id}-count`}>
+          <Label className="text-lead font-medium" htmlFor={`${id}-count`}>
             {c.count}
           </Label>
           <ShopSeatStepper
@@ -89,7 +89,7 @@ export function PriceCalculator({
                       )}
                     >
                       <span className="min-w-0">{option.name}</span>
-                      <span className="shrink-0 font-mono text-xs tabular-nums">
+                      <span className="shrink-0 font-mono text-label tabular-nums">
                         {option.amount} {option.unit}
                       </span>
                     </button>
@@ -107,15 +107,15 @@ export function PriceCalculator({
           </p>
         )}
 
-        <p className="mt-auto text-xs/prose text-muted-foreground">{c.estimate}</p>
+        <p className="mt-auto text-label/prose text-muted-foreground">{c.estimate}</p>
       </div>
 
       {/* Right: receipt-style ledger pairing the live total, included facts and primary checkout action without dead space. */}
-      <div className="flex min-w-0 flex-col justify-between gap-6 border-t border-border bg-surface/65 p-6 md:p-8 lg:border-t-0">
+      <div className="flex min-w-0 flex-col justify-between gap-8 bg-lit p-6 md:p-8">
         {chosen ? (
           <>
             <div>
-              <div className="flex items-baseline justify-between gap-4 border-b border-border pb-3 text-xs text-muted-foreground">
+              <div className="flex items-baseline justify-between gap-4 text-label text-muted-foreground">
                 <span>{c.summaryTitle}</span>
                 <span className="min-w-0 truncate font-mono tabular-nums">
                   {chosen.name} × {count}
@@ -123,29 +123,29 @@ export function PriceCalculator({
               </div>
 
               <div className="mt-5">
-                <p className="text-xs/body text-muted-foreground">{c.total}</p>
+                <p className="text-label/body text-muted-foreground">{c.total}</p>
                 {/* Read out when the count or the plan changes: the total is what the controls on the left are for. */}
                 <p className="mt-2" role="status">
                   <span className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-                    <span className="font-serif text-[clamp(2.75rem,5vw,4rem)] leading-none font-normal tracking-heading lining-nums tabular-nums">
+                    <span className="font-display text-section leading-none font-medium tracking-section lining-nums tabular-nums">
                       {chosen.amount}
                     </span>
                     <span className="text-sm/body text-muted-foreground">{chosen.unit}</span>
                     {chosen.original && (
-                      <span className="font-mono text-xs text-muted-foreground">
+                      <span className="font-mono text-label text-muted-foreground">
                         <span className="sr-only">{copy.plan.originalPrice} </span>
                         <s>{chosen.original}</s>
                       </span>
                     )}
                   </span>
                 </p>
-                {chosen.card && <p className="mt-2.5 text-xs/prose text-muted-foreground">{chosen.card}</p>}
-                {chosen.usdt && <p className="mt-1 text-xs/prose text-muted-foreground">{chosen.usdt}</p>}
-                {chosen.renewal && <p className="mt-1 text-xs/prose text-muted-foreground">{chosen.renewal}</p>}
+                {chosen.card && <p className="mt-2.5 text-label/prose text-muted-foreground">{chosen.card}</p>}
+                {chosen.usdt && <p className="mt-1 text-label/prose text-muted-foreground">{chosen.usdt}</p>}
+                {chosen.renewal && <p className="mt-1 text-label/prose text-muted-foreground">{chosen.renewal}</p>}
               </div>
 
-              <div className="mt-6 border-t border-border pt-5">
-                <p className="text-xs/body font-medium text-muted-foreground">{c.includes}</p>
+              <div className="mt-8">
+                <p className="text-label/body font-medium text-muted-foreground">{c.includes}</p>
                 <ul className="mt-3.5 grid gap-2.5 text-sm/prose">
                   {chosen.facts.map((fact) => (
                     <li className="flex items-start gap-2.5" key={fact}>
@@ -157,12 +157,12 @@ export function PriceCalculator({
               </div>
             </div>
 
-            <div className="border-t border-border pt-5">
+            <div>
               {/* The label wraps instead of clipping when a large text size leaves a narrow phone too little room for one line. */}
               <Button
                 asChild
-                size="lg"
-                className="h-auto min-h-10 w-full justify-between py-2 text-left whitespace-normal"
+                size="cta"
+                className="h-auto min-h-11 w-full justify-between py-2 text-left whitespace-normal"
               >
                 <a href={chosen.href}>
                   {c.checkout} <Icon name="arrow" className="size-4" />

@@ -15,7 +15,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
-import { linksFor, type Lang } from "~/data/site";
+import { linksFor, type Lang, type LinkKey } from "~/data/site";
 import { isCurrentSection, localePath, switchHref } from "~/i18n/paths";
 import type { Copy } from "~/i18n/types";
 import { cn } from "~/lib/utils";
@@ -40,6 +40,8 @@ export function Header({
   copy,
   themeCopy,
   langToggle,
+  mega,
+  megaCard,
 }: {
   lang: Lang;
   /** Brand is a server component passed in from the layout, so both languages' copy stays out of the browser bundle. */
@@ -47,6 +49,10 @@ export function Header({
   copy: Copy["header"];
   themeCopy: Copy["theme"];
   langToggle: Copy["langToggle"];
+  /** The columns of links in the "Mail" word's panel, by link key. */
+  mega: { columns: readonly { title: string; links: readonly { link: LinkKey; label: string }[] }[] };
+  /** The picture card at the end of the panel, rendered on the server (a screenshot of WebMail). */
+  megaCard: ReactNode;
 }) {
   const header = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -61,10 +67,14 @@ export function Header({
   // An entry is a section of the home page (anchor) or a page of its own (path), such as the pricing page.
   const normalizedPath = pathname.endsWith("/") ? pathname : `${pathname}/`;
   // Only the entries that are pages of their own can be current: the home page's sections are anchors on one long page.
-  const nav = copy.nav.map(({ anchor, path, label, wide }) => {
+  const nav = copy.nav.map(({ anchor, path, label, mega }) => {
     const href = localePath(lang, path ?? `/#${anchor}`);
-    return { href, label, wide, current: path !== undefined && isCurrentSection(normalizedPath, href) };
+    return { href, label, mega, current: path !== undefined && isCurrentSection(normalizedPath, href) };
   });
+  const megaColumns = mega.columns.map(({ title, links: items }) => ({
+    title,
+    links: items.map(({ link, label }) => ({ href: links[link], label })),
+  }));
   // "My account" is a link of its own rather than a nav entry, and is marked the same way on the account page.
   const onAccount = isCurrentSection(normalizedPath, localePath(lang, "/shop/account/"));
   const other = lang === "zh" ? "en" : "zh";
@@ -116,29 +126,106 @@ export function Header({
     };
   }, [menuOpen]);
 
+  // The mega panel of the one word that has it ("Mail"): it opens 150ms after the pointer rests on the word, so a pointer
+  // crossing the bar does not flash it, and closes 120ms after the pointer leaves the word and the panel. Keyboard focus
+  // inside the item keeps it open, so its links are reachable with Tab.
+  const [megaOpen, setMegaOpen] = useState(false);
+  const megaTimer = useRef<number | undefined>(undefined);
+  const openMegaSoon = () => {
+    window.clearTimeout(megaTimer.current);
+    megaTimer.current = window.setTimeout(() => setMegaOpen(true), 150);
+  };
+  const closeMegaSoon = () => {
+    window.clearTimeout(megaTimer.current);
+    megaTimer.current = window.setTimeout(() => setMegaOpen(false), 120);
+  };
+  useEffect(() => () => window.clearTimeout(megaTimer.current), []);
+  // A new page closes the panel: compared during render, the React way to reset state when a value changes.
+  const [megaPath, setMegaPath] = useState(pathname);
+  if (megaPath !== pathname) {
+    setMegaPath(pathname);
+    setMegaOpen(false);
+  }
+
+  const navLinkClassName =
+    "relative inline-flex h-11 items-center px-3 text-md font-medium text-foreground/80 transition-colors duration-150 hover:text-foreground aria-[current=page]:text-foreground after:absolute after:inset-x-3 after:bottom-2 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-150 hover:after:scale-x-100 aria-[current=page]:after:h-0.5 aria-[current=page]:after:scale-x-100";
+
   return (
-    // Translucent over the page as it scrolls under the bar; the mobile menu below keeps the solid page color.
-    <header className="sticky top-0 z-header border-b border-border bg-background/85 backdrop-blur-md" ref={header}>
-      <Container className="flex min-h-16 items-center justify-between gap-6 max-md:gap-3">
+    // One fixed, opaque bar with a hairline under it, the same at every scroll depth: no blur, no transparency, no shrink.
+    <header className="fixed inset-x-0 top-0 z-header border-b border-border bg-background" ref={header}>
+      <Container className="flex h-14 items-center justify-between gap-6 sm:h-18 max-md:gap-3">
         {brand}
-        <nav className="mr-auto ml-6 flex items-center gap-1 max-nav:ml-2 max-md:hidden" aria-label={copy.navLabel}>
-          {nav.map(({ href, label, wide, current }) => (
-            <Button
-              asChild
-              variant="ghost"
-              className={cn(
-                // The page being viewed keeps the fill a ghost button shows on hover, so the bar says where the visitor is.
-                "border-0 px-2.5 font-normal max-nav:px-2 aria-[current=page]:bg-control aria-[current=page]:text-foreground",
-                wide === "card" && "max-card:hidden",
-                wide === "bar" && "max-bar:hidden",
-              )}
-              key={href}
-            >
-              <Link href={href} aria-current={current ? "page" : undefined}>
+        <nav className="mr-auto ml-8 flex items-center max-nav:hidden" aria-label={copy.navLabel}>
+          {nav.map(({ href, label, mega, current }) =>
+            mega ? (
+              <div
+                className="static"
+                key={href}
+                onPointerEnter={(event) => event.pointerType === "mouse" && openMegaSoon()}
+                onPointerLeave={(event) => event.pointerType === "mouse" && closeMegaSoon()}
+                onFocus={() => {
+                  window.clearTimeout(megaTimer.current);
+                  setMegaOpen(true);
+                }}
+                onBlur={(event) => {
+                  if (!event.currentTarget.contains(event.relatedTarget)) setMegaOpen(false);
+                }}
+              >
+                <Link
+                  className={navLinkClassName}
+                  href={href}
+                  aria-current={current ? "page" : undefined}
+                  aria-expanded={megaOpen}
+                  aria-controls="nav-mega"
+                >
+                  {label}
+                  <ChevronDownIcon
+                    className={cn(
+                      "ml-1 size-3.5 text-muted-foreground transition-transform duration-200",
+                      megaOpen && "rotate-180",
+                    )}
+                    aria-hidden="true"
+                  />
+                </Link>
+                {/* The panel: one flat surface under the bar, its columns on the page's lines, and one picture card. */}
+                <div
+                  id="nav-mega"
+                  className={cn(
+                    "absolute inset-x-0 top-full border-b border-border bg-background shadow-sheet transition-[opacity,translate] duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)]",
+                    megaOpen
+                      ? "visible translate-y-0 opacity-100"
+                      : "invisible -translate-y-1.5 opacity-0 duration-[120ms]",
+                  )}
+                >
+                  <Container className="grid grid-cols-12 gap-6 py-10">
+                    {megaColumns.map((column) => (
+                      <div className="col-span-3" key={column.title}>
+                        <p className="text-label font-medium text-muted-foreground">{column.title}</p>
+                        <ul className="mt-4 grid gap-1">
+                          {column.links.map((link) => (
+                            <li key={link.label}>
+                              <a
+                                className="link-draw inline-block bg-none py-1.5 text-md text-foreground/85 hover:text-foreground"
+                                href={link.href}
+                                onClick={() => setMegaOpen(false)}
+                              >
+                                {link.label}
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                    {megaCard}
+                  </Container>
+                </div>
+              </div>
+            ) : (
+              <Link className={navLinkClassName} href={href} aria-current={current ? "page" : undefined} key={href}>
                 {label}
               </Link>
-            </Button>
-          ))}
+            ),
+          )}
         </nav>
         <div className="flex items-center gap-1">
           {/* Each language has its own root layout, so switching is a full page load anyway, and it has to pass through the Worker to write the cookie; no need for next/link. */}
@@ -159,18 +246,17 @@ export function Header({
             </Button>
           </LabelTooltip>
           <ThemePicker copy={themeCopy} onOpen={closeMenu} />
-          <span className="mx-2 h-4 w-px bg-border max-md:hidden" aria-hidden="true"></span>
-          {/* Account, WebMail and redeem share one quiet menu on desktop so the bar keeps magazine breathing room. */}
+          {/* Account, WebMail and redeem share one plain word: the second action an app with accounts has. */}
           <DropdownMenu onOpenChange={(open) => open && closeMenu()}>
             <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                className="mr-1 border-0 px-2.5 font-normal max-nav:hidden aria-[current=page]:bg-control aria-[current=page]:text-foreground"
+              <button
+                type="button"
+                className={cn(navLinkClassName, "ml-1 cursor-pointer max-nav:hidden")}
                 aria-current={onAccount ? "page" : undefined}
               >
                 {copy.login}
-                <ChevronDownIcon className="size-3.5 text-muted-foreground" aria-hidden="true" />
-              </Button>
+                <ChevronDownIcon className="ml-1 size-3.5 text-muted-foreground" aria-hidden="true" />
+              </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="min-w-48">
               <DropdownMenuItem asChild>
@@ -194,16 +280,13 @@ export function Header({
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-          {/* Ink on paper (or paper on ink in dark mode); internal storefront flow uses a plain arrow rather than external up-right. */}
-          <Button asChild className="max-md:hidden">
-            <a href={links.shop}>
-              {copy.buy} <Icon name="arrow" className="size-3.5" />
-            </a>
+          {/* The one filled button of the bar: the main action, the same size as every other action on the page. */}
+          <Button asChild size="cta" className="ml-2 max-sm:hidden">
+            <a href={links.shop}>{copy.buy}</a>
           </Button>
           <IconButton
             variant="ghost"
-            size="icon"
-            className="hidden max-nav:inline-flex"
+            className="hidden size-11 max-nav:inline-flex"
             type="button"
             ref={toggle}
             label={menuOpen ? copy.closeMenu : copy.openMenu}
@@ -215,49 +298,52 @@ export function Header({
           </IconButton>
         </div>
       </Container>
+      {/* Below the desktop bar the menu is a full screen under the header: 56px rows, closed by any tap on a row. */}
       <nav
-        className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem-1px)] overflow-y-auto overscroll-contain border-b border-border bg-background nav:hidden"
+        className="fixed inset-x-0 top-14 bottom-0 overflow-y-auto overscroll-contain bg-background sm:top-18 nav:hidden"
         id="mobile-nav"
         aria-label={copy.mobileNavLabel}
         hidden={!menuOpen}
       >
-        <Container className="flex flex-col pt-2 pb-5">
-          {nav.map(({ href, label, current }, index) => (
+        <Container className="flex flex-col pt-4 pb-8">
+          {nav.map(({ href, label, current }) => (
             <Link
-              className="flex min-h-13 items-center gap-3.5 border-b border-border text-md/body aria-[current=page]:font-semibold"
+              className="flex min-h-14 items-center border-b border-border text-lead font-medium aria-[current=page]:underline aria-[current=page]:underline-offset-8"
               href={href}
               key={href}
               onClick={closeMenu}
               aria-current={current ? "page" : undefined}
             >
-              <span className="text-xs/body text-muted-foreground">0{index + 1}</span>
               {label}
-              {/* The current page is told by its weight; dots are kept for unread and for trouble. */}
-              {!current && <Icon name="up-right" className="ml-auto size-4 text-muted-foreground" />}
             </Link>
           ))}
-          <div className="mt-4 grid gap-2">
-            <Button asChild size="lg">
-              <a href={links.shop} onClick={closeMenu}>
-                {copy.buy} <Icon name="arrow" className="size-4" />
-              </a>
-            </Button>
-            <Button asChild variant="outline" size="lg">
-              <a href={links.account} onClick={closeMenu} aria-current={onAccount ? "page" : undefined}>
-                {copy.account} <Icon name="arrow" className="size-4" />
-              </a>
-            </Button>
-            <Button asChild variant="outline" size="lg">
-              <a href={links.webmail} onClick={closeMenu}>
-                {copy.loginWebmail} <BrandArrow className="size-3.5" />
-              </a>
-            </Button>
-            <Button asChild variant="outline" size="lg">
-              <a href={links.redeem} onClick={closeMenu}>
-                {copy.haveCode} <Icon name="arrow" className="size-4" />
-              </a>
-            </Button>
-          </div>
+          <a
+            className="flex min-h-14 items-center border-b border-border text-lead font-medium"
+            href={links.account}
+            onClick={closeMenu}
+            aria-current={onAccount ? "page" : undefined}
+          >
+            {copy.account}
+          </a>
+          <a
+            className="flex min-h-14 items-center justify-between border-b border-border text-lead font-medium"
+            href={links.webmail}
+            onClick={closeMenu}
+          >
+            {copy.loginWebmail} <BrandArrow className="size-3.5 text-muted-foreground" />
+          </a>
+          <a
+            className="flex min-h-14 items-center border-b border-border text-lead font-medium"
+            href={links.redeem}
+            onClick={closeMenu}
+          >
+            {copy.haveCode}
+          </a>
+          <Button asChild size="cta" className="mt-8 w-full">
+            <a href={links.shop} onClick={closeMenu}>
+              {copy.buy}
+            </a>
+          </Button>
         </Container>
       </nav>
     </header>

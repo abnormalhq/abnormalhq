@@ -258,12 +258,11 @@ test("the header's entries are home page sections or pages, and the widest bar i
           entry.path,
         );
     }
-    // Six links only fit the English bar from 1200px: below that at most five show, below 1100px four. The help center
-    // took the place of the home page's FAQ section there, which the footer still links to.
-    assert.ok(copy.header.nav.length <= 6, copy.htmlLang);
+    // Four to six one-word nouns, and at most one of them opens the full-width panel. The help center took the place of
+    // the home page's FAQ section there, which the footer still links to.
+    assert.ok(copy.header.nav.length >= 4 && copy.header.nav.length <= 6, copy.htmlLang);
     assert.ok(copy.header.nav.some((entry) => entry.path === "/help/"));
-    const shown = (hidden: string[]) => copy.header.nav.filter(({ wide }) => !hidden.includes(wide ?? "")).length;
-    assert.ok(shown(["bar"]) <= 5 && shown(["bar", "card"]) <= 4, copy.htmlLang);
+    assert.ok(copy.header.nav.filter(({ mega }) => mega).length <= 1, copy.htmlLang);
   }
 });
 

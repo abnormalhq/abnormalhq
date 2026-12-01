@@ -1,11 +1,9 @@
 import type { ReactNode } from "react";
 import { SectionTitle } from "~/components/ui/section-heading";
-import { reveal } from "~/lib/reveal";
 
 /**
- * The opening of a home page section: the title on the left, the lead in a fixed right-hand column, its
- * last line on the title's baseline. Every section opens the same way, so the lead always starts on the same vertical
- * line and reads left-aligned: ragged-left paragraphs are hard to read, the longer Chinese ones most of all.
+ * The opening of a home page section: its title first, at the top of the section on the page's left edge, and the lead
+ * under it on the same edge, then 48px (32px on a phone) to what the section holds.
  */
 export function SectionIntro({
   title,
@@ -17,17 +15,12 @@ export function SectionIntro({
   children?: ReactNode;
 }) {
   return (
-    <div className="mb-10 grid gap-4 max-md:mb-7 md:grid-cols-12 md:items-end md:gap-x-8" {...reveal()}>
-      <div className="md:col-span-7">
-        {/* No label above it: the title says what the section is, and a small English line over a Chinese title only repeated it. */}
-        <SectionTitle className="mt-0" id={titleId}>
-          {title}
-        </SectionTitle>
-      </div>
+    <div className="mb-12 max-sm:mb-8">
+      <SectionTitle className="max-w-[22em]" id={titleId}>
+        {title}
+      </SectionTitle>
       {children && (
-        <div className="max-w-120 pb-0.75 text-md/prose text-pretty text-muted-foreground md:col-span-5">
-          {children}
-        </div>
+        <div className="mt-5 grid max-w-[38rem] gap-3 text-lead text-pretty text-foreground/80">{children}</div>
       )}
     </div>
   );

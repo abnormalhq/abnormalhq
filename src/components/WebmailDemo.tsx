@@ -1,6 +1,7 @@
 "use client";
 
 import type { Lang } from "~/data/site";
+import { cn } from "~/lib/utils";
 import { usePageTheme } from "./use-page-theme";
 
 /**
@@ -15,9 +16,12 @@ const DEMO_URL = "https://webmail.abnormalhq.com/demo";
  * known in the browser, so it loads once in the right theme instead of loading in the server's guess and again in the
  * visitor's; choosing another theme reloads it in that one.
  */
-export function WebmailDemo({ lang, label }: { lang: Lang; label: string }) {
+export function WebmailDemo({ lang, label, className: extra }: { lang: Lang; label: string; className?: string }) {
   const theme = usePageTheme();
-  const className = "block h-180 w-full overflow-hidden rounded-panel border border-border bg-card max-md:h-160";
+  const className = cn(
+    "block h-180 w-full overflow-hidden rounded-tile border border-border bg-card max-md:h-160",
+    extra,
+  );
   if (!theme) return <div className={className} />;
   return (
     <iframe

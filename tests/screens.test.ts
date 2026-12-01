@@ -66,6 +66,6 @@ test("a picture with a dark version shows one per theme, both lazy, so only the 
   assert.match(source, /"hidden dark:block"\)\}\s+loading="lazy"/);
   assert.match(
     readFileSync("src/components/Hero.tsx", "utf8"),
-    /dark=\{\{ src: screenSrc\(lang, inbox\.key, inbox\.width, "dark"\)/,
+    /dark=\{\{\s+src: screenSrc\(lang, inbox\.key, inbox\.width, "dark"\)/,
   );
 });
