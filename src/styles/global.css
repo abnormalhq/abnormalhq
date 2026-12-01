@@ -90,11 +90,23 @@
 /* Only the site's own global rules go below; component styles are written in className. */
 @layer base {
   /*
-   * An anchor lands with the section's top at the top of the screen: the fixed header covers the section's top padding,
-   * and the title sits under it. No smooth scrolling: a jump is a jump.
+   * An anchor lands clear of the fixed header (56px, 72px from sm). A landing-page section is the exception: it lands
+   * with its top at the top of the screen, as its own top padding already leaves room for the header and its title
+   * sits under it. No smooth scrolling: a jump is a jump.
    */
   html {
-    scroll-padding-top: 0;
+    scroll-padding-top: 3.5rem;
+    @variant sm {
+      scroll-padding-top: 4.5rem;
+    }
+  }
+  [data-slot="section"],
+  #mail,
+  #features {
+    scroll-margin-top: -3.5rem;
+    @variant sm {
+      scroll-margin-top: -4.5rem;
+    }
   }
   body {
     margin: 0;

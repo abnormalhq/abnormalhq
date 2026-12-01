@@ -140,6 +140,23 @@ export function Header({
     megaTimer.current = window.setTimeout(() => setMegaOpen(false), 120);
   };
   useEffect(() => () => window.clearTimeout(megaTimer.current), []);
+  // Escape closes the panel too, giving the focus back to "Mail" when it was inside; that focus does not reopen it.
+  const megaItem = useRef<HTMLDivElement>(null);
+  const megaTrigger = useRef<HTMLAnchorElement>(null);
+  const megaRefocus = useRef(false);
+  useHotkey(
+    "Escape",
+    () => {
+      window.clearTimeout(megaTimer.current);
+      setMegaOpen(false);
+      const focused = document.activeElement;
+      if (focused !== megaTrigger.current && megaItem.current?.contains(focused)) {
+        megaRefocus.current = true;
+        megaTrigger.current?.focus();
+      }
+    },
+    { enabled: megaOpen, ignoreInputs: false, preventDefault: false, stopPropagation: false },
+  );
   // A new page closes the panel: compared during render, the React way to reset state when a value changes.
   const [megaPath, setMegaPath] = useState(pathname);
   if (megaPath !== pathname) {
@@ -159,19 +176,22 @@ export function Header({
           {nav.map(({ href, label, mega, current }) =>
             mega ? (
               <div
+                ref={megaItem}
                 className="static"
                 key={href}
                 onPointerEnter={(event) => event.pointerType === "mouse" && openMegaSoon()}
                 onPointerLeave={(event) => event.pointerType === "mouse" && closeMegaSoon()}
                 onFocus={() => {
                   window.clearTimeout(megaTimer.current);
-                  setMegaOpen(true);
+                  if (megaRefocus.current) megaRefocus.current = false;
+                  else setMegaOpen(true);
                 }}
                 onBlur={(event) => {
                   if (!event.currentTarget.contains(event.relatedTarget)) setMegaOpen(false);
                 }}
               >
                 <Link
+                  ref={megaTrigger}
                   className={navLinkClassName}
                   href={href}
                   aria-current={current ? "page" : undefined}

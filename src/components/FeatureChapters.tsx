@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Container } from "~/components/ui/container";
 import { SectionTitle } from "~/components/ui/section-heading";
 import { cn } from "~/lib/utils";
@@ -18,8 +18,8 @@ export interface Chapter {
  * listed at the left and one picture at the right. The chapter whose share of the scroll has been reached opens (its
  * text shows) and the picture changes to its own with a short crossfade. A click on a chapter scrolls to its share.
  *
- * Nothing is pinned below 1024px or under reduced motion: each chapter stands as a row, its text and then its picture.
- * Before the script runs the first chapter is open, so the section reads whole either way.
+ * Nothing is pinned below 1024px, under reduced motion or before the script runs: each chapter stands open as a row, its
+ * text beside its picture (under it on a phone), and the headings are plain headings.
  */
 export function FeatureChapters({
   id,
@@ -36,10 +36,13 @@ export function FeatureChapters({
 }) {
   const section = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
+  // Pinned only from 1024px with motion allowed, and only once the script runs: without it, under reduced motion and on
+  // a phone, every chapter stands open with its picture beside or under it, and the headings are plain headings.
+  const pinned = useSyncExternalStore(subscribePinned, readPinned, () => false);
 
   useEffect(() => {
     const element = section.current;
-    if (!element) return;
+    if (!element || !pinned) return;
     let frame = 0;
     const measure = () => {
       frame = 0;
@@ -60,7 +63,7 @@ export function FeatureChapters({
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
     };
-  }, [chapters.length]);
+  }, [chapters.length, pinned]);
 
   const goTo = (index: number) => {
     const element = section.current;
@@ -71,8 +74,14 @@ export function FeatureChapters({
   };
 
   return (
-    <div ref={section} id={id} className="relative motion-safe:lg:h-[200svh]" data-moment="pinned-chapters">
-      <div className="flex min-h-svh flex-col pt-24 pb-12 sm:pt-30 sm:pb-18 motion-safe:lg:sticky motion-safe:lg:top-0 motion-safe:lg:h-svh">
+    <div
+      ref={section}
+      id={id}
+      className={cn("relative", pinned && "h-[200svh]")}
+      data-moment="pinned-chapters"
+      data-pinned={pinned || undefined}
+    >
+      <div className={cn("flex min-h-svh flex-col pt-24 pb-12 sm:pt-30 sm:pb-18", pinned && "sticky top-0 h-svh")}>
         <Container className="flex flex-1 flex-col">
           <div className="mb-12 max-sm:mb-8">
             <SectionTitle className="max-w-[22em]" id={titleId}>
@@ -80,50 +89,55 @@ export function FeatureChapters({
             </SectionTitle>
             <p className="mt-5 max-w-[38rem] text-lead text-pretty text-foreground/80">{intro}</p>
           </div>
-          <ol className="grid flex-1 gap-x-6 gap-y-10 lg:grid-cols-12 lg:grid-rows-[repeat(4,auto)_1fr]">
+          <ol
+            className={cn("grid flex-1 gap-x-6 gap-y-10 lg:grid-cols-12", pinned && "grid-rows-[repeat(4,auto)_1fr]")}
+          >
             {chapters.map((chapter, index) => {
-              const open = index === active;
+              const open = !pinned || index === active;
               return (
                 <li className="contents" key={chapter.key}>
                   <div
                     className={cn(
-                      "lg:col-span-5 lg:row-start-(--row) motion-safe:lg:border-l-2 motion-safe:lg:pl-6 motion-safe:lg:transition-colors",
-                      open ? "motion-safe:lg:border-foreground" : "motion-safe:lg:border-border",
+                      "lg:col-span-5",
+                      pinned && "row-start-(--row) border-l-2 pl-6 transition-colors",
+                      pinned && (open ? "border-foreground" : "border-border"),
                     )}
                     style={{ "--row": index + 1 } as React.CSSProperties}
                   >
-                    <h3>
-                      <button
-                        type="button"
-                        className={cn(
-                          "w-full cursor-pointer py-2 text-left text-xl/[1.35] font-medium transition-colors duration-150",
-                          !open && "motion-safe:lg:text-foreground/45 motion-safe:lg:hover:text-foreground",
-                        )}
-                        onClick={() => goTo(index)}
-                        aria-current={open ? "step" : undefined}
-                      >
-                        {chapter.title}
-                      </button>
+                    <h3 className="text-xl/[1.35] font-medium">
+                      {pinned ? (
+                        <button
+                          type="button"
+                          className={cn(
+                            "w-full cursor-pointer py-2 text-left transition-colors duration-150",
+                            !open && "text-foreground/45 hover:text-foreground",
+                          )}
+                          onClick={() => goTo(index)}
+                          aria-current={open ? "step" : undefined}
+                        >
+                          {chapter.title}
+                        </button>
+                      ) : (
+                        chapter.title
+                      )}
                     </h3>
                     <p
                       className={cn(
-                        "mt-1 max-w-[46ch] text-md/[1.5] text-pretty text-foreground/80 motion-safe:lg:grid motion-safe:lg:transition-[grid-template-rows,opacity] motion-safe:lg:duration-200",
-                        open
-                          ? "motion-safe:lg:grid-rows-[1fr] motion-safe:lg:opacity-100"
-                          : "motion-safe:lg:grid-rows-[0fr] motion-safe:lg:opacity-0",
+                        "mt-1 max-w-[46ch] text-md/[1.5] text-pretty text-foreground/80",
+                        pinned && "grid transition-[grid-template-rows,opacity] duration-200",
+                        pinned && (open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"),
                       )}
                     >
                       <span className="overflow-hidden pb-2">{chapter.description}</span>
                     </p>
                   </div>
-                  {/* The pictures share one cell at the right, the open chapter's on top. */}
+                  {/* Pinned, the pictures share one cell at the right, the open chapter's on top; otherwise each stands
+                      beside its chapter (under it on a phone). */}
                   <div
                     className={cn(
-                      "relative h-72 overflow-hidden rounded-tile bg-lit sm:h-96 lg:col-span-6 lg:col-start-7 lg:row-span-full lg:row-start-1 lg:h-auto lg:min-h-[28rem]",
-                      "motion-safe:lg:transition-opacity motion-safe:lg:duration-[240ms]",
-                      open
-                        ? "motion-safe:lg:opacity-100"
-                        : "motion-safe:lg:pointer-events-none motion-safe:lg:opacity-0",
+                      "relative h-72 overflow-hidden rounded-tile bg-lit sm:h-96 lg:col-span-6 lg:col-start-7",
+                      pinned && "row-span-full row-start-1 h-auto min-h-[28rem] transition-opacity duration-[240ms]",
+                      pinned && (open ? "opacity-100" : "pointer-events-none opacity-0"),
                     )}
                     aria-hidden={!open || undefined}
                   >
@@ -137,4 +151,16 @@ export function FeatureChapters({
       </div>
     </div>
   );
+}
+
+const pinnedQuery = "(min-width: 64rem) and (prefers-reduced-motion: no-preference)";
+
+function subscribePinned(onChange: () => void) {
+  const query = window.matchMedia(pinnedQuery);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
+function readPinned() {
+  return window.matchMedia(pinnedQuery).matches;
 }

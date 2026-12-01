@@ -65,7 +65,7 @@ export function homeMarkdown(lang: Lang, video: PromoVideo | null = configuredVi
     // The same order as the page: Mail's stage, what Mail does, the film, the plans and where to start.
     `## ${t.hero.mail.titleLines.join(t.space)}`,
     t.hero.mail.description,
-    `[${t.hero.mail.buy}](${links.shop}) · [${t.hero.mail.explore}](${links.mail}) · [${t.hero.loginLink}](${links.account}) · [${t.hero.webmailLink}](${links.webmail})`,
+    `[${t.hero.mail.buy}](${links.shop}) · [${t.hero.mail.explore}](${links.demo}) · [${t.hero.loginLink}](${links.account}) · [${t.hero.webmailLink}](${links.webmail})`,
     `## ${t.features.title}`,
     t.features.intro.join(t.space),
     list(t.features.items.map((item) => `${item.title}: ${item.description}`)),
