@@ -1,63 +1,74 @@
-import { BrandArrow } from "~/components/ui/brand-mark";
 import { Button } from "~/components/ui/button";
 import { Container } from "~/components/ui/container";
-import { TextLink } from "~/components/ui/text-link";
+import { HeroTitle, PageLead } from "~/components/ui/section-heading";
 import type { Lang } from "~/data/site";
 import { getCopy } from "~/i18n";
 import { screens, screenSrc, screenSrcSet } from "~/lib/screens";
 import { AddressCheck } from "./AddressCheck";
-import { Icon } from "./Icon";
-import { MarkedLine } from "./MarkedLine";
-import { ServiceStatus } from "./ServiceStatus";
 import { ThemedImage } from "./ThemedImage";
 
 /**
- * The headline is set like the cover line of a magazine: Newsreader at light-touch regular weight for Latin, and
- * Noto Serif SC at medium weight and roomier leading for Chinese so display strokes stay sculptural on warm paper.
- */
-const titleClassName =
-  "animate-rise font-serif text-[clamp(2.5rem,6vw,5rem)] leading-[1.04] font-normal tracking-display text-balance [animation-delay:70ms] [&:lang(zh)]:text-[clamp(2.35rem,5.2vw,4.35rem)] [&:lang(zh)]:leading-[1.14] [&:lang(zh)]:font-medium [&:lang(zh)]:tracking-normal max-phone:text-display max-phone:[&:lang(zh)]:text-display-sm";
-const descriptionClassName = "mt-5 max-w-xl text-md/prose text-pretty text-muted-foreground md:text-lg/prose";
-const stageClassName = "mt-9 animate-rise [animation-delay:220ms] md:mt-11";
-
-/**
- * The stage at the top of the home page: Mail pairs its "in your own name" headline directly with the live address
- * check and frames its real inbox on an ink mat.
+ * The first screen, and nothing else on it: what is sold and for whom on the left, Abnormal Mail itself on the right.
+ * The words start on the page's left edge, the picture ends on its right one, and both start on the headline's top.
+ * The picture is the real inbox at close to its true size on a lit panel, cut by the panel's edges and fading out at the
+ * foot, with the address check as the one card floating on its lower left. On a phone the words come first and the
+ * picture fills what is left of the screen.
+ *
+ * It enters once on load: the headline line by line, then the lead and the actions, then the picture settling, about a
+ * second in all. Reduced motion shows it at rest.
  */
 export function Hero({ lang }: { lang: Lang }) {
   const { t, links } = getCopy(lang);
   const h = t.hero;
   const inbox = screens.find(({ key }) => key === "inbox")!;
 
-  const mail = (
-    <div className="pt-8 md:pt-10">
-      <div className="grid items-end gap-8 pb-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.95fr)] lg:gap-12">
-        <div>
-          <h1 className={titleClassName}>
-            {h.mail.titleLines[0]}
-            {t.space}
-            {/* The break holds on phones too: balancing the whole headline split "邮箱" across two lines. */}
-            <br />
-            <MarkedLine line={h.mail.titleLines[1]} marked={h.mail.marked} />
-          </h1>
-          <p className={descriptionClassName}>{h.mail.description}</p>
-          <div className="mt-6 flex animate-rise flex-wrap items-center gap-3 [animation-delay:140ms]">
-            <Button asChild size="lg">
-              <a href={links.shop}>
-                {h.mail.buy} <Icon name="arrow" className="size-4" />
-              </a>
+  return (
+    // "products" and "screens" were sections this one replaced: the ids keep saved links landing on it.
+    <section
+      className="flex min-h-[calc(100svh-3.5rem)] flex-col pt-10 pb-6 sm:min-h-[calc(100svh-4.5rem)] sm:pt-12 sm:pb-16"
+      id="products"
+      aria-labelledby="hero-title"
+    >
+      <Container className="grid flex-1 gap-10 lg:grid-cols-12 lg:gap-6" id="screens">
+        <div className="lg:col-span-6 lg:pr-6">
+          <HeroTitle id="hero-title">
+            <span className="block animate-rise">{h.mail.titleLines[0]}</span>
+            <span className="block animate-rise [animation-delay:90ms]">{h.mail.titleLines[1]}</span>
+          </HeroTitle>
+          <PageLead className="mt-6 animate-rise [animation-delay:200ms]">{h.mail.description}</PageLead>
+          <div className="mt-10 flex animate-rise flex-wrap gap-3 [animation-delay:280ms] max-sm:grid max-sm:grid-cols-1">
+            <Button asChild size="cta">
+              <a href={links.shop}>{h.mail.buy}</a>
             </Button>
-            <Button asChild size="lg" variant="outline">
-              <a href="#mail">
-                {h.mail.explore} <Icon name="arrow" className="size-4 rotate-90" />
-              </a>
+            <Button asChild size="cta" variant="secondary">
+              <a href="#demo">{h.mail.explore}</a>
             </Button>
           </div>
+          <p className="mt-6 animate-rise text-md text-muted-foreground [animation-delay:340ms]">{h.mail.fact}</p>
         </div>
 
-        {/* Turn "in your own name" into an immediate first-screen interaction. */}
-        <div className="grid animate-rise gap-3 [animation-delay:140ms]">
-          <div className="rounded-panel border border-border-strong bg-popover p-5 shadow-sheet">
+        <div className="relative min-h-60 animate-rise [animation-delay:320ms] max-lg:-mx-0 lg:col-span-6">
+          {/* The lit panel holding the inbox: the screenshot at close to its true size, cut by the panel's right and bottom edges. */}
+          <div className="absolute inset-0 overflow-hidden rounded-tile bg-lit">
+            <div className="absolute top-8 left-8 w-[68rem] max-w-none overflow-hidden rounded-panel border border-border shadow-popover mask-b-from-[calc(100%-6rem)] max-sm:top-5 max-sm:left-5 max-sm:w-[44rem]">
+              <ThemedImage
+                className="block h-auto w-full"
+                light={{ src: screenSrc(lang, inbox.key, inbox.width), srcSet: screenSrcSet(lang, inbox) }}
+                dark={{
+                  src: screenSrc(lang, inbox.key, inbox.width, "dark"),
+                  srcSet: screenSrcSet(lang, inbox, "dark"),
+                }}
+                sizes="(min-width: 1024px) 1088px, 704px"
+                width={inbox.width}
+                height={inbox.height}
+                alt={t.screens.inbox.alt}
+                priority
+                fetchPriority="high"
+              />
+            </div>
+          </div>
+          {/* The one float card: check the address before buying. Desktop only; the pricing section has it everywhere. */}
+          <div className="absolute bottom-8 left-8 w-[min(26rem,calc(100%-4rem))] rounded-panel border border-border bg-popover p-5 shadow-popover max-lg:hidden">
             <AddressCheck
               className="w-full min-w-0"
               lang={lang}
@@ -66,75 +77,8 @@ export function Hero({ lang }: { lang: Lang }) {
               pricing={links.pricing}
             />
           </div>
-          <p className="flex flex-wrap items-center gap-x-4 gap-y-1 px-1 text-xs/body text-muted-foreground">
-            <span>{h.loginPrompt}</span>
-            <TextLink className="text-xs/body" href={links.account}>
-              {h.loginLink} <Icon name="arrow" className="size-3" />
-            </TextLink>
-            <TextLink className="text-xs/body" href={links.webmail}>
-              {h.webmailLink} <BrandArrow className="size-3" />
-            </TextLink>
-          </p>
         </div>
-      </div>
-
-      {/* Intentional ink mat: separates the warm-paper Mail sheet from the warm-paper page (and frames dark WebMail crisply in dark mode). */}
-      <div className={stageClassName} id="screens">
-        <div className="ink overflow-hidden rounded-dialog border border-border bg-ink px-3 pt-3 sm:px-5 sm:pt-4">
-          <div
-            className="mb-3 flex items-center justify-between gap-4 px-1 text-2xs text-muted-foreground"
-            aria-hidden="true"
-          >
-            <span className="flex items-center gap-1.5">
-              <span className="inline-block size-2 rounded-full bg-border-strong" />
-              <span className="inline-block size-2 rounded-full bg-border-strong" />
-              <span className="inline-block size-2 rounded-full bg-border-strong" />
-              <span className="ml-2 font-mono" lang="en">
-                webmail.abnormalhq.com
-              </span>
-            </span>
-            <span className="hidden font-mono sm:inline">{t.screens.inbox.title}</span>
-          </div>
-          {/* The site runs on a Worker without an image service, so the widths are made ahead of time (src/lib/screens.ts), in both themes. */}
-          <ThemedImage
-            className="block h-auto w-full rounded-t-mark border border-b-0 border-border"
-            light={{ src: screenSrc(lang, inbox.key, inbox.width), srcSet: screenSrcSet(lang, inbox) }}
-            dark={{ src: screenSrc(lang, inbox.key, inbox.width, "dark"), srcSet: screenSrcSet(lang, inbox, "dark") }}
-            sizes="(min-width: 1184px) 1120px, 100vw"
-            width={inbox.width}
-            height={inbox.height}
-            alt={t.screens.inbox.alt}
-            priority
-            fetchPriority="high"
-          />
-        </div>
-        <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs/body text-muted-foreground">
-          {h.promises.map((promise) => (
-            <span className="inline-flex items-center gap-1.5" key={promise}>
-              <Icon name="check" className="size-3.5 text-sage" />
-              {promise}
-            </span>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-
-  return (
-    <Container asChild>
-      {/* "products" and "screens" were the product cards and the screenshots this stage replaced: the ids keep saved links landing on it. */}
-      <section className="pt-8 pb-12 md:pt-10 lg:pt-12" id="products">
-        {/* Magazine section line: the product's name on the left, live operational status quietly on the right. */}
-        <div className="flex animate-rise flex-wrap items-center justify-between gap-4 border-b border-border pb-2">
-          <p className="text-sm font-medium" lang="en">
-            {h.mail.tab}
-          </p>
-          <div className="text-xs/body">
-            <ServiceStatus copy={t.serviceStatus} href={links.status} />
-          </div>
-        </div>
-        {mail}
-      </section>
-    </Container>
+      </Container>
+    </section>
   );
 }

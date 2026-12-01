@@ -8,7 +8,12 @@ import type { ReactNode } from "react";
 import { preload } from "react-dom";
 import type { Lang } from "~/data/site";
 import { getCopy } from "~/i18n";
+import { BentoTile } from "~/components/ui/bento";
+import { BrandArrow } from "~/components/ui/brand-mark";
+import { linksFor } from "~/data/site";
+import { screens, screenSrc, screenSrcSet } from "~/lib/screens";
 import { Brand } from "./Brand";
+import { ThemedImage } from "./ThemedImage";
 import { Footer } from "./Footer";
 import { Header } from "./Header";
 import { InquiryProvider } from "./InquiryDialog";
@@ -19,16 +24,18 @@ const fontOptions = { as: "font", type: "font/woff2", crossOrigin: "anonymous" }
 
 export function SiteLayout({ lang, children }: { lang: Lang; children: ReactNode }) {
   const { t, path } = getCopy(lang);
+  const links = linksFor(lang);
   const legalPage = (page: string) => {
     const { label } = t.legalPages.find(({ path: candidate }) => candidate === page)!;
     return { href: path(page), label };
   };
-  preload("/fonts/Inter-Variable.woff2", fontOptions);
+  // The wordmark is set in Bricolage Grotesque; the text and display faces come from npm (global.css).
   preload("/fonts/BricolageGrotesque-Variable.woff2", fontOptions);
+  const inbox = screens.find(({ key }) => key === "inbox")!;
 
   return (
     // suppressHydrationWarning: ThemeScript rewrites data-theme and color-scheme on <html> before hydration.
-    <html lang={t.htmlLang} data-scroll-behavior="smooth" suppressHydrationWarning>
+    <html lang={t.htmlLang} suppressHydrationWarning>
       {/* This is the App Router root layout skeleton; it only lives under components/, so the path-based rule mistakes it for Pages Router. */}
       {/* eslint-disable-next-line @next/next/no-head-element */}
       <head>
@@ -56,8 +63,40 @@ export function SiteLayout({ lang, children }: { lang: Lang; children: ReactNode
               copy={t.header}
               themeCopy={t.theme}
               langToggle={t.langToggle}
+              mega={{
+                columns: [
+                  { title: t.footer.productLabel, links: t.footer.productLinks },
+                  { title: t.footer.supportLabel, links: t.footer.supportLinks },
+                ],
+              }}
+              megaCard={
+                // The panel's picture card: Abnormal Mail itself, the card the link to it.
+                <BentoTile asChild className="col-span-6 p-6! pb-0! sm:p-6! lg:p-6!">
+                  <a href={links.webmail}>
+                    <span className="flex items-center justify-between gap-4 text-lead font-medium">
+                      {t.header.loginWebmail}
+                      <BrandArrow className="size-3.5 text-muted-foreground" />
+                    </span>
+                    <span className="-mb-px mt-5 block h-44 overflow-hidden rounded-t-panel border border-b-0 border-border">
+                      <ThemedImage
+                        className="block h-auto w-full"
+                        light={{ src: screenSrc(lang, inbox.key, inbox.width), srcSet: screenSrcSet(lang, inbox) }}
+                        dark={{
+                          src: screenSrc(lang, inbox.key, inbox.width, "dark"),
+                          srcSet: screenSrcSet(lang, inbox, "dark"),
+                        }}
+                        sizes="620px"
+                        width={inbox.width}
+                        height={inbox.height}
+                        alt=""
+                      />
+                    </span>
+                  </a>
+                </BentoTile>
+              }
             />
-            <main id="main" tabIndex={-1}>
+            {/* The header is fixed over the page; the main column starts under it. */}
+            <main id="main" tabIndex={-1} className="pt-14 sm:pt-18">
               {children}
             </main>
             <Footer lang={lang} />

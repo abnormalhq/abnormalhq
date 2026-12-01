@@ -34,11 +34,11 @@ test("styles live in className and the theme: no CSS modules or old utility clas
   }
 });
 
-test("smooth scrolling respects reduced motion", () => {
+test("the page scrolls natively: no smooth scrolling and no scroll-triggered fade-ins", () => {
+  // A visitor's scroll is theirs: anchors jump, and nothing waits for the scroll position to show itself.
   const global = readFileSync("src/styles/global.css", "utf8");
-  const declaration = global.indexOf("scroll-behavior: smooth");
-  assert.ok(declaration > global.indexOf("@media (prefers-reduced-motion: no-preference)"));
-  assert.equal(global.match(/scroll-behavior/g)?.length, 1);
+  assert.doesNotMatch(global, /scroll-behavior:\s*smooth/);
+  assert.doesNotMatch(global, /data-reveal/);
 });
 
 test("dark: utilities follow the system preference like the theme tokens", () => {
@@ -65,7 +65,11 @@ test("cn knows every custom name in the installed theme", () => {
   assert.deepEqual([...CN_THEME.radius].sort(), tokens("radius").sort());
   assert.deepEqual([...CN_THEME.shadow].sort(), tokens("shadow").sort());
   assert.deepEqual([...CN_THEME.animate].sort(), tokens("animate").sort());
-  const display = tokens("text").filter((name) => name.startsWith("display") && !name.endsWith("-line-height"));
+  // The display and landing-page sizes are the theme's own names; the built-in ones (xs to 4xl, 2xs, md) cn knows already.
+  const landing = ["hero", "section", "subhead", "lead", "label"];
+  const display = tokens("text").filter(
+    (name) => (name.startsWith("display") || landing.includes(name)) && !name.endsWith("-line-height"),
+  );
   assert.deepEqual([...CN_THEME.text].sort(), display.sort());
   assert.deepEqual([...CN_THEME.tracking].sort(), tokens("tracking").sort());
   assert.deepEqual([...CN_LAYERS].sort(), tokens("z-index").sort());
@@ -74,4 +78,5 @@ test("cn knows every custom name in the installed theme", () => {
   // A display size is a size, not a color: it stays beside a text color, and a later size replaces it.
   assert.equal(cn("text-display", "text-foreground"), "text-display text-foreground");
   assert.equal(cn("text-display-sm", "text-display"), "text-display");
+  assert.equal(cn("text-section", "text-foreground"), "text-section text-foreground");
 });

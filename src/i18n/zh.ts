@@ -20,9 +20,9 @@ export const zh: CopyMessages = {
     navLabel: "主导航",
     mobileNavLabel: "移动端导航",
     nav: [
-      { anchor: "mail", label: "Mail" },
+      { anchor: "mail", label: "邮箱", mega: true },
       { path: "/pricing/", label: "价格" },
-      { anchor: "start", wide: "card", label: "开始使用" },
+      { path: "/download/", label: "下载" },
       { path: "/help/", label: "帮助" },
     ],
     openMenu: "展开导航",
@@ -43,17 +43,16 @@ export const zh: CopyMessages = {
     eyebrow: "Useful tools, simpler days",
     mail: {
       tab: "Mail",
-      titleLines: ["一个安静的邮箱，", "用你的名字"],
-      marked: "名字",
+      titleLines: ["一个邮箱，", "用你的名字"],
       description:
-        "@abnormalhq.com 邮箱，自带日历和通讯录，可以端到端加密，也能用隐藏地址保护真实邮箱。付款后在账户里直接开通，网页、桌面和你惯用的邮件应用都能用。",
+        "一个 @abnormalhq.com 地址，自带日历和通讯录，需要时还能端到端加密。网页、桌面和你手边的邮件应用都能用。",
       buy: "购买邮箱",
-      explore: "看看里面有什么",
+      explore: "试用演示",
+      fact: "1 GB 邮箱可免费试用 7 天，无需绑卡。",
     },
     loginPrompt: "已有账户？",
     loginLink: "登录管理邮箱",
     webmailLink: "登录 Abnormal Mail",
-    promises: ["订单与邮箱一个账户管理", "付款后在账户里直接开通", "用户名自己取"],
   },
   products: {
     title: "产品",
@@ -227,6 +226,7 @@ export const zh: CopyMessages = {
       intro: "私钥留在你的浏览器里，外站用马甲地址隔开，仿冒发件与弱口令在收件前就被挡住。",
     },
     more: {
+      heading: "把邮件搬进来，用起来更快",
       title: "还有这些",
       items: [
         "稍后处理，没回复就提醒我",
@@ -630,7 +630,6 @@ export const zh: CopyMessages = {
   },
   closing: {
     titleLines: ["少一点噪音，", "多一点专注"],
-    marked: "专注",
     body: "注册账户、选个套餐，付款后在账户里开通，马上开始收发；给团队购买、使用自己的域名，在包含这些内容的套餐上也是同样的流程；需要配置协助，可以先聊聊。",
     buy: "购买邮箱",
     custom: "咨询配置协助",

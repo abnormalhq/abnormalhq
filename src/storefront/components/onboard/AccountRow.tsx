@@ -10,7 +10,7 @@ import { Msg } from "./Msg";
 import type { Row } from "./reducer";
 
 /** The text button inside an input is tightened a little more on phones. */
-export const inputActionClass = "max-narrow:px-1.5 max-narrow:text-xs/body";
+export const inputActionClass = "max-narrow:px-1.5 max-narrow:text-label/body";
 
 /** Small field label, also used by the options on the redeem page. */
 export const fieldLabelClass = "mb-1.5 block text-sm/body text-muted-foreground";
@@ -59,7 +59,7 @@ export function AccountRow({
 
   return (
     <div>
-      <p className="mb-3 text-sm/body font-semibold text-muted-foreground" hidden={!multiple}>
+      <p className="mb-3 text-sm/body font-medium text-muted-foreground" hidden={!multiple}>
         {t.steps.accounts.ordinal(ordinal)}
       </p>
       <div className="grid gap-4">
@@ -85,7 +85,7 @@ export function AccountRow({
               onBlur={(event) => onUsernameBlur(row.id, event.currentTarget)}
               ref={(input) => register(row.id, "username", input)}
             />
-            <InputGroupSuffix className="max-narrow:mr-1.5 max-narrow:px-1.5 max-narrow:text-xs/body">
+            <InputGroupSuffix className="max-narrow:mr-1.5 max-narrow:px-1.5 max-narrow:text-label/body">
               @<span>{domain}</span>
             </InputGroupSuffix>
           </InputGroup>
@@ -110,7 +110,7 @@ export function AccountRow({
                 {t.buttons.generate}
               </InputGroupButton>
             }
-            inputClassName={row.showPassword ? undefined : "max-narrow:placeholder:text-xs"}
+            inputClassName={row.showPassword ? undefined : "max-narrow:placeholder:text-label"}
             id={passwordId}
             autoComplete="new-password"
             placeholder={t.ui.passwordPlaceholder}

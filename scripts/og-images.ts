@@ -8,9 +8,9 @@
  *   og=$(mktemp -d) && pnpm --dir "$og" add playwright && pnpm --dir "$og" exec playwright install chromium
  *   NODE_PATH="$og/node_modules" node --import ./scripts/alias.ts scripts/og-images.ts
  *
- * Display serif glyphs come from Newsreader and Noto Serif SC on Google Fonts, so generating needs network access. Chinese body text
- * uses PingFang SC where it is installed and Noto Sans SC (also from Google Fonts) elsewhere, so a machine without either does not
- * fall back to whatever CJK font it happens to have.
+ * The title and text are set in Albert Sans from Google Fonts, so generating needs network access. Chinese uses PingFang SC where
+ * it is installed and Noto Sans SC (also from Google Fonts) elsewhere, so a machine without either does not fall back to whatever
+ * CJK font it happens to have.
  */
 import { mkdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -41,12 +41,6 @@ const font = (file: string) =>
 const escape = (text: string) =>
   text.replace(/[&<>"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[char]!);
 
-function markedHtml(line: string, marked: string): string {
-  const at = line.indexOf(marked);
-  if (at < 0) return escape(line);
-  return `${escape(line.slice(0, at))}<span class="mark">${escape(marked)}</span>${escape(line.slice(at + marked.length))}`;
-}
-
 // The same brand mark as src/components/ui/brand-mark.tsx.
 const glyph =
   "M21.4 36 21.09 33.92Q20.26 35.01 19.14 35.59Q18.01 36.18 16.16 36.18Q14.38 36.18 13.09 35.58Q11.8 34.99 11.1 33.92Q10.4 32.85 10.4 31.41Q10.4 29.27 11.97 27.83Q13.55 26.39 16.62 26.05L21.09 25.55V24.25Q21.09 23.42 20.36 22.76Q19.63 22.09 18.08 22.09Q16.72 22.09 15.71 22.76Q14.71 23.42 14.37 24.74L11.03 23.51Q11.69 21.27 13.61 20.01Q15.52 18.76 18.28 18.76Q21.6 18.76 23.27 20.42Q24.93 22.08 24.93 24.67V36ZM21.09 28.52 16.99 29.04Q15.7 29.21 15.06 29.77Q14.41 30.34 14.41 31.17Q14.41 31.97 15.03 32.51Q15.65 33.06 16.76 33.06Q18.16 33.06 19.13 32.56Q20.1 32.07 20.59 31.11Q21.09 30.15 21.09 28.76Z";
@@ -54,36 +48,32 @@ const mark = `<svg viewBox="0 0 48 48" width="52" height="52" style="border-radi
 
 export function card(lang: Lang): string {
   const t = copies[lang];
-  // Warm paper editorial cover matching the website's serif display language and one highlighter stroke.
+  // The first screen of the site on a card: the title in the display face on the lit ground, nothing ruled.
   const [first, second] = t.hero.mail.titleLines;
   const products = t.products.items.map((item) => item.name).join("  ·  ");
   return `<!doctype html>
 <html lang="${t.htmlLang}">
 <head>
 <meta charset="utf-8">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Noto+Serif+SC:wght@400;500;600&family=Noto+Sans+SC:wght@400;500&display=block">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500&family=Noto+Sans+SC:wght@400;500&display=block">
 <style>
-  @font-face { font-family: Inter; src: url(${font("Inter-Variable.woff2")}) format("woff2"); font-weight: 100 900; }
   @font-face { font-family: Bricolage; src: url(${font("BricolageGrotesque-Variable.woff2")}) format("woff2"); font-weight: 200 800; }
   @font-face { font-family: Mono; src: url(${font("JetBrainsMono-Variable.woff2")}) format("woff2"); font-weight: 100 800; }
   * { box-sizing: border-box; margin: 0; }
   body { width: 1200px; height: 630px; overflow: hidden; background: #f7f7f4; color: #141412;
-    font-family: Inter, "PingFang SC", "Noto Sans SC", sans-serif; position: relative; }
-  .frame { position: absolute; inset: 36px; border: 1px solid #e3e3dc; border-radius: 12px; background: #f7f7f4;
-    display: flex; flex-direction: column; padding: 48px 56px; }
-  .top { display: flex; justify-content: space-between; align-items: center; padding-bottom: 28px;
-    border-bottom: 1px solid #e3e3dc; }
+    font-family: "Albert Sans", "PingFang SC", "Noto Sans SC", sans-serif; position: relative; }
+  .frame { position: absolute; inset: 36px; border-radius: 20px; display: flex; flex-direction: column; padding: 48px 56px;
+    background: radial-gradient(70% 90% at 12% 0%, #f2f4ee, transparent 70%),
+      radial-gradient(60% 80% at 100% 100%, #c9d9ce, transparent 72%), #e2e9e3; }
+  .top { display: flex; justify-content: space-between; align-items: center; }
   .brand { display: flex; align-items: center; gap: 16px; font-family: Bricolage; font-weight: 600; font-size: 32px;
     letter-spacing: -0.02em; color: #141412; }
   .top-right { display: flex; align-items: center; gap: 18px; font-family: Mono; font-size: 18px; color: #5c5c55; }
   .pill { background: #dfeae2; color: #2a4e3c; padding: 6px 14px; border-radius: 4px; font-size: 16px; font-weight: 500; }
-  .eyebrow { margin-top: 44px; font-family: Mono; font-size: 17px; letter-spacing: 0.08em; text-transform: uppercase;
-    color: #b0502a; }
-  h1 { margin-top: 18px; font-family: Newsreader, "Noto Serif SC", "Songti SC", Georgia, serif;
-    font-weight: ${lang === "zh" ? 500 : 400}; font-size: ${lang === "zh" ? 74 : 84}px;
-    line-height: ${lang === "zh" ? 1.16 : 1.06}; letter-spacing: ${lang === "zh" ? "0em" : "-0.025em"}; color: #141412; }
-  .mark { background: linear-gradient(transparent 60%, #ffe14d 60% 92%, transparent 92%); padding: 0 6px; }
-  .footer { margin-top: auto; padding-top: 26px; border-top: 1px solid #e3e3dc; display: flex;
+  .eyebrow { margin-top: 56px; font-size: 22px; font-weight: 500; color: #3d3d38; }
+  h1 { margin-top: 18px; font-weight: 500; font-size: ${lang === "zh" ? 74 : 84}px;
+    line-height: ${lang === "zh" ? 1.15 : 1.04}; letter-spacing: ${lang === "zh" ? "0em" : "-0.035em"}; color: #141412; }
+  .footer { margin-top: auto; display: flex;
     justify-content: space-between; align-items: flex-end; gap: 40px; font-size: 22px; line-height: 1.5; color: #5c5c55; }
   .footer p { max-width: 740px; word-break: keep-all; }
   .url { font-family: Mono; font-size: 20px; font-weight: 500; color: #141412; white-space: nowrap; }
@@ -96,7 +86,7 @@ export function card(lang: Lang): string {
       <div class="top-right"><span class="pill">${escape(products)}</span></div>
     </div>
     <div class="eyebrow">${escape(t.hero.eyebrow)}</div>
-    <h1>${escape(first)}<br>${markedHtml(second, t.hero.mail.marked)}</h1>
+    <h1>${escape(first)}<br>${escape(second)}</h1>
     <div class="footer">
       <p>${escape(t.meta.socialDescription)}</p>
       <span class="url">${escape(new URL(site.url).host)}</span>

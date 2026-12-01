@@ -68,7 +68,7 @@ export function InquiryForm({
         <div className="shrink-0 border-b border-border px-6 pt-5 pb-5.5 max-dialog:px-5 max-dialog:pt-3.5 max-dialog:pb-4.5">
           <div className="mb-3.5 flex items-center justify-between gap-3 max-dialog:mb-2">
             <span
-              className="inline-flex items-center gap-2.5 text-xs/body font-medium tracking-caps text-muted-foreground uppercase"
+              className="inline-flex items-center gap-2.5 text-label/body font-medium text-muted-foreground"
               lang="en"
             >
               <IconTile variant="highlight" size="sm">
@@ -131,9 +131,9 @@ export function InquiryForm({
             </label>
           </div>
           <label className={fieldClass}>
-            {copy.notesLabel} <span className="ml-1 text-xs font-normal text-muted-foreground">{copy.optional}</span>
+            {copy.notesLabel} <span className="ml-1 text-label font-normal text-muted-foreground">{copy.optional}</span>
             <Textarea
-              className="mt-2 max-h-44 min-h-26 resize-y py-2.5 leading-[1.7] font-normal placeholder:text-xs placeholder:leading-prose"
+              className="mt-2 max-h-44 min-h-26 resize-y py-2.5 leading-[1.7] font-normal placeholder:text-label placeholder:leading-prose"
               name="notes"
               rows={3}
               maxLength={600}
@@ -143,17 +143,17 @@ export function InquiryForm({
             />
           </label>
           <div className="mt-5 rounded-mark border border-border bg-surface px-4 py-3.5">
-            <span className="inline-flex items-center gap-1.75 text-xs/body font-medium text-muted-foreground">
+            <span className="inline-flex items-center gap-1.75 text-label/body font-medium text-muted-foreground">
               <Icon name="copy" className="size-3.5" />
               {copy.previewLabel}
             </span>
-            <p className="mt-1 text-xs leading-loose wrap-anywhere whitespace-pre-wrap">
+            <p className="mt-1 text-label leading-loose wrap-anywhere whitespace-pre-wrap">
               {formatInquiry(inquiry, lang)}
             </p>
           </div>
           <div className="mt-4 flex items-start gap-2.25">
             <Icon name="chat" className="mt-1 size-4 text-muted-foreground" />
-            <p className="text-xs leading-loose wrap-anywhere text-muted-foreground">
+            <p className="text-label leading-loose wrap-anywhere text-muted-foreground">
               {describeContact(site.contact, lang)}
             </p>
           </div>
@@ -183,7 +183,7 @@ export function InquiryForm({
               </a>
             </Button>
           )}
-          <p className="mt-4.5 text-center text-xs/prose text-muted-foreground">
+          <p className="mt-4.5 text-center text-label/prose text-muted-foreground">
             {copy.note}
             <br />
             {fillTemplate(copy.legal, {
@@ -201,7 +201,7 @@ export function InquiryForm({
             )}
           </p>
           {/* Not a live region: the copy button announces the same sentence itself. */}
-          <p className="mt-2 text-center text-xs leading-relaxed text-foreground empty:mt-0">{status}</p>
+          <p className="mt-2 text-center text-label leading-relaxed text-foreground empty:mt-0">{status}</p>
         </form>
       </DialogContent>
     </Dialog>

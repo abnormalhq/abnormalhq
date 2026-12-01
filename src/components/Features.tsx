@@ -1,97 +1,22 @@
 import type { ReactNode } from "react";
+import { Bento, BentoDescription, BentoTile, BentoTitle, BentoVisual } from "~/components/ui/bento";
 import { BrandArrow } from "~/components/ui/brand-mark";
 import { Container } from "~/components/ui/container";
-import { sectionSpaceClassName } from "~/components/ui/section-heading";
+import { Section } from "~/components/ui/section";
 import { TextLink } from "~/components/ui/text-link";
 import type { Lang } from "~/data/site";
 import { getCopy } from "~/i18n";
 import type { Copy, IconName } from "~/i18n/types";
-import { reveal } from "~/lib/reveal";
+import { screens, screenSrc, screenSrcSet } from "~/lib/screens";
 import { cn } from "~/lib/utils";
+import { FeatureChapters } from "./FeatureChapters";
 import { Icon } from "./Icon";
-import { SectionIntro } from "./SectionIntro";
 import { MaskedAddressSample } from "./MaskedAddressSample";
+import { SectionIntro } from "./SectionIntro";
+import { StatementLight } from "./StatementLight";
+import { ThemedImage } from "./ThemedImage";
 
 type Samples = Copy["features"]["samples"];
-
-/** The working hours the calendar sample shows; its evening events fall outside and are left out. */
-const firstHour = 9;
-const lastHour = 18;
-
-/** Supporting-palette tint per day column so the week view reads as curated rather than monochrome gray. */
-const DAY_EVENT_TONES = [
-  "bg-sage-soft text-sage-ink",
-  "bg-indigo-soft text-indigo-ink",
-  "border border-border bg-surface text-foreground",
-  "bg-clay-soft text-clay-ink",
-  "border border-border bg-surface text-foreground",
-] as const;
-
-/** On phones the week narrows to the three days around the highlighted one, so every event keeps a readable title. */
-const PHONE_HIDDEN_DAYS = new Set([0, 4]);
-
-/**
- * The calendar card's visual: a working week drawn cleanly in markup with supporting hues for ordinary events and
- * one highlighter event tied to the invitation answered below it.
- */
-function weekSample(s: Samples): ReactNode {
-  const span = lastHour - firstHour;
-  const [invite, accept, decline] = s.invite;
-  return (
-    <div className="grid gap-4">
-      <div className="grid grid-cols-5 gap-2 max-sm:grid-cols-3">
-        {s.weekdays.slice(0, 5).map((weekday, day) => (
-          <div className={cn("min-w-0", PHONE_HIDDEN_DAYS.has(day) && "max-sm:hidden")} key={weekday}>
-            <p
-              className={cn(
-                "mb-2 text-center text-xs",
-                day === 2 ? "font-semibold text-foreground" : "text-muted-foreground",
-              )}
-            >
-              {weekday}
-            </p>
-            <div
-              className={cn(
-                "relative h-56 rounded-mark border bg-background/60 max-sm:h-44",
-                day === 2 ? "border-border-strong" : "border-border",
-              )}
-            >
-              {s.events
-                .filter((event) => event.day === day && event.end <= lastHour)
-                .map((event) => (
-                  <span
-                    key={event.title}
-                    className={cn(
-                      // On phones a chip grows to fit its title on up to two lines: the columns are too narrow for one.
-                      "absolute inset-x-1 overflow-hidden rounded-chip px-1.5 py-0.5 text-2xs/[1.35] max-sm:h-auto!",
-                      event.location
-                        ? "bg-highlight font-medium text-highlight-foreground"
-                        : (DAY_EVENT_TONES[day] ?? DAY_EVENT_TONES[0]),
-                    )}
-                    style={{
-                      top: `${((event.start - firstHour) / span) * 100}%`,
-                      height: `calc(${((event.end - event.start) / span) * 100}% - 2px)`,
-                    }}
-                  >
-                    <span className="block truncate max-sm:line-clamp-2 max-sm:whitespace-normal">{event.title}</span>
-                  </span>
-                ))}
-            </div>
-          </div>
-        ))}
-      </div>
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border pt-4 text-sm">
-        <span className="min-w-0 text-foreground">{invite}</span>
-        <span className="flex gap-1.5">
-          <span className="rounded-control bg-foreground px-3 py-1 text-xs font-medium text-background">{accept}</span>
-          <span className="rounded-control border border-border-strong px-3 py-1 text-xs text-muted-foreground">
-            {decline}
-          </span>
-        </span>
-      </div>
-    </div>
-  );
-}
 
 /** Micro-UI specimens for the everyday workflow items on warm paper. */
 function workflowSample(icon: IconName, s: Samples): ReactNode {
@@ -104,8 +29,8 @@ function workflowSample(icon: IconName, s: Samples): ReactNode {
               key={tab}
               className={
                 index === 0
-                  ? "inline-flex items-center gap-2 rounded-control bg-foreground px-3 py-1.5 text-xs font-medium text-background"
-                  : "inline-flex items-center gap-2 rounded-control border border-border-strong px-3 py-1.5 text-xs text-muted-foreground"
+                  ? "inline-flex items-center gap-2 rounded-control bg-foreground px-3 py-1.5 text-label font-medium text-background"
+                  : "inline-flex items-center gap-2 rounded-control border border-border-strong px-3 py-1.5 text-label text-muted-foreground"
               }
             >
               {tab}
@@ -117,18 +42,18 @@ function workflowSample(icon: IconName, s: Samples): ReactNode {
     case "undo":
       return (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <span className="ink inline-flex items-center gap-4 rounded-mark bg-ink px-3.5 py-2 text-xs text-foreground">
+          <span className="ink inline-flex items-center gap-4 rounded-mark bg-ink px-3.5 py-2 text-label text-foreground">
             {s.sent}
-            <span className="font-semibold text-highlight underline underline-offset-4">{s.undo}</span>
+            <span className="font-medium text-highlight underline underline-offset-4">{s.undo}</span>
           </span>
-          <span className="font-mono text-xs text-muted-foreground">{s.scheduled}</span>
+          <span className="font-mono text-label text-muted-foreground">{s.scheduled}</span>
         </div>
       );
     case "search":
       return (
-        <div className="flex items-center justify-between gap-3 rounded-mark border border-border-strong bg-popover px-3 py-2 text-xs">
+        <div className="flex items-center justify-between gap-3 rounded-mark border border-border-strong bg-popover px-3 py-2 text-label">
           <code className="min-w-0 truncate font-mono text-foreground" lang="en">
-            from:<span className="font-semibold">alice</span> has:attachment
+            from:<span className="font-medium">alice</span> has:attachment
           </code>
           <span className="shrink-0 rounded-chip bg-indigo-soft px-2 py-0.5 font-mono text-2xs text-indigo-ink">
             {s.searchHits}
@@ -137,7 +62,7 @@ function workflowSample(icon: IconName, s: Samples): ReactNode {
       );
     case "import":
       return (
-        <div className="grid gap-2 font-mono text-xs text-muted-foreground" lang="en">
+        <div className="grid gap-2 font-mono text-label text-muted-foreground" lang="en">
           <span className="flex justify-between gap-4">
             <span>imap.gmail.com</span>
             <span className="tabular-nums">12,480 / 18,200</span>
@@ -149,7 +74,9 @@ function workflowSample(icon: IconName, s: Samples): ReactNode {
       );
     case "filter":
       return (
-        <p className="rounded-mark border border-border bg-popover px-3 py-2 text-xs text-muted-foreground">{s.rule}</p>
+        <p className="rounded-mark border border-border bg-popover px-3 py-2 text-label text-muted-foreground">
+          {s.rule}
+        </p>
       );
     case "spark":
       return (
@@ -157,7 +84,7 @@ function workflowSample(icon: IconName, s: Samples): ReactNode {
           {s.ai.map((action) => (
             <span
               key={action}
-              className="inline-flex items-center gap-1.5 rounded-control border border-border bg-popover px-2.5 py-1.5 text-xs text-foreground"
+              className="inline-flex items-center gap-1.5 rounded-control border border-border bg-popover px-2.5 py-1.5 text-label text-foreground"
             >
               <Icon name="spark" className="size-3 text-indigo" />
               {action}
@@ -167,7 +94,7 @@ function workflowSample(icon: IconName, s: Samples): ReactNode {
       );
     case "install":
       return (
-        <span className="inline-flex items-center gap-2.5 rounded-mark border border-border bg-popover px-3 py-2 text-xs text-foreground">
+        <span className="inline-flex items-center gap-2.5 rounded-mark border border-border bg-popover px-3 py-2 text-label text-foreground">
           <Icon name="install" className="size-3.5 text-muted-foreground" />
           {s.install}
         </span>
@@ -182,7 +109,7 @@ function privacySample(icon: IconName, s: Samples): ReactNode {
   switch (icon) {
     case "lock":
       return (
-        <div className="flex items-center justify-between gap-3 rounded-mark border border-border bg-background px-3 py-2.5 text-xs">
+        <div className="flex items-center justify-between gap-3 rounded-mark border border-border bg-background px-3 py-2.5 text-label">
           <span className="inline-flex items-center gap-2 text-sage">
             <Icon name="lock" className="size-3.5 shrink-0" />
             {s.encrypted}
@@ -207,7 +134,7 @@ function privacySample(icon: IconName, s: Samples): ReactNode {
       );
     case "alert":
       return (
-        <p className="flex gap-2.5 rounded-mark border border-border bg-background px-3 py-2.5 text-xs/prose text-foreground">
+        <p className="flex gap-2.5 rounded-mark border border-border bg-background px-3 py-2.5 text-label/prose text-foreground">
           <Icon name="alert" className="mt-0.5 size-3.5 shrink-0 text-warning" />
           {s.suspicious}
         </p>
@@ -217,163 +144,300 @@ function privacySample(icon: IconName, s: Samples): ReactNode {
   }
 }
 
+/** A WebMail screenshot in a window on a lit panel, at close to its true size and cut by the panel's edges. */
+function ScreenCrop({
+  lang,
+  screen,
+  alt,
+  className,
+}: {
+  lang: Lang;
+  screen: "inbox" | "calendar";
+  alt: string;
+  className?: string;
+}) {
+  const shot = screens.find(({ key }) => key === screen)!;
+  return (
+    <div
+      className={cn(
+        "absolute w-[72rem] max-w-none overflow-hidden rounded-panel border border-border shadow-popover",
+        className,
+      )}
+    >
+      <ThemedImage
+        className="block h-auto w-full"
+        light={{ src: screenSrc(lang, shot.key, shot.width), srcSet: screenSrcSet(lang, shot) }}
+        dark={{ src: screenSrc(lang, shot.key, shot.width, "dark"), srcSet: screenSrcSet(lang, shot, "dark") }}
+        sizes="1152px"
+        width={shot.width}
+        height={shot.height}
+        alt={alt}
+      />
+    </div>
+  );
+}
+
 /**
- * "What's inside" Mail, paced as two contrasting magazine chapters instead of one monotonous wall of tiles:
- * Chapter 01 on warm paper pairs core workflow (split inbox, undo/schedule, search) beside a spacious calendar
- * specimen, followed by an even four-column utility row. Chapter 02 switches to the permanent ink band (.ink) for
- * privacy & security (OpenPGP, interactive masked addresses, passkeys, phishing warnings), then returns to paper for
- * the magazine index and platforms.
+ * What Abnormal Mail does, told in four chapters beside one picture: the split inbox, the calendar, undo and schedule, and
+ * search. The section holds on screen for two screens of scroll while the chapters open one at a time and the picture
+ * changes with them (FeatureChapters); on a phone and under reduced motion each chapter stands with its picture under it.
  */
 export function Features({ lang }: { lang: Lang }) {
-  const { t, links, path } = getCopy(lang);
+  const { t } = getCopy(lang);
   const f = t.features;
   const tile = (icon: IconName) => f.items.find((item) => item.icon === icon)!;
+  const s = f.samples;
 
-  const coreLeft: readonly IconName[] = ["inbox", "undo", "search"];
-  const calendarItem = tile("calendar");
-  const utilityRow: readonly IconName[] = ["spark", "import", "filter", "install"];
-  const privacyCards: readonly IconName[] = ["lock", "mask", "key", "alert"];
+  const chapters = [
+    {
+      key: "inbox",
+      ...tile("inbox"),
+      visual: (
+        <>
+          <ScreenCrop lang={lang} screen="inbox" alt={t.screens.inbox.alt} className="top-10 -left-24" />
+          <div className="absolute bottom-10 left-10 rounded-panel bg-popover p-4 shadow-popover" aria-hidden="true">
+            {workflowSample("inbox", s)}
+          </div>
+        </>
+      ),
+    },
+    {
+      key: "calendar",
+      ...tile("calendar"),
+      visual: <ScreenCrop lang={lang} screen="calendar" alt={t.screens.calendar.alt} className="top-10 -left-56" />,
+    },
+    {
+      key: "undo",
+      ...tile("undo"),
+      visual: (
+        <>
+          <ScreenCrop lang={lang} screen="inbox" alt="" className="top-10 left-10 opacity-60" />
+          <div className="absolute bottom-10 left-10 rounded-panel bg-popover p-4 shadow-popover" aria-hidden="true">
+            {workflowSample("undo", s)}
+          </div>
+        </>
+      ),
+    },
+    {
+      key: "search",
+      ...tile("search"),
+      visual: (
+        <>
+          <ScreenCrop lang={lang} screen="inbox" alt="" className="top-24 -left-10 opacity-60" />
+          <div className="absolute top-10 left-10 w-[min(26rem,calc(100%-5rem))]" aria-hidden="true">
+            {workflowSample("search", s)}
+          </div>
+        </>
+      ),
+    },
+  ];
 
   return (
-    <section className="border-t border-border" id="mail" aria-labelledby="features-title">
-      {/* Chapter 01: Warm paper — calm everyday mail workflow. "features" keeps legacy anchor links working. */}
-      <Container className={sectionSpaceClassName} id="features">
-        <SectionIntro title={f.title} titleId="features-title">
-          <p>
-            {f.intro[0]}
-            {t.space}
-            {f.intro[1]}
-          </p>
-        </SectionIntro>
+    // "mail" is the header's link to this section, "features" an older anchor; both keep landing here.
+    <section id="mail" aria-labelledby="features-title">
+      <FeatureChapters
+        id="features"
+        title={f.title}
+        titleId="features-title"
+        intro={`${f.intro[0]}${t.space}${f.intro[1]}`}
+        chapters={chapters.map(({ key, title, description, visual }) => ({ key, title, description, visual }))}
+      />
+    </section>
+  );
+}
 
-        {/* Asymmetric 5:7 editorial spread — eliminates hollow vertical gaps next to the calendar view. */}
-        <div className="grid items-stretch gap-8 lg:grid-cols-12 lg:gap-10" {...reveal(1)}>
-          <ul role="list" className="flex flex-col justify-between gap-7 lg:col-span-5">
-            {coreLeft.map((key) => {
+/** The cards after the chapters: moving in, rules, AI and installing it, then the shorter list of what else is there. */
+export function MoreFeatures({ lang }: { lang: Lang }) {
+  const { t, path } = getCopy(lang);
+  const f = t.features;
+  const tile = (icon: IconName) => f.items.find((item) => item.icon === icon)!;
+  const cards: readonly IconName[] = ["import", "filter", "spark", "install"];
+
+  return (
+    <Section id="more" aria-labelledby="features-more-title">
+      <Container>
+        <SectionIntro title={f.more.heading} titleId="features-more-title" />
+        <Bento asChild className="lg:grid-cols-4">
+          <ul role="list">
+            {cards.map((key) => {
               const item = tile(key);
               return (
-                <li key={key} className="flex flex-col gap-3.5 border-t border-border pt-4">
-                  <h3 className="text-lg/[1.4] font-semibold tracking-title text-foreground">{item.title}</h3>
-                  <p className="text-base/prose text-muted-foreground">{item.description}</p>
-                  <div aria-hidden="true">{workflowSample(key, f.samples)}</div>
-                </li>
+                <BentoTile asChild key={key}>
+                  <li>
+                    <BentoTitle>{item.title}</BentoTitle>
+                    <BentoDescription className="line-clamp-none">{item.description}</BentoDescription>
+                    <BentoVisual aria-hidden="true" className="mt-auto h-32 min-h-0 pt-8">
+                      <div className="mt-8 first:mt-0">{workflowSample(key, f.samples)}</div>
+                    </BentoVisual>
+                  </li>
+                </BentoTile>
               );
             })}
           </ul>
-
-          <div className="flex flex-col justify-between gap-6 rounded-panel border border-border-strong bg-popover p-6 shadow-sheet lg:col-span-7">
-            <div>
-              <span
-                className="inline-block rounded-chip bg-sage-soft px-2 py-0.5 font-mono text-2xs font-medium text-sage-ink"
-                lang="en"
-              >
-                CalDAV / CardDAV
-              </span>
-              <h3 className="mt-3 text-xl/[1.35] font-semibold tracking-title text-foreground">{calendarItem.title}</h3>
-              <p className="mt-1.5 max-w-xl text-base/prose text-muted-foreground">{calendarItem.description}</p>
-            </div>
-            <div aria-hidden="true">{weekSample(f.samples)}</div>
-          </div>
-        </div>
-
-        {/* Even four-column utility row */}
-        <ul role="list" className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4" {...reveal(2)}>
-          {utilityRow.map((key) => {
-            const item = tile(key);
-            return (
-              <li key={key} className="flex min-w-0 flex-col gap-4 border-t border-border pt-5">
-                <div>
-                  <h3 className="text-lg/[1.4] font-semibold tracking-title text-foreground">{item.title}</h3>
-                  <p className="mt-1.5 text-base/prose text-muted-foreground">{item.description}</p>
-                </div>
-                <div className="mt-auto" aria-hidden="true">
-                  {workflowSample(key, f.samples)}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      </Container>
-
-      {/* Chapter 02: Intentional deep-ink editorial band for privacy & security — breaks up long-page monotony. */}
-      <div className="ink border-y border-border bg-background text-foreground" id="privacy-chapter">
-        <Container className={sectionSpaceClassName}>
-          <SectionIntro title={f.privacy.title}>
-            <p>{f.privacy.intro}</p>
-          </SectionIntro>
-
-          <ul role="list" className="grid gap-5 md:grid-cols-2 lg:grid-cols-4" {...reveal(1)}>
-            {privacyCards.map((icon) => {
-              const item = tile(icon);
-              return (
-                <li
-                  key={icon}
-                  className="flex min-w-0 flex-col justify-between gap-5 rounded-panel border border-border bg-surface/45 p-5"
-                >
-                  <div>
-                    <h3 className="text-lg/[1.4] font-semibold tracking-title text-foreground">{item.title}</h3>
-                    <p className="mt-2 text-sm/prose text-muted-foreground">{item.description}</p>
-                  </div>
-                  <div className="mt-auto">{privacySample(icon, f.samples)}</div>
-                </li>
-              );
-            })}
-          </ul>
-        </Container>
-      </div>
-
-      {/* Back to warm paper: magazine index + platforms */}
-      <Container className="py-14 md:py-16">
-        <div {...reveal()}>
-          <h3
-            className="flex items-center gap-4 text-sm/body font-medium text-muted-foreground"
-            id="features-more-title"
-          >
+        </Bento>
+        <div className="mt-10 grid gap-x-6 lg:grid-cols-12">
+          <h3 className="text-lead font-medium lg:col-span-3" id="features-also-title">
             {f.more.title}
-            <span className="h-px flex-1 bg-border" aria-hidden="true"></span>
           </h3>
-          {/* A plain list set in columns, each line on a hairline like the index of a magazine: no chips, no ticks. */}
           <ul
             role="list"
-            className="mt-6 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-4"
-            aria-labelledby="features-more-title"
+            className="mt-4 grid gap-x-6 sm:grid-cols-2 lg:col-span-9 lg:mt-0 lg:grid-cols-3"
+            aria-labelledby="features-also-title"
           >
             {f.more.items.map((item) => (
-              <li className="border-b border-border py-3 text-base/body" key={item}>
+              <li className="py-1.5 text-md text-foreground/80" key={item}>
                 {item}
               </li>
             ))}
           </ul>
-          <TextLink className="mt-6" href={path("/compare/")}>
-            {f.compareLink} <Icon name="arrow" className="size-3.5" />
-          </TextLink>
         </div>
+        <TextLink className="mt-6" href={path("/compare/")}>
+          {f.compareLink} <Icon name="arrow" className="size-4" />
+        </TextLink>
+      </Container>
+    </Section>
+  );
+}
 
-        <div className="mt-14 max-md:mt-11">
-          <h3 className="flex items-center gap-4 text-sm/body font-medium text-muted-foreground" {...reveal()}>
-            {f.platformsTitle}
-            <span className="h-px flex-1 bg-border" aria-hidden="true"></span>
-          </h3>
-          <ul className="mt-7 grid gap-8 md:grid-cols-3 md:gap-10">
-            {f.platforms.map((platform, index) => (
-              <li className="border-t border-border pt-5" key={platform.name} {...reveal(index)}>
-                <div className="min-w-0">
-                  <p className="text-lg leading-[1.4] font-semibold tracking-title">{platform.name}</p>
-                  <p className="mt-1.5 text-base/prose text-muted-foreground">{platform.description}</p>
-                  <TextLink className="mt-3" href={platform.link ? links[platform.link] : path(platform.path ?? "/")}>
-                    {platform.action}{" "}
-                    {platform.link === "webmail" ? (
-                      <BrandArrow className="size-3" />
-                    ) : (
-                      <Icon name="arrow" className="size-3.5" />
-                    )}
-                  </TextLink>
-                </div>
+/**
+ * Privacy, over two screens: first its promise set large, lighting up word by word as it is read (StatementLight), then
+ * the four things that keep it, each with a piece of the product.
+ */
+export function Privacy({ lang }: { lang: Lang }) {
+  const { t } = getCopy(lang);
+  const f = t.features;
+  const tile = (icon: IconName) => f.items.find((item) => item.icon === icon)!;
+  const cards: readonly IconName[] = ["lock", "mask", "key", "alert"];
+
+  return (
+    <Section screens={2} id="privacy" aria-labelledby="privacy-title">
+      <Container className="flex flex-1 flex-col">
+        {/* The first screen is the title and the promise, the promise in the middle of what is left of it; the cards open
+            the second screen, 120px under its top like any title. */}
+        <div className="flex flex-col lg:min-h-[calc(100svh-12rem)]">
+          <SectionIntro title={f.privacy.title} titleId="privacy-title" />
+          <div className="flex flex-1 items-center">
+            <StatementLight text={f.privacy.intro} />
+          </div>
+        </div>
+        <div className="pt-16 lg:pt-48">
+          <Bento asChild className="lg:grid-cols-4">
+            <ul role="list">
+              {cards.map((key) => {
+                const item = tile(key);
+                return (
+                  <BentoTile asChild key={key}>
+                    <li>
+                      <BentoTitle>{item.title}</BentoTitle>
+                      <BentoDescription>{item.description}</BentoDescription>
+                      <BentoVisual className="mt-auto h-56 min-h-0 pt-8">
+                        <div className="mt-12">{privacySample(key, f.samples)}</div>
+                      </BentoVisual>
+                    </li>
+                  </BentoTile>
+                );
+              })}
+            </ul>
+          </Bento>
+        </div>
+      </Container>
+    </Section>
+  );
+}
+
+/** Where it runs: WebMail, the desktop app and the mail apps already on a phone, each card the link to it. */
+export function Apps({ lang }: { lang: Lang }) {
+  const { t, links, path } = getCopy(lang);
+  const f = t.features;
+  const phone = screens.find(({ key }) => key === "phone")!;
+
+  return (
+    <Section id="apps" aria-labelledby="apps-title">
+      <Container>
+        <SectionIntro title={f.platformsTitle} titleId="apps-title" />
+        <Bento asChild>
+          <ul role="list">
+            {f.platforms.map((platform) => (
+              <li className="flex" key={platform.name}>
+                <BentoTile asChild className="w-full">
+                  <a href={platform.link ? links[platform.link] : path(platform.path ?? "/")}>
+                    <BentoTitle asChild>
+                      <h3 className="flex items-center justify-between gap-4">
+                        {platform.name}
+                        {platform.link === "webmail" ? (
+                          <BrandArrow className="size-3.5 text-muted-foreground" />
+                        ) : (
+                          <Icon name="arrow" className="size-4 text-muted-foreground" />
+                        )}
+                      </h3>
+                    </BentoTitle>
+                    <BentoDescription>{platform.description}</BentoDescription>
+                    <BentoVisual aria-hidden="true" className="mt-auto h-64 min-h-0 p-0 lg:p-0">
+                      {platform.icon === "phone" ? (
+                        <div className="absolute top-8 left-1/2 w-56 -translate-x-1/2 overflow-hidden rounded-tile border-4 border-foreground/85 shadow-popover">
+                          <ThemedImage
+                            className="block h-auto w-full"
+                            light={{ src: screenSrc(lang, phone.key, phone.width), srcSet: screenSrcSet(lang, phone) }}
+                            dark={{
+                              src: screenSrc(lang, phone.key, phone.width, "dark"),
+                              srcSet: screenSrcSet(lang, phone, "dark"),
+                            }}
+                            sizes="224px"
+                            width={phone.width}
+                            height={phone.height}
+                            alt=""
+                          />
+                        </div>
+                      ) : platform.icon === "laptop" ? (
+                        // A piece of the download page: the three systems and their downloads.
+                        <div className="absolute top-8 right-8 left-8 grid gap-2">
+                          {[t.download.macos, t.download.windows, t.download.linux].map((system) => (
+                            <span
+                              className="flex items-center justify-between gap-4 rounded-mark bg-popover px-4 py-3 text-sm shadow-control"
+                              key={system.name}
+                            >
+                              <span className="font-medium">{system.name}</span>
+                              <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+                                {system.download}
+                                <Icon name="arrow" className="size-3.5 rotate-90" />
+                              </span>
+                            </span>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="absolute top-8 left-8 w-[44rem] overflow-hidden rounded-panel border border-border shadow-popover">
+                          <ThemedImage
+                            className="block h-auto w-full"
+                            light={{
+                              src: screenSrc(lang, "inbox", 1440),
+                              srcSet: screenSrcSet(
+                                lang,
+                                screens.find(({ key }) => key === "inbox")!,
+                              ),
+                            }}
+                            dark={{
+                              src: screenSrc(lang, "inbox", 1440, "dark"),
+                              srcSet: screenSrcSet(
+                                lang,
+                                screens.find(({ key }) => key === "inbox")!,
+                                "dark",
+                              ),
+                            }}
+                            sizes="704px"
+                            width={1440}
+                            height={900}
+                            alt=""
+                          />
+                        </div>
+                      )}
+                    </BentoVisual>
+                  </a>
+                </BentoTile>
               </li>
             ))}
           </ul>
-        </div>
+        </Bento>
       </Container>
-    </section>
+    </Section>
   );
 }

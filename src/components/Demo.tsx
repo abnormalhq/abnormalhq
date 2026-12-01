@@ -1,29 +1,31 @@
 import { Container } from "~/components/ui/container";
-import { sectionSpaceClassName } from "~/components/ui/section-heading";
+import { Section } from "~/components/ui/section";
 import type { Lang } from "~/data/site";
 import { getCopy } from "~/i18n";
-import { reveal } from "~/lib/reveal";
 import { SectionIntro } from "./SectionIntro";
 import { WebmailDemo } from "./WebmailDemo";
 
 /**
- * "Try it yourself": the real WebMail on a sample mailbox (WebmailDemo, WebMail's /demo in a frame), under the feature wall. The heading
- * is rendered here on the server; the frame gets only the language and its title through props.
+ * "Try it yourself": the real WebMail on a sample mailbox (WebmailDemo, WebMail's /demo in a frame), right under the first
+ * screen. The heading is rendered here on the server; the frame fills what is left of its one screen, so the visitor sees
+ * the whole workspace without scrolling inside the page.
  */
 export function Demo({ lang }: { lang: Lang }) {
   const { t } = getCopy(lang);
   const d = t.demo;
 
   return (
-    <section className="border-t border-border" id="demo" aria-labelledby="demo-title">
-      <Container className={sectionSpaceClassName}>
+    <Section id="demo" aria-labelledby="demo-title">
+      <Container className="flex flex-1 flex-col">
         <SectionIntro title={d.title} titleId="demo-title">
           <p>{d.description}</p>
         </SectionIntro>
-        <div {...reveal(1)}>
-          <WebmailDemo lang={lang} label={d.label} />
-        </div>
+        <WebmailDemo
+          className="h-auto min-h-[30rem] flex-1 max-md:h-auto max-md:min-h-[36rem]"
+          lang={lang}
+          label={d.label}
+        />
       </Container>
-    </section>
+    </Section>
   );
 }

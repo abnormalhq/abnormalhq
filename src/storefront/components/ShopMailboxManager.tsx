@@ -352,7 +352,7 @@ function MailboxGroup({
               {t.mailboxCopy}
             </CopyButton>
           </InputGroup>
-          <p className="mt-2 text-xs/[1.6] text-muted-foreground">{t.mailboxCreatedOnce}</p>
+          <p className="mt-2 text-label/[1.6] text-muted-foreground">{t.mailboxCreatedOnce}</p>
           <ShopActions>
             <ShopButton type="button" variant="outline" onClick={onDismissCreated}>
               {t.mailboxCreatedDismiss}
@@ -428,7 +428,7 @@ function MailboxRow({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="font-mono text-sm/normal wrap-anywhere">{mailbox.email}</p>
-          <p className="mt-0.5 text-xs/[1.6] text-muted-foreground">
+          <p className="mt-0.5 text-label/[1.6] text-muted-foreground">
             {mailbox.status === "active" ? t.mailboxActive : t.mailboxInactive} · {usage(t, mailbox)}
             {leaving && ` · ${t.mailboxLeaving}`}
           </p>
@@ -499,7 +499,7 @@ function MailboxRow({
               disabled={busy}
             />
           </ShopField>
-          <p className="text-xs/[1.6] text-muted-foreground">{t.mailboxPasswordEffect}</p>
+          <p className="text-label/[1.6] text-muted-foreground">{t.mailboxPasswordEffect}</p>
           <ShopActions>
             <ShopButton type="submit" disabled={busy}>
               {busy ? t.passwordSaving : t.mailboxSavePassword}

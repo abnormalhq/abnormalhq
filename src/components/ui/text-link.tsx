@@ -4,21 +4,23 @@ import { Slot } from "radix-ui";
 import { cn } from "~/lib/utils";
 
 /**
- * A quiet link with an optional trailing icon: gray text that brightens on hover.
- * `inline` is the link inside a sentence ("Remembered it? Sign in"): it keeps the size and weight of the text around
- * it, takes the foreground color, which stands out of muted text, and is underlined faintly, the line deepening on
- * hover, so it reads as a link without a link color.
+ * A link in the text color with one underline look on every page: it rests on a faint 1px line and an ink line draws
+ * under it on hover (link-draw), and a trailing arrow steps 3px toward where it leads.
+ * `default` stands on its own line (a "Compare plans" under a lead) at weight 500. `inline` is the link inside a
+ * sentence ("Remembered it? Sign in"): it keeps the size and weight of the text around it.
  */
-const textLinkVariants = cva("cursor-pointer transition-colors duration-100", {
-  variants: {
-    variant: {
-      default: "inline-flex items-center gap-2 text-base/[1.6] font-medium text-muted-foreground hover:text-foreground",
-      inline:
-        "text-foreground underline decoration-current/40 underline-offset-4 hover:decoration-current [&_svg]:inline [&_svg]:align-[-0.125em]",
+const textLinkVariants = cva(
+  "link-draw cursor-pointer text-foreground [&_svg]:transition-transform [&_svg]:duration-150 motion-safe:hover:[&>svg:last-child]:translate-x-[3px]",
+  {
+    variants: {
+      variant: {
+        default: "inline-flex w-fit items-center gap-2 text-md/[1.6] font-medium",
+        inline: "[&_svg]:inline [&_svg]:align-[-0.125em]",
+      },
     },
+    defaultVariants: { variant: "default" },
   },
-  defaultVariants: { variant: "default" },
-});
+);
 
 function TextLink({
   className,

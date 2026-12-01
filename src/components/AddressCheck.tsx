@@ -276,7 +276,7 @@ export function AddressCheck({
               {copy.proceed} <Icon name="arrow" className="size-4" />
             </a>
           </Button>
-          <p className="mt-2.5 text-xs/[1.65] text-muted-foreground">{copy.note}</p>
+          <p className="mt-2.5 text-label/[1.65] text-muted-foreground">{copy.note}</p>
         </div>
       )}
     </form>

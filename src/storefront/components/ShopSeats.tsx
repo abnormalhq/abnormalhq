@@ -148,7 +148,7 @@ export function ShopSeats({
   return (
     <div className="mt-5 rounded-control border border-border p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h4 className="text-sm/normal font-semibold">{t.seatsTitle}</h4>
+        <h4 className="text-sm/normal font-medium">{t.seatsTitle}</h4>
         <p className="text-sm/normal">{t.seatsUsed(mailboxes.length, seats.seats)}</p>
       </div>
       <ShopMeta>
@@ -339,7 +339,7 @@ export function ShopSeats({
                   </li>
                 ))}
               </ul>
-              <p className="mt-2 text-xs/[1.6] text-destructive" id={`${id}-remove-warning`}>
+              <p className="mt-2 text-label/[1.6] text-destructive" id={`${id}-remove-warning`}>
                 {t.seatsRemoveWarning}
               </p>
             </fieldset>

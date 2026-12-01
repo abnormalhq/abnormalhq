@@ -19,7 +19,7 @@ export function MaskedAddressSample({
   const [disabled, setDisabled] = useState(false);
 
   return (
-    <div className="flex items-center justify-between gap-3 rounded-mark border border-border bg-background px-3 py-2.5 text-xs">
+    <div className="flex items-center justify-between gap-3 rounded-mark border border-border bg-background px-3 py-2.5 text-label">
       <code
         className={cn(
           "min-w-0 truncate font-mono transition-opacity duration-150",

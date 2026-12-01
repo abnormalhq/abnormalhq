@@ -13,17 +13,17 @@ export function Included({ lang, heading = "h3", id }: { lang: Lang; heading?: "
   const Item = heading === "h2" ? "h3" : "h4";
   return (
     <div>
-      <Heading className="flex items-center gap-4 text-sm/body font-medium text-muted-foreground" id={id}>
+      <Heading className="font-display text-subhead font-medium tracking-title text-balance" id={id}>
         {included.title}
-        <span className="h-px flex-1 bg-border" aria-hidden="true"></span>
       </Heading>
-      <p className="mt-4 max-w-2xl text-base/prose text-muted-foreground">{included.intro}</p>
-      <ul className="mt-7 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3" aria-labelledby={id}>
+      <p className="mt-3 max-w-[38rem] text-md/[1.6] text-pretty text-foreground/80">{included.intro}</p>
+      {/* Parted by space alone: three columns of short entries, no rules between them. */}
+      <ul className="mt-8 grid gap-x-6 gap-y-7 sm:grid-cols-2 lg:grid-cols-3" aria-labelledby={id}>
         {included.items.map((item) => (
-          <li className="border-t border-border pt-5" key={item.title}>
+          <li key={item.title}>
             <div className="min-w-0">
-              <Item className="text-lg leading-[1.4] font-semibold tracking-title">{item.title}</Item>
-              <p className="mt-1.5 text-base/prose text-muted-foreground">{item.description}</p>
+              <Item className="text-lg/[1.4] font-medium">{item.title}</Item>
+              <p className="mt-1.5 text-md/[1.55] text-pretty text-muted-foreground">{item.description}</p>
             </div>
           </li>
         ))}

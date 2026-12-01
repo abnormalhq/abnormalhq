@@ -95,10 +95,10 @@ export function ShopDomainAddresses({
 
   return (
     <div className="mt-5 rounded-control border border-border p-4" aria-labelledby={`${id}-title`} role="group">
-      <h4 className="text-sm/normal font-semibold" id={`${id}-title`}>
+      <h4 className="text-sm/normal font-medium" id={`${id}-title`}>
         {t.addressesTitle}
       </h4>
-      <p className="mt-1.5 text-xs/[1.7] text-muted-foreground">{t.addressesHint}</p>
+      <p className="mt-1.5 text-label/[1.7] text-muted-foreground">{t.addressesHint}</p>
       {data === undefined && !loadError && (
         <p className="mt-3 text-sm/[1.7] text-muted-foreground" role="status">
           {t.addressesLoading}
@@ -309,14 +309,14 @@ function AddressSection({
   return (
     <section className="mt-5 border-t border-border pt-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h5 className="text-sm/normal font-semibold">{title}</h5>
+        <h5 className="text-sm/normal font-medium">{title}</h5>
         {count !== undefined && limit !== undefined && (
           <Badge className={shopChipClass}>
             {count} / {limit}
           </Badge>
         )}
       </div>
-      <p className="mt-1 text-xs/[1.7] text-muted-foreground">{hint}</p>
+      <p className="mt-1 text-label/[1.7] text-muted-foreground">{hint}</p>
       {children}
     </section>
   );
@@ -347,7 +347,9 @@ function AddressRow({
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <p className="min-w-0 text-sm/normal">
           <span className="font-mono wrap-anywhere">{address}</span>
-          {detail && <span className="ml-2 font-mono text-xs/body wrap-anywhere text-muted-foreground">{detail}</span>}
+          {detail && (
+            <span className="ml-2 font-mono text-label/body wrap-anywhere text-muted-foreground">{detail}</span>
+          )}
         </p>
         {editable && (
           <ShopButton
@@ -420,7 +422,7 @@ function AliasForm({
   const [target, setTarget] = useState(mailboxes[0] ?? "");
   // A destination that is no longer offered (the mailbox was deleted meanwhile) is never swapped for another one: the buyer picks again.
   const chosen = mailboxes.includes(target) ? target : "";
-  if (full) return <p className="mt-3 text-xs/[1.6] text-muted-foreground">{t.addressLimitReached}</p>;
+  if (full) return <p className="mt-3 text-label/[1.6] text-muted-foreground">{t.addressLimitReached}</p>;
   return (
     <form
       className="mt-1"
@@ -535,10 +537,10 @@ function GroupRow({
       confirming={confirming}
       onRemove={onRemove}
     >
-      {group.description && <p className="mt-1 text-xs/[1.6] text-muted-foreground">{group.description}</p>}
+      {group.description && <p className="mt-1 text-label/[1.6] text-muted-foreground">{group.description}</p>}
       {editing === null ? (
         <>
-          <p className="mt-1.5 font-mono text-xs/[1.7] wrap-anywhere text-muted-foreground">
+          <p className="mt-1.5 font-mono text-label/[1.7] wrap-anywhere text-muted-foreground">
             {t.groupMembers}: {group.members.join(", ")}
           </p>
           {editable && (
@@ -564,7 +566,7 @@ function GroupRow({
             disabled={busy !== null}
             onChange={setEditing}
           />
-          {editing.length === 0 && <p className="mt-2 text-xs/[1.6] text-destructive">{t.groupMembersRequired}</p>}
+          {editing.length === 0 && <p className="mt-2 text-label/[1.6] text-destructive">{t.groupMembersRequired}</p>}
           <div className="mt-2 flex flex-wrap gap-2">
             <ShopButton
               type="button"
@@ -613,7 +615,7 @@ function GroupForm({
   const [picked, setPicked] = useState<string[]>([]);
   // A picked mailbox that was deleted meanwhile has no checkbox any more, so it is not part of the group either.
   const members = picked.filter((member) => candidates.includes(member));
-  if (full) return <p className="mt-3 text-xs/[1.6] text-muted-foreground">{t.addressLimitReached}</p>;
+  if (full) return <p className="mt-3 text-label/[1.6] text-muted-foreground">{t.addressLimitReached}</p>;
   return (
     <form
       className="mt-1"

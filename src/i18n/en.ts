@@ -20,9 +20,9 @@ export const en: CopyMessages = {
     navLabel: "Main navigation",
     mobileNavLabel: "Mobile navigation",
     nav: [
-      { anchor: "mail", label: "Mail" },
+      { anchor: "mail", label: "Mail", mega: true },
       { path: "/pricing/", label: "Pricing" },
-      { anchor: "start", wide: "card", label: "Get started" },
+      { path: "/download/", label: "Download" },
       { path: "/help/", label: "Help" },
     ],
     openMenu: "Open menu",
@@ -43,17 +43,16 @@ export const en: CopyMessages = {
     eyebrow: "Useful tools, simpler days",
     mail: {
       tab: "Mail",
-      titleLines: ["A quiet mailbox,", "in your own name"],
-      marked: "name",
+      titleLines: ["A mailbox", "in your own name"],
       description:
-        "An @abnormalhq.com mailbox with a calendar and contacts, end-to-end encryption when you want it, and masked addresses to keep your real one private. Set it up in your account once paid, then use it on the web, on the desktop and in the mail apps you already have.",
+        "An @abnormalhq.com address with a calendar, contacts and end-to-end encryption when you want it. Use it on the web, on your desktop and in the mail apps you already have.",
       buy: "Buy a mailbox",
-      explore: "See what's inside",
+      explore: "Try the demo",
+      fact: "Try a 1 GB mailbox free for 7 days. No card needed.",
     },
     loginPrompt: "Have an account?",
     loginLink: "Manage your mailboxes",
     webmailLink: "Log in to Abnormal Mail",
-    promises: ["Orders and mailboxes in one account", "Set up in your account once paid", "Pick your own username"],
   },
   products: {
     title: "Products",
@@ -241,6 +240,7 @@ export const en: CopyMessages = {
         "Private keys stay in your browser, masked addresses isolate every sign-up, and lookalike senders are flagged before you reply.",
     },
     more: {
+      heading: "Bring your mail, then work faster",
       title: "And also",
       items: [
         "Snooze, and reminders when nobody replies",
@@ -558,32 +558,32 @@ export const en: CopyMessages = {
       {
         question: "What does Abnormal offer?",
         answer:
-          "We offer @abnormalhq.com mailboxes: create an account, buy in the shop, set mailboxes up and manage them from your account, and read and send from webmail or the mail app you already use. Plans sold per mailbox cover a whole team, and plans that include it let you use your own domain; for setup help, ask us.",
+          "@abnormalhq.com mailboxes: buy them in the shop, set them up in your account, and read and send in webmail or the mail app you already use. Plans sold per mailbox cover a team, and some take your own domain; for setup help, ask us.",
       },
       {
         question: "How do I buy and set up a mailbox?",
         answer:
-          "Create an account with your email and a password and confirm it from the email we send. Then pick a plan in the shop and pay with Linux DO Credit or card. Once payment is confirmed, the order and its code join your account: under My account, My mailboxes, pick a username and password to set one up. You can also give the code to someone to enter on the redeem page. Previously issued codes keep their original available domains.",
+          "Create an account with your email and a password, and confirm it from the email we send. Pick a plan in the shop and pay with Linux DO Credit or card; once paid, the order and its code join your account. Set a mailbox up under My account, My mailboxes, or give the code to someone to enter on the redeem page. Codes issued earlier keep their original domains.",
       },
       {
         question: "Where do I sign in afterwards?",
         answer:
-          "Abnormal Mail is at webmail.abnormalhq.com. Sign in with your full email address and the password you set when redeeming. Existing @abnormal.bid mailboxes continue to use their original address to sign in. You can also add the account to a mail app on your phone or computer; the server settings are in your redeem result and the guide.",
+          "Abnormal Mail is at webmail.abnormalhq.com: sign in with your full address and the password you set. Existing @abnormal.bid mailboxes keep signing in with their original address. For a mail app on your phone or computer, the server settings are in your redeem result and the guide.",
       },
       {
         question: "Where do I manage mailboxes, orders and renewals?",
         answer:
-          "All in My account: set up new mailboxes, reset their passwords, disable or delete them, see orders and codes, and renew. Card subscriptions are managed there too, including changing the card or cancelling automatic renewal. Forgot your account password? Choose “Forgot your password? Reset it” on the sign-in page and set a new one from the emailed link. Once a Google account is linked on the account page (a Gmail or Google Workspace address matching the account's email links automatically), you can also sign in with “Continue with Google”.",
+          "All in My account: set up mailboxes, reset their passwords, disable or delete them, see orders and codes, renew, and manage card subscriptions (change the card or stop renewing). Forgot your account password? Use “Forgot your password? Reset it” on the sign-in page. With a Google account linked there (a matching Gmail or Workspace address links itself), “Continue with Google” signs you in too.",
       },
       {
         question: "Can I use my own domain or set up mailboxes for a team?",
         answer:
-          "Yes, in the shop, when a plan on sale offers it. A plan sold per mailbox lets you choose how many mailboxes to buy, add seats later and remove them at renewal. A plan that includes your own domain lets you connect it under My account: you prove the domain is yours with a DNS record, publish the mail records we list, and new domains are normally reviewed by us before they go live. The pricing page shows which plans include what, and the help center explains both step by step. If you would like a hand with the setup, ask us; never send passwords, verification codes, recovery codes or payment details in your message.",
+          "Yes, when a plan on sale offers it. A plan sold per mailbox lets you pick how many to buy, add seats later and drop them at renewal. With a plan that includes your own domain, connect it under My account: prove it is yours with a DNS record and publish the mail records we list; we normally review new domains before they go live. The pricing page shows which plans include what, and the help center walks through both. For a hand with setup, ask us, but never send passwords, codes or payment details.",
       },
       {
         question: "Can mail be encrypted, and can I avoid handing out my real address?",
         answer:
-          "Yes. Webmail supports OpenPGP end-to-end encryption: generate or import a key under Settings, Security, then turn on Encrypt when you write to someone who has an OpenPGP key too. The message is encrypted in your browser before it leaves, and the server only holds ciphertext. It covers the messages you choose to encrypt; the Security and privacy page sets out what it protects and what it does not. When you would rather not give a website your real address, create a masked address: it is random, mail to it lands in your inbox as usual, and you can switch it off whenever you like.",
+          "Yes. Webmail supports OpenPGP end-to-end encryption: generate or import a key under Settings, Security, then turn on Encrypt when you write to someone who has a key too. Messages are encrypted in your browser and the server holds only ciphertext; the Security and privacy page sets out what this does and does not protect. To keep your real address from a website, create a masked address: mail to it lands in your inbox, and you can switch it off any time.",
       },
       {
         question: "What if something goes wrong?",
@@ -661,7 +661,6 @@ export const en: CopyMessages = {
   },
   closing: {
     titleLines: ["Less noise,", "more room to focus"],
-    marked: "focus",
     body: "Create an account, pick a plan, set mailboxes up in your account once paid and start sending right away. Buying for a team or using your own domain works the same way on plans that include it. Want help setting up? Let's talk.",
     buy: "Buy a mailbox",
     custom: "Ask for setup help",

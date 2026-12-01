@@ -2,15 +2,14 @@ import * as React from "react";
 import { cn } from "~/lib/utils";
 import { Badge } from "~/components/ui/badge";
 import { Card } from "~/components/ui/card";
-import { Marker } from "~/components/ui/marker";
 
 /**
  * One plan on a pricing page: its name, its price and period, what it includes, and the button that starts it.
  * Cards in a row line up: the feature list takes the spare height, so every call to action sits on the same line
  * whatever the number of features.
- * `featured` is for the one plan the page recommends. Its border is the deepened one of a featured Card and its
- * price takes the Marker, the highlighter stroke, which the brand allows once on a screen, so feature one plan, not
- * two. `badge` adds a word for it ("Most popular") as a highlighter chip beside the name.
+ * `featured` is for the one plan the page recommends: its border is the deepened one of a featured Card, and it stands
+ * out by that contrast alone, never by a colored band behind its price. Feature one plan, not two. `badge` adds a word
+ * for it ("Most popular") as a chip beside the name.
  * `price` is text the page has already formatted ("$12", "Free", "12 €"): currency and number format belong to the
  * page's locale. `period` is the unit after it ("per mailbox / month"). The name is an h3 unless `heading` names
  * another level. Children are the feature list, and `action` the call to action, usually a Button.
@@ -33,9 +32,9 @@ type OriginalPrice =
 /**
  * A price on its own, as PricingCard shows it: the amount in the heading face, the unit or period after it, and under
  * it the offer and the struck price before it. For the price outside a card: a shop's product page, an order panel, a
- * cell of a comparison table (`size="sm"`). It renders on the server. `highlight` takes the Marker, as a featured card
- * does, so give it to one price on a screen at most. Its parts keep the card's slot names (`pricing-card-price`,
- * `pricing-card-discount`), so a style written for the card's price applies wherever it is.
+ * cell of a comparison table (`size="sm"`). It renders on the server. `highlight` marks the price a featured card
+ * shows (data-highlight), for a page that styles it; it draws nothing itself. Its parts keep the card's slot names
+ * (`pricing-card-price`, `pricing-card-discount`), so a style written for the card's price applies wherever it is.
  */
 function PricingPrice({
   price,
@@ -54,7 +53,7 @@ function PricingPrice({
   period?: React.ReactNode;
   /** The offer, as a highlighter chip under the price: "20% off". */
   discount?: React.ReactNode;
-  /** The highlighter stroke under the amount. */
+  /** Marks the price of the featured plan (data-highlight); it draws nothing itself. */
   highlight?: boolean;
   /** `sm` for a dense place such as a table cell. */
   size?: "default" | "sm";
@@ -63,19 +62,20 @@ function PricingPrice({
     <div
       data-slot="pricing-price"
       data-size={size}
+      data-highlight={highlight || undefined}
       className={cn("grid gap-3", size === "sm" && "gap-1.5", className)}
       {...props}
     >
       <p data-slot="pricing-card-price" className="flex flex-wrap items-baseline gap-x-1.5">
         <span
           className={cn(
-            "font-serif leading-none font-medium tracking-heading lining-nums",
-            size === "sm" ? "text-xl" : "text-display-sm",
+            "font-display leading-none font-medium tracking-section lining-nums",
+            size === "sm" ? "text-xl" : "text-section",
           )}
         >
-          {highlight ? <Marker>{price}</Marker> : price}
+          {price}
         </span>
-        {period !== undefined && <span className="text-sm text-muted-foreground">{period}</span>}
+        {period !== undefined && <span className="text-md text-muted-foreground">{period}</span>}
       </p>
       {(discount !== undefined || originalPrice !== undefined) && (
         <p
@@ -137,7 +137,7 @@ function PricingCard({
       data-slot="pricing-card"
       data-featured={featured || undefined}
       variant={featured ? "featured" : "default"}
-      className={cn("gap-5 p-5", className)}
+      className={cn("gap-6 rounded-tile p-6 sm:p-8", className)}
       {...props}
     >
       <div data-slot="pricing-card-header" className="grid gap-1">
@@ -147,13 +147,13 @@ function PricingCard({
           </div>
         )}
         <div className="flex min-h-6 items-center justify-between gap-2">
-          <Heading data-slot="pricing-card-name" className="text-lg font-semibold">
+          <Heading data-slot="pricing-card-name" className="text-xl/[1.35] font-medium">
             {name}
           </Heading>
           {badge !== undefined && <Badge variant="brand">{badge}</Badge>}
         </div>
         {description !== undefined && (
-          <p data-slot="pricing-card-description" className="text-sm text-pretty text-muted-foreground">
+          <p data-slot="pricing-card-description" className="text-md text-pretty text-foreground/80">
             {description}
           </p>
         )}
@@ -181,7 +181,7 @@ function PricingCard({
 }
 
 function PricingCardFeatures({ className, ...props }: React.ComponentProps<"ul">) {
-  return <ul data-slot="pricing-card-feature-list" className={cn("grid gap-2.5 text-base", className)} {...props} />;
+  return <ul data-slot="pricing-card-feature-list" className={cn("grid gap-3 text-md", className)} {...props} />;
 }
 
 /** One thing the plan includes, led by a check. The check is decoration: the list already says these are included. */

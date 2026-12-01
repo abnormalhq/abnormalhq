@@ -84,7 +84,7 @@ export function Compare({ lang, catalog }: { lang: Lang; catalog: ShopCatalog | 
         <Container className={sectionSpaceClassName}>
           <div className="grid gap-5 md:grid-cols-2">
             <Card className="p-6 md:p-7" aria-labelledby="compare-fit">
-              <h2 id="compare-fit" className="text-lg leading-[1.4] font-semibold tracking-title">
+              <h2 id="compare-fit" className="text-lg leading-[1.4] font-medium tracking-title">
                 {content.fit.title}
               </h2>
               <ul className="mt-5 grid gap-3.5 text-base/prose">
@@ -97,7 +97,7 @@ export function Compare({ lang, catalog }: { lang: Lang; catalog: ShopCatalog | 
               </ul>
             </Card>
             <Card className="p-6 md:p-7" aria-labelledby="compare-not-fit">
-              <h2 id="compare-not-fit" className="text-lg leading-[1.4] font-semibold tracking-title">
+              <h2 id="compare-not-fit" className="text-lg leading-[1.4] font-medium tracking-title">
                 {content.notFit.title}
               </h2>
               <ul className="mt-5 grid gap-3.5 text-base/prose text-muted-foreground">
@@ -111,7 +111,7 @@ export function Compare({ lang, catalog }: { lang: Lang; catalog: ShopCatalog | 
             </Card>
           </div>
 
-          <h2 id="compare-table" className="mt-16 font-serif text-2xl font-medium tracking-heading max-md:mt-12">
+          <h2 id="compare-table" className="mt-16 font-display text-subhead font-medium tracking-title max-md:mt-12">
             {content.tableTitle}
           </h2>
           <p className="mt-2 max-w-160 text-base/prose text-muted-foreground">{content.tableCaption}</p>
@@ -128,8 +128,10 @@ export function Compare({ lang, catalog }: { lang: Lang; catalog: ShopCatalog | 
                       key={column.id}
                       className={cn(cell, "w-36", column.id === "ours" && oursCell)}
                     >
-                      <span className="block text-base font-semibold text-foreground">{column.name}</span>
-                      <span className="mt-0.5 block text-xs/body font-normal text-muted-foreground">{column.plan}</span>
+                      <span className="block text-base font-medium text-foreground">{column.name}</span>
+                      <span className="mt-0.5 block text-label/body font-normal text-muted-foreground">
+                        {column.plan}
+                      </span>
                     </TableHead>
                   ))}
                 </TableRow>
@@ -184,7 +186,7 @@ export function Compare({ lang, catalog }: { lang: Lang; catalog: ShopCatalog | 
 
           <div className="mt-16 grid gap-12 border-t border-border pt-12 max-md:mt-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
             <div>
-              <h2 className="text-lg leading-[1.4] font-semibold tracking-title">{content.method.title}</h2>
+              <h2 className="text-lg leading-[1.4] font-medium tracking-title">{content.method.title}</h2>
               <div className="mt-4 grid gap-4 text-base/prose text-muted-foreground">
                 {content.method.body.map((paragraph) => (
                   <p key={paragraph}>{paragraph}</p>
@@ -202,11 +204,11 @@ export function Compare({ lang, catalog }: { lang: Lang; catalog: ShopCatalog | 
               </div>
             </div>
             <div>
-              <h2 className="text-lg leading-[1.4] font-semibold tracking-title">{content.sourcesTitle}</h2>
+              <h2 className="text-lg leading-[1.4] font-medium tracking-title">{content.sourcesTitle}</h2>
               <div className="mt-4 grid gap-7 sm:grid-cols-2">
                 {view.sources.map((source) => (
                   <div key={source.rival}>
-                    <h3 className="text-sm/body font-semibold">{source.name}</h3>
+                    <h3 className="text-sm/body font-medium">{source.name}</h3>
                     <ul className="mt-2 grid gap-1.5 text-sm/body">
                       {source.links.map((link) => (
                         <li key={link.url}>

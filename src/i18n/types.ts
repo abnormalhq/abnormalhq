@@ -108,11 +108,10 @@ export interface Copy {
     navLabel: string;
     mobileNavLabel: string;
     /**
-     * Each entry is either a section of the home page (anchor) or a page of its own (path, without the language prefix).
-     * wide: shown in the desktop bar only where there is room for it, "card" from the card breakpoint up (1100px) and "bar" from the
-     * bar breakpoint up (1200px); always in the mobile menu.
+     * Each entry is either a section of the home page (anchor) or a page of its own (path, without the language prefix): four
+     * to six one-word nouns. mega: the one word whose panel opens on hover with the footer's link columns and a picture card.
      */
-    nav: readonly { anchor?: string; path?: string; label: string; wide?: "card" | "bar" }[];
+    nav: readonly { anchor?: string; path?: string; label: string; mega?: boolean }[];
     openMenu: string;
     closeMenu: string;
     login: string;
@@ -132,22 +131,23 @@ export interface Copy {
   };
   hero: {
     eyebrow: string;
-    /** The Mail tab: the headline (two lines, the second ends with t.dot), a sentence and the two actions. */
+    /**
+     * The first screen: the headline in two lines (it names what is sold and who it is for, never a slogan), a sentence, the
+     * two actions and one fact line with a number.
+     */
     mail: {
       tab: string;
       titleLines: readonly [string, string];
-      /** The one word of the second line that the highlighter marks; it must appear in that line. */
-      marked: string;
       description: string;
       buy: string;
       explore: string;
+      fact: string;
     };
     loginPrompt: string;
     /** Sign in to the buyer account (manage mailboxes and orders). */
     loginLink: string;
     /** Sign in to webmail (read and send mail). */
     webmailLink: string;
-    promises: readonly string[];
   };
   products: {
     title: string;
@@ -247,7 +247,8 @@ export interface Copy {
       intro: string;
     };
     /** Smaller things a mailbox can do, listed under the tiles as short phrases. */
-    more: { title: string; items: readonly string[] };
+    /** heading: the title of the section with the moving-in, rules, AI and install cards; title: the list of the rest under them. */
+    more: { heading: string; title: string; items: readonly string[] };
     /** Under "And also": on to the comparison with other mail services (/compare/). */
     compareLink: string;
     platformsTitle: string;
@@ -539,10 +540,9 @@ export interface Copy {
     policyLink: string;
     securityLink: string;
   };
+  /** The close at the top of the footer on every page: a line set large, a sentence and the one big action. */
   closing: {
     titleLines: readonly [string, string];
-    /** The one word of the second line that the highlighter marks; it must appear in that line. */
-    marked: string;
     body: string;
     buy: string;
     custom: string;

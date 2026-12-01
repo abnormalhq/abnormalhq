@@ -132,7 +132,7 @@ export function HomePricing({
     <>
       <PriceCalculator catalog={catalog} lang={lang} copy={copy} shop={shop} />
       {trial}
-      <p className="mt-6 max-w-3xl text-xs/[1.9] text-muted-foreground">{copy.priceNote}</p>
+      <p className="mt-6 max-w-3xl text-label/[1.7] text-muted-foreground">{copy.priceNote}</p>
     </>
   );
 }

@@ -44,7 +44,7 @@ export const en = {
       "Applies to the first paid period of your trial upgrade only. Other periods and later renewals keep the regular price. The discount is shown on the order confirmation page before payment.",
     couponPlaceholder: "WELCOME10",
   },
-  eyebrow: "ABNORMAL MAIL SHOP",
+  eyebrow: "Abnormal Mail shop",
   description:
     "Choose a mailbox plan and pay to get your redemption code, then pick your mailbox name and password here.",
   back: "Have a code? Redeem it",

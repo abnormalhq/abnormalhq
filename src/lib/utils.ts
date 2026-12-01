@@ -4,14 +4,14 @@ import { createCn } from "cn/config";
  * The custom radius, shadow, animation, letter spacing and display type names in the theme. cn only knows Tailwind's
  * built-in scale: unregistered, `cn("rounded-panel", "rounded-none")` keeps both and the panel radius wins in the CSS,
  * and `cn("text-display", "text-foreground")` takes the size for a color and drops it.
- * Add new --radius-*, --shadow-*, --animate-*, --tracking-* and --text-display* tokens here too, and new --z-index-*
- * layers to CN_LAYERS (tests/registry.test.ts checks them against the theme).
+ * Add new --radius-*, --shadow-*, --animate-*, --tracking-*, --text-display* and landing-page --text-* tokens here too,
+ * and new --z-index-* layers to CN_LAYERS (tests/registry.test.ts checks them against the theme).
  */
 export const CN_THEME = {
-  text: ["display-sm", "display", "display-lg"],
-  radius: ["chip", "control", "mark", "dialog", "panel"],
+  text: ["display-sm", "display", "display-lg", "hero", "section", "subhead", "lead", "label"],
+  radius: ["chip", "control", "mark", "dialog", "panel", "tile"],
   shadow: ["control", "panel", "popover", "sheet"],
-  tracking: ["title", "heading", "display", "caps"],
+  tracking: ["title", "heading", "display", "caps", "section", "hero"],
   animate: [
     "arrive",
     "leave",

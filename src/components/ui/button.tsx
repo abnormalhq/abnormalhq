@@ -6,11 +6,14 @@ import { Spinner } from "~/components/ui/spinner";
 
 /**
  * A uniform 32px height and control radius. The primary action is solid ink (weight 600).
+ * `cta` is the size of a landing page's actions: 44px tall, a 16px label at weight 500 and 24px side padding. It is the
+ * one size that moves: with a mouse it steps 1px up on hover, and a press sinks it 1px below rest and scales it to
+ * 0.985, so a visitor sees each button answer; with reduced motion it stays put. Product screens keep the still sizes.
  * `highlight` is the highlighter fill with ink text in both themes, for the one action a marketing page leads with,
  * such as buying on a dark landing page where the ink primary would turn pale; keep it to one per screen.
  * Secondary actions (outline) are a raised surface: the popover color, a faint border, a one-pixel shadow and full-strength
- * text; the shadow flattens while pressed. Destructive actions are light red with red text. No button scales when
- * pressed: the fill deepens instead, so a row of buttons never shifts under the pointer.
+ * text; the shadow flattens while pressed. Destructive actions are light red with red text. Below `cta` no button moves
+ * when pressed: the fill deepens instead, so a row of buttons in a product never shifts under the pointer.
  * `loading` is the waiting state: the button is disabled and marked busy, a spinner leads, and a leading icon gives
  * way to it so an icon button keeps its size. The label stays, so the button still says what it is doing.
  * A loading button cannot be activated whatever it renders: a native button is disabled, and under asChild a link
@@ -48,6 +51,7 @@ const buttonVariants = cva(
         "icon-xs": "size-6 min-h-[24px] min-w-[24px] [&_svg:not([class*='size-'])]:size-3.5",
         "icon-sm": "size-7 [&_svg:not([class*='size-'])]:size-3.5",
         "icon-lg": "size-10",
+        cta: "h-11 gap-2 px-6 text-md font-medium transition-[background-color,border-color,color,box-shadow,opacity,translate,scale] duration-150 ease-[cubic-bezier(0.2,0.8,0.2,1)] active:duration-[90ms] motion-safe:active:translate-y-px motion-safe:active:scale-[0.985] [@media(hover:hover)_and_(pointer:fine)]:motion-safe:hover:-translate-y-px [@media(hover:hover)_and_(pointer:fine)]:motion-safe:active:translate-y-px",
       },
     },
     defaultVariants: {

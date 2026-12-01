@@ -452,8 +452,8 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
             {couponUsed && (order.provider !== "stripe" || order.currency) && (
               // What the code took off, and the price before it: without this an order with a code looks like a plain
               // lower price (mail publishes such an order's original price as the price paid).
-              <p className="mt-3 mb-6.5 flex flex-wrap items-center gap-x-2.5 gap-y-2 text-xs/body text-muted-foreground">
-                <Badge variant="brand" className="h-auto border-0 py-0.75 text-xs/body font-semibold">
+              <p className="mt-3 mb-6.5 flex flex-wrap items-center gap-x-2.5 gap-y-2 text-label/body text-muted-foreground">
+                <Badge variant="brand" className="h-auto border-0 py-0.75 text-label/body font-medium">
                   {t.orderCoupon(couponUsed.code)}
                 </Badge>
                 <span className="text-foreground">−{amount(couponUsed.discountCents)}</span>

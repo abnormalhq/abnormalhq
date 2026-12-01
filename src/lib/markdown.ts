@@ -62,12 +62,15 @@ export function homeMarkdown(lang: Lang, video: PromoVideo | null = configuredVi
   return `${paragraphs([
     `# ${t.meta.title}`,
     t.meta.description,
-    // The same order as the page: Mail's stage, what Mail does, the film, the plans and where to start.
+    // The same order as the page: Mail's stage, the demo, what Mail does, the film, the plans and where to start.
     `## ${t.hero.mail.titleLines.join(t.space)}`,
     t.hero.mail.description,
-    `[${t.hero.mail.buy}](${links.shop}) · [${t.hero.mail.explore}](${links.mail}) · [${t.hero.loginLink}](${links.account}) · [${t.hero.webmailLink}](${links.webmail})`,
+    `[${t.hero.mail.buy}](${links.shop}) · [${t.hero.mail.explore}](${links.demo}) · [${t.hero.loginLink}](${links.account}) · [${t.hero.webmailLink}](${links.webmail})`,
+    // The demo is a frame on the page; here it is the link to it.
+    `## ${t.demo.title}`,
+    `${t.demo.description} [${t.demo.label}](${links.demo})`,
     `## ${t.features.title}`,
-    t.features.intro.join(t.space),
+    `${t.features.intro.join(t.space)} [${t.products.items[0]!.action}](${links.mail})`,
     list(t.features.items.map((item) => `${item.title}: ${item.description}`)),
     `### ${t.features.more.title}`,
     list(t.features.more.items),
@@ -402,6 +405,7 @@ function llmsSection(lang: Lang, heading: string): string {
     list([
       `[${t.meta.title}](${absolute(pageFor(lang, "/").markdown)})`,
       ...t.products.items.map((product) => `[${product.name}](${links[product.link]})`),
+      `[${t.demo.title}](${links.demo})`,
       `[${t.pricing.metaTitle}](${absolute(pageFor(lang, "/pricing/").markdown)})`,
       `[${t.compare.metaTitle}](${absolute(pageFor(lang, "/compare/").markdown)})`,
       ...storeMarkdownPaths.map((path) => `[${storeTitle(lang, path)}](${absolute(pageFor(lang, path).markdown)})`),

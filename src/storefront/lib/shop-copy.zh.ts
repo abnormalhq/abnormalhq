@@ -37,7 +37,7 @@ export const zh = {
     couponHint: "仅抵扣试用升级的首个付费周期，其余周期和后续续费恢复原价。优惠金额会在付款前的订单确认页显示。",
     couponPlaceholder: "WELCOME10",
   },
-  eyebrow: "ABNORMAL 邮箱商店",
+  eyebrow: "Abnormal 邮箱商店",
   description: "选择邮箱套餐，完成支付后领取兑换码，再在这里设置你的邮箱名和密码。",
   back: "已有兑换码，前往开通",
   choose: "选择邮箱套餐",

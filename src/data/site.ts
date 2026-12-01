@@ -61,6 +61,8 @@ export function linksFor(lang: Lang) {
     webmail: "https://webmail.abnormalhq.com/",
     /** Product detail on this page; the existing Mail feature and purchase anchors remain stable. */
     mail: `${root}#mail`,
+    /** The real WebMail on a sample mailbox, the home page's second screen. */
+    demo: `${root}#demo`,
     status: "https://status.abnormalhq.com",
   } as const;
 }

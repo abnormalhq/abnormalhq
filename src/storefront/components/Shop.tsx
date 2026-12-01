@@ -674,7 +674,7 @@ export function Shop({ lang }: { lang: Lang }) {
                     <div>
                       {/* Quiet editorial numeral instead of repeating the yellow brand mark on every card: keeps highlighter yellow to one accent per screen. */}
                       <div className="mb-4 flex min-h-6 items-center justify-between gap-3">
-                        <span className="font-mono text-xs text-muted-foreground" aria-hidden="true">
+                        <span className="font-mono text-label text-muted-foreground" aria-hidden="true">
                           {String(planIndex + 1).padStart(2, "0")}
                         </span>
                         {selected && <Badge variant="brand">{t.planSelected}</Badge>}
@@ -700,7 +700,7 @@ export function Shop({ lang }: { lang: Lang }) {
                         <p
                           className={cn(
                             "text-sm/body",
-                            catalog.payment.ldc ? "pt-4 text-muted-foreground" : "font-semibold",
+                            catalog.payment.ldc ? "pt-4 text-muted-foreground" : "font-medium",
                           )}
                         >
                           {seatPlan ? t.seatCardEach(cardPrice, days) : t.cardPrice(cardPrice, days)}
@@ -712,7 +712,7 @@ export function Shop({ lang }: { lang: Lang }) {
                             "flex flex-wrap items-center gap-x-2 gap-y-1 text-sm/body",
                             catalog.payment.ldc || cardPrice
                               ? cn(cardPrice ? "pt-1" : "pt-4", "text-muted-foreground")
-                              : "font-semibold",
+                              : "font-medium",
                           )}
                         >
                           <span>{seatPlan ? t.seatUsdtEach(usdtPrice, days) : t.usdtPrice(usdtPrice, days)}</span>
@@ -728,7 +728,7 @@ export function Shop({ lang }: { lang: Lang }) {
                               className={
                                 index <
                                 Number(Boolean(ldcQuote)) + Number(Boolean(cardQuote)) + Number(Boolean(usdtQuote))
-                                  ? "font-semibold"
+                                  ? "font-medium"
                                   : "text-muted-foreground"
                               }
                               key={line}
@@ -746,7 +746,9 @@ export function Shop({ lang }: { lang: Lang }) {
                         seatRange={range ? { min: range.minQuantity, max: range.maxQuantity } : undefined}
                       />
                       {carried && !product.domains.includes(carried.domain) && (
-                        <p className="mt-3 text-xs/body text-muted-foreground">{t.planWithoutDomain(carried.domain)}</p>
+                        <p className="mt-3 text-label/body text-muted-foreground">
+                          {t.planWithoutDomain(carried.domain)}
+                        </p>
                       )}
                     </div>
                     {/* The order row: a seat plan's quantity and total sit with the buttons they price, so the rows above
@@ -777,14 +779,14 @@ export function Shop({ lang }: { lang: Lang }) {
                           </ShopField>
                           {/* Read out when the quantity changes: the total is what the buyer is deciding on. */}
                           <div className="text-sm/[1.7]" role="status" aria-busy={asking || undefined}>
-                            <p className="text-xs/body text-muted-foreground">{t.seatTotal}</p>
+                            <p className="text-label/body text-muted-foreground">{t.seatTotal}</p>
                             {tooMany ? (
                               <p className="text-destructive">{t.seatTooMany}</p>
                             ) : (
                               <>
                                 {sold(ldcFigure) && ldcTerms && (
                                   // Keyed by the amount: a new total rises in, so a change of quantity is seen to land.
-                                  <p className="animate-arrive font-semibold" key={ldcFigure.totalCents}>
+                                  <p className="animate-arrive font-medium" key={ldcFigure.totalCents}>
                                     {t.seatTotalLdc(formatCredits(ldcFigure.totalCents), ldcTerms.periodDays)}
                                     {ldcFigure.subtotalCents > ldcFigure.totalCents && (
                                       <span className="ml-2 font-normal text-muted-foreground">
@@ -809,7 +811,7 @@ export function Shop({ lang }: { lang: Lang }) {
                                   <p
                                     className={cn(
                                       "animate-arrive",
-                                      sold(ldcFigure) ? "text-muted-foreground" : "font-semibold",
+                                      sold(ldcFigure) ? "text-muted-foreground" : "font-medium",
                                     )}
                                     key={cardFigure.totalCents}
                                   >
@@ -823,7 +825,7 @@ export function Shop({ lang }: { lang: Lang }) {
                                   <p
                                     className={cn(
                                       "animate-arrive",
-                                      sold(ldcFigure) || sold(cardFigure) ? "text-muted-foreground" : "font-semibold",
+                                      sold(ldcFigure) || sold(cardFigure) ? "text-muted-foreground" : "font-medium",
                                     )}
                                     key={`usdt:${usdtFigure.totalCents}`}
                                   >
@@ -853,7 +855,7 @@ export function Shop({ lang }: { lang: Lang }) {
                               </>
                             )}
                           </div>
-                          <p className="mt-2 text-xs/[1.6] text-muted-foreground">
+                          <p className="mt-2 text-label/[1.6] text-muted-foreground">
                             {ldcTerms &&
                               ldcTerms.discountPercent > 0 &&
                               `${t.seatDiscountNote(ldcTerms.discountPercent)} `}
@@ -922,7 +924,7 @@ export function Shop({ lang }: { lang: Lang }) {
         <ol className="mt-6 grid grid-cols-3 gap-7 max-narrow:grid-cols-[1fr] max-narrow:gap-4.5">
           {t.steps.map((step, index) => (
             <li className="text-base/prose max-narrow:flex max-narrow:gap-4" key={step}>
-              <span className="mb-2.5 block text-xs/prose text-muted-foreground max-narrow:mb-0" aria-hidden="true">
+              <span className="mb-2.5 block text-label/prose text-muted-foreground max-narrow:mb-0" aria-hidden="true">
                 0{index + 1}
               </span>
               {step}
