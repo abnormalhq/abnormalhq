@@ -178,6 +178,12 @@ export interface Copy {
     /** What a screen reader says for the seek slider's position, such as "0:12 of 0:35". */
     seekTemplate: Template<"current" | "duration">;
     volume: string;
+    /**
+     * The film in words, under it in a disclosure: what each scene shows and says, in order, for a visitor who cannot see it (the
+     * film has music and no voice). Follows the on-screen text in video/src/copy.ts; change both together.
+     */
+    transcriptTitle: string;
+    transcript: readonly string[];
   };
   /**
    * The screenshots of WebMail as it really looks (the hero's inbox, the feature wall's calendar), one picture per entry, each in

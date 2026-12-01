@@ -6,6 +6,7 @@ import { copies, langs } from "~/i18n/index.ts";
 import { homeMarkdown } from "~/lib/markdown.ts";
 import { homeStructuredData } from "~/lib/structured-data.ts";
 import { formatTime } from "~/lib/time.ts";
+import { copies as filmCopies } from "~/../video/src/copy.ts";
 
 const sample: PromoVideo = {
   src: "https://downloads.abnormalhq.com/video/abnormal-2026.mp4",
@@ -116,3 +117,37 @@ for (const lang of ["zh", "en"] as const) {
     assert.ok((video["@id"] as string).startsWith(page.url as string));
   });
 }
+
+test("the film's text version carries every line the film shows, in both languages", () => {
+  // video/src/copy.ts is the film's own copy; the page's text version (PromoVideo) is written from it and must follow it.
+  for (const lang of langs) {
+    const film = filmCopies[lang];
+    const words = copies[lang].video.transcript.join("\n").toLowerCase();
+    const space = lang === "en" ? " " : "";
+    const shown = [
+      film.tagline,
+      film.titleLines.join(space),
+      film.description,
+      film.mock.heading,
+      ...film.mock.mails.flatMap((mail) => [mail.title, mail.body]),
+      film.mock.domainNote,
+      film.stepsTitle,
+      ...film.steps.map((step) => step.title),
+      ...film.promises,
+      film.closingLines.join(space),
+      film.buy,
+    ];
+    for (const line of shown) assert.ok(words.includes(line.toLowerCase()), `${lang}: ${line}`);
+  }
+});
+
+test("the video's structured data and Markdown carry its text version", () => {
+  for (const lang of langs) {
+    const t = copies[lang].video;
+    const node = ofType(nodes(homeStructuredData(lang, sample)), "VideoObject")!;
+    assert.equal(node.transcript, t.transcript.join("\n"));
+    const markdown = homeMarkdown(lang, sample);
+    assert.ok(markdown.includes(`### ${t.transcriptTitle}`));
+    for (const line of t.transcript) assert.ok(markdown.includes(line), `${lang}: ${line}`);
+  }
+});
