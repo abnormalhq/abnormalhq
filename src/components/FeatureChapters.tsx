@@ -136,7 +136,8 @@ export function FeatureChapters({
                   <div
                     className={cn(
                       "relative h-72 overflow-hidden rounded-tile bg-lit sm:h-96 lg:col-span-6 lg:col-start-7",
-                      pinned && "row-span-full row-start-1 h-auto min-h-[28rem] transition-opacity duration-[240ms]",
+                      pinned &&
+                        "row-span-full row-start-1 lg:h-auto lg:min-h-[28rem] transition-opacity duration-[240ms]",
                       pinned && (open ? "opacity-100" : "pointer-events-none opacity-0"),
                     )}
                     aria-hidden={!open || undefined}
