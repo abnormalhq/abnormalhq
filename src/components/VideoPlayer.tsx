@@ -594,7 +594,7 @@ function Slider({
       aria-valuetext={valueText}
       aria-orientation="horizontal"
       className={cn(
-        "group/slider relative flex h-8 min-w-0 cursor-pointer touch-none items-center rounded-control outline-none focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-focus",
+        "group/slider relative flex h-8 min-w-0 cursor-pointer touch-pan-y items-center rounded-control outline-none focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-focus",
         className,
       )}
       onKeyDown={onKeyDown}

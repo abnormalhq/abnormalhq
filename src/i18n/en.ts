@@ -88,6 +88,16 @@ export const en: CopyMessages = {
     seek: "Seek",
     seekTemplate: "{current} of {duration}",
     volume: "Volume",
+    transcriptTitle: "Text version",
+    transcript: [
+      "The film has background music and no voice.",
+      "Opening: the Abnormal mark and the line “Abnormally good.”",
+      "“Email, made personal”, then the title “A quiet mailbox, in your own name”. Create an account, buy @abnormalhq.com mailboxes online, and set them up from your account.",
+      "The webmail inbox, “Every email has a home”: three messages arrive one after another, “New connections, new possibilities.”, “About our next plan” and “All set. Let's begin.” Beside them: your name, your address.",
+      "Four steps to your mailbox: create an account with an email and a password; choose a plan, how many mailboxes, and pay online; set up mailboxes, choosing a username and a password; sign in and send, in webmail or the mail app you already use.",
+      "Less setup hassle, more time to talk: orders and mailboxes in one account, set up in your account once paid, and you pick your own username.",
+      "Closing: “Your next email starts here”, a “Buy a mailbox” button and the address abnormalhq.com.",
+    ],
   },
   screens: {
     inbox: {

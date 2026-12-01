@@ -190,12 +190,19 @@ function TableRow({ className, current = false, ...props }: React.ComponentProps
   );
 }
 
-function TableHead({ className, pinned = false, ...props }: React.ComponentProps<"th"> & { pinned?: boolean }) {
+/** A header cell. scope="col" by default, the column header it almost always is; a row header passes scope="row". */
+function TableHead({
+  className,
+  pinned = false,
+  scope = "col",
+  ...props
+}: React.ComponentProps<"th"> & { pinned?: boolean }) {
   const plain = React.useContext(TableVariantContext) === "plain";
   const compact = React.useContext(TableDensityContext) === "compact";
   return (
     <th
       data-slot="table-head"
+      scope={scope}
       className={cn(
         "text-left align-middle whitespace-nowrap text-muted-foreground [&:has([role=checkbox])]:pr-0",
         compact ? "px-3" : "px-4",

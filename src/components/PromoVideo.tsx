@@ -1,3 +1,4 @@
+import { ChevronRightIcon } from "lucide-react";
 import { Container } from "~/components/ui/container";
 import { sectionSpaceClassName } from "~/components/ui/section-heading";
 import { TextLink } from "~/components/ui/text-link";
@@ -53,6 +54,21 @@ export function PromoVideo({ lang, video = configuredVideo(lang) }: { lang: Lang
               {v.download} <Icon name="up-right" className="size-3.5" />
             </TextLink>
           </figcaption>
+          {/* The film in words, for a visitor who cannot watch it: native <details>, so it opens without JavaScript too. */}
+          <details className="group/transcript border-t border-border text-sm/[1.6] text-muted-foreground">
+            <summary className="flex cursor-pointer list-none items-center gap-1.5 px-5 py-3 hover:text-foreground max-phone:px-4 [&::-webkit-details-marker]:hidden">
+              <ChevronRightIcon
+                aria-hidden="true"
+                className="size-3.5 transition-transform duration-100 group-open/transcript:rotate-90"
+              />
+              {v.transcriptTitle}
+            </summary>
+            <div id="video-transcript" className="grid max-w-[72ch] gap-2 px-5 pb-4 max-phone:px-4">
+              {v.transcript.map((line) => (
+                <p key={line}>{line}</p>
+              ))}
+            </div>
+          </details>
         </figure>
       </Container>
     </section>
