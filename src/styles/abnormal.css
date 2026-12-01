@@ -1315,4 +1315,9 @@
       100% 1px;
     transition-duration: 150ms;
   }
+  /* Forced colors drop background images, and the drawn line with them: the link keeps a plain underline instead. */
+  @media (forced-colors: active) {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
 }
