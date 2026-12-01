@@ -1109,8 +1109,16 @@
  * Forced colors (Windows High Contrast): the browser paints every author color in the system's palette and drops
  * box-shadow, so a state drawn only by a tinted background or a raised shadow disappears. The option the arrow keys are
  * on, a chosen day, a pressed toggle, the open tab, the current page take the system's selection colors instead
- * (forced-color-adjust: none keeps that pair as written), and fills that carry a value keep a system color. Uptime bars
- * keep their own colors: each bucket is only a colored block, and its color is the information.
+ * (forced-color-adjust: none keeps that pair as written), and fills that carry a value keep a system color.
+ * forced-color-adjust is inherited, so what sits inside a selected control (a shortcut, a count, a diff's +/- figures)
+ * would keep its own muted or status color on the selection fill: it takes the control's text color, and a current
+ * sidebar item's attention count and dot swap the pair (HighlightText filled, Highlight text). A focused selected
+ * control draws its ring in a system color too: the selection's text color where the ring is inset on the fill (tabs,
+ * nav tabs, sidebar items), the page's text color where it sits outside.
+ * Days between the ends of a picked range are framed in the selection color, their band being only a tint.
+ * Uptime bars keep their own colors, since each bucket is only a colored block and its color is the information; a
+ * bucket with no data is an empty frame, as its muted fill would vanish on a dark background. The uptime figure beside
+ * them is text and takes the system's text color like any other.
  * Outside any layer on purpose: these states are set with utilities, and a utility beats any rule in the base layer.
  */
 @media (forced-colors: active) {
@@ -1125,6 +1133,49 @@
     forced-color-adjust: none;
     background-color: Highlight;
     color: HighlightText;
+  }
+  :is(
+      [data-slot="command-item"][data-active],
+      [data-slot="time-picker-option"][data-active],
+      [data-slot="calendar-day"][data-selected],
+      [data-slot="toggle"][data-state="on"],
+      [data-slot="toggle-group-item"][data-state="on"],
+      [data-slot="tabs-trigger"][data-state="active"],
+      [data-slot="nav-tab"][aria-current],
+      [data-slot="sidebar-item"][data-current]
+    )
+    * {
+    color: inherit;
+  }
+  [data-slot="sidebar-item"][data-current]
+    :is([data-slot="sidebar-item-count"][data-attention], [data-slot="sidebar-item-dot"]) {
+    background-color: HighlightText;
+    color: Highlight;
+  }
+  :is(
+    [data-slot="command-item"][data-active],
+    [data-slot="time-picker-option"][data-active],
+    [data-slot="calendar-day"][data-selected],
+    [data-slot="toggle"][data-state="on"],
+    [data-slot="toggle-group-item"][data-state="on"],
+    [data-slot="tabs-trigger"][data-state="active"],
+    [data-slot="nav-tab"][aria-current],
+    [data-slot="sidebar-item"][data-current]
+  ):focus-visible {
+    outline-color: CanvasText;
+  }
+  :is(
+    [data-slot="tabs-trigger"][data-state="active"],
+    [data-slot="nav-tab"][aria-current],
+    [data-slot="sidebar-item"][data-current]
+  ):focus-visible {
+    outline-color: HighlightText;
+  }
+  [data-slot="calendar-day"][data-range="middle"] {
+    forced-color-adjust: none;
+    background-color: Canvas;
+    color: CanvasText;
+    box-shadow: inset 0 0 0 2px Highlight;
   }
   [data-slot="progress-indicator"],
   [data-slot="slider-range"] {
@@ -1148,8 +1199,11 @@
     forced-color-adjust: none;
     background-color: CanvasText;
   }
-  [data-slot="uptime-bar"],
-  [data-slot="uptime-value"] {
+  [data-slot="uptime-bar"] {
     forced-color-adjust: none;
+  }
+  [data-slot="uptime-bar"] > [data-status="none"] {
+    background-color: Canvas;
+    box-shadow: inset 0 0 0 1px CanvasText;
   }
 }

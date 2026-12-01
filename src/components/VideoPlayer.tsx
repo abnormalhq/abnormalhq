@@ -50,6 +50,8 @@ export type PlayerCopy = Pick<
 
 /** Seconds a single arrow press moves the playhead. */
 const STEP = 5;
+/** How far a touch on a slider goes sideways before it is a drag rather than a page scroll still to be decided. */
+const TOUCH_SLOP_PX = 6;
 /** How long the controls stay up after the last pointer move while the video plays. */
 const IDLE_MS = 2500;
 
@@ -554,6 +556,9 @@ function Slider({
 }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [dragging, setDragging] = useState(false);
+  // Where a touch began, while it may still be a scroll of the page: touch-pan-y lets the browser take a vertical swipe,
+  // so a touch moves the value only once it has gone sideways, or on lifting as a tap, and a cancelled one changes nothing.
+  const touchFrom = useRef<number | null>(null);
   const ratio = (n: number) => (max > 0 ? Math.min(Math.max(n / max, 0), 1) : 0);
 
   const fromPointer = (event: PointerEvent) => {
@@ -601,14 +606,29 @@ function Slider({
       onPointerDown={(event) => {
         if (event.button !== 0) return;
         event.currentTarget.setPointerCapture(event.pointerId);
+        if (event.pointerType === "touch") {
+          touchFrom.current = event.clientX;
+          return;
+        }
         setDragging(true);
         fromPointer(event);
       }}
       onPointerMove={(event) => {
-        if (dragging) fromPointer(event);
+        if (touchFrom.current !== null && Math.abs(event.clientX - touchFrom.current) >= TOUCH_SLOP_PX) {
+          touchFrom.current = null;
+          setDragging(true);
+          fromPointer(event);
+        } else if (dragging) fromPointer(event);
       }}
-      onPointerUp={() => setDragging(false)}
-      onPointerCancel={() => setDragging(false)}
+      onPointerUp={(event) => {
+        if (touchFrom.current !== null) fromPointer(event);
+        touchFrom.current = null;
+        setDragging(false);
+      }}
+      onPointerCancel={() => {
+        touchFrom.current = null;
+        setDragging(false);
+      }}
     >
       <div className="relative h-1 w-full overflow-hidden rounded-full bg-control transition-[height] duration-150 group-hover/slider:h-1.5">
         <div className="absolute inset-y-0 left-0 bg-input" style={{ width: `${ratio(buffered) * 100}%` }} />

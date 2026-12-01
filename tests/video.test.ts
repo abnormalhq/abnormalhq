@@ -129,7 +129,7 @@ test("the film's text version carries every line the film shows, in both languag
       film.titleLines.join(space),
       film.description,
       film.mock.heading,
-      ...film.mock.mails.map((mail) => mail.title),
+      ...film.mock.mails.flatMap((mail) => [mail.title, mail.body]),
       film.mock.domainNote,
       film.stepsTitle,
       ...film.steps.map((step) => step.title),
