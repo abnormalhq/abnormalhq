@@ -54,7 +54,7 @@ export function Footer({ lang }: { lang: Lang }) {
           </div>
         </div>
         <div className="mt-auto grid grid-cols-2 gap-x-6 gap-y-10 pt-20 md:items-start lg:grid-cols-12">
-          <div className="col-span-full lg:col-span-6">
+          <div className="col-span-full lg:col-span-5">
             <Brand lang={lang} />
             <p className="mt-4 text-md text-muted-foreground" lang="en">
               {f.tagline}
@@ -94,7 +94,7 @@ export function Footer({ lang }: { lang: Lang }) {
               </li>
             </ul>
           </nav>
-          <div className="col-span-full lg:col-span-2">
+          <div className="col-span-full lg:col-span-3">
             <p className={labelClass}>{f.contactLabel}</p>
             {supportEmail && (
               <TextLink

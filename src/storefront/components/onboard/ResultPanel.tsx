@@ -159,7 +159,7 @@ export function ResultPanel({ t, issued, outcome, supportEmail, homePath, titleR
         <DescriptionItem>
           <DescriptionTerm className={credsLabelClass}>{t.result.login}</DescriptionTerm>
           <DescriptionDetails className={credsValueClass}>
-            <small className="text-xs/body text-muted-foreground">{t.result.loginNote}</small>
+            <small className="text-label/body text-muted-foreground">{t.result.loginNote}</small>
           </DescriptionDetails>
         </DescriptionItem>
         <Endpoint t={t} label={t.result.imap} endpoint={outcome?.imap ?? null} />

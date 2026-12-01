@@ -20,11 +20,11 @@ export const shopOrderPageClass = cn(shopPageClass, "mx-auto max-w-195");
 export const shopHeadingClass = "text-xl max-narrow:text-lg max-narrow:leading-[1.4]";
 export const shopTextClass = "mt-2.5 text-sm/[1.7] text-muted-foreground";
 export const shopInputClass = "h-auto min-h-10 py-2 text-base/body disabled:cursor-default disabled:opacity-100";
-export const shopNoteClass = "mt-6 max-w-200 text-xs/[1.9] text-muted-foreground";
+export const shopNoteClass = "mt-6 max-w-200 text-label/[1.9] text-muted-foreground";
 export const shopHeadingRowClass = "flex flex-wrap items-center justify-between gap-4";
 export const shopPriceLineClass = "flex flex-wrap items-baseline gap-2.5";
-export const shopPriceAmountClass = "text-display leading-[1.1] font-semibold tracking-display";
-export const shopPriceUnitClass = "text-xs/body text-muted-foreground";
+export const shopPriceAmountClass = "text-display leading-[1.1] font-medium tracking-display";
+export const shopPriceUnitClass = "text-label/body text-muted-foreground";
 /** A panel standing in for content that is loading. */
 export const shopEmptyClass = "block px-7 py-12 text-center";
 /** The registry's EmptyState where the shop has nothing to show (closed, or a page that could not load), at the shop's spacing. */
@@ -95,7 +95,7 @@ export function ShopStatus({ active, children }: { active?: boolean; children: R
     <StatusLabel
       tone={active ? "success" : "muted"}
       // Long statuses wrap on a phone rather than push the heading beside them.
-      className="h-auto min-h-6 shrink py-0.75 text-xs/body whitespace-normal"
+      className="h-auto min-h-6 shrink py-0.75 text-label/body whitespace-normal"
     >
       {children}
     </StatusLabel>
@@ -103,7 +103,7 @@ export function ShopStatus({ active, children }: { active?: boolean; children: R
 }
 
 /** A small grey chip beside a heading that is not a status, or that draws its own indicator. */
-export const shopChipClass = "h-auto w-auto shrink border-0 py-0.75 text-xs/body whitespace-normal";
+export const shopChipClass = "h-auto w-auto shrink border-0 py-0.75 text-label/body whitespace-normal";
 
 /**
  * "Testnet (Nile)" beside a USDT price or payment panel while the shop takes USDT on TRON's test network: what is sent there is
@@ -113,7 +113,7 @@ export function ShopTestnetBadge({ children }: { children: ReactNode }) {
   return (
     <Badge
       variant="outline"
-      className="h-auto w-auto shrink border-destructive/40 py-0.75 text-xs/body whitespace-normal text-destructive"
+      className="h-auto w-auto shrink border-destructive/40 py-0.75 text-label/body whitespace-normal text-destructive"
     >
       {children}
     </Badge>
@@ -123,7 +123,7 @@ export function ShopTestnetBadge({ children }: { children: ReactNode }) {
 /** An order's or a subscription's facts: the registry's receipt-style DescriptionList, each value at the end of its row. */
 export function ShopMeta({ children }: { children: ReactNode }) {
   return (
-    <DescriptionList variant="spread" className="mt-6 border-t border-border text-xs/body">
+    <DescriptionList variant="spread" className="mt-6 border-t border-border text-label/body">
       {children}
     </DescriptionList>
   );

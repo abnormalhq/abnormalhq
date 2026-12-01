@@ -455,7 +455,7 @@ export function VideoPlayer({
           )}
         </BarButton>
 
-        <span className="shrink-0 px-1.5 text-sm tabular-nums text-muted-foreground max-phone:px-1 max-phone:text-xs">
+        <span className="shrink-0 px-1.5 text-sm tabular-nums text-muted-foreground max-phone:px-1 max-phone:text-label">
           <span className="text-foreground">{formatTime(time)}</span>
           <span aria-hidden="true"> / </span>
           <span className="sr-only">, </span>

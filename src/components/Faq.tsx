@@ -15,7 +15,7 @@ export function Faq({ lang }: { lang: Lang }) {
   const { t, links } = getCopy(lang);
   return (
     <Section id="faq" aria-labelledby="faq-title">
-      <Container className="grid content-start gap-x-6 gap-y-12 lg:grid-cols-12">
+      <Container className="grid content-start gap-x-6 gap-y-10 lg:grid-cols-12">
         <div className="lg:col-span-12 lg:grid lg:grid-cols-12 lg:items-end lg:gap-6">
           <div className="lg:col-span-8">
             <SectionTitle id="faq-title">{t.faq.title}</SectionTitle>
@@ -37,9 +37,9 @@ export function Faq({ lang }: { lang: Lang }) {
         {/* Columns rather than a grid, so the long answers and the short ones even out and no row waits on its tallest. */}
         <dl className="gap-x-6 sm:columns-2 lg:col-span-12 lg:columns-3">
           {t.faq.items.map(({ question, answer }) => (
-            <div className="mb-8 break-inside-avoid" key={question}>
+            <div className="mb-6 break-inside-avoid" key={question}>
               <dt className="text-lg/[1.4] font-medium text-balance">{question}</dt>
-              <dd className="mt-2 text-md/[1.55] text-pretty text-muted-foreground">{answer}</dd>
+              <dd className="mt-1.5 text-md/[1.5] text-pretty text-muted-foreground">{answer}</dd>
             </div>
           ))}
         </dl>

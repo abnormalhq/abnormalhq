@@ -61,13 +61,13 @@ export function LegalDocument({
               className="flex shrink-0 flex-wrap gap-x-10 gap-y-6 border-t border-border pt-5 text-base lg:min-w-44 lg:flex-col lg:gap-[1.4rem] lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8"
             >
               <DescriptionItem>
-                <DescriptionTerm className="text-xs/body">{l.effective}</DescriptionTerm>
+                <DescriptionTerm className="text-label/body">{l.effective}</DescriptionTerm>
                 <DescriptionDetails className="mt-1 text-base/body font-medium">
                   <time dateTime={effective}>{effective}</time>
                 </DescriptionDetails>
               </DescriptionItem>
               <DescriptionItem>
-                <DescriptionTerm className="text-xs/body">{l.updated}</DescriptionTerm>
+                <DescriptionTerm className="text-label/body">{l.updated}</DescriptionTerm>
                 <DescriptionDetails className="mt-1 text-base/body font-medium">
                   <time dateTime={updated}>{updated}</time>
                 </DescriptionDetails>
@@ -90,8 +90,8 @@ export function LegalDocument({
           <Card asChild className="block p-[1.4rem] md:px-8 md:py-7">
             <div>
               <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-[0.6rem] border-b border-border pb-4">
-                <p className="text-md/body font-semibold">{l.highlights}</p>
-                <p className="text-xs/prose text-muted-foreground">{l.highlightsNote}</p>
+                <p className="text-md/body font-medium">{l.highlights}</p>
+                <p className="text-label/prose text-muted-foreground">{l.highlightsNote}</p>
               </div>
               <ul className="mt-[1.15rem] grid gap-4 md:grid-cols-2 md:gap-x-6">
                 {highlights.map((item) => (

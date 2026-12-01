@@ -32,7 +32,7 @@ export function Onboard({ lang }: { lang: Lang }) {
           <Eyebrow>
             {t.eyebrow}
             <span className="h-3 w-px bg-border" />
-            ABNORMAL MAIL
+            Abnormal Mail
           </Eyebrow>
           <PageTitle className="[&:lang(zh)]:leading-tight" id="onboard-title">
             <span className="block">{t.titleLines[0]}</span>
@@ -47,7 +47,7 @@ export function Onboard({ lang }: { lang: Lang }) {
           <ul className="mt-5.5 flex flex-wrap gap-x-5.5 gap-y-2.5 max-narrow:mt-4.5 max-narrow:gap-x-3.25 max-narrow:gap-y-2">
             {t.ui.features.map((feature) => (
               <li
-                className="inline-flex items-center gap-1.5 text-xs/body text-muted-foreground max-narrow:gap-1"
+                className="inline-flex items-center gap-1.5 text-label/body text-muted-foreground max-narrow:gap-1"
                 key={feature}
               >
                 <CheckIcon
@@ -170,7 +170,7 @@ export function Onboard({ lang }: { lang: Lang }) {
                 className="min-h-16 gap-4 py-4.25 leading-body focus-visible:rounded-chip focus-visible:outline-offset-4 max-narrow:min-h-15.5 max-narrow:gap-3 max-[23.4375rem]:gap-3"
                 indicator={<HelpToggle />}
               >
-                <span className="text-xs/body text-muted-foreground" aria-hidden="true">
+                <span className="text-label/body text-muted-foreground" aria-hidden="true">
                   {String(index + 1).padStart(2, "0")}
                 </span>
                 <h3 className="flex-1 text-md/[1.6] font-medium tracking-normal group-hover/trigger:text-muted-foreground max-narrow:text-base/[1.6]">
@@ -221,7 +221,7 @@ function MailArtwork() {
       <div className={cn(mailCardClass, "top-4.75 left-9 -rotate-[7deg] bg-card px-5 pt-4.5 pb-3")}>
         <div className={mailCardRowClass}>
           {/* abnormal-allow: a glyph of the drawing, sized to the drawing rather than the type scale. */}
-          <span className="text-[22px] leading-none font-semibold tracking-[-0.04em] text-foreground">a↗</span>
+          <span className="text-[22px] leading-none font-medium tracking-[-0.04em] text-foreground">a↗</span>
           <span>YOUR NEXT CHAPTER</span>
         </div>
         <svg

@@ -52,9 +52,9 @@ import {
 
 /** One step of the form: a numbered square on the left; the step being filled in is "current" and its number turns ink-on-highlight-yellow. */
 const stepClass =
-  "relative grid grid-cols-[28px_minmax(0,1fr)] items-start gap-x-3.5 gap-y-4 border-b border-border py-6.25 [counter-increment:step] before:grid before:size-7 before:place-items-center before:rounded-chip before:border before:border-border before:bg-background before:text-xs/body before:text-muted-foreground before:transition-colors before:duration-150 before:content-[counter(step,decimal-leading-zero)] focus-within:before:border-highlight-foreground focus-within:before:bg-highlight focus-within:before:font-semibold focus-within:before:text-highlight-foreground max-narrow:grid-cols-[24px_minmax(0,1fr)] max-narrow:gap-x-2.5 max-narrow:gap-y-3.5 max-narrow:py-5.5 max-narrow:before:size-6 max-narrow:before:rounded-control";
+  "relative grid grid-cols-[28px_minmax(0,1fr)] items-start gap-x-3.5 gap-y-4 border-b border-border py-6.25 [counter-increment:step] before:grid before:size-7 before:place-items-center before:rounded-chip before:border before:border-border before:bg-background before:text-label/body before:text-muted-foreground before:transition-colors before:duration-150 before:content-[counter(step,decimal-leading-zero)] focus-within:before:border-highlight-foreground focus-within:before:bg-highlight focus-within:before:font-medium focus-within:before:text-highlight-foreground max-narrow:grid-cols-[24px_minmax(0,1fr)] max-narrow:gap-x-2.5 max-narrow:gap-y-3.5 max-narrow:py-5.5 max-narrow:before:size-6 max-narrow:before:rounded-control";
 const stepLabelClass =
-  "flex min-h-7 flex-wrap items-center gap-2 text-md/[1.4] font-semibold tracking-title max-narrow:min-h-6";
+  "flex min-h-7 flex-wrap items-center gap-2 text-md/[1.4] font-medium tracking-title max-narrow:min-h-6";
 const stepHintClass = "mt-1 text-sm/[1.6] text-pretty text-muted-foreground";
 const stepControlClass = "col-start-2 min-w-0 max-narrow:col-span-full max-narrow:col-start-1";
 const inputClass =
@@ -378,7 +378,7 @@ export function OnboardForm({ lang, apiBase, defaultDomain, supportEmail, homePa
                 <h2 className="text-xl max-narrow:text-lg max-narrow:leading-[1.4]">{t.ui.formTitle}</h2>
                 <p className="mt-1.75 text-sm/body text-muted-foreground">{t.ui.formDescription}</p>
               </div>
-              <Badge className="gap-1.5 border-0 bg-highlight-muted text-xs/body text-foreground">
+              <Badge className="gap-1.5 border-0 bg-highlight-muted text-label/body text-foreground">
                 <span className="size-1.25 rounded-full bg-success" aria-hidden="true" />
                 {t.ui.formBadge}
               </Badge>
@@ -563,7 +563,7 @@ export function OnboardForm({ lang, apiBase, defaultDomain, supportEmail, homePa
                   </span>
                 )}
               </Button>
-              <p className="text-center text-xs/[1.7] text-muted-foreground">{t.submitNote}</p>
+              <p className="text-center text-label/[1.7] text-muted-foreground">{t.submitNote}</p>
             </div>
             <Msg
               className="not-empty:mt-4.5 not-empty:rounded-control not-empty:bg-destructive/8 not-empty:px-3 not-empty:py-2.5"

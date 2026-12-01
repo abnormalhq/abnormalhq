@@ -29,8 +29,8 @@ function workflowSample(icon: IconName, s: Samples): ReactNode {
               key={tab}
               className={
                 index === 0
-                  ? "inline-flex items-center gap-2 rounded-control bg-foreground px-3 py-1.5 text-xs font-medium text-background"
-                  : "inline-flex items-center gap-2 rounded-control border border-border-strong px-3 py-1.5 text-xs text-muted-foreground"
+                  ? "inline-flex items-center gap-2 rounded-control bg-foreground px-3 py-1.5 text-label font-medium text-background"
+                  : "inline-flex items-center gap-2 rounded-control border border-border-strong px-3 py-1.5 text-label text-muted-foreground"
               }
             >
               {tab}
@@ -42,16 +42,16 @@ function workflowSample(icon: IconName, s: Samples): ReactNode {
     case "undo":
       return (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <span className="ink inline-flex items-center gap-4 rounded-mark bg-ink px-3.5 py-2 text-xs text-foreground">
+          <span className="ink inline-flex items-center gap-4 rounded-mark bg-ink px-3.5 py-2 text-label text-foreground">
             {s.sent}
             <span className="font-medium text-highlight underline underline-offset-4">{s.undo}</span>
           </span>
-          <span className="font-mono text-xs text-muted-foreground">{s.scheduled}</span>
+          <span className="font-mono text-label text-muted-foreground">{s.scheduled}</span>
         </div>
       );
     case "search":
       return (
-        <div className="flex items-center justify-between gap-3 rounded-mark border border-border-strong bg-popover px-3 py-2 text-xs">
+        <div className="flex items-center justify-between gap-3 rounded-mark border border-border-strong bg-popover px-3 py-2 text-label">
           <code className="min-w-0 truncate font-mono text-foreground" lang="en">
             from:<span className="font-medium">alice</span> has:attachment
           </code>
@@ -62,7 +62,7 @@ function workflowSample(icon: IconName, s: Samples): ReactNode {
       );
     case "import":
       return (
-        <div className="grid gap-2 font-mono text-xs text-muted-foreground" lang="en">
+        <div className="grid gap-2 font-mono text-label text-muted-foreground" lang="en">
           <span className="flex justify-between gap-4">
             <span>imap.gmail.com</span>
             <span className="tabular-nums">12,480 / 18,200</span>
@@ -74,7 +74,9 @@ function workflowSample(icon: IconName, s: Samples): ReactNode {
       );
     case "filter":
       return (
-        <p className="rounded-mark border border-border bg-popover px-3 py-2 text-xs text-muted-foreground">{s.rule}</p>
+        <p className="rounded-mark border border-border bg-popover px-3 py-2 text-label text-muted-foreground">
+          {s.rule}
+        </p>
       );
     case "spark":
       return (
@@ -82,7 +84,7 @@ function workflowSample(icon: IconName, s: Samples): ReactNode {
           {s.ai.map((action) => (
             <span
               key={action}
-              className="inline-flex items-center gap-1.5 rounded-control border border-border bg-popover px-2.5 py-1.5 text-xs text-foreground"
+              className="inline-flex items-center gap-1.5 rounded-control border border-border bg-popover px-2.5 py-1.5 text-label text-foreground"
             >
               <Icon name="spark" className="size-3 text-indigo" />
               {action}
@@ -92,7 +94,7 @@ function workflowSample(icon: IconName, s: Samples): ReactNode {
       );
     case "install":
       return (
-        <span className="inline-flex items-center gap-2.5 rounded-mark border border-border bg-popover px-3 py-2 text-xs text-foreground">
+        <span className="inline-flex items-center gap-2.5 rounded-mark border border-border bg-popover px-3 py-2 text-label text-foreground">
           <Icon name="install" className="size-3.5 text-muted-foreground" />
           {s.install}
         </span>
@@ -107,7 +109,7 @@ function privacySample(icon: IconName, s: Samples): ReactNode {
   switch (icon) {
     case "lock":
       return (
-        <div className="flex items-center justify-between gap-3 rounded-mark border border-border bg-background px-3 py-2.5 text-xs">
+        <div className="flex items-center justify-between gap-3 rounded-mark border border-border bg-background px-3 py-2.5 text-label">
           <span className="inline-flex items-center gap-2 text-sage">
             <Icon name="lock" className="size-3.5 shrink-0" />
             {s.encrypted}
@@ -132,7 +134,7 @@ function privacySample(icon: IconName, s: Samples): ReactNode {
       );
     case "alert":
       return (
-        <p className="flex gap-2.5 rounded-mark border border-border bg-background px-3 py-2.5 text-xs/prose text-foreground">
+        <p className="flex gap-2.5 rounded-mark border border-border bg-background px-3 py-2.5 text-label/prose text-foreground">
           <Icon name="alert" className="mt-0.5 size-3.5 shrink-0 text-warning" />
           {s.suspicious}
         </p>

@@ -69,8 +69,8 @@ export function PlanCards({
                   : { originalPrice: undefined })}
               />
               {index !== 0 && plan.discount && (
-                <p className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-2 text-xs text-muted-foreground">
-                  <Badge className="bg-sage-soft font-semibold text-sage-ink">{plan.discount.label}</Badge>
+                <p className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-2 text-label text-muted-foreground">
+                  <Badge className="bg-sage-soft font-medium text-sage-ink">{plan.discount.label}</Badge>
                   <span>
                     <span className="sr-only">{copy.plan.originalPrice} </span>
                     <s>{plan.discount.original}</s>
@@ -78,7 +78,7 @@ export function PlanCards({
                 </p>
               )}
               {plan.card && <p className="mt-auto pt-3 text-sm/body text-muted-foreground">{plan.card}</p>}
-              {plan.note && <p className="pt-3 text-xs/[1.7] text-muted-foreground">{plan.note}</p>}
+              {plan.note && <p className="pt-3 text-label/[1.7] text-muted-foreground">{plan.note}</p>}
             </div>
             <DescriptionList variant="spread" className="mt-6 border-t border-border text-sm/body">
               {cardRows
@@ -95,7 +95,7 @@ export function PlanCards({
               <ul className="mt-2.5 flex flex-wrap gap-2 wrap-anywhere">
                 {plan.domains.map((domain) => (
                   <li key={domain}>
-                    <Badge className="h-auto w-auto shrink border-0 py-1 text-xs/body font-normal whitespace-normal text-foreground">
+                    <Badge className="h-auto w-auto shrink border-0 py-1 text-label/body font-normal whitespace-normal text-foreground">
                       @{domain}
                     </Badge>
                   </li>
@@ -169,7 +169,7 @@ export function PlanComparison({
             {plans.map((plan) => (
               <TableHead
                 scope="col"
-                className={cn(cell, "text-base font-semibold wrap-anywhere text-foreground")}
+                className={cn(cell, "text-base font-medium wrap-anywhere text-foreground")}
                 key={plan.id}
               >
                 {plan.name}

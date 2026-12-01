@@ -5,8 +5,9 @@ import { cn } from "~/lib/utils";
 
 /**
  * The top of an inner page (pricing, help, download, a document, a legal page): the page's h1 on the registry's
- * page title scale, the lead and what the page puts right under it, such as the search or the current version, on a band
- * ruled off from the content. Every inner page opens the same way, so only the home page's stage is larger.
+ * page title scale, the lead and what the page puts right under it, such as the search or the current version. The title
+ * sits 120px under the page's top (96px on a phone), past the fixed header, and space alone parts it from the content.
+ * Every inner page opens the same way, so only the home page's first screen is larger.
  * There is no label above the title: the title says what the page is. `before` sits above it (a breadcrumb), and `aside` beside the title on wide screens (a legal page's dates).
  */
 export function PageHeader({
@@ -31,8 +32,8 @@ export function PageHeader({
   className?: string;
 }) {
   return (
-    <div className={cn("border-b border-border", className)}>
-      <Container className="py-12 md:py-16">
+    <div className={className}>
+      <Container className="pt-10 pb-12 sm:pt-12 sm:pb-16">
         {before}
         <div
           className={cn(

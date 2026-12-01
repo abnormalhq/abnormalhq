@@ -70,7 +70,7 @@ export function Download({ lang, releases }: { lang: Lang; releases?: DesktopRel
   const renderRelease = (release: DesktopReleases["previous"][number]) => (
     <li className="flex flex-wrap items-baseline gap-x-8 gap-y-2 border-b border-border py-4" key={release.version}>
       <span className="flex min-w-40 items-baseline gap-3">
-        <span className="font-mono text-base/[1.6] font-semibold">{release.version}</span>
+        <span className="font-mono text-base/[1.6] font-medium">{release.version}</span>
         <time className="text-sm/[1.6] text-muted-foreground" dateTime={release.releasedAt}>
           {releaseDate(release)}
         </time>
@@ -118,7 +118,7 @@ export function Download({ lang, releases }: { lang: Lang; releases?: DesktopRel
               key={platform.name}
             >
               <span className="flex items-center gap-3">
-                <h2 className="text-xl/[1.4] font-semibold tracking-title">{platform.name}</h2>
+                <h2 className="text-xl/[1.4] font-medium tracking-title">{platform.name}</h2>
                 <ForThisComputer platform={platform.id} label={d.forThisComputer} />
               </span>
               <p className="mt-4 text-base/prose text-muted-foreground">{platform.requirement}</p>
@@ -154,7 +154,7 @@ export function Download({ lang, releases }: { lang: Lang; releases?: DesktopRel
         </div>
 
         <div className="mt-12 max-w-2xl">
-          <h2 className="text-xl/[1.4] font-semibold tracking-title">{d.signInTitle}</h2>
+          <h2 className="text-xl/[1.4] font-medium tracking-title">{d.signInTitle}</h2>
           <ol className="mt-4 grid list-decimal gap-2 pl-5 text-base/prose text-muted-foreground">
             {d.signInSteps.map((step) => (
               <li key={step}>{step}</li>
@@ -164,7 +164,7 @@ export function Download({ lang, releases }: { lang: Lang; releases?: DesktopRel
 
         {releases && (
           <div className="mt-12">
-            <h2 className="text-xl/[1.4] font-semibold tracking-title" id="previous-versions">
+            <h2 className="text-xl/[1.4] font-medium tracking-title" id="previous-versions">
               {d.historyTitle}
             </h2>
             <p className="mt-2 max-w-2xl text-base/prose text-muted-foreground">

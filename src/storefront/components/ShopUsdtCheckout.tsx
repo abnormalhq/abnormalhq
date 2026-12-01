@@ -241,7 +241,7 @@ export function ShopUsdtCheckout({
   if (!choice.ready && choice.options.length > 1) {
     return (
       <div className="mt-6">
-        <h3 className="text-sm/body font-semibold" id={`${chooseId}-title`}>
+        <h3 className="text-sm/body font-medium" id={`${chooseId}-title`}>
           {t.usdtChoose}
         </h3>
         <p className={shopTextClass}>{t.usdtChooseHint}</p>
@@ -310,13 +310,13 @@ export function ShopUsdtCheckout({
   return (
     <div className="mt-6">
       <div className="flex flex-wrap items-center gap-2">
-        <Badge className="h-auto w-auto py-0.75 text-xs/body">{t.usdtNetwork(chainName, payment.standard)}</Badge>
+        <Badge className="h-auto w-auto py-0.75 text-label/body">{t.usdtNetwork(chainName, payment.standard)}</Badge>
         {payment.network === "nile" && <ShopTestnetBadge>{t.usdtTestnet}</ShopTestnetBadge>}
       </div>
       <div className="mt-5 flex flex-wrap items-start gap-x-7 gap-y-5">
         <figure className="shrink-0">
           <QrCode value={payment.address} label={t.usdtQr(payment.address)} className="size-44" />
-          <figcaption className="mt-2 max-w-44 text-xs/[1.6] text-muted-foreground">{t.usdtQrHint}</figcaption>
+          <figcaption className="mt-2 max-w-44 text-label/[1.6] text-muted-foreground">{t.usdtQrHint}</figcaption>
         </figure>
         <DescriptionList variant="stacked" className="min-w-0 flex-1 basis-65 gap-y-5">
           <CopyRow
@@ -326,8 +326,8 @@ export function ShopUsdtCheckout({
             failedLabel={t.usdtCopyFailed}
             value={payment.amount}
           >
-            <span className="text-3xl leading-[1.2] font-semibold tracking-heading tabular-nums">{payment.amount}</span>{" "}
-            <span className="text-xs/body text-muted-foreground">USDT</span>
+            <span className="text-3xl leading-[1.2] font-medium tracking-heading tabular-nums">{payment.amount}</span>{" "}
+            <span className="text-label/body text-muted-foreground">USDT</span>
           </CopyRow>
           <CopyRow
             label={t.usdtAddress}
@@ -356,7 +356,7 @@ export function ShopUsdtCheckout({
         ) : (
           <>
             {partial && (
-              <p className="font-semibold">
+              <p className="font-medium">
                 {t.usdtPartial(usdtDecimal(counted), payment.amount, usdtDecimal(amount - counted))}
               </p>
             )}
@@ -409,7 +409,7 @@ function CopyRow({
   const id = useId();
   return (
     <DescriptionItem>
-      <DescriptionTerm className="text-xs/body" id={id}>
+      <DescriptionTerm className="text-label/body" id={id}>
         {label}
       </DescriptionTerm>
       <DescriptionDetails className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2">

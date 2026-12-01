@@ -38,8 +38,8 @@ export function ShopPrice({
           : { originalPrice: undefined })}
       />
       {discounted && !featured && (
-        <p className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-2 text-xs text-muted-foreground">
-          <Badge className="bg-sage-soft font-semibold text-sage-ink">{t.discount(item.discountPercent)}</Badge>
+        <p className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-2 text-label text-muted-foreground">
+          <Badge className="bg-sage-soft font-medium text-sage-ink">{t.discount(item.discountPercent)}</Badge>
           <span>
             <span className="sr-only">{t.originalPrice} </span>
             <s>{original}</s>

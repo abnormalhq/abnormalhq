@@ -223,7 +223,7 @@ function CopyField({ id, label, value, hint }: { id: string; label: string; valu
   const t = useShopCopy();
   return (
     <div className="grid gap-1.5">
-      <label className="text-xs/body text-muted-foreground" htmlFor={id}>
+      <label className="text-label/body text-muted-foreground" htmlFor={id}>
         {label}
       </label>
       <InputGroup size="lg">
@@ -247,7 +247,7 @@ function CopyField({ id, label, value, hint }: { id: string; label: string; valu
         </CopyButton>
       </InputGroup>
       {hint && (
-        <p className="text-xs/[1.6] text-muted-foreground" id={`${id}-hint`}>
+        <p className="text-label/[1.6] text-muted-foreground" id={`${id}-hint`}>
           {hint}
         </p>
       )}
@@ -427,10 +427,10 @@ function DomainCard({
 
       {ownership && (
         <div className="mt-5 rounded-control border border-border p-4">
-          <h4 className="text-sm/normal font-semibold">{t.domainOwnershipTitle}</h4>
+          <h4 className="text-sm/normal font-medium">{t.domainOwnershipTitle}</h4>
           <div className="mt-3 grid gap-4">
             <p className="text-sm/body">
-              <span className="text-xs/body text-muted-foreground">{t.domainRecordType}</span>
+              <span className="text-label/body text-muted-foreground">{t.domainRecordType}</span>
               <span className="ml-3 font-mono">{ownership.type}</span>
             </p>
             <CopyField id={`${id}-own-name`} label={t.domainRecordName} value={ownership.name} />
@@ -442,7 +442,7 @@ function DomainCard({
             />
             <CopyField id={`${id}-own-value`} label={t.domainRecordValue} value={ownership.value} />
           </div>
-          <p className={cn("mt-3 text-xs/[1.6]", expired ? "text-destructive" : "text-muted-foreground")}>
+          <p className={cn("mt-3 text-label/[1.6]", expired ? "text-destructive" : "text-muted-foreground")}>
             {expired ? t.domainOwnershipExpired : t.domainOwnershipExpires(formatDateTime(ownership.expiresAt))}
           </p>
           <ShopActions>
@@ -488,14 +488,14 @@ function DomainCard({
               {busy === "remove" ? t.domainRemoving : t.domainRemove}
             </ShopButton>
           </ShopActions>
-          <p className="mt-3 text-xs/[1.6] text-muted-foreground">{t.domainRemoveNote}</p>
+          <p className="mt-3 text-label/[1.6] text-muted-foreground">{t.domainRemoveNote}</p>
         </div>
       )}
 
       {domain.status !== "pending" && (
         <div className="mt-5">
-          <h4 className="text-sm/normal font-semibold">{t.domainRecordsTitle}</h4>
-          <p className="mt-1.5 text-xs/[1.7] text-muted-foreground">{t.domainRecordsHint}</p>
+          <h4 className="text-sm/normal font-medium">{t.domainRecordsTitle}</h4>
+          <p className="mt-1.5 text-label/[1.7] text-muted-foreground">{t.domainRecordsHint}</p>
           {!check || check.records.length === 0 ? (
             <p className={shopTextClass} role="status">
               {busy === "check" ? t.domainChecking : t.domainRecordsEmpty}
@@ -532,7 +532,7 @@ function DomainCard({
                 </ShopButton>
               </ShopActions>
               {domain.status !== "suspended" && (
-                <p className="mt-3 text-xs/[1.6] text-muted-foreground">
+                <p className="mt-3 text-label/[1.6] text-muted-foreground">
                   {delay !== null || busy === "check" ? t.domainPolling : t.domainPollingStopped}
                 </p>
               )}
@@ -555,9 +555,9 @@ function RecordRow({ id, record, domain }: { id: string; record: DomainRecord; d
   return (
     <li className="rounded-control border border-border p-4">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <p className="text-sm/normal font-semibold">
+        <p className="text-sm/normal font-medium">
           {purpose}
-          <span className="ml-2 text-xs/body font-normal text-muted-foreground">
+          <span className="ml-2 text-label/body font-normal text-muted-foreground">
             {record.type} · {record.required ? t.domainRecordRequired : t.domainRecordOptional}
           </span>
         </p>
@@ -575,18 +575,18 @@ function RecordRow({ id, record, domain }: { id: string; record: DomainRecord; d
         <CopyField id={`${id}-value`} label={t.domainRecordValue} value={record.value} />
         {record.priority !== undefined && (
           <p className="text-sm/body">
-            <span className="text-xs/body text-muted-foreground">{t.domainRecordPriority}</span>
+            <span className="text-label/body text-muted-foreground">{t.domainRecordPriority}</span>
             <span className="ml-3 font-mono">{record.priority}</span>
           </p>
         )}
       </div>
       {record.status === "conflict" && record.observed.length > 0 && (
-        <p className="mt-3 text-xs/[1.6] text-destructive">
+        <p className="mt-3 text-label/[1.6] text-destructive">
           {t.domainRecordObserved} <span className="font-mono wrap-anywhere">{record.observed.join(", ")}</span>
         </p>
       )}
       {record.status === "error" && (
-        <p className="mt-3 text-xs/[1.6] text-muted-foreground">{t.domainRecordErrorNote}</p>
+        <p className="mt-3 text-label/[1.6] text-muted-foreground">{t.domainRecordErrorNote}</p>
       )}
     </li>
   );

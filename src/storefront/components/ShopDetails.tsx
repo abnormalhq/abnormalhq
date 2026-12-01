@@ -95,7 +95,7 @@ export function ShopDetails({
         <DescriptionDetails className="mt-2.5 flex flex-wrap gap-2">
           {item.domains.map((domain) => (
             <Badge
-              className="h-auto w-auto shrink border-0 py-1 text-xs/body font-normal whitespace-normal text-foreground"
+              className="h-auto w-auto shrink border-0 py-1 text-label/body font-normal whitespace-normal text-foreground"
               key={domain}
             >
               @{domain}

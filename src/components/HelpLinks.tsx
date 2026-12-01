@@ -22,7 +22,7 @@ export function HelpLinks({
 }) {
   return (
     <nav className={className} aria-labelledby={id}>
-      <h2 className="text-lg/normal font-semibold" id={id}>
+      <h2 className="text-lg/normal font-medium" id={id}>
         {title}
       </h2>
       <ul className="mt-3 border-t border-border">
