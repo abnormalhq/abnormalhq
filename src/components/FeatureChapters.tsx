@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Container } from "~/components/ui/container";
 import { SectionTitle } from "~/components/ui/section-heading";
 import { cn } from "~/lib/utils";
@@ -39,6 +39,24 @@ export function FeatureChapters({
   // Pinned only from 1024px with motion allowed, and only once the script runs: without it, under reduced motion and on
   // a phone, every chapter stands open with its picture beside or under it, and the headings are plain headings.
   const pinned = useSyncExternalStore(subscribePinned, readPinned, () => false);
+  const lastLayout = useRef<{ height: number; scrollY: number } | null>(null);
+
+  // Pinning changes the section's height just after the page loads. A browser without scroll anchoring (Safari) would
+  // leave a later target, such as /#faq, off by that change: when the whole section sits above the window and nothing
+  // moved the page meanwhile, move the page by the same amount.
+  useLayoutEffect(() => {
+    const element = section.current;
+    if (!element) return;
+    const height = element.offsetHeight;
+    const last = lastLayout.current;
+    lastLayout.current = { height, scrollY: window.scrollY };
+    if (!last || last.height === height || last.scrollY !== window.scrollY) return;
+    const shift = height - last.height;
+    if (element.getBoundingClientRect().bottom - shift <= 0) {
+      window.scrollBy(0, shift);
+      lastLayout.current.scrollY = window.scrollY;
+    }
+  }, [pinned]);
 
   useEffect(() => {
     const element = section.current;
