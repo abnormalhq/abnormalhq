@@ -118,7 +118,7 @@ export const en: CopyMessages = {
     },
   },
   demo: {
-    title: "Have a go",
+    title: "Try a sample mailbox",
     description:
       "This is the real Abnormal Mail with a sample mailbox: open mail, star, archive, filter by category and label, search, reply, or look at the calendar.",
     label: "Interactive Abnormal Mail demo",
@@ -241,9 +241,9 @@ export const en: CopyMessages = {
     },
     more: {
       heading: "Bring your mail, then work faster",
-      title: "And also",
+      title: "Also in every mailbox",
       items: [
-        "Snooze, and reminders when nobody replies",
+        "Snooze and follow-up reminders",
         "Large files shared as links",
         "Read receipts, never tracking pixels",
         "Mute a conversation",
@@ -695,7 +695,6 @@ export const en: CopyMessages = {
     faq: "FAQ",
     emailAria: "Support email: {email}",
     copyright: "© {year} Abnormal.",
-    buyOnline: "Buy a mailbox online",
     legalLabel: "Legal",
   },
   legalPages: [

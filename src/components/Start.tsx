@@ -29,7 +29,7 @@ export function Start({ lang }: { lang: Lang }) {
             {s.intro[1]}
           </p>
         </SectionIntro>
-        <Bento asChild className="lg:grid-cols-4">
+        <Bento asChild className="lg:grid-cols-2 xl:grid-cols-4">
           <ul role="list">
             {s.entries.map((entry, index) => (
               <li className="flex" key={entry.title}>

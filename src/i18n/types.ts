@@ -570,7 +570,6 @@ export interface Copy {
     emailAria: (email: string) => string;
     /** {year} is replaced with the current year. */
     copyright: Template<"year">;
-    buyOnline: string;
     legalLabel: string;
   };
   legalPages: readonly { path: string; label: string }[];

@@ -111,11 +111,12 @@ export function PriceCalculator({
       </div>
 
       {/* Right: receipt-style ledger pairing the live total, included facts and primary checkout action without dead space. */}
+      {/* On the lit ground the quiet lines take the text color at 70%: the muted gray falls under 4.5:1 on its darker corner. */}
       <div className="flex min-w-0 flex-col justify-between gap-8 bg-lit p-6 md:p-8">
         {chosen ? (
           <>
             <div>
-              <div className="flex items-baseline justify-between gap-4 text-label text-muted-foreground">
+              <div className="flex items-baseline justify-between gap-4 text-label text-foreground/70">
                 <span>{c.summaryTitle}</span>
                 <span className="min-w-0 truncate font-mono tabular-nums">
                   {chosen.name} × {count}
@@ -123,29 +124,29 @@ export function PriceCalculator({
               </div>
 
               <div className="mt-5">
-                <p className="text-label/body text-muted-foreground">{c.total}</p>
+                <p className="text-label/body text-foreground/70">{c.total}</p>
                 {/* Read out when the count or the plan changes: the total is what the controls on the left are for. */}
                 <p className="mt-2" role="status">
                   <span className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
                     <span className="font-display text-section leading-none font-medium tracking-section lining-nums tabular-nums">
                       {chosen.amount}
                     </span>
-                    <span className="text-sm/body text-muted-foreground">{chosen.unit}</span>
+                    <span className="text-sm/body text-foreground/70">{chosen.unit}</span>
                     {chosen.original && (
-                      <span className="font-mono text-label text-muted-foreground">
+                      <span className="font-mono text-label text-foreground/70">
                         <span className="sr-only">{copy.plan.originalPrice} </span>
                         <s>{chosen.original}</s>
                       </span>
                     )}
                   </span>
                 </p>
-                {chosen.card && <p className="mt-2.5 text-label/prose text-muted-foreground">{chosen.card}</p>}
-                {chosen.usdt && <p className="mt-1 text-label/prose text-muted-foreground">{chosen.usdt}</p>}
-                {chosen.renewal && <p className="mt-1 text-label/prose text-muted-foreground">{chosen.renewal}</p>}
+                {chosen.card && <p className="mt-2.5 text-label/prose text-foreground/70">{chosen.card}</p>}
+                {chosen.usdt && <p className="mt-1 text-label/prose text-foreground/70">{chosen.usdt}</p>}
+                {chosen.renewal && <p className="mt-1 text-label/prose text-foreground/70">{chosen.renewal}</p>}
               </div>
 
               <div className="mt-8">
-                <p className="text-label/body font-medium text-muted-foreground">{c.includes}</p>
+                <p className="text-label/body font-medium text-foreground/70">{c.includes}</p>
                 <ul className="mt-3.5 grid gap-2.5 text-sm/prose">
                   {chosen.facts.map((fact) => (
                     <li className="flex items-start gap-2.5" key={fact}>

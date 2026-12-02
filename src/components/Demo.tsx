@@ -7,8 +7,8 @@ import { WebmailDemo } from "./WebmailDemo";
 
 /**
  * "Try it yourself": the real WebMail on a sample mailbox (WebmailDemo, WebMail's /demo in a frame), right under the first
- * screen. The heading is rendered here on the server; the frame fills what is left of its one screen, so the visitor sees
- * the whole workspace without scrolling inside the page.
+ * screen. The heading is rendered here on the server, its lead beside it, so the frame gets the height WebMail needs to
+ * show its whole workspace, status bar included, in what is left of the one screen.
  */
 export function Demo({ lang }: { lang: Lang }) {
   const { t } = getCopy(lang);
@@ -17,7 +17,7 @@ export function Demo({ lang }: { lang: Lang }) {
   return (
     <Section id="demo" aria-labelledby="demo-title">
       <Container className="flex flex-1 flex-col">
-        <SectionIntro title={d.title} titleId="demo-title">
+        <SectionIntro title={d.title} titleId="demo-title" split>
           <p>{d.description}</p>
         </SectionIntro>
         <WebmailDemo

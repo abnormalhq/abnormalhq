@@ -4,10 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import { cn } from "~/lib/utils";
 
 /**
- * A statement set large that lights up as it is read: its words start quiet and turn to the full ink one by one while the
- * statement crosses the middle of the screen, following the reader's own scrolling, never a timer. It is the page's
- * statement moment. Before the script runs, on a phone and under reduced motion, every word is already lit, so the
- * sentence always reads whole.
+ * A statement set large that lights up as it is read: its words start quiet (half ink, still readable at 3:1) and turn
+ * to the full ink one by one while the statement crosses the middle of the screen, following the reader's own scrolling,
+ * never a timer. It is the page's statement moment. Before the script runs, on a phone and under reduced motion, every
+ * word is already lit, so the sentence always reads whole. On a phone it is set a step under the section's title, which
+ * it follows directly there.
  * Chinese has no spaces between words, so it lights character by character.
  */
 export function StatementLight({ text, id, className }: { text: string; id?: string; className?: string }) {
@@ -55,7 +56,7 @@ export function StatementLight({ text, id, className }: { text: string; id?: str
       ref={ref}
       id={id}
       className={cn(
-        "max-w-[24em] font-display text-section font-medium tracking-section text-balance [&:lang(zh)]:leading-[1.3] [&:lang(zh)]:tracking-normal lg:text-display-lg/[1.1]",
+        "max-w-[24em] font-display text-subhead font-medium sm:text-section tracking-section text-balance [&:lang(zh)]:leading-[1.3] [&:lang(zh)]:tracking-normal lg:text-display-lg/[1.1]",
         className,
       )}
     >
@@ -63,7 +64,7 @@ export function StatementLight({ text, id, className }: { text: string; id?: str
         if (!part.trim()) return part;
         const lit = progress === null || index++ < progress * count;
         return (
-          <span key={key} className={cn("transition-colors duration-200", !lit && "text-foreground/20")}>
+          <span key={key} className={cn("transition-colors duration-200", !lit && "text-foreground/50")}>
             {part}
           </span>
         );

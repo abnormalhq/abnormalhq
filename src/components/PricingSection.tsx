@@ -3,6 +3,7 @@ import { Section } from "~/components/ui/section";
 import { TextLink } from "~/components/ui/text-link";
 import type { Lang } from "~/data/site";
 import { getCopy } from "~/i18n";
+import { AddressCheck } from "./AddressCheck";
 import { HomePricing } from "./HomePricing";
 import { Icon } from "./Icon";
 import { SectionIntro } from "./SectionIntro";
@@ -16,7 +17,7 @@ export function PricingSection({ lang }: { lang: Lang }) {
   const { t, links } = getCopy(lang);
   const p = t.pricing;
   return (
-    // Two screens: the calculator and the trial on the first, what every mailbox gets on the second.
+    // Two screens: the calculator and the trial on the first, what every mailbox gets and the address check on the second.
     <Section screens={2} id="pricing" aria-labelledby="pricing-title">
       {/* "services" was the mailbox types section this one replaced; the id keeps its saved links landing on the plans. */}
       <Container className="flex flex-1 flex-col" id="services">
@@ -54,8 +55,24 @@ export function PricingSection({ lang }: { lang: Lang }) {
             }}
           />
         </div>
-        <div className="pt-16 lg:pt-48">
-          <Included lang={lang} id="pricing-included-title" />
+        {/* The second screen is a split from 1280px: what every mailbox gets, and the address check on a lit panel beside
+            it (under it on narrower screens; on a phone the hero has no room for its own). Without a check to offer, the
+            panel is not shown. */}
+        <div className="grid gap-x-6 gap-y-10 pt-16 lg:pt-48 xl:grid-cols-12">
+          <div className="xl:col-span-7">
+            <Included lang={lang} id="pricing-included-title" columns={2} />
+          </div>
+          <div className="flex items-center justify-center rounded-tile bg-lit p-6 has-[>:empty]:hidden sm:p-10 xl:col-span-5">
+            <div className="w-full max-w-104 rounded-panel border border-border bg-popover p-5 shadow-popover empty:hidden">
+              <AddressCheck
+                className="w-full min-w-0"
+                lang={lang}
+                copy={p.check}
+                shop={links.shop}
+                pricing={links.pricing}
+              />
+            </div>
+          </div>
         </div>
       </Container>
     </Section>
