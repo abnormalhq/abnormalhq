@@ -114,7 +114,7 @@ export const zh: CopyMessages = {
     },
   },
   demo: {
-    title: "上手试一试",
+    title: "试用示例邮箱",
     description:
       "这就是真实的 Abnormal Mail，装着一个示例邮箱：打开邮件、加星、归档、按分类和标签筛选、搜索、回复，或者看看日历。",
     label: "Abnormal Mail 交互演示",
@@ -227,7 +227,7 @@ export const zh: CopyMessages = {
     },
     more: {
       heading: "把邮件搬进来，用起来更快",
-      title: "还有这些",
+      title: "每个邮箱还有",
       items: [
         "稍后处理，没回复就提醒我",
         "大文件用下载链接分享",
@@ -664,7 +664,6 @@ export const zh: CopyMessages = {
     faq: "常见问题",
     emailAria: "客服邮箱：{email}",
     copyright: "© {year} Abnormal.",
-    buyOnline: "在线购买邮箱",
     legalLabel: "法律信息",
   },
   legalPages: [

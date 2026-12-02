@@ -67,8 +67,9 @@ export function Hero({ lang }: { lang: Lang }) {
               />
             </div>
           </div>
-          {/* The one float card: check the address before buying. Desktop only; the pricing section has it everywhere. */}
-          <div className="absolute bottom-8 left-8 w-[min(26rem,calc(100%-4rem))] rounded-panel border border-border bg-popover p-5 shadow-popover max-lg:hidden">
+          {/* The one float card: check the address before buying. Desktop only; the pricing section has it everywhere.
+              When there is no check to offer it renders nothing, and the card goes with it. */}
+          <div className="absolute bottom-8 left-8 w-[min(26rem,calc(100%-4rem))] rounded-panel border border-border bg-popover p-5 shadow-popover empty:hidden max-lg:hidden">
             <AddressCheck
               className="w-full min-w-0"
               lang={lang}

@@ -62,8 +62,8 @@ function workflowSample(icon: IconName, s: Samples): ReactNode {
       );
     case "import":
       return (
-        <div className="grid gap-2 font-mono text-label text-muted-foreground" lang="en">
-          <span className="flex justify-between gap-4">
+        <div className="grid gap-2 font-mono text-label text-foreground/75" lang="en">
+          <span className="flex flex-wrap justify-between gap-x-4 gap-y-1 whitespace-nowrap">
             <span>imap.gmail.com</span>
             <span className="tabular-nums">12,480 / 18,200</span>
           </span>
@@ -74,9 +74,7 @@ function workflowSample(icon: IconName, s: Samples): ReactNode {
       );
     case "filter":
       return (
-        <p className="rounded-mark border border-border bg-popover px-3 py-2 text-label text-muted-foreground">
-          {s.rule}
-        </p>
+        <p className="rounded-mark border border-border bg-popover px-3 py-2 text-label text-foreground/75">{s.rule}</p>
       );
     case "spark":
       return (
@@ -84,7 +82,7 @@ function workflowSample(icon: IconName, s: Samples): ReactNode {
           {s.ai.map((action) => (
             <span
               key={action}
-              className="inline-flex items-center gap-1.5 rounded-control border border-border bg-popover px-2.5 py-1.5 text-label text-foreground"
+              className="inline-flex items-center gap-1.5 rounded-control border border-border bg-popover px-2 py-1.5 text-label text-foreground"
             >
               <Icon name="spark" className="size-3 text-indigo" />
               {action}
@@ -109,7 +107,7 @@ function privacySample(icon: IconName, s: Samples): ReactNode {
   switch (icon) {
     case "lock":
       return (
-        <div className="flex items-center justify-between gap-3 rounded-mark border border-border bg-background px-3 py-2.5 text-label">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-mark border border-border bg-background px-3 py-2.5 text-label">
           <span className="inline-flex items-center gap-2 text-sage">
             <Icon name="lock" className="size-3.5 shrink-0" />
             {s.encrypted}
@@ -124,7 +122,10 @@ function privacySample(icon: IconName, s: Samples): ReactNode {
     case "key":
       return (
         <div className="flex items-center justify-between gap-3 rounded-mark border border-border bg-background px-3 py-2">
-          <span className="font-mono text-xl tracking-[0.18em] text-foreground tabular-nums" aria-hidden="true">
+          <span
+            className="font-mono text-xl tracking-[0.18em] whitespace-nowrap text-foreground tabular-nums"
+            aria-hidden="true"
+          >
             482 913
           </span>
           <span className="shrink-0 rounded-chip bg-indigo-soft px-2 py-0.5 text-2xs font-medium text-indigo-ink">
@@ -194,7 +195,7 @@ export function Features({ lang }: { lang: Lang }) {
       ...tile("inbox"),
       visual: (
         <>
-          <ScreenCrop lang={lang} screen="inbox" alt={t.screens.inbox.alt} className="top-10 -left-24" />
+          <ScreenCrop lang={lang} screen="inbox" alt={t.screens.inbox.alt} className="top-10 -left-11" />
           <div className="absolute bottom-10 left-10 rounded-panel bg-popover p-4 shadow-popover" aria-hidden="true">
             {workflowSample("inbox", s)}
           </div>
@@ -257,7 +258,9 @@ export function MoreFeatures({ lang }: { lang: Lang }) {
     <Section id="more" aria-labelledby="features-more-title">
       <Container>
         <SectionIntro title={f.more.heading} titleId="features-more-title" />
-        <Bento asChild className="lg:grid-cols-4">
+        {/* Two cards a row until there is room for four that still hold a sentence a line (1280px). The text keeps
+            32px over its picture whichever card of the row is the tallest. */}
+        <Bento asChild className="lg:grid-cols-2 xl:grid-cols-4">
           <ul role="list">
             {cards.map((key) => {
               const item = tile(key);
@@ -265,9 +268,9 @@ export function MoreFeatures({ lang }: { lang: Lang }) {
                 <BentoTile asChild key={key}>
                   <li>
                     <BentoTitle>{item.title}</BentoTitle>
-                    <BentoDescription className="line-clamp-none">{item.description}</BentoDescription>
-                    <BentoVisual aria-hidden="true" className="mt-auto h-32 min-h-0 pt-8">
-                      <div className="mt-8 first:mt-0">{workflowSample(key, f.samples)}</div>
+                    <BentoDescription className="mb-8">{item.description}</BentoDescription>
+                    <BentoVisual aria-hidden="true" className="mt-auto h-36 min-h-0 xl:p-4 xl:pb-0">
+                      {workflowSample(key, f.samples)}
                     </BentoVisual>
                   </li>
                 </BentoTile>
@@ -275,23 +278,23 @@ export function MoreFeatures({ lang }: { lang: Lang }) {
             })}
           </ul>
         </Bento>
-        <div className="mt-10 grid gap-x-6 lg:grid-cols-12">
-          <h3 className="text-lead font-medium lg:col-span-3" id="features-also-title">
-            {f.more.title}
-          </h3>
-          <ul
-            role="list"
-            className="mt-4 grid gap-x-6 sm:grid-cols-2 lg:col-span-9 lg:mt-0 lg:grid-cols-3"
-            aria-labelledby="features-also-title"
-          >
-            {f.more.items.map((item) => (
-              <li className="py-1.5 text-md text-foreground/80" key={item}>
-                {item}
-              </li>
-            ))}
-          </ul>
-        </div>
-        <TextLink className="mt-6" href={path("/compare/")}>
+        {/* The shorter list under its own heading: the same columns as the cards above it, so every entry starts on a
+            card's left edge and the eight come out as full rows. */}
+        <h3 className="mt-7 text-lead font-medium" id="features-also-title">
+          {f.more.title}
+        </h3>
+        <ul
+          role="list"
+          className="mt-3 grid gap-x-6 sm:grid-cols-2 xl:grid-cols-4"
+          aria-labelledby="features-also-title"
+        >
+          {f.more.items.map((item) => (
+            <li className="py-1.5 text-md text-foreground/80" key={item}>
+              {item}
+            </li>
+          ))}
+        </ul>
+        <TextLink className="mt-5" href={path("/compare/")}>
           {f.compareLink} <Icon name="arrow" className="size-4" />
         </TextLink>
       </Container>
@@ -320,8 +323,10 @@ export function Privacy({ lang }: { lang: Lang }) {
             <StatementLight text={f.privacy.intro} />
           </div>
         </div>
+        {/* Two cards a row, two rows: wide enough for each piece of the product to stand at its true size on one line, and
+            together they fill the second screen. */}
         <div className="pt-16 lg:pt-48">
-          <Bento asChild className="lg:grid-cols-4">
+          <Bento asChild className="lg:grid-cols-2">
             <ul role="list">
               {cards.map((key) => {
                 const item = tile(key);
@@ -329,9 +334,9 @@ export function Privacy({ lang }: { lang: Lang }) {
                   <BentoTile asChild key={key}>
                     <li>
                       <BentoTitle>{item.title}</BentoTitle>
-                      <BentoDescription>{item.description}</BentoDescription>
-                      <BentoVisual className="mt-auto h-56 min-h-0 pt-8">
-                        <div className="mt-12">{privacySample(key, f.samples)}</div>
+                      <BentoDescription className="mb-8 max-w-[64ch]">{item.description}</BentoDescription>
+                      <BentoVisual className="mt-auto h-36 min-h-0 lg:p-6 lg:pb-0">
+                        <div className="max-w-sm">{privacySample(key, f.samples)}</div>
                       </BentoVisual>
                     </li>
                   </BentoTile>
@@ -371,8 +376,8 @@ export function Apps({ lang }: { lang: Lang }) {
                         )}
                       </h3>
                     </BentoTitle>
-                    <BentoDescription>{platform.description}</BentoDescription>
-                    <BentoVisual aria-hidden="true" className="mt-auto h-64 min-h-0 p-0 lg:p-0">
+                    <BentoDescription className="mb-8">{platform.description}</BentoDescription>
+                    <BentoVisual aria-hidden="true" className="mt-auto h-64 min-h-0 p-0 lg:h-80 lg:p-0">
                       {platform.icon === "phone" ? (
                         <div className="absolute top-8 left-1/2 w-56 -translate-x-1/2 overflow-hidden rounded-tile border-4 border-foreground/85 shadow-popover">
                           <ThemedImage
@@ -389,7 +394,8 @@ export function Apps({ lang }: { lang: Lang }) {
                           />
                         </div>
                       ) : platform.icon === "laptop" ? (
-                        // A piece of the download page: the three systems and their downloads.
+                        // A piece of the download page: the three systems and their downloads. With three cards a row
+                        // under 1280px a row has room for the system's name and the arrow only.
                         <div className="absolute top-8 right-8 left-8 grid gap-2">
                           {[t.download.macos, t.download.windows, t.download.linux].map((system) => (
                             <span
@@ -397,8 +403,8 @@ export function Apps({ lang }: { lang: Lang }) {
                               key={system.name}
                             >
                               <span className="font-medium">{system.name}</span>
-                              <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-                                {system.download}
+                              <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-muted-foreground">
+                                <span className="lg:max-xl:hidden">{system.download}</span>
                                 <Icon name="arrow" className="size-3.5 rotate-90" />
                               </span>
                             </span>

@@ -128,7 +128,7 @@ export function FeatureChapters({
                           type="button"
                           className={cn(
                             "w-full cursor-pointer py-2 text-left transition-colors duration-150",
-                            !open && "text-foreground/45 hover:text-foreground",
+                            !open && "text-foreground/60 hover:text-foreground",
                           )}
                           onClick={() => goTo(index)}
                           aria-current={open ? "step" : undefined}
