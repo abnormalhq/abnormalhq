@@ -18,6 +18,16 @@ import { ThemedImage } from "./ThemedImage";
 
 type Samples = Copy["features"]["samples"];
 
+/**
+ * A row of cards that fills what is left of its screen. Each card lies on three rows of the row's own grid (title, text,
+ * picture), so the titles, the texts and the pictures of a row line up whatever their lengths, and the picture row
+ * takes the height that is left: the cards end on the section's foot on a short screen and on a tall one alike.
+ * `fillRows` is for the grid (one row of cards; two from `sm` where the cards wrap), `fillCard` for each card.
+ */
+const fillCard = "row-span-3 grid grid-rows-subgrid gap-y-0";
+/** A sample standing in the middle of its picture, a little above it, clear of the fade at the picture's foot. */
+const sampleStage = "flex h-full flex-col justify-center pb-10";
+
 /** Micro-UI specimens for the everyday workflow items on warm paper. */
 function workflowSample(icon: IconName, s: Samples): ReactNode {
   switch (icon) {
@@ -256,21 +266,24 @@ export function MoreFeatures({ lang }: { lang: Lang }) {
 
   return (
     <Section id="more" aria-labelledby="features-more-title">
-      <Container>
+      <Container className="flex flex-1 flex-col">
         <SectionIntro title={f.more.heading} titleId="features-more-title" />
         {/* Two cards a row until there is room for four that still hold a sentence a line (1280px). The text keeps
-            32px over its picture whichever card of the row is the tallest. */}
-        <Bento asChild className="lg:grid-cols-2 xl:grid-cols-4">
+            32px over its picture, and the pictures take the height the screen has left (fillCard). */}
+        <Bento
+          asChild
+          className="flex-1 sm:grid-rows-[repeat(2,auto_auto_1fr)] lg:grid-cols-2 xl:grid-cols-4 xl:grid-rows-[auto_auto_1fr]"
+        >
           <ul role="list">
             {cards.map((key) => {
               const item = tile(key);
               return (
-                <BentoTile asChild key={key}>
+                <BentoTile asChild key={key} className={fillCard}>
                   <li>
                     <BentoTitle>{item.title}</BentoTitle>
                     <BentoDescription className="mb-8">{item.description}</BentoDescription>
-                    <BentoVisual aria-hidden="true" className="mt-auto h-36 min-h-0 xl:p-4 xl:pb-0">
-                      {workflowSample(key, f.samples)}
+                    <BentoVisual aria-hidden="true" className="mt-0 min-h-36 xl:p-4 xl:pb-0">
+                      <div className={sampleStage}>{workflowSample(key, f.samples)}</div>
                     </BentoVisual>
                   </li>
                 </BentoTile>
@@ -324,19 +337,21 @@ export function Privacy({ lang }: { lang: Lang }) {
           </div>
         </div>
         {/* Two cards a row, two rows: wide enough for each piece of the product to stand at its true size on one line, and
-            together they fill the second screen. */}
-        <div className="pt-16 lg:pt-48">
-          <Bento asChild className="lg:grid-cols-2">
+            together they fill the second screen, however tall it is (fillCard). */}
+        <div className="flex flex-1 flex-col pt-16 lg:pt-48">
+          <Bento asChild className="flex-1 sm:grid-rows-[repeat(2,auto_auto_1fr)] lg:grid-cols-2">
             <ul role="list">
               {cards.map((key) => {
                 const item = tile(key);
                 return (
-                  <BentoTile asChild key={key}>
+                  <BentoTile asChild key={key} className={fillCard}>
                     <li>
                       <BentoTitle>{item.title}</BentoTitle>
                       <BentoDescription className="mb-8 max-w-[64ch]">{item.description}</BentoDescription>
-                      <BentoVisual className="mt-auto h-36 min-h-0 lg:p-6 lg:pb-0">
-                        <div className="max-w-sm">{privacySample(key, f.samples)}</div>
+                      <BentoVisual className="mt-0 min-h-36 lg:p-6 lg:pb-0">
+                        <div className={sampleStage}>
+                          <div className="max-w-sm">{privacySample(key, f.samples)}</div>
+                        </div>
                       </BentoVisual>
                     </li>
                   </BentoTile>
@@ -358,13 +373,15 @@ export function Apps({ lang }: { lang: Lang }) {
 
   return (
     <Section id="apps" aria-labelledby="apps-title">
-      <Container>
+      <Container className="flex flex-1 flex-col">
         <SectionIntro title={f.platformsTitle} titleId="apps-title" />
-        <Bento asChild>
+        {/* The three cards fill what is left of the screen, their pictures taking the height (fillCard): more of the
+            inbox and of the phone shows on a taller screen. */}
+        <Bento asChild className="flex-1 sm:grid-rows-[repeat(2,auto_auto_1fr)] lg:grid-rows-[auto_auto_1fr]">
           <ul role="list">
             {f.platforms.map((platform) => (
-              <li className="flex" key={platform.name}>
-                <BentoTile asChild className="w-full">
+              <li className={fillCard} key={platform.name}>
+                <BentoTile asChild className={fillCard}>
                   <a href={platform.link ? links[platform.link] : path(platform.path ?? "/")}>
                     <BentoTitle asChild>
                       <h3 className="flex items-center justify-between gap-4">
@@ -377,7 +394,7 @@ export function Apps({ lang }: { lang: Lang }) {
                       </h3>
                     </BentoTitle>
                     <BentoDescription className="mb-8">{platform.description}</BentoDescription>
-                    <BentoVisual aria-hidden="true" className="mt-auto h-64 min-h-0 p-0 lg:h-80 lg:p-0">
+                    <BentoVisual aria-hidden="true" className="mt-0 min-h-64 p-0 lg:min-h-80 lg:p-0">
                       {platform.icon === "phone" ? (
                         <div className="absolute top-8 left-1/2 w-56 -translate-x-1/2 overflow-hidden rounded-tile border-4 border-foreground/85 shadow-popover">
                           <ThemedImage
@@ -396,7 +413,7 @@ export function Apps({ lang }: { lang: Lang }) {
                       ) : platform.icon === "laptop" ? (
                         // A piece of the download page: the three systems and their downloads. With three cards a row
                         // under 1280px a row has room for the system's name and the arrow only.
-                        <div className="absolute top-8 right-8 left-8 grid gap-2">
+                        <div className="absolute inset-x-8 inset-y-0 grid content-center gap-2 pb-10">
                           {[t.download.macos, t.download.windows, t.download.linux].map((system) => (
                             <span
                               className="flex items-center justify-between gap-4 rounded-mark bg-popover px-4 py-3 text-sm shadow-control"

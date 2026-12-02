@@ -24,14 +24,19 @@ export function Included({
   const Heading = heading;
   const Item = heading === "h2" ? "h3" : "h4";
   return (
-    <div>
+    // Beside a picture the entries share the column's whole height in three equal rows, so the list ends where the
+    // picture does.
+    <div className={cn(columns === 2 && "xl:flex xl:flex-1 xl:flex-col")}>
       <Heading className="font-display text-subhead font-medium tracking-title text-balance" id={id}>
         {included.title}
       </Heading>
       <p className="mt-3 max-w-[38rem] text-md/[1.6] text-pretty text-foreground/80">{included.intro}</p>
       {/* Parted by space alone: columns of short entries, no rules between them. */}
       <ul
-        className={cn("mt-8 grid gap-x-6 gap-y-7 sm:grid-cols-2 lg:grid-cols-3", columns === 2 && "xl:grid-cols-2")}
+        className={cn(
+          "mt-8 grid gap-x-6 gap-y-7 sm:grid-cols-2 lg:grid-cols-3",
+          columns === 2 && "xl:flex-1 xl:grid-cols-2 xl:grid-rows-3",
+        )}
         aria-labelledby={id}
       >
         {included.items.map((item) => (
