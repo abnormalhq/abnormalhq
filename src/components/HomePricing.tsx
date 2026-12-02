@@ -130,7 +130,8 @@ export function HomePricing({
     );
   return (
     <>
-      <PriceCalculator catalog={catalog} lang={lang} copy={copy} shop={shop} />
+      {/* The calculator takes the height its screen has left; its note and its checkout button stay on its foot. */}
+      <PriceCalculator className="lg:flex-1" catalog={catalog} lang={lang} copy={copy} shop={shop} />
       {trial}
       <p className="mt-6 max-w-3xl text-label/[1.7] text-muted-foreground">{copy.priceNote}</p>
     </>

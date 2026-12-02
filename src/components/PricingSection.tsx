@@ -22,7 +22,7 @@ export function PricingSection({ lang }: { lang: Lang }) {
       {/* "services" was the mailbox types section this one replaced; the id keeps its saved links landing on the plans. */}
       <Container className="flex flex-1 flex-col" id="services">
         {/* The first screen holds the plans; what every mailbox gets opens the second, 120px under its top like any title. */}
-        <div className="lg:min-h-[calc(100svh-12rem)]">
+        <div className="flex flex-col lg:min-h-[calc(100svh-12rem)]">
           <SectionIntro title={p.calculator.title} titleId="pricing-title">
             <p>
               {p.intro[0]}
@@ -58,8 +58,8 @@ export function PricingSection({ lang }: { lang: Lang }) {
         {/* The second screen is a split from 1280px: what every mailbox gets, and the address check on a lit panel beside
             it (under it on narrower screens; on a phone the hero has no room for its own). Without a check to offer, the
             panel is not shown. */}
-        <div className="grid gap-x-6 gap-y-10 pt-16 lg:pt-48 xl:grid-cols-12">
-          <div className="xl:col-span-7">
+        <div className="grid flex-1 gap-x-6 gap-y-10 pt-16 lg:pt-48 xl:grid-cols-12">
+          <div className="flex flex-col xl:col-span-7">
             <Included lang={lang} id="pricing-included-title" columns={2} />
           </div>
           <div className="flex items-center justify-center rounded-tile bg-lit p-6 has-[>:empty]:hidden sm:p-10 xl:col-span-5">
