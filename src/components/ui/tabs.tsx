@@ -48,10 +48,37 @@ const TABS_TRIGGER_VARIANTS = {
   chip: "h-6 min-h-[24px] rounded-chip border border-input px-2 text-xs font-medium data-selected:border-transparent data-selected:bg-secondary data-selected:text-foreground",
 };
 
+const MOVE_KEYS = new Set(["ArrowLeft", "ArrowRight", "Home", "End", "PageUp", "PageDown"]);
+
+/**
+ * Notes how far the list's scrolling ancestors are scrolled down, and returns what puts them back after a tab takes the
+ * focus. UI SDK moves the focus between tabs with a plain focus(), and a browser that focuses a tab in a sticky row
+ * scrolls the page back to the row's resting place, so on a long settings page scrolled down the row jumped on every
+ * arrow key. Only the vertical positions go back: the browser's sideways scroll is what brings the tab into the row.
+ */
+function keepScrolledDown(list: HTMLElement) {
+  const { ownerDocument } = list;
+  const held: [Element, number][] = [];
+  for (let box: Element | null = list.parentElement; box; box = box.parentElement) {
+    if (box.scrollHeight > box.clientHeight) held.push([box, box.scrollTop]);
+  }
+  const page = ownerDocument.scrollingElement;
+  if (page && !held.some(([box]) => box === page)) held.push([page, page.scrollTop]);
+  return (tab: Element) => {
+    for (const [box, top] of held) box.scrollTop = top;
+    // A row scrolled off the screen is brought back the least distance; a stuck row is always on it.
+    const { top, bottom } = tab.getBoundingClientRect();
+    const windowHeight = ownerDocument.defaultView?.innerHeight ?? 0;
+    if (top < 0 || bottom > windowHeight) tab.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+  };
+}
+
 /** The row scrolls sideways when the tabs do not fit, without a scrollbar of its own: arrow keys bring a tab into view. */
 function TabsList({
   className,
   variant = "underline",
+  onKeyDown,
+  onFocus,
   children,
   ...props
 }: Omit<React.ComponentProps<typeof TabsPrimitive.TabsList>, "children"> & {
@@ -59,6 +86,7 @@ function TabsList({
   /** `underline` (a hairline with the signal bar), `pill` (highlighted pills) or `chip` (small outlined filters). */
   variant?: TabsVariant;
 }) {
+  const restore = React.useRef<((tab: Element) => void) | null>(null);
   return (
     <TabsPrimitive.TabsList
       data-variant={variant}
@@ -67,6 +95,28 @@ function TabsList({
         TABS_LIST_VARIANTS[variant],
         className,
       )}
+      onKeyDown={(event: React.KeyboardEvent<HTMLDivElement>) => {
+        onKeyDown?.(event);
+        const list = event.currentTarget;
+        if (event.defaultPrevented || !MOVE_KEYS.has(event.key)) return;
+        // A vertical list scrolls down to its tab on purpose.
+        if (list.getAttribute("data-orientation") === "vertical") return;
+        const put = keepScrolledDown(list);
+        restore.current = put;
+        // The tab takes the focus a task later; a key that moves nowhere leaves nothing to put back.
+        setTimeout(() => {
+          if (restore.current === put) restore.current = null;
+        }, 100);
+      }}
+      onFocus={(event: React.FocusEvent<HTMLDivElement>) => {
+        onFocus?.(event);
+        const put = restore.current;
+        if (!put || event.target.getAttribute("role") !== "tab") return;
+        restore.current = null;
+        // The browser scrolls after the focus event, within the same task: put the page back once it has.
+        const tab = event.target;
+        queueMicrotask(() => put(tab));
+      }}
       {...props}
     >
       <TabsListContext.Provider value={variant}>{children}</TabsListContext.Provider>

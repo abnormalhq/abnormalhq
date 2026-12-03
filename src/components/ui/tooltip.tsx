@@ -31,17 +31,23 @@ function TooltipTrigger({ ...props }: React.ComponentProps<typeof TooltipPrimiti
  * it, and it works in full screen. It opens on `side` (top by default) and moves out of the way by itself: to the
  * opposite side when there is no room, and along the edge so it stays `collisionPadding` (8px) inside the window.
  * It renders in place, so a click on it would also reach whatever its trigger sits in, such as a clickable row; it
- * stops at the tooltip.
+ * stops at the tooltip. For the same reason a trigger cannot be a table row or cell, where nothing but cells and rows
+ * may sit beside it: put the tooltip on what the cell holds.
  */
 function TooltipContent({
   className,
   sideOffset = 6,
   collisionPadding = 8,
   onClick,
+  render = <span />,
   ...props
 }: React.ComponentProps<typeof TooltipPrimitive.TooltipContent>) {
   return (
     <TooltipPrimitive.TooltipContent
+      // A span, not a div: the content renders in place beside its trigger, and a trigger often sits in a paragraph,
+      // a label or a button, where a div is not allowed and a server-rendered page would not hydrate. The top layer
+      // places it as a block all the same.
+      render={render}
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
       onClick={(event: React.MouseEvent<HTMLDivElement>) => {
