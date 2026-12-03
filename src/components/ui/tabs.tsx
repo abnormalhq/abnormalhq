@@ -50,41 +50,56 @@ const TABS_TRIGGER_VARIANTS = {
 
 const MOVE_KEYS = new Set(["ArrowLeft", "ArrowRight", "Home", "End", "PageUp", "PageDown"]);
 
-// Notes how far the list's scrolling ancestors are scrolled down, and returns what puts them back after a tab takes the
-// focus. UI SDK moves the focus between tabs with a plain focus(), and a browser that focuses a tab in a sticky row
-// scrolls the page back to the row's resting place, so on a long settings page scrolled down the row jumped on every
-// arrow key. Only the vertical positions go back: the browser's sideways scroll is what brings the tab into the row.
-function keepScrolledDown(list: HTMLElement) {
-  const { ownerDocument } = list;
-  const held: [Element, number][] = [];
-  for (let box: Element | null = list.parentElement; box; box = box.parentElement) {
-    if (box.scrollHeight > box.clientHeight) held.push([box, box.scrollTop]);
+// Brings a tab the keys moved to into view without the browser's focus scroll. That scroll moves a tab in a sticky row
+// back to the row's resting place, so on a long settings page scrolled down the row jumped on every arrow key. The row
+// scrolls sideways just far enough to show the tab, and the page or a box around the row scrolls only when the row is out
+// of sight: outside the window, or outside a scrolling box around it, such as a drawer's body under its fixed header.
+function reveal(list: HTMLElement, tab: HTMLElement) {
+  const view = list.ownerDocument.defaultView;
+  // The row, or the strip it sits in, such as a ScrollArea's viewport.
+  let strip: HTMLElement | null = list;
+  while (strip && !(strip.scrollWidth > strip.clientWidth && view?.getComputedStyle(strip).overflowX !== "visible")) {
+    strip = strip.parentElement;
   }
-  const page = ownerDocument.scrollingElement;
-  if (page && !held.some(([box]) => box === page)) held.push([page, page.scrollTop]);
-  return (tab: Element) => {
-    for (const [box, top] of held) box.scrollTop = top;
-    // A row scrolled out of sight is brought back the least distance; a stuck row is always in sight. Out of sight is
-    // outside the window or outside a scrolling box around the row, such as a drawer's body under its fixed header.
-    let shownTop = 0;
-    let shownBottom = ownerDocument.defaultView?.innerHeight ?? 0;
-    for (const [box] of held) {
-      if (box === page || ownerDocument.defaultView?.getComputedStyle(box).overflowY === "visible") continue;
-      const shown = box.getBoundingClientRect();
-      shownTop = Math.max(shownTop, shown.top + box.clientTop);
-      shownBottom = Math.min(shownBottom, shown.top + box.clientTop + box.clientHeight);
-    }
-    const { top, bottom } = tab.getBoundingClientRect();
-    if (top < shownTop || bottom > shownBottom) tab.scrollIntoView?.({ block: "nearest", inline: "nearest" });
-  };
+  const { left, right, top, bottom } = tab.getBoundingClientRect();
+  if (strip && strip !== list.ownerDocument.scrollingElement) {
+    const row = strip.getBoundingClientRect();
+    if (left < row.left) strip.scrollLeft -= row.left - left;
+    else if (right > row.right) strip.scrollLeft += right - row.right;
+  }
+  let shownTop = 0;
+  let shownBottom = view?.innerHeight ?? 0;
+  for (let box = list.parentElement; box && box !== list.ownerDocument.scrollingElement; box = box.parentElement) {
+    if (box.scrollHeight <= box.clientHeight || view?.getComputedStyle(box).overflowY === "visible") continue;
+    const shown = box.getBoundingClientRect();
+    shownTop = Math.max(shownTop, shown.top + box.clientTop);
+    shownBottom = Math.min(shownBottom, shown.top + box.clientTop + box.clientHeight);
+  }
+  if (top < shownTop || bottom > shownBottom) tab.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+}
+
+// UI SDK moves the focus between tabs with a plain focus(), as the key is handled, or a moment later for a tab that is
+// not ready. For that while, each tab of the list focuses without scrolling and is then brought into view by reveal().
+function focusWithoutScroll(list: HTMLElement) {
+  const held = [...list.querySelectorAll<HTMLElement>('[role="tab"]')].map((tab) => {
+    const focus = (options?: FocusOptions) => {
+      HTMLElement.prototype.focus.call(tab, { ...options, preventScroll: true });
+      if (tab.ownerDocument.activeElement === tab) reveal(list, tab);
+    };
+    tab.focus = focus;
+    return [tab, focus] as const;
+  });
+  setTimeout(() => {
+    // A later key holds the tabs for its own while.
+    for (const [tab, focus] of held) if (tab.focus === focus) delete (tab as { focus?: unknown }).focus;
+  }, 100);
 }
 
 /** The row scrolls sideways when the tabs do not fit, without a scrollbar of its own: arrow keys bring a tab into view. */
 function TabsList({
   className,
   variant = "underline",
-  onKeyDown,
-  onFocus,
+  onKeyDownCapture,
   children,
   ...props
 }: Omit<React.ComponentProps<typeof TabsPrimitive.TabsList>, "children"> & {
@@ -92,7 +107,6 @@ function TabsList({
   /** `underline` (a hairline with the signal bar), `pill` (highlighted pills) or `chip` (small outlined filters). */
   variant?: TabsVariant;
 }) {
-  const restore = React.useRef<((tab: Element) => void) | null>(null);
   return (
     <TabsPrimitive.TabsList
       data-variant={variant}
@@ -101,27 +115,14 @@ function TabsList({
         TABS_LIST_VARIANTS[variant],
         className,
       )}
-      onKeyDown={(event: React.KeyboardEvent<HTMLDivElement>) => {
-        onKeyDown?.(event);
+      // In the capture phase, so the tabs focus without scrolling before UI SDK handles the key on the tab.
+      onKeyDownCapture={(event: React.KeyboardEvent<HTMLDivElement>) => {
+        onKeyDownCapture?.(event);
         const list = event.currentTarget;
         if (event.defaultPrevented || !MOVE_KEYS.has(event.key)) return;
         // A vertical list scrolls down to its tab on purpose.
         if (list.getAttribute("data-orientation") === "vertical") return;
-        const put = keepScrolledDown(list);
-        restore.current = put;
-        // The tab takes the focus a task later; a key that moves nowhere leaves nothing to put back.
-        setTimeout(() => {
-          if (restore.current === put) restore.current = null;
-        }, 100);
-      }}
-      onFocus={(event: React.FocusEvent<HTMLDivElement>) => {
-        onFocus?.(event);
-        const put = restore.current;
-        if (!put || event.target.getAttribute("role") !== "tab") return;
-        restore.current = null;
-        // The browser scrolls after the focus event, within the same task: put the page back once it has.
-        const tab = event.target;
-        queueMicrotask(() => put(tab));
+        focusWithoutScroll(list);
       }}
       {...props}
     >
