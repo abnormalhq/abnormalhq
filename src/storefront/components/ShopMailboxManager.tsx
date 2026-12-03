@@ -163,11 +163,9 @@ export function ShopMailboxManager({
       <div className={shopHeadingRowClass}>
         <h2 className={shopHeadingClass}>{t.mailboxesTitle}</h2>
         {data?.webmail && (
-          <ShopButton asChild variant="outline">
-            <a href={data.webmail} target="_blank" rel="noreferrer">
-              {t.openWebmail}
-              <span aria-hidden="true">↗</span>
-            </a>
+          <ShopButton variant="outline" render={<a href={data.webmail} target="_blank" rel="noreferrer" />}>
+            {t.openWebmail}
+            <span aria-hidden="true">↗</span>
           </ShopButton>
         )}
       </div>
@@ -202,8 +200,8 @@ export function ShopMailboxManager({
       ) : data.groups.length === 0 ? (
         <p className={shopTextClass}>
           {t.mailboxesEmpty}{" "}
-          <TextLink variant="inline" asChild>
-            <Link href={`/${LANG_PATHS[lang]}shop/`}>{t.mailboxesGoShop}</Link>
+          <TextLink variant="inline" render={<Link href={`/${LANG_PATHS[lang]}shop/`} />}>
+            {t.mailboxesGoShop}
           </TextLink>
         </p>
       ) : (
@@ -696,7 +694,7 @@ function MailServers({ servers }: { servers: AccountMailboxes["servers"] }) {
     <Collapsible className="group/servers mt-6 border-t border-border pt-5">
       <CollapsibleTrigger className="inline-flex cursor-pointer items-center gap-1.5 text-sm/[1.7]">
         <ChevronRightIcon
-          className="size-3.5 transition-transform duration-150 group-data-[state=open]/servers:rotate-90"
+          className="size-3.5 transition-transform duration-150 group-data-open/servers:rotate-90"
           aria-hidden="true"
         />
         {t.mailServersTitle}

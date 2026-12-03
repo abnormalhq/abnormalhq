@@ -1,7 +1,7 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "~/lib/utils";
-import { Slot } from "radix-ui";
+import { renderElement, type RenderProp } from "@ui-sdk/react/primitive";
 import { Spinner } from "~/components/ui/spinner";
 
 /**
@@ -16,12 +16,13 @@ import { Spinner } from "~/components/ui/spinner";
  * when pressed: the fill deepens instead, so a row of buttons in a product never shifts under the pointer.
  * `loading` is the waiting state: the button is disabled and marked busy, a spinner leads, and a leading icon gives
  * way to it so an icon button keeps its size. The label stays, so the button still says what it is doing.
- * A loading button cannot be activated whatever it renders: a native button is disabled, and under asChild a link
- * or any other child is marked aria-disabled and its clicks, Enter included, are stopped before they reach it.
- * That stop is a handler, so a loading asChild Button is for Client Components; a plain loading Button renders
- * anywhere. The child's own props win over the Button's, so a child that sets `disabled` itself must include the
- * loading state.
- * A `disabled` asChild Button gets the same treatment, since `disabled` means nothing on a link: aria-disabled,
+ * A loading button cannot be activated whatever it renders: a native button is disabled, and a link or any other
+ * element given as `render` is marked aria-disabled and its clicks, Enter included, are stopped before they reach it.
+ * That stop is a handler, so a loading Button with `render` is for Client Components; a plain loading Button renders
+ * anywhere. The rendered element's own props win over the Button's, so an element that sets `disabled` itself must
+ * include the loading state. Put the label in the Button's children, not in the element: the element's own children
+ * would replace the spinner and the label.
+ * A `disabled` Button with `render` gets the same treatment, since `disabled` means nothing on a link: aria-disabled,
  * dimmed, and its clicks stopped.
  */
 const buttonVariants = cva(
@@ -70,7 +71,7 @@ function Button({
   className,
   variant = "default",
   size = "default",
-  asChild = false,
+  render,
   loading = false,
   disabled,
   onClickCapture,
@@ -78,33 +79,40 @@ function Button({
   ...props
 }: React.ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
-    asChild?: boolean;
+    /** Another element to render, such as the router's link; it gets the Button's props, classes and children. */
+    render?: RenderProp;
     /** Waiting for the action it started: disabled, aria-busy, and a spinner in place of the leading icon. */
     loading?: boolean;
   }) {
-  const Comp = asChild ? Slot.Root : "button";
-  // A native button is made inert by `disabled`; any other child needs it spelled out.
-  const inert = loading || (asChild && disabled === true);
+  // A native button is made inert by `disabled`; any other element needs it spelled out.
+  const inert = loading || (render !== undefined && disabled === true);
 
-  return (
-    <Comp
-      data-slot="button"
-      data-variant={variant}
-      data-size={size}
-      data-loading={loading || undefined}
-      aria-busy={loading || undefined}
-      aria-disabled={inert || undefined}
-      disabled={disabled || loading}
-      // Captured at the root, before the child's own handler and the browser's default, so neither runs. A native
+  return renderElement(
+    "button",
+    {
+      "data-slot": "button",
+      "data-variant": variant,
+      "data-size": size,
+      "data-loading": loading || undefined,
+      "aria-busy": loading || undefined,
+      "aria-disabled": inert || undefined,
+      disabled: disabled || loading || undefined,
+      // Captured at the root, before the element's own handler and the browser's default, so neither runs. A native
       // button is disabled instead, and gets no handler, so a Server Component can render it loading.
-      onClickCapture={asChild && inert ? stopActivation : onClickCapture}
-      className={cn(buttonVariants({ variant, size, className }))}
-      {...props}
-    >
-      {loading && <Spinner />}
-      {/* Slottable keeps asChild working: the spinner goes inside the child element, before its own children. */}
-      <Slot.Slottable>{children}</Slot.Slottable>
-    </Comp>
+      onClickCapture: render !== undefined && inert ? stopActivation : onClickCapture,
+      className: cn(buttonVariants({ variant, size, className })),
+      ...props,
+      // Left undefined when there is nothing to show: a Button rendered on the server and handed to a trigger's `render`
+      // arrives as a finished element, and children it set, even empty ones, would replace the trigger's.
+      children:
+        loading || children !== undefined ? (
+          <>
+            {loading && <Spinner />}
+            {children}
+          </>
+        ) : undefined,
+    },
+    render,
   );
 }
 

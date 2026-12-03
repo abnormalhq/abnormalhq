@@ -1,67 +1,70 @@
 import * as React from "react";
-import { Slot } from "radix-ui";
+import { renderElement, type RenderProp } from "@ui-sdk/react/primitive";
 import { cn } from "~/lib/utils";
 
 /**
  * A row of feature cards on a landing page: one column on phones, two from `sm`, three from `lg` (pass grid classes
  * for four). Cards sit 24px apart (12px on a phone), the first on the page's left edge and the last on its right, and
- * every card in a row is the same height, so plan rows that come out full. Pass `asChild` with a `ul role="list"` and
- * give each card `asChild` with an `li` when the cards are a list: the grid takes the list markers away, and Safari then
+ * every card in a row is the same height, so plan rows that come out full. Pass a `ul role="list"` as `render` and
+ * give each card an `li` as `render` when the cards are a list: the grid takes the list markers away, and Safari then
  * stops announcing a list unless the role says so.
  */
-function Bento({ className, asChild = false, ...props }: React.ComponentProps<"div"> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "div";
-  return (
-    <Comp
-      data-slot="bento"
-      className={cn("grid list-none gap-3 p-0 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3", className)}
-      {...props}
-    />
+function Bento({ className, render, ...props }: React.ComponentProps<"div"> & { render?: RenderProp }) {
+  return renderElement(
+    "div",
+    {
+      "data-slot": "bento",
+      className: cn("grid list-none gap-3 p-0 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3", className),
+      ...props,
+    },
+    render,
   );
 }
 
 /**
  * One card: barely off the page (the popover color, a faint border, no shadow at rest), 20px corners and generous
  * padding, a title, at most two lines of text and a visual at the foot. Its colour lives in the visual, not in the card.
- * A card that is a link (`asChild` with an `a`) lifts 2px on hover and its border darkens a step; a card without one
+ * A card that is a link (an `a` as `render`) lifts 2px on hover and its border darkens a step; a card without one
  * stays still. A `wide` card takes two columns from `sm` up.
  */
 function BentoTile({
   className,
   wide = false,
-  asChild = false,
+  render,
   ...props
 }: React.ComponentProps<"article"> & {
   /** Spans two columns from `sm` up. */
   wide?: boolean;
-  asChild?: boolean;
+  render?: RenderProp;
 }) {
-  const Comp = asChild ? Slot.Root : "article";
-  return (
-    <Comp
-      data-slot="bento-tile"
-      data-wide={wide || undefined}
-      className={cn(
+  return renderElement(
+    "article",
+    {
+      "data-slot": "bento-tile",
+      "data-wide": wide || undefined,
+      className: cn(
         "relative flex min-w-0 flex-col overflow-hidden rounded-tile border border-border bg-popover p-6 text-left sm:p-7 lg:p-8 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.05)]",
         "[&[href]]:transition-[translate,border-color,box-shadow] [&[href]]:duration-[120ms] [&[href]]:ease-[cubic-bezier(0.2,0.8,0.2,1)]",
         "[@media(hover:hover)_and_(pointer:fine)]:motion-safe:[&[href]]:hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:[&[href]]:hover:shadow-[0_8px_24px_rgb(20_20_18/0.08)] [&[href]]:hover:border-border-strong [&[href]]:hover:duration-[180ms]",
         wide && "sm:col-span-2",
         className,
-      )}
-      {...props}
-    />
+      ),
+      ...props,
+    },
+    render,
   );
 }
 
-/** The card's title, 20px at weight 500 on one line; an h3 unless `asChild` gives it the level the page needs. */
-function BentoTitle({ className, asChild = false, ...props }: React.ComponentProps<"h3"> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "h3";
-  return (
-    <Comp
-      data-slot="bento-title"
-      className={cn("text-xl/[1.35] font-medium tracking-title text-foreground", className)}
-      {...props}
-    />
+/** The card's title, 20px at weight 500 on one line; an h3 unless `render` gives it the level the page needs. */
+function BentoTitle({ className, render, ...props }: React.ComponentProps<"h3"> & { render?: RenderProp }) {
+  return renderElement(
+    "h3",
+    {
+      "data-slot": "bento-title",
+      className: cn("text-xl/[1.35] font-medium tracking-title text-foreground", className),
+      ...props,
+    },
+    render,
   );
 }
 

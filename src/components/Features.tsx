@@ -271,25 +271,21 @@ export function MoreFeatures({ lang }: { lang: Lang }) {
         {/* Two cards a row until there is room for four that still hold a sentence a line (1280px). The text keeps
             32px over its picture, and the pictures take the height the screen has left (fillCard). */}
         <Bento
-          asChild
           className="flex-1 sm:grid-rows-[repeat(2,auto_auto_1fr)] lg:grid-cols-2 xl:grid-cols-4 xl:grid-rows-[auto_auto_1fr]"
+          render={<ul role="list" />}
         >
-          <ul role="list">
-            {cards.map((key) => {
-              const item = tile(key);
-              return (
-                <BentoTile asChild key={key} className={fillCard}>
-                  <li>
-                    <BentoTitle>{item.title}</BentoTitle>
-                    <BentoDescription className="mb-8">{item.description}</BentoDescription>
-                    <BentoVisual aria-hidden="true" className="mt-0 min-h-36 xl:p-4 xl:pb-0">
-                      <div className={sampleStage}>{workflowSample(key, f.samples)}</div>
-                    </BentoVisual>
-                  </li>
-                </BentoTile>
-              );
-            })}
-          </ul>
+          {cards.map((key) => {
+            const item = tile(key);
+            return (
+              <BentoTile key={key} className={fillCard} render={<li />}>
+                <BentoTitle>{item.title}</BentoTitle>
+                <BentoDescription className="mb-8">{item.description}</BentoDescription>
+                <BentoVisual aria-hidden="true" className="mt-0 min-h-36 xl:p-4 xl:pb-0">
+                  <div className={sampleStage}>{workflowSample(key, f.samples)}</div>
+                </BentoVisual>
+              </BentoTile>
+            );
+          })}
         </Bento>
         {/* The shorter list under its own heading: the same columns as the cards above it, so every entry starts on a
             card's left edge and the eight come out as full rows. */}
@@ -339,25 +335,21 @@ export function Privacy({ lang }: { lang: Lang }) {
         {/* Two cards a row, two rows: wide enough for each piece of the product to stand at its true size on one line, and
             together they fill the second screen, however tall it is (fillCard). */}
         <div className="flex flex-1 flex-col pt-16 lg:pt-48">
-          <Bento asChild className="flex-1 sm:grid-rows-[repeat(2,auto_auto_1fr)] lg:grid-cols-2">
-            <ul role="list">
-              {cards.map((key) => {
-                const item = tile(key);
-                return (
-                  <BentoTile asChild key={key} className={fillCard}>
-                    <li>
-                      <BentoTitle>{item.title}</BentoTitle>
-                      <BentoDescription className="mb-8 max-w-[64ch]">{item.description}</BentoDescription>
-                      <BentoVisual className="mt-0 min-h-36 lg:p-6 lg:pb-0">
-                        <div className={sampleStage}>
-                          <div className="max-w-sm">{privacySample(key, f.samples)}</div>
-                        </div>
-                      </BentoVisual>
-                    </li>
-                  </BentoTile>
-                );
-              })}
-            </ul>
+          <Bento className="flex-1 sm:grid-rows-[repeat(2,auto_auto_1fr)] lg:grid-cols-2" render={<ul role="list" />}>
+            {cards.map((key) => {
+              const item = tile(key);
+              return (
+                <BentoTile key={key} className={fillCard} render={<li />}>
+                  <BentoTitle>{item.title}</BentoTitle>
+                  <BentoDescription className="mb-8 max-w-[64ch]">{item.description}</BentoDescription>
+                  <BentoVisual className="mt-0 min-h-36 lg:p-6 lg:pb-0">
+                    <div className={sampleStage}>
+                      <div className="max-w-sm">{privacySample(key, f.samples)}</div>
+                    </div>
+                  </BentoVisual>
+                </BentoTile>
+              );
+            })}
           </Bento>
         </div>
       </Container>
@@ -377,88 +369,88 @@ export function Apps({ lang }: { lang: Lang }) {
         <SectionIntro title={f.platformsTitle} titleId="apps-title" />
         {/* The three cards fill what is left of the screen, their pictures taking the height (fillCard): more of the
             inbox and of the phone shows on a taller screen. */}
-        <Bento asChild className="flex-1 sm:grid-rows-[repeat(2,auto_auto_1fr)] lg:grid-rows-[auto_auto_1fr]">
-          <ul role="list">
-            {f.platforms.map((platform) => (
-              <li className={fillCard} key={platform.name}>
-                <BentoTile asChild className={fillCard}>
-                  <a href={platform.link ? links[platform.link] : path(platform.path ?? "/")}>
-                    <BentoTitle asChild>
-                      <h3 className="flex items-center justify-between gap-4">
-                        {platform.name}
-                        {platform.link === "webmail" ? (
-                          <BrandArrow className="size-3.5 text-muted-foreground" />
-                        ) : (
-                          <Icon name="arrow" className="size-4 text-muted-foreground" />
-                        )}
-                      </h3>
-                    </BentoTitle>
-                    <BentoDescription className="mb-8">{platform.description}</BentoDescription>
-                    <BentoVisual aria-hidden="true" className="mt-0 min-h-64 p-0 lg:min-h-80 lg:p-0">
-                      {platform.icon === "phone" ? (
-                        <div className="absolute top-8 left-1/2 w-56 -translate-x-1/2 overflow-hidden rounded-tile border-4 border-foreground/85 shadow-popover">
-                          <ThemedImage
-                            className="block h-auto w-full"
-                            light={{ src: screenSrc(lang, phone.key, phone.width), srcSet: screenSrcSet(lang, phone) }}
-                            dark={{
-                              src: screenSrc(lang, phone.key, phone.width, "dark"),
-                              srcSet: screenSrcSet(lang, phone, "dark"),
-                            }}
-                            sizes="224px"
-                            width={phone.width}
-                            height={phone.height}
-                            alt=""
-                          />
-                        </div>
-                      ) : platform.icon === "laptop" ? (
-                        // A piece of the download page: the three systems and their downloads. With three cards a row
-                        // under 1280px a row has room for the system's name and the arrow only.
-                        <div className="absolute inset-x-8 inset-y-0 grid content-center gap-2 pb-10">
-                          {[t.download.macos, t.download.windows, t.download.linux].map((system) => (
-                            <span
-                              className="flex items-center justify-between gap-4 rounded-mark bg-popover px-4 py-3 text-sm shadow-control"
-                              key={system.name}
-                            >
-                              <span className="font-medium">{system.name}</span>
-                              <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-muted-foreground">
-                                <span className="lg:max-xl:hidden">{system.download}</span>
-                                <Icon name="arrow" className="size-3.5 rotate-90" />
-                              </span>
-                            </span>
-                          ))}
-                        </div>
-                      ) : (
-                        <div className="absolute top-8 left-8 w-[44rem] overflow-hidden rounded-panel border border-border shadow-popover">
-                          <ThemedImage
-                            className="block h-auto w-full"
-                            light={{
-                              src: screenSrc(lang, "inbox", 1440),
-                              srcSet: screenSrcSet(
-                                lang,
-                                screens.find(({ key }) => key === "inbox")!,
-                              ),
-                            }}
-                            dark={{
-                              src: screenSrc(lang, "inbox", 1440, "dark"),
-                              srcSet: screenSrcSet(
-                                lang,
-                                screens.find(({ key }) => key === "inbox")!,
-                                "dark",
-                              ),
-                            }}
-                            sizes="704px"
-                            width={1440}
-                            height={900}
-                            alt=""
-                          />
-                        </div>
-                      )}
-                    </BentoVisual>
-                  </a>
-                </BentoTile>
-              </li>
-            ))}
-          </ul>
+        <Bento
+          className="flex-1 sm:grid-rows-[repeat(2,auto_auto_1fr)] lg:grid-rows-[auto_auto_1fr]"
+          render={<ul role="list" />}
+        >
+          {f.platforms.map((platform) => (
+            <li className={fillCard} key={platform.name}>
+              <BentoTile
+                className={fillCard}
+                render={<a href={platform.link ? links[platform.link] : path(platform.path ?? "/")} />}
+              >
+                <BentoTitle render={<h3 className="flex items-center justify-between gap-4" />}>
+                  {platform.name}
+                  {platform.link === "webmail" ? (
+                    <BrandArrow className="size-3.5 text-muted-foreground" />
+                  ) : (
+                    <Icon name="arrow" className="size-4 text-muted-foreground" />
+                  )}
+                </BentoTitle>
+                <BentoDescription className="mb-8">{platform.description}</BentoDescription>
+                <BentoVisual aria-hidden="true" className="mt-0 min-h-64 p-0 lg:min-h-80 lg:p-0">
+                  {platform.icon === "phone" ? (
+                    <div className="absolute top-8 left-1/2 w-56 -translate-x-1/2 overflow-hidden rounded-tile border-4 border-foreground/85 shadow-popover">
+                      <ThemedImage
+                        className="block h-auto w-full"
+                        light={{ src: screenSrc(lang, phone.key, phone.width), srcSet: screenSrcSet(lang, phone) }}
+                        dark={{
+                          src: screenSrc(lang, phone.key, phone.width, "dark"),
+                          srcSet: screenSrcSet(lang, phone, "dark"),
+                        }}
+                        sizes="224px"
+                        width={phone.width}
+                        height={phone.height}
+                        alt=""
+                      />
+                    </div>
+                  ) : platform.icon === "laptop" ? (
+                    // A piece of the download page: the three systems and their downloads. With three cards a row
+                    // under 1280px a row has room for the system's name and the arrow only.
+                    <div className="absolute inset-x-8 inset-y-0 grid content-center gap-2 pb-10">
+                      {[t.download.macos, t.download.windows, t.download.linux].map((system) => (
+                        <span
+                          className="flex items-center justify-between gap-4 rounded-mark bg-popover px-4 py-3 text-sm shadow-control"
+                          key={system.name}
+                        >
+                          <span className="font-medium">{system.name}</span>
+                          <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-muted-foreground">
+                            <span className="lg:max-xl:hidden">{system.download}</span>
+                            <Icon name="arrow" className="size-3.5 rotate-90" />
+                          </span>
+                        </span>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="absolute top-8 left-8 w-[44rem] overflow-hidden rounded-panel border border-border shadow-popover">
+                      <ThemedImage
+                        className="block h-auto w-full"
+                        light={{
+                          src: screenSrc(lang, "inbox", 1440),
+                          srcSet: screenSrcSet(
+                            lang,
+                            screens.find(({ key }) => key === "inbox")!,
+                          ),
+                        }}
+                        dark={{
+                          src: screenSrc(lang, "inbox", 1440, "dark"),
+                          srcSet: screenSrcSet(
+                            lang,
+                            screens.find(({ key }) => key === "inbox")!,
+                            "dark",
+                          ),
+                        }}
+                        sizes="704px"
+                        width={1440}
+                        height={900}
+                        alt=""
+                      />
+                    </div>
+                  )}
+                </BentoVisual>
+              </BentoTile>
+            </li>
+          ))}
         </Bento>
       </Container>
     </Section>

@@ -22,13 +22,9 @@ export function Faq({ lang }: { lang: Lang }) {
             <p className="mt-5 max-w-[38rem] text-lead text-pretty text-foreground/80">{t.faq.description}</p>
           </div>
           <div className="mt-6 flex flex-wrap gap-x-8 gap-y-3 lg:col-span-4 lg:mt-0 lg:justify-end">
-            <InquiryButton>
-              <TextLink asChild>
-                <button type="button">
-                  {t.faq.contact} <Icon name="up-right" className="size-4" />
-                </button>
-              </TextLink>
-            </InquiryButton>
+            <TextLink render={<InquiryButton />}>
+              {t.faq.contact} <Icon name="up-right" className="size-4" />
+            </TextLink>
             <TextLink href={links.help}>
               {t.faq.help} <Icon name="arrow" className="size-4" />
             </TextLink>

@@ -172,15 +172,11 @@ export function Compare({ lang, catalog }: { lang: Lang; catalog: ShopCatalog | 
           </div>
 
           <div className="mt-10 flex flex-wrap gap-3">
-            <Button asChild size="lg">
-              <a href={links.shop}>
-                {c.buy} <Icon name="up-right" className="size-4" />
-              </a>
+            <Button size="lg" render={<a href={links.shop} />}>
+              {c.buy} <Icon name="up-right" className="size-4" />
             </Button>
-            <Button asChild size="lg" variant="outline">
-              <Link href={path("/pricing/")}>
-                {c.pricingLink} <Icon name="arrow" className="size-4" />
-              </Link>
+            <Button size="lg" variant="outline" render={<Link href={path("/pricing/")} />}>
+              {c.pricingLink} <Icon name="arrow" className="size-4" />
             </Button>
           </div>
 

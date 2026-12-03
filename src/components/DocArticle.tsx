@@ -72,9 +72,7 @@ export function DocArticle({
                 {[{ label: h.home, path: "/" }, ...trail].map((entry) => (
                   <Fragment key={entry.path}>
                     <BreadcrumbItem>
-                      <BreadcrumbLink asChild>
-                        <Link href={path(entry.path)}>{entry.label}</Link>
-                      </BreadcrumbLink>
+                      <BreadcrumbLink render={<Link href={path(entry.path)} />}>{entry.label}</BreadcrumbLink>
                     </BreadcrumbItem>
                     <BreadcrumbSeparator />
                   </Fragment>

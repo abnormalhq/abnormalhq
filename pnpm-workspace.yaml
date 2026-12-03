@@ -13,6 +13,12 @@ allowBuilds:
 permissions:
   "@tanstack/react-hotkeys":
     skills: false
+  "@ui-sdk/core":
+    skills: false
+  "@ui-sdk/react":
+    skills: false
 minimumReleaseAgeExclude:
   - "@tanstack/hotkeys@0.39.0"
   - "@tanstack/react-hotkeys@0.29.1"
+  - "@ui-sdk/core@0.1.0-beta.24"
+  - "@ui-sdk/react@0.1.0-beta.24"

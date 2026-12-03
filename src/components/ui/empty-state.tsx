@@ -1,6 +1,6 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
-import { Slot } from "radix-ui";
+import { renderElement, type RenderProp } from "@ui-sdk/react/primitive";
 import { cn } from "~/lib/utils";
 
 /**
@@ -9,7 +9,7 @@ import { cn } from "~/lib/utils";
  * `default` is the large block that stands in for a whole list or page: centered, with room around it and no box, so
  * it reads as the page saying something rather than one more card. `compact` is the dashed box that stands in for one panel or section among others (no logs yet, no domain to
  * choose), left-aligned and in the text's own size, usually with a sentence and nothing else.
- * Every word comes in as children. The title is a paragraph unless `asChild` on EmptyStateTitle makes it the heading
+ * Every word comes in as children. The title is a paragraph unless `render` on EmptyStateTitle makes it the heading
  * the outline needs, such as the h1 of a not-found page.
  */
 const emptyStateVariants = cva("group/empty-state flex min-w-0 flex-col text-muted-foreground", {
@@ -52,18 +52,19 @@ function EmptyStateIcon({ className, ...props }: React.ComponentProps<"span">) {
   );
 }
 
-/** One short line: "No mailboxes yet". Pass asChild with a heading when the empty state is the page's main content. */
-function EmptyStateTitle({ className, asChild = false, ...props }: React.ComponentProps<"p"> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "p";
-  return (
-    <Comp
-      data-slot="empty-state-title"
-      className={cn(
+/** One short line: "No mailboxes yet". Pass a heading as `render` when the empty state is the page's main content. */
+function EmptyStateTitle({ className, render, ...props }: React.ComponentProps<"p"> & { render?: RenderProp }) {
+  return renderElement(
+    "p",
+    {
+      "data-slot": "empty-state-title",
+      className: cn(
         "text-lg font-semibold text-pretty text-foreground group-data-[variant=compact]/empty-state:text-sm group-data-[variant=compact]/empty-state:font-medium",
         className,
-      )}
-      {...props}
-    />
+      ),
+      ...props,
+    },
+    render,
   );
 }
 

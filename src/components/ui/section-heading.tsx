@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Slot } from "radix-ui";
+import { renderElement, type RenderProp } from "@ui-sdk/react/primitive";
 import { cn } from "~/lib/utils";
 
 /** Section spacing for a page that is not laid out in screens (an inner page, a document); a landing page uses Section. */
@@ -24,17 +24,18 @@ function Eyebrow({ className, ...props }: React.ComponentProps<"p">) {
  * closed up as it grows. Three lines at most at every width: write it short. Chinese keeps normal spacing and opens the
  * leading a little, since its glyphs fill the whole em.
  */
-function HeroTitle({ className, asChild = false, ...props }: React.ComponentProps<"h1"> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "h1";
-  return (
-    <Comp
-      data-slot="hero-title"
-      className={cn(
+function HeroTitle({ className, render, ...props }: React.ComponentProps<"h1"> & { render?: RenderProp }) {
+  return renderElement(
+    "h1",
+    {
+      "data-slot": "hero-title",
+      className: cn(
         "font-display text-hero font-medium tracking-hero text-balance [&:lang(zh)]:leading-[1.15] [&:lang(zh)]:tracking-normal",
         className,
-      )}
-      {...props}
-    />
+      ),
+      ...props,
+    },
+    render,
   );
 }
 
@@ -42,17 +43,18 @@ function HeroTitle({ className, asChild = false, ...props }: React.ComponentProp
  * A section's title: 30px on a phone to 48px at 1440, in the display face at weight 500. It is the first thing in its
  * section and names what the section holds.
  */
-function SectionTitle({ className, asChild = false, ...props }: React.ComponentProps<"h2"> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "h2";
-  return (
-    <Comp
-      data-slot="section-title"
-      className={cn(
+function SectionTitle({ className, render, ...props }: React.ComponentProps<"h2"> & { render?: RenderProp }) {
+  return renderElement(
+    "h2",
+    {
+      "data-slot": "section-title",
+      className: cn(
         "font-display text-section font-medium tracking-section text-balance [&:lang(zh)]:leading-[1.25] [&:lang(zh)]:tracking-normal",
         className,
-      )}
-      {...props}
-    />
+      ),
+      ...props,
+    },
+    render,
   );
 }
 
@@ -60,17 +62,18 @@ function SectionTitle({ className, asChild = false, ...props }: React.ComponentP
  * The title at the top of an inner page (pricing, help, a document): its h1, from 38px on phones to 56px on wide
  * screens, a step under a landing page's hero line.
  */
-function PageTitle({ className, asChild = false, ...props }: React.ComponentProps<"h1"> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "h1";
-  return (
-    <Comp
-      data-slot="page-title"
-      className={cn(
+function PageTitle({ className, render, ...props }: React.ComponentProps<"h1"> & { render?: RenderProp }) {
+  return renderElement(
+    "h1",
+    {
+      "data-slot": "page-title",
+      className: cn(
         "font-display text-[clamp(2.375rem,1.8rem+2.4vw,3.5rem)] leading-[1.08] font-medium tracking-section text-balance [&:lang(zh)]:leading-[1.2] [&:lang(zh)]:tracking-normal",
         className,
-      )}
-      {...props}
-    />
+      ),
+      ...props,
+    },
+    render,
   );
 }
 

@@ -95,7 +95,7 @@ function CopyButton({
   className,
   onClick,
   ...props
-}: Omit<React.ComponentProps<typeof Button>, "asChild" | "loading"> & {
+}: Omit<React.ComponentProps<typeof Button>, "render" | "loading"> & {
   /** What is copied; leave it out to copy the <code> or <pre> beside the button. */
   text?: string;
   /** The button's accessible name, such as "Copy address"; its tooltip too when it shows only the icon. */

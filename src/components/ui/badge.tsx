@@ -1,7 +1,7 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "~/lib/utils";
-import { Slot } from "radix-ui";
+import { renderElement, type RenderProp } from "@ui-sdk/react/primitive";
 
 /**
  * Chip: a small label on a surface background with soft rounded corners, marking side notes such as counts, domains and roles.
@@ -36,19 +36,19 @@ function Badge({
   className,
   variant = "default",
   size = "default",
-  asChild = false,
+  render,
   ...props
-}: React.ComponentProps<"span"> & VariantProps<typeof badgeVariants> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "span";
-
-  return (
-    <Comp
-      data-slot="badge"
-      data-variant={variant}
-      data-size={size}
-      className={cn(badgeVariants({ variant, size }), className)}
-      {...props}
-    />
+}: React.ComponentProps<"span"> & VariantProps<typeof badgeVariants> & { render?: RenderProp }) {
+  return renderElement(
+    "span",
+    {
+      "data-slot": "badge",
+      "data-variant": variant,
+      "data-size": size,
+      className: cn(badgeVariants({ variant, size }), className),
+      ...props,
+    },
+    render,
   );
 }
 
@@ -66,7 +66,7 @@ function BadgeCount({
   className,
   size = "sm",
   ...props
-}: Omit<React.ComponentProps<typeof Badge>, "children" | "asChild"> & {
+}: Omit<React.ComponentProps<typeof Badge>, "children" | "render"> & {
   count: number;
   /** The highest number written out; above it the chip shows this number and a plus. */
   max?: number;

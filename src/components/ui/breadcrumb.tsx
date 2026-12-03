@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Slot } from "radix-ui";
+import { renderElement, type RenderProp } from "@ui-sdk/react/primitive";
 import { cn } from "~/lib/utils";
 
 /**
@@ -28,18 +28,19 @@ function BreadcrumbItem({ className, ...props }: React.ComponentProps<"li">) {
   );
 }
 
-/** A link to an ancestor page. Pass asChild with the router's link. */
-function BreadcrumbLink({ className, asChild = false, ...props }: React.ComponentProps<"a"> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "a";
-  return (
-    <Comp
-      data-slot="breadcrumb-link"
-      className={cn(
+/** A link to an ancestor page. Pass the router's link as `render`. */
+function BreadcrumbLink({ className, render, ...props }: React.ComponentProps<"a"> & { render?: RenderProp }) {
+  return renderElement(
+    "a",
+    {
+      "data-slot": "breadcrumb-link",
+      className: cn(
         "truncate rounded-chip underline-offset-4 transition-colors duration-100 hover:text-foreground hover:underline",
         className,
-      )}
-      {...props}
-    />
+      ),
+      ...props,
+    },
+    render,
   );
 }
 

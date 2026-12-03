@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Slot } from "radix-ui";
+import { renderElement, type RenderProp } from "@ui-sdk/react/primitive";
 import { cn } from "~/lib/utils";
 
 /**
@@ -16,7 +16,7 @@ function Section({
   className,
   screens = 1,
   tone = "page",
-  asChild = false,
+  render,
   style,
   ...props
 }: React.ComponentProps<"section"> & {
@@ -24,23 +24,24 @@ function Section({
   screens?: 1 | 2;
   /** The ground: the page, its second ground (surface) or the ink band. */
   tone?: "page" | "surface" | "ink";
-  asChild?: boolean;
+  render?: RenderProp;
 }) {
-  const Comp = asChild ? Slot.Root : "section";
-  return (
-    <Comp
-      data-slot="section"
-      data-screens={screens}
-      data-tone={tone}
-      className={cn(
+  return renderElement(
+    "section",
+    {
+      "data-slot": "section",
+      "data-screens": screens,
+      "data-tone": tone,
+      className: cn(
         "relative flex min-h-[calc(var(--screens)*100svh)] flex-col pt-24 pb-12 sm:pt-30 sm:pb-18 max-sm:min-h-[calc(var(--screens)*100lvh)]",
         tone === "surface" && "bg-surface",
         tone === "ink" && "ink bg-background text-foreground",
         className,
-      )}
-      style={{ "--screens": screens, ...style } as React.CSSProperties}
-      {...props}
-    />
+      ),
+      style: { "--screens": screens, ...style } as React.CSSProperties,
+      ...props,
+    },
+    render,
   );
 }
 

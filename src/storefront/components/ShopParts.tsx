@@ -60,8 +60,8 @@ export function ShopHero({
 
 export function ShopTextLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <TextLink asChild className="min-h-9 gap-0 text-sm/body font-normal">
-      <Link href={href}>{children}</Link>
+    <TextLink className="min-h-9 gap-0 text-sm/body font-normal" render={<Link href={href} />}>
+      {children}
     </TextLink>
   );
 }

@@ -337,21 +337,20 @@ export function ShopAccount({ lang }: { lang: Lang }) {
           onRejected={setError}
         />
       ) : account === undefined ? (
-        <Card asChild className={shopEmptyClass}>
-          <p role="status">{t.loading}</p>
+        <Card className={shopEmptyClass} render={<p role="status" />}>
+          {t.loading}
         </Card>
       ) : account === null ? (
         <ShopPanel>
           <ToggleGroup
-            type="single"
             variant="outline"
             size="lg"
             aria-label={t.loginMethods}
             // Forgot password and the email link both belong to "log in".
-            value={method === "register" ? "register" : "password"}
+            value={[method === "register" ? "register" : "password"]}
             // Pressing the chosen one again comes back as no value: "log in" then returns from the link or reset form to the
             // password form, as it always did, and "create an account" stays.
-            onValueChange={(value) =>
+            onValueChange={([value]) =>
               chooseMethod(value === "register" || (!value && method === "register") ? "register" : "password")
             }
             disabled={sending}
@@ -638,11 +637,16 @@ export function ShopAccount({ lang }: { lang: Lang }) {
                   )}
                   {subscription.renewToken && (
                     <ShopActions>
-                      <ShopButton asChild variant="outline">
-                        <Link href={`/${LANG_PATHS[lang]}shop/renew/?t=${encodeURIComponent(subscription.renewToken)}`}>
-                          {subscription.trial ? t.trial.teamUpgrade : t.renewLink}
-                          <span aria-hidden="true">↗</span>
-                        </Link>
+                      <ShopButton
+                        variant="outline"
+                        render={
+                          <Link
+                            href={`/${LANG_PATHS[lang]}shop/renew/?t=${encodeURIComponent(subscription.renewToken)}`}
+                          />
+                        }
+                      >
+                        {subscription.trial ? t.trial.teamUpgrade : t.renewLink}
+                        <span aria-hidden="true">↗</span>
                       </ShopButton>
                     </ShopActions>
                   )}
@@ -704,11 +708,12 @@ export function ShopAccount({ lang }: { lang: Lang }) {
                   </ShopMeta>
                   <ShopActions>
                     {/* An order still awaiting payment is paid on its order page, so that is the button that stands out. */}
-                    <ShopButton asChild variant={order.status === "pending" ? "default" : "outline"}>
-                      <Link href={`/${LANG_PATHS[lang]}shop/orders/?id=${encodeURIComponent(order.id)}`}>
-                        {order.status === "pending" ? t.payOrder : t.viewOrder}
-                        <span aria-hidden="true">↗</span>
-                      </Link>
+                    <ShopButton
+                      variant={order.status === "pending" ? "default" : "outline"}
+                      render={<Link href={`/${LANG_PATHS[lang]}shop/orders/?id=${encodeURIComponent(order.id)}`} />}
+                    >
+                      {order.status === "pending" ? t.payOrder : t.viewOrder}
+                      <span aria-hidden="true">↗</span>
                     </ShopButton>
                   </ShopActions>
                 </div>
@@ -1149,8 +1154,8 @@ function ShopGoogleFinish({
   }, [code, state, error, lang, onSignedIn, onRejected, t]);
 
   return (
-    <Card asChild className={shopEmptyClass}>
-      <p role="status">{t.googleFinishing}</p>
+    <Card className={shopEmptyClass} render={<p role="status" />}>
+      {t.googleFinishing}
     </Card>
   );
 }

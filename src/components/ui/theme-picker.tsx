@@ -95,20 +95,18 @@ function ThemePicker({
   tooltipSide?: Side;
   /** The menu opening or closing, for a header that closes its other menus when this one opens. */
   onOpenChange?: (open: boolean) => void;
-} & Omit<React.ComponentProps<typeof Button>, "value" | "onChange" | "children" | "aria-label" | "asChild">) {
+} & Omit<React.ComponentProps<typeof Button>, "value" | "onChange" | "children" | "aria-label" | "render">) {
   const Icon = value ? icons[value] : null;
   const trigger = (
-    <DropdownMenuTrigger asChild>
-      <Button variant={variant} size={size} aria-label={label} {...props}>
-        {Icon ? (
-          <Icon />
-        ) : (
-          <>
-            <SunIcon data-slot="theme-picker-light" className="dark:hidden" />
-            <MoonIcon data-slot="theme-picker-dark" className="hidden dark:block" />
-          </>
-        )}
-      </Button>
+    <DropdownMenuTrigger render={<Button variant={variant} size={size} aria-label={label} {...props} />}>
+      {Icon ? (
+        <Icon />
+      ) : (
+        <>
+          <SunIcon data-slot="theme-picker-light" className="dark:hidden" />
+          <MoonIcon data-slot="theme-picker-dark" className="hidden dark:block" />
+        </>
+      )}
     </DropdownMenuTrigger>
   );
   return (

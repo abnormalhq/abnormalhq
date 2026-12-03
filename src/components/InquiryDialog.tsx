@@ -1,12 +1,12 @@
 "use client";
 
 /**
- * The inquiry dialog's context and buttons, on every page. The dialog itself (Radix Dialog and the form, InquiryForm.tsx) is loaded
+ * The inquiry dialog's context and buttons, on every page. The dialog itself (the Dialog and the form, InquiryForm.tsx) is loaded
  * the first time it opens, or as soon as a pointer or focus reaches an inquiry button so it is usually there by the click.
  */
 import dynamic from "next/dynamic";
-import { Slot } from "radix-ui";
-import { createContext, use, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { renderElement, type RenderProp } from "@ui-sdk/react/primitive";
+import { createContext, use, useRef, useState, type ComponentProps, type MouseEvent, type ReactNode } from "react";
 import type { Lang } from "~/data/site";
 import type { Copy } from "~/i18n/types";
 
@@ -21,16 +21,23 @@ function preloadInquiryForm() {
 
 const InquiryForm = dynamic(() => import("./InquiryForm").then((module) => module.InquiryForm), { ssr: false });
 
-/** Wraps a button (asChild style) that opens the inquiry dialog on click; product is the preselected service. */
-export function InquiryButton({ product, ...props }: ComponentProps<typeof Slot.Root> & { product?: string }) {
+/** A button that opens the inquiry dialog on click, drawn as `render` (a Button, a TextLink); product is the preselected service. */
+export function InquiryButton({
+  product,
+  render,
+  ...props
+}: ComponentProps<"button"> & { product?: string; render?: RenderProp }) {
   const openInquiry = use(OpenInquiryContext);
-  return (
-    <Slot.Root
-      {...props}
-      onPointerEnter={preloadInquiryForm}
-      onFocus={preloadInquiryForm}
-      onClick={(event) => openInquiry(product, event.currentTarget)}
-    />
+  return renderElement(
+    "button",
+    {
+      type: "button",
+      ...props,
+      onPointerEnter: preloadInquiryForm,
+      onFocus: preloadInquiryForm,
+      onClick: (event: MouseEvent<HTMLElement>) => openInquiry(product, event.currentTarget),
+    },
+    render,
   );
 }
 

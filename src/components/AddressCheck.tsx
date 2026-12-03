@@ -271,10 +271,8 @@ export function AddressCheck({
       </FieldMessage>
       {result.state === "available" && (
         <div className="mt-3">
-          <Button asChild size="lg">
-            <a href={shopHref(shop, { address: result.address })}>
-              {copy.proceed} <Icon name="arrow" className="size-4" />
-            </a>
+          <Button size="lg" render={<a href={shopHref(shop, { address: result.address })} />}>
+            {copy.proceed} <Icon name="arrow" className="size-4" />
           </Button>
           <p className="mt-2.5 text-label/[1.65] text-muted-foreground">{copy.note}</p>
         </div>

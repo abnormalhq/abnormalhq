@@ -1,3 +1,5 @@
+/* UI SDK puts popups in the top layer; its layer styles come before Tailwind so utilities can override them. */
+@import "@ui-sdk/core/layer.css";
 @import "tailwindcss";
 /* Design tokens and fonts come from the registry (@abnormal/theme, @abnormal/fonts); do not edit those two files directly. */
 @import "./abnormal.css";

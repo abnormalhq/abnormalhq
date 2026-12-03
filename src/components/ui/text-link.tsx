@@ -1,6 +1,6 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
-import { Slot } from "radix-ui";
+import { renderElement, type RenderProp } from "@ui-sdk/react/primitive";
 import { cn } from "~/lib/utils";
 
 /**
@@ -25,17 +25,18 @@ const textLinkVariants = cva(
 function TextLink({
   className,
   variant = "default",
-  asChild = false,
+  render,
   ...props
-}: React.ComponentProps<"a"> & VariantProps<typeof textLinkVariants> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "a";
-  return (
-    <Comp
-      data-slot="text-link"
-      data-variant={variant}
-      className={cn(textLinkVariants({ variant }), className)}
-      {...props}
-    />
+}: React.ComponentProps<"a"> & VariantProps<typeof textLinkVariants> & { render?: RenderProp }) {
+  return renderElement(
+    "a",
+    {
+      "data-slot": "text-link",
+      "data-variant": variant,
+      className: cn(textLinkVariants({ variant }), className),
+      ...props,
+    },
+    render,
   );
 }
 

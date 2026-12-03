@@ -187,11 +187,9 @@ export function ShopSeats({
           <p className="text-sm/[1.7]">{awaiting.invoiceUrl ? t.seatsPaymentRequired : t.seatsPaymentRequiredNoLink}</p>
           <ShopActions>
             {awaiting.invoiceUrl && (
-              <ShopButton asChild>
-                <a href={awaiting.invoiceUrl} target="_blank" rel="noreferrer">
-                  {t.seatsOpenInvoice}
-                  <span aria-hidden="true">↗</span>
-                </a>
+              <ShopButton render={<a href={awaiting.invoiceUrl} target="_blank" rel="noreferrer" />}>
+                {t.seatsOpenInvoice}
+                <span aria-hidden="true">↗</span>
               </ShopButton>
             )}
             <ShopButton variant="outline" type="button" disabled={disabled} onClick={onChanged}>

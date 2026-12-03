@@ -42,20 +42,16 @@ export default function GlobalNotFound() {
           <NotFoundTitle>This page doesn&apos;t exist.</NotFoundTitle>
           <NotFoundDescription>The link may be old, or the address mistyped.</NotFoundDescription>
           <NotFoundActions>
-            <Button asChild size="lg">
-              <Link href="/">
-                Back to home <Icon name="arrow" className="size-4" />
-              </Link>
+            <Button size="lg" render={<Link href="/" />}>
+              Back to home <Icon name="arrow" className="size-4" />
             </Button>
           </NotFoundActions>
           <NotFoundAside lang="zh-CN">
             <h2 className="font-medium text-foreground">这个页面不存在。</h2>
             <p className="mt-1">链接可能已经过期，或者地址输错了。</p>
             <p className="mt-3">
-              <TextLink asChild>
-                <Link href="/zh/" hrefLang="zh-CN">
-                  返回首页 <Icon name="arrow" className="size-3.5" />
-                </Link>
+              <TextLink render={<Link href="/zh/" hrefLang="zh-CN" />}>
+                返回首页 <Icon name="arrow" className="size-3.5" />
               </TextLink>
             </p>
           </NotFoundAside>
@@ -64,14 +60,16 @@ export default function GlobalNotFound() {
             <ul className="grid gap-x-8 gap-y-3 sm:max-w-md sm:grid-cols-2">
               {notFoundLinks.map(({ href, label, lang }) => (
                 <li key={href}>
-                  <TextLink asChild>
-                    <Link
-                      href={href}
-                      lang={lang === "zh" ? "zh-CN" : undefined}
-                      hrefLang={lang === "zh" ? "zh-CN" : undefined}
-                    >
-                      {label} <Icon name="arrow" className="size-3.5" />
-                    </Link>
+                  <TextLink
+                    render={
+                      <Link
+                        href={href}
+                        lang={lang === "zh" ? "zh-CN" : undefined}
+                        hrefLang={lang === "zh" ? "zh-CN" : undefined}
+                      />
+                    }
+                  >
+                    {label} <Icon name="arrow" className="size-3.5" />
                   </TextLink>
                 </li>
               ))}

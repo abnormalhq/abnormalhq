@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * The inquiry dialog itself: Radix Dialog, the form and its preview. InquiryProvider (InquiryDialog.tsx) loads this module only when the
+ * The inquiry dialog itself: the Dialog, the form and its preview. InquiryProvider (InquiryDialog.tsx) loads this module only when the
  * dialog first opens, or when a pointer or focus reaches an inquiry button, so no page ships it up front.
  */
 import { Fragment, useState, type RefObject } from "react";
@@ -58,12 +58,12 @@ export function InquiryForm({
         id="inquiry-dialog"
         showCloseButton={false}
         className="flex max-h-[calc(100dvh-40px)] w-[min(560px,calc(100%-34px))] max-w-none flex-col gap-0 overflow-hidden overscroll-contain p-0 sm:max-w-none max-dialog:max-h-[calc(100dvh-24px)] max-dialog:w-[calc(100%-34px)] [@media(max-height:37.5em)]:block [@media(max-height:37.5em)]:overflow-y-auto"
-        onCloseAutoFocus={(event) => {
-          event.preventDefault();
-          // When the trigger button is no longer visible, focus returns to the mobile menu toggle.
-          if (lastTrigger.current?.getClientRects().length) lastTrigger.current.focus();
-          else document.querySelector<HTMLElement>('[aria-controls="mobile-nav"]')?.focus();
-        }}
+        // Back to the button that opened it; when that one is no longer visible, to the mobile menu toggle.
+        finalFocus={() =>
+          lastTrigger.current?.getClientRects().length
+            ? lastTrigger.current
+            : document.querySelector<HTMLElement>('[aria-controls="mobile-nav"]')
+        }
       >
         <div className="shrink-0 border-b border-border px-6 pt-5 pb-5.5 max-dialog:px-5 max-dialog:pt-3.5 max-dialog:pb-4.5">
           <div className="mb-3.5 flex items-center justify-between gap-3 max-dialog:mb-2">
@@ -76,10 +76,8 @@ export function InquiryForm({
               </IconTile>
               {copy.kicker}
             </span>
-            <DialogClose asChild>
-              <IconButton variant="ghost" size="icon" className="-mr-1.5" label={copy.close}>
-                <Icon name="close" />
-              </IconButton>
+            <DialogClose render={<IconButton variant="ghost" size="icon" className="-mr-1.5" label={copy.close} />}>
+              <Icon name="close" />
             </DialogClose>
           </div>
           <DialogTitle className="text-2xl/[1.3] max-dialog:text-xl">
@@ -172,15 +170,20 @@ export function InquiryForm({
             {copy.copy}
           </CopyButton>
           {contactLink && (
-            <Button asChild variant="outline" size="lg" className="mt-2 w-full gap-2">
-              <a
-                href={contactLink.href}
-                rel="noopener noreferrer"
-                target={contactLink.type === "telegram" ? "_blank" : undefined}
-              >
-                <span>{contactLink.label}</span>
-                <Icon name="up-right" className="size-4" />
-              </a>
+            <Button
+              variant="outline"
+              size="lg"
+              className="mt-2 w-full gap-2"
+              render={
+                <a
+                  href={contactLink.href}
+                  rel="noopener noreferrer"
+                  target={contactLink.type === "telegram" ? "_blank" : undefined}
+                />
+              }
+            >
+              <span>{contactLink.label}</span>
+              <Icon name="up-right" className="size-4" />
             </Button>
           )}
           <p className="mt-4.5 text-center text-label/prose text-muted-foreground">

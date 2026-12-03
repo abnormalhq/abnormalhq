@@ -42,25 +42,21 @@ export function HelpArticle({ lang, article }: { lang: Lang; article: Article })
             entries={related.map((entry) => ({ ...entry, href: path(helpPath(entry.slug)) }))}
           />
         )}
-        <Card asChild className="mt-14 block p-[1.4rem] md:px-8 md:py-7">
-          <aside aria-labelledby="help-wrong-title">
-            <h2 className="text-lg/normal font-medium" id="help-wrong-title">
-              {h.wrong.title}
-            </h2>
-            <p className="mt-2 text-base/prose text-muted-foreground">{h.wrong.body}</p>
-            <p className="mt-5 flex flex-wrap gap-x-8 gap-y-3">
-              <TextLink asChild>
-                <Link href={path("/help/")}>
-                  {h.wrong.index} <Icon name="arrow" className="size-4" />
-                </Link>
+        <Card className="mt-14 block p-[1.4rem] md:px-8 md:py-7" render={<aside aria-labelledby="help-wrong-title" />}>
+          <h2 className="text-lg/normal font-medium" id="help-wrong-title">
+            {h.wrong.title}
+          </h2>
+          <p className="mt-2 text-base/prose text-muted-foreground">{h.wrong.body}</p>
+          <p className="mt-5 flex flex-wrap gap-x-8 gap-y-3">
+            <TextLink render={<Link href={path("/help/")} />}>
+              {h.wrong.index} <Icon name="arrow" className="size-4" />
+            </TextLink>
+            {email && (
+              <TextLink href={`mailto:${email}`}>
+                {h.wrong.contact} <Icon name="up-right" className="size-4" />
               </TextLink>
-              {email && (
-                <TextLink href={`mailto:${email}`}>
-                  {h.wrong.contact} <Icon name="up-right" className="size-4" />
-                </TextLink>
-              )}
-            </p>
-          </aside>
+            )}
+          </p>
         </Card>
       </DocArticle>
     </>

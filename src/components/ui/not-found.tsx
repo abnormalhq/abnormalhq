@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Slot } from "radix-ui";
+import { renderElement, type RenderProp } from "@ui-sdk/react/primitive";
 import { BrandMark } from "~/components/ui/brand-mark";
 import { cn } from "~/lib/utils";
 
@@ -9,26 +9,30 @@ import { cn } from "~/lib/utils";
  * meets the same page on the website, in WebMail, the console, the developer site and the status page.
  * Every word comes in as children. NotFoundAside, under a rule, holds where else to go or the same words in the site's
  * other language, so a bilingual 404 (one page for both languages) is still one column. `mark={false}` leaves the mark
- * out where the page's own header already shows it; `asChild` puts it on the page's own element when a layout already has
+ * out where the page's own header already shows it; `render` puts it on the page's own element when a layout already has
  * the `main`.
  */
 function NotFound({
   className,
   mark = true,
-  asChild = false,
+  render,
   children,
   ...props
-}: React.ComponentProps<"main"> & { mark?: boolean; asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "main";
-  return (
-    <Comp
-      data-slot="not-found"
-      className={cn("mx-auto flex min-h-[70svh] w-full max-w-xl flex-col justify-center px-4 py-16", className)}
-      {...props}
-    >
-      {mark && <BrandMark className="mb-8 size-10" />}
-      {asChild ? <Slot.Slottable>{children}</Slot.Slottable> : children}
-    </Comp>
+}: React.ComponentProps<"main"> & { mark?: boolean; render?: RenderProp }) {
+  return renderElement(
+    "main",
+    {
+      "data-slot": "not-found",
+      className: cn("mx-auto flex min-h-[70svh] w-full max-w-xl flex-col justify-center px-4 py-16", className),
+      ...props,
+      children: (
+        <>
+          {mark && <BrandMark className="mb-8 size-10" />}
+          {children}
+        </>
+      ),
+    },
+    render,
   );
 }
 
@@ -47,17 +51,18 @@ function NotFoundCode({ className, ...props }: React.ComponentProps<"p">) {
 }
 
 /** The page's h1: one short line that says the page is not here. */
-function NotFoundTitle({ className, asChild = false, ...props }: React.ComponentProps<"h1"> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "h1";
-  return (
-    <Comp
-      data-slot="not-found-title"
-      className={cn(
+function NotFoundTitle({ className, render, ...props }: React.ComponentProps<"h1"> & { render?: RenderProp }) {
+  return renderElement(
+    "h1",
+    {
+      "data-slot": "not-found-title",
+      className: cn(
         "mt-4 font-heading text-[clamp(1.75rem,4vw,2.5rem)] leading-[1.15] font-semibold tracking-heading text-balance",
         className,
-      )}
-      {...props}
-    />
+      ),
+      ...props,
+    },
+    render,
   );
 }
 

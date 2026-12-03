@@ -12,7 +12,7 @@
  *
  * and leave out the theme (abnormal.css), where the literal values live. The Tailwind syntax lets the CSS parser read
  * @theme, @utility, @apply with variants and nested rules, so every declaration in them is checked. A @keyframes inside
- * @theme and an @apply of an arbitrary variant (data-[state=open]:underline) are beyond that syntax for now and fail as
+ * @theme and an @apply of an arbitrary variant (data-[orientation=vertical]:underline) are beyond that syntax for now and fail as
  * a parse error, so nothing passes unchecked; add `tolerant: true` only if your CSS holds one, knowing it also lets
  * other syntax errors (a missing brace) through. Blocks of your config
  * that set rules without `files` (eslint-config-next's, for one) also run on CSS, whose syntax their rules cannot read:
@@ -73,8 +73,9 @@
  * icon-button-label reports a Button of an icon size (icon, icon-xs, icon-sm, icon-lg) outside a TooltipTrigger: use
  * IconButton, whose required label is the name and the tooltip. It also reports a bare <button> that shows no text
  * (only icons, or text marked sr-only) outside a TooltipTrigger or LabelTooltip. A button whose attributes are spread
- * is left alone, since the name may be in the spread, and so is one that is hidden or aria-hidden. A server-only page, which cannot run the tooltip, marks its
- * buttons with `abnormal-allow:` and a reason.
+ * is left alone, since the name may be in the spread, and so is one that is hidden or aria-hidden. A childless button
+ * given as another element's `render` is read through that element: its children and where it sits. A server-only
+ * page, which cannot run the tooltip, marks its buttons with `abnormal-allow:` and a reason.
  *
  */
 
@@ -487,6 +488,24 @@ function rendersText(children) {
 
 const TOOLTIP_WRAPPERS = new Set(["TooltipTrigger", "LabelTooltip", "Tooltip.Trigger", "TooltipPrimitive.Trigger"]);
 
+/**
+ * The element whose `render` attribute this element is the value of, as in `<Trigger render={<button />}>`, also as one
+ * branch of a condition (`render={href ? <a /> : <button />}`).
+ */
+function renderOwner(node) {
+  let value = node;
+  while (
+    (value.parent?.type === "ConditionalExpression" && value.parent.test !== value) ||
+    (value.parent?.type === "LogicalExpression" && value.parent.right === value)
+  )
+    value = value.parent;
+  const container = value.parent;
+  const attribute = container?.type === "JSXExpressionContainer" ? container.parent : undefined;
+  if (attribute?.type !== "JSXAttribute" || attribute.name.type !== "JSXIdentifier" || attribute.name.name !== "render")
+    return undefined;
+  return attribute.parent?.parent?.type === "JSXElement" ? attribute.parent.parent : undefined;
+}
+
 /** @type {import("eslint").Rule.RuleModule} */
 const iconButtonLabel = {
   meta: {
@@ -543,6 +562,14 @@ const iconButtonLabel = {
         )
           return;
         if (rendersText(node.children) || insideTooltip(node)) return;
+        // A childless button passed as another element's `render` shows that element's children, and sits where that
+        // element does, so both are read from the owner.
+        const owner = renderOwner(node);
+        if (owner && node.children.length === 0) {
+          if (TOOLTIP_WRAPPERS.has(elementName(owner.openingElement.name))) return;
+          if (owner.openingElement.attributes.some((attribute) => attribute.type === "JSXSpreadAttribute")) return;
+          if (rendersText(owner.children) || insideTooltip(owner)) return;
+        }
         context.report({
           node: opening,
           message:
@@ -657,14 +684,15 @@ const noParentImports = {
       // Text that follows at run time names something inside the folder the fixed start reaches, so a stand-in segment
       // takes its place: `../${name}` points into the parent folder, not at it.
       const target = resolvePath(folderOfFile, start.exact ? start.value : start.value + "\u0000");
-      if (!climbs(start.value)) return;
+      // Only finished segments count: in `./..${name}` the last one may still become a file name.
+      if (!climbs(start.exact ? start.value : start.value.slice(0, start.value.lastIndexOf("/") + 1))) return;
       // A path that climbs and comes back into its own folder becomes ./; one into an aliased folder takes the alias.
       const local = within(folderOfFile, target);
       const alias = local ? undefined : aliasFor(target);
       // With aliases, a path to a file outside every aliased folder (a config file at the root, a test helper beside
       // the tests) has no alias to take, so it may climb.
       if (aliases.length > 0 && !local && !alias) return;
-      const rest = (folder) => target.slice(folder.length + 1) + (start.value.endsWith("/") ? "/" : "");
+      const rest = (folder) => target.slice(folder.length + 1) + (/(?:^|\/)\.{0,2}$/.test(start.value) ? "/" : "");
       // A string is rewritten; a template or a joined path is reported and left to a hand edit.
       const replacement =
         start.exact && node.type === "Literal" && (local || alias)

@@ -517,17 +517,13 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
                     </CopyButton>
                     {result.codeStatus === "available" && (
                       <>
-                        <ShopButton asChild>
-                          <Link href={`/${LANG_PATHS[lang]}shop/account/`}>
-                            {t.setUpInAccount}
-                            <span aria-hidden="true">↗</span>
-                          </Link>
+                        <ShopButton render={<Link href={`/${LANG_PATHS[lang]}shop/account/`} />}>
+                          {t.setUpInAccount}
+                          <span aria-hidden="true">↗</span>
                         </ShopButton>
-                        <ShopButton asChild variant="outline">
-                          <Link href={storePath(lang)}>
-                            {t.redeem}
-                            <span aria-hidden="true">↗</span>
-                          </Link>
+                        <ShopButton variant="outline" render={<Link href={storePath(lang)} />}>
+                          {t.redeem}
+                          <span aria-hidden="true">↗</span>
                         </ShopButton>
                       </>
                     )}
@@ -536,8 +532,8 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
               ) : order.trial ? (
                 <>
                   <p className={shopTextClass}>{t.trial.claimed}</p>
-                  <ShopButton asChild>
-                    <Link href={`/${LANG_PATHS[lang]}shop/account/`}>{t.setUpInAccount}</Link>
+                  <ShopButton render={<Link href={`/${LANG_PATHS[lang]}shop/account/`} />}>
+                    {t.setUpInAccount}
                   </ShopButton>
                 </>
               ) : (
@@ -649,11 +645,9 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
                     {result.subscription.autoRenew ? t.autoRenewNote : t.autoRenewOffNote}
                   </p>
                   <ShopActions>
-                    <ShopButton asChild variant="outline">
-                      <Link href={`/${LANG_PATHS[lang]}shop/account/`}>
-                        {t.manageInAccount}
-                        <span aria-hidden="true">↗</span>
-                      </Link>
+                    <ShopButton variant="outline" render={<Link href={`/${LANG_PATHS[lang]}shop/account/`} />}>
+                      {t.manageInAccount}
+                      <span aria-hidden="true">↗</span>
                     </ShopButton>
                   </ShopActions>
                 </>
@@ -661,13 +655,16 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
                 <>
                   <p className={shopTextClass}>{t.renewNote}</p>
                   <ShopActions>
-                    <ShopButton asChild variant="outline">
-                      <Link
-                        href={`/${LANG_PATHS[lang]}shop/renew/?t=${encodeURIComponent(result.subscription.renewToken)}`}
-                      >
-                        {t.renewLink}
-                        <span aria-hidden="true">↗</span>
-                      </Link>
+                    <ShopButton
+                      variant="outline"
+                      render={
+                        <Link
+                          href={`/${LANG_PATHS[lang]}shop/renew/?t=${encodeURIComponent(result.subscription.renewToken)}`}
+                        />
+                      }
+                    >
+                      {t.renewLink}
+                      <span aria-hidden="true">↗</span>
                     </ShopButton>
                   </ShopActions>
                 </>

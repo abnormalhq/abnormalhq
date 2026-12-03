@@ -39,11 +39,11 @@ export function Hero({ lang }: { lang: Lang }) {
           </HeroTitle>
           <PageLead className="mt-6 animate-rise [animation-delay:200ms]">{h.mail.description}</PageLead>
           <div className="mt-10 flex animate-rise flex-wrap gap-3 [animation-delay:280ms] max-sm:grid max-sm:grid-cols-1">
-            <Button asChild size="cta">
-              <a href={links.shop}>{h.mail.buy}</a>
+            <Button size="cta" render={<a href={links.shop} />}>
+              {h.mail.buy}
             </Button>
-            <Button asChild size="cta" variant="secondary">
-              <a href="#demo">{h.mail.explore}</a>
+            <Button size="cta" variant="secondary" render={<a href="#demo" />}>
+              {h.mail.explore}
             </Button>
           </div>
           <p className="mt-6 animate-rise text-md text-muted-foreground [animation-delay:340ms]">{h.mail.fact}</p>

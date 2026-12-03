@@ -87,21 +87,19 @@ export function LegalDocument({
         </aside>
 
         <article className="min-w-0">
-          <Card asChild className="block p-[1.4rem] md:px-8 md:py-7">
-            <div>
-              <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-[0.6rem] border-b border-border pb-4">
-                <p className="text-md/body font-medium">{l.highlights}</p>
-                <p className="text-label/prose text-muted-foreground">{l.highlightsNote}</p>
-              </div>
-              <ul className="mt-[1.15rem] grid gap-4 md:grid-cols-2 md:gap-x-6">
-                {highlights.map((item) => (
-                  <li className="flex items-start gap-[0.6rem] text-base/[1.75]" key={item}>
-                    <Icon name="check" className="mt-1 size-4 shrink-0 text-foreground" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
+          <Card className="block p-[1.4rem] md:px-8 md:py-7" render={<div />}>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-[0.6rem] border-b border-border pb-4">
+              <p className="text-md/body font-medium">{l.highlights}</p>
+              <p className="text-label/prose text-muted-foreground">{l.highlightsNote}</p>
             </div>
+            <ul className="mt-[1.15rem] grid gap-4 md:grid-cols-2 md:gap-x-6">
+              {highlights.map((item) => (
+                <li className="flex items-start gap-[0.6rem] text-base/[1.75]" key={item}>
+                  <Icon name="check" className="mt-1 size-4 shrink-0 text-foreground" />
+                  {item}
+                </li>
+              ))}
+            </ul>
           </Card>
 
           <Prose>
@@ -136,16 +134,12 @@ export function LegalDocument({
             aria-label={l.relatedLabel}
           >
             {relatedPages.map(({ path: page, label }) => (
-              <TextLink asChild key={page}>
-                <Link href={path(page)}>
-                  {l.seeAlso(label)} <Icon name="up-right" className="size-4" />
-                </Link>
+              <TextLink key={page} render={<Link href={path(page)} />}>
+                {l.seeAlso(label)} <Icon name="up-right" className="size-4" />
               </TextLink>
             ))}
-            <TextLink asChild>
-              <Link href={path("/")}>
-                {l.backHome} <Icon name="arrow" className="size-4" />
-              </Link>
+            <TextLink render={<Link href={path("/")} />}>
+              {l.backHome} <Icon name="arrow" className="size-4" />
             </TextLink>
           </nav>
         </article>
