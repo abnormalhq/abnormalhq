@@ -34,6 +34,10 @@ type TurnstileOptions = {
   cData?: string;
   /** "always" shows the widget (the default), "interaction-only" only when Cloudflare asks for a click. */
   appearance?: "always" | "execute" | "interaction-only";
+  /**
+   * "flexible" (the default) fills its container's width, from Cloudflare's minimum of 300px, so the widget lines up
+   * with the form's fields and button; "normal" is a fixed 300 × 65 box, "compact" 150 × 140.
+   */
   size?: "normal" | "flexible" | "compact";
   /** The widget's language, such as "zh-cn"; Turnstile's own choice ("auto") unless given. */
   language?: string;
@@ -90,7 +94,7 @@ function subscribeToTheme(onChange: () => void) {
 
 /**
  * A Turnstile widget for a form. Pass `mount` as the ref of an empty element inside the form, where the widget should show; the
- * hook loads the script once, renders the widget there in the page's theme, and removes it when the element goes.
+ * hook loads the script once, renders the widget there in the page's theme and across the element's width, and removes it when the element goes.
  * `status` says how the check stands, and `waiting` is true while a form should hold its submit button. `guard` goes
  * on the form's onSubmit: it stops a submission that comes before the token, such as a password manager calling
  * requestSubmit(), which a disabled button does not. A token is good for one submission: call `reset()` after each,
@@ -104,7 +108,7 @@ function useTurnstile({
   action,
   cData,
   appearance = "always",
-  size,
+  size = "flexible",
   language,
   theme: themeOption,
   fieldName,
