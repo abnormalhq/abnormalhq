@@ -50,12 +50,10 @@ const TABS_TRIGGER_VARIANTS = {
 
 const MOVE_KEYS = new Set(["ArrowLeft", "ArrowRight", "Home", "End", "PageUp", "PageDown"]);
 
-/**
- * Notes how far the list's scrolling ancestors are scrolled down, and returns what puts them back after a tab takes the
- * focus. UI SDK moves the focus between tabs with a plain focus(), and a browser that focuses a tab in a sticky row
- * scrolls the page back to the row's resting place, so on a long settings page scrolled down the row jumped on every
- * arrow key. Only the vertical positions go back: the browser's sideways scroll is what brings the tab into the row.
- */
+// Notes how far the list's scrolling ancestors are scrolled down, and returns what puts them back after a tab takes the
+// focus. UI SDK moves the focus between tabs with a plain focus(), and a browser that focuses a tab in a sticky row
+// scrolls the page back to the row's resting place, so on a long settings page scrolled down the row jumped on every
+// arrow key. Only the vertical positions go back: the browser's sideways scroll is what brings the tab into the row.
 function keepScrolledDown(list: HTMLElement) {
   const { ownerDocument } = list;
   const held: [Element, number][] = [];
@@ -66,10 +64,18 @@ function keepScrolledDown(list: HTMLElement) {
   if (page && !held.some(([box]) => box === page)) held.push([page, page.scrollTop]);
   return (tab: Element) => {
     for (const [box, top] of held) box.scrollTop = top;
-    // A row scrolled off the screen is brought back the least distance; a stuck row is always on it.
+    // A row scrolled out of sight is brought back the least distance; a stuck row is always in sight. Out of sight is
+    // outside the window or outside a scrolling box around the row, such as a drawer's body under its fixed header.
+    let shownTop = 0;
+    let shownBottom = ownerDocument.defaultView?.innerHeight ?? 0;
+    for (const [box] of held) {
+      if (box === page || ownerDocument.defaultView?.getComputedStyle(box).overflowY === "visible") continue;
+      const shown = box.getBoundingClientRect();
+      shownTop = Math.max(shownTop, shown.top + box.clientTop);
+      shownBottom = Math.min(shownBottom, shown.top + box.clientTop + box.clientHeight);
+    }
     const { top, bottom } = tab.getBoundingClientRect();
-    const windowHeight = ownerDocument.defaultView?.innerHeight ?? 0;
-    if (top < 0 || bottom > windowHeight) tab.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+    if (top < shownTop || bottom > shownBottom) tab.scrollIntoView?.({ block: "nearest", inline: "nearest" });
   };
 }
 
