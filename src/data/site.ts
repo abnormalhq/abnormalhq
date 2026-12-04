@@ -96,13 +96,13 @@ export const promoVideos: Record<Lang, PromoVideo> = {
   en: {
     src: "/video/abnormal-en.mp4",
     poster: "/video/abnormal-en.jpg",
-    uploadDate: "2026-12-01",
+    uploadDate: "2026-12-04",
     dark: { src: "/video/abnormal-en-dark.mp4", poster: "/video/abnormal-en-dark.jpg" },
   },
   zh: {
     src: "/video/abnormal-zh.mp4",
     poster: "/video/abnormal-zh.jpg",
-    uploadDate: "2026-12-01",
+    uploadDate: "2026-12-04",
     dark: { src: "/video/abnormal-zh-dark.mp4", poster: "/video/abnormal-zh-dark.jpg" },
   },
 };
