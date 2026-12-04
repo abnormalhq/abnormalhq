@@ -53,6 +53,10 @@ function watch(doc: Document) {
   doc.addEventListener("focusin", focusArrived, { capture: true });
   doc.addEventListener("pointerenter", pointerArrived, { capture: true });
   doc.addEventListener("pointermove", pointerMoved, { capture: true, passive: true });
+  // A wheel and a press carry the pointer's position too, before any move: a page can scroll under a pointer that has
+  // not moved since it loaded.
+  doc.addEventListener("pointerdown", pointerMoved, { capture: true, passive: true });
+  doc.addEventListener("wheel", pointerMoved, { capture: true, passive: true });
 }
 
 /** Where the pointer last moved to, in the window's coordinates. */
@@ -67,15 +71,13 @@ function pointerMoved(event: Event) {
 /**
  * Whether a scroll carried `node` under a pointer that stayed where it was, rather than the pointer moving onto it: the
  * browser reports both alike, but only a moving pointer arrives somewhere other than where it last moved to. A person
- * who moves onto a trigger just after a scroll still gets its tooltip.
+ * who moves onto a trigger just after a scroll still gets its tooltip. Where the pointer is not known yet, an arrival
+ * just after a scroll counts as carried, as every one did before positions were compared.
  */
 function carriedByScroll(event: Event | undefined, node: unknown) {
-  return (
-    event instanceof MouseEvent &&
-    event.clientX === lastPointer.x &&
-    event.clientY === lastPointer.y &&
-    scrolledAround(node)
-  );
+  if (!scrolledAround(node)) return false;
+  if (Number.isNaN(lastPointer.x)) return true;
+  return event instanceof MouseEvent && event.clientX === lastPointer.x && event.clientY === lastPointer.y;
 }
 
 /** Every mounted TooltipTrigger's element, for a scroll to turn down the hover the browser reports on it. */
@@ -329,6 +331,9 @@ function useUnwrapped(child: React.ReactElement): React.ReactElement {
 /** How long after a tooltip closes the next HoverTooltip opens without its delay, in milliseconds. */
 const WARM_FOR = 400;
 
+/** How long a HoverTooltip stays open once the pointer is off its element and its hint, in milliseconds: time to cross the gap between them. */
+const HOVER_GRACE = 120;
+
 /**
  * A hint over words that are already on the page, such as a number or a cut-off address in a table cell: it opens
  * while a mouse rests on the element and adds nothing else. The element is not a tooltip trigger (no button type, no
@@ -336,7 +341,8 @@ const WARM_FOR = 400;
  * span or div has no name for a trigger to carry. So anything only the hint says belongs on the page as well, as
  * sr-only text beside the words. `when` is asked as the pointer arrives, and the hint opens only if it says yes, as a
  * TruncatedText does for text that was really cut. It opens after the delay, at once while another tooltip is open or
- * was a moment ago, and a scroll around the element closes it like any hovered tooltip.
+ * was a moment ago, and a scroll around the element closes it like any hovered tooltip. The pointer can move onto the
+ * hint and rest there; it closes once the pointer has left both.
  */
 function HoverTooltip({
   label,
@@ -361,11 +367,32 @@ function HoverTooltip({
   children = useUnwrapped(children);
   const [controller] = React.useState(() => TooltipPrimitive.createTooltipController());
   const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const closing = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const stop = () => {
     if (timer.current !== null) clearTimeout(timer.current);
     timer.current = null;
   };
-  React.useEffect(() => stop, []);
+  const stay = () => {
+    if (closing.current !== null) clearTimeout(closing.current);
+    closing.current = null;
+  };
+  // The pointer may cross the gap to the hint and rest on it, to read or select it, as on a trigger's tooltip: it closes
+  // only once the pointer is off both the element and the hint for a moment.
+  const leave = () => {
+    stop();
+    stay();
+    closing.current = setTimeout(() => {
+      closing.current = null;
+      if (controller.isOpen()) controller.close();
+    }, HOVER_GRACE);
+  };
+  React.useEffect(
+    () => () => {
+      stop();
+      stay();
+    },
+    [],
+  );
   const shown = label !== null && label !== undefined && label !== false && label !== "";
   if (!shown) return children;
   const own = children.props as {
@@ -382,6 +409,8 @@ function HoverTooltip({
           const element = event.currentTarget;
           // A touch has no hover to rest; a scroll carrying rows under a resting pointer is not one either.
           if (event.pointerType === "touch" || carriedByScroll(event.nativeEvent, element)) return;
+          stay();
+          if (controller.isOpen()) return;
           if (when && !when(element)) return;
           stop();
           const open = () => {
@@ -393,11 +422,16 @@ function HoverTooltip({
         }}
         onPointerLeave={(event) => {
           own.onPointerLeave?.(event);
-          stop();
-          if (controller.isOpen()) controller.close();
+          leave();
         }}
       />
-      <TooltipContent side={side} align={align} className={contentClassName}>
+      <TooltipContent
+        side={side}
+        align={align}
+        className={contentClassName}
+        onPointerEnter={stay}
+        onPointerLeave={leave}
+      >
         {label}
       </TooltipContent>
     </Tooltip>
