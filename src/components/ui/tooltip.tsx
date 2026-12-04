@@ -7,21 +7,196 @@ import * as TooltipPrimitive from "@ui-sdk/react/tooltip";
 /** Set inside a TooltipTrigger, so an IconButton or LabelTooltip within one does not add a second tooltip. */
 const TooltipTriggerContext = React.createContext(false);
 
+/** Hands the Tooltip around it its content element, so a scroll can hide it at once. */
+const TooltipContentContext = React.createContext<((node: HTMLElement | null) => void) | null>(null);
+
+/** Hands the Tooltip around it its trigger element, for a scroll to test when no event says where it opened. */
+const TooltipTriggerElementContext = React.createContext<((node: HTMLElement | null) => void) | null>(null);
+
+/** Points a ref passed to a part at its element, beside the part's own. */
+function assignRef<T>(ref: React.Ref<T> | undefined, node: T | null) {
+  if (typeof ref === "function") return ref(node);
+  if (ref) ref.current = node;
+}
+
+/**
+ * How long after a scroll a hover does not open a tooltip, in milliseconds. While a list scrolls under a resting
+ * pointer, the browser sends the rows it passes pointer events, and each would open its tooltip at once, since
+ * another was open a moment ago.
+ */
+const SCROLL_QUIET = 150;
+
+type OpenTooltip = { trigger: Element | null; content: React.RefObject<HTMLElement | null>; close: () => void };
+
+/** The tooltips a hover or a press opened, which a scroll around their trigger closes; each stays until it fades. */
+const openTooltips = new Set<OpenTooltip>();
+const lastScroll = { at: -Infinity, scroller: null as Node | null };
+const watchedDocuments = new WeakSet<Document>();
+
+/**
+ * Starts listening in a document, once: from the first Tooltip that mounts there, so focus that arrives before any
+ * tooltip opens is known too.
+ */
+function watch(doc: Document) {
+  if (watchedDocuments.has(doc)) return;
+  watchedDocuments.add(doc);
+  // Scroll events do not bubble; the capture phase on the document hears every scrolling box.
+  doc.addEventListener("scroll", scrolled, { capture: true, passive: true });
+  doc.addEventListener("focusin", focusArrived, { capture: true });
+}
+
+function scrolled(event: Event) {
+  const target = event.target;
+  const scroller = target instanceof Document ? target.documentElement : target instanceof Node ? target : null;
+  if (!scroller) return;
+  lastScroll.at = performance.now();
+  lastScroll.scroller = scroller;
+  for (const tooltip of openTooltips) {
+    if (tooltip.trigger && scroller.contains(tooltip.trigger) && !keyboardFocused(tooltip.trigger)) tooltip.close();
+  }
+}
+
+/**
+ * The element that last took focus by keyboard, read as focus arrives: a browser starts matching `:focus-visible` on a
+ * button a click focused once a key such as PageDown is pressed, though the focus came from the pointer.
+ */
+let keyboardFocus: WeakRef<Element> | null = null;
+
+function focusArrived(event: Event) {
+  const target = event.target;
+  if (!(target instanceof Element)) return;
+  try {
+    keyboardFocus = target.matches(":focus-visible") ? new WeakRef(target) : null;
+  } catch {
+    keyboardFocus = null;
+  }
+}
+
+/**
+ * Whether focus came by keyboard to `trigger` or inside it, and is still there. A hovered tooltip whose trigger then
+ * gets a Tab stays open without asking again, so it is still registered as hovered; with focus on its trigger it stays
+ * through a scroll, as one opened by focus does.
+ */
+function keyboardFocused(trigger: Element) {
+  const focused = trigger.ownerDocument.activeElement;
+  return !!focused && trigger.contains(focused) && keyboardFocus?.deref() === focused;
+}
+
+/** Whether something around `node` scrolled a moment ago. */
+function scrolledAround(node: unknown) {
+  return (
+    node instanceof Node &&
+    performance.now() - lastScroll.at < SCROLL_QUIET &&
+    lastScroll.scroller !== null &&
+    lastScroll.scroller.contains(node)
+  );
+}
+
 /**
  * Tooltip: a small ink label in both themes (the .ink values, so its text and any Kbd inside read light on dark), with
  * a soft shadow; it fades in from just below like menus. It opens after `delay` (300ms), and at once while another
  * tooltip is open or was a moment ago, with no provider around the page. It opens on hover, and on focus only when
  * the person moved focus with the keyboard, so a dialog that closes and hands focus back to its button does not pop
- * one up there.
+ * one up there. A scroll of anything around the trigger closes a tooltip a hover or a press opened, at once and
+ * without fading out, and a hover does not open one while it scrolls: the content sits in the top layer and follows
+ * its trigger, so it would otherwise ride out past the edge of a scrolling list beside a row the pointer has left. One
+ * opened by keyboard focus stays, since focus is still on its trigger.
  */
-function Tooltip({ delay = 300, ...props }: React.ComponentProps<typeof TooltipPrimitive.Tooltip>) {
-  return <TooltipPrimitive.Tooltip delay={delay} {...props} />;
+function Tooltip({
+  delay = 300,
+  controller,
+  onOpenChange,
+  onOpenChangeComplete,
+  ...props
+}: React.ComponentProps<typeof TooltipPrimitive.Tooltip>) {
+  const [ownController] = React.useState(() => TooltipPrimitive.createTooltipController());
+  const active = controller ?? ownController;
+  const content = React.useRef<HTMLElement | null>(null);
+  const setContent = React.useCallback((node: HTMLElement | null) => {
+    content.current = node;
+  }, []);
+  const triggerElement = React.useRef<HTMLElement | null>(null);
+  const setTriggerElement = React.useCallback((node: HTMLElement | null) => {
+    triggerElement.current = node;
+  }, []);
+  const registered = React.useRef<OpenTooltip | null>(null);
+  // Why the tooltip last asked to open, until it has closed: a controlled tooltip can also open without asking, as an
+  // InfoHint does on a press.
+  const openReason = React.useRef<string | null>(null);
+  const unregister = () => {
+    if (registered.current) openTooltips.delete(registered.current);
+    registered.current = null;
+  };
+  const register = (trigger: Element | null) => {
+    unregister();
+    watch(trigger?.ownerDocument ?? content.current?.ownerDocument ?? document);
+    const entry: OpenTooltip = {
+      trigger: trigger ?? triggerElement.current,
+      content,
+      close: () => {
+        // Hidden in the same frame, before the trigger is drawn anywhere else: a fade-out would follow it.
+        content.current?.setAttribute("data-scrolled-away", "");
+        if (active.isOpen()) active.close();
+      },
+    };
+    registered.current = entry;
+    openTooltips.add(entry);
+  };
+  React.useEffect(() => {
+    watch(triggerElement.current?.ownerDocument ?? document);
+    return unregister;
+  }, []);
+  // A controlled tooltip its owner opened without asking is closed by a scroll too, unless it opened on focus.
+  React.useEffect(() => {
+    if (props.open && !registered.current && openReason.current !== "trigger-focus") register(null);
+    // register reads only refs and the controller.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.open]);
+  return (
+    <TooltipContentContext.Provider value={setContent}>
+      <TooltipTriggerElementContext.Provider value={setTriggerElement}>
+        <TooltipPrimitive.Tooltip
+          delay={delay}
+          controller={active}
+          onOpenChange={(open, details) => {
+            const target = details.event?.target;
+            // Turned down before the owner hears it, so a controlled tooltip does not open anyway.
+            if (open && details.reason === "trigger-hover" && scrolledAround(target)) return details.cancel();
+            onOpenChange?.(open, details);
+            // A closing tooltip stays registered until it has faded out, so a scroll meanwhile hides it at once.
+            if (details.canceled || !open) return;
+            openReason.current = details.reason;
+            if (details.reason === "trigger-focus") return unregister();
+            register(target instanceof Element ? target : null);
+          }}
+          onOpenChangeComplete={(open) => {
+            if (!open) {
+              unregister();
+              openReason.current = null;
+              // Shown again however it opens next, a controlled owner's own open included.
+              content.current?.removeAttribute("data-scrolled-away");
+            }
+            onOpenChangeComplete?.(open);
+          }}
+          {...props}
+        />
+      </TooltipTriggerElementContext.Provider>
+    </TooltipContentContext.Provider>
+  );
 }
 
-function TooltipTrigger({ ...props }: React.ComponentProps<typeof TooltipPrimitive.TooltipTrigger>) {
+function TooltipTrigger({ ref, ...props }: React.ComponentProps<typeof TooltipPrimitive.TooltipTrigger>) {
+  const setTriggerElement = React.useContext(TooltipTriggerElementContext);
+  const setRef = React.useCallback(
+    (node: HTMLButtonElement | null) => {
+      setTriggerElement?.(node);
+      return assignRef(ref, node);
+    },
+    [setTriggerElement, ref],
+  );
   return (
     <TooltipTriggerContext.Provider value={true}>
-      <TooltipPrimitive.TooltipTrigger {...props} />
+      <TooltipPrimitive.TooltipTrigger ref={setRef} {...props} />
     </TooltipTriggerContext.Provider>
   );
 }
@@ -40,10 +215,20 @@ function TooltipContent({
   collisionPadding = 8,
   onClick,
   render = <span />,
+  ref,
   ...props
 }: React.ComponentProps<typeof TooltipPrimitive.TooltipContent>) {
+  const setContent = React.useContext(TooltipContentContext);
+  const setRef = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      setContent?.(node);
+      return assignRef(ref, node);
+    },
+    [setContent, ref],
+  );
   return (
     <TooltipPrimitive.TooltipContent
+      ref={setRef}
       // A span, not a div: the content renders in place beside its trigger, and a trigger often sits in a paragraph,
       // a label or a button, where a div is not allowed and a server-rendered page would not hydrate. The top layer
       // places it as a block all the same.
@@ -55,7 +240,7 @@ function TooltipContent({
         onClick?.(event);
       }}
       className={cn(
-        "max-w-64 origin-(--transform-origin) ink rounded-control px-2 py-1 text-xs font-medium shadow-popover data-open:animate-arrive data-closed:animate-leave data-instant:animate-none",
+        "max-w-64 origin-(--transform-origin) ink rounded-control px-2 py-1 text-xs font-medium shadow-popover data-open:animate-arrive data-closed:animate-leave data-instant:animate-none data-scrolled-away:invisible data-scrolled-away:animate-none",
         className,
       )}
       {...props}
