@@ -26,7 +26,13 @@ function assignRef<T>(ref: React.Ref<T> | undefined, node: T | null) {
  */
 const SCROLL_QUIET = 150;
 
-type OpenTooltip = { trigger: Element | null; content: React.RefObject<HTMLElement | null>; close: () => void };
+type OpenTooltip = {
+  trigger: Element | null;
+  content: React.RefObject<HTMLElement | null>;
+  close: () => void;
+  /** Opened by its owner without asking, as a play button opens its mark's tooltip on its own focus. */
+  byOwner: boolean;
+};
 
 /** The tooltips a hover or a press opened, which a scroll around their trigger closes; each stays until it fades. */
 const openTooltips = new Set<OpenTooltip>();
@@ -46,6 +52,30 @@ function watch(doc: Document) {
   doc.addEventListener("scroll", scrolled, { capture: true, passive: true });
   doc.addEventListener("focusin", focusArrived, { capture: true });
   doc.addEventListener("pointerenter", pointerArrived, { capture: true });
+  doc.addEventListener("pointermove", pointerMoved, { capture: true, passive: true });
+}
+
+/** Where the pointer last moved to, in the window's coordinates. */
+const lastPointer = { x: Number.NaN, y: Number.NaN };
+
+function pointerMoved(event: Event) {
+  if (!(event instanceof MouseEvent)) return;
+  lastPointer.x = event.clientX;
+  lastPointer.y = event.clientY;
+}
+
+/**
+ * Whether a scroll carried `node` under a pointer that stayed where it was, rather than the pointer moving onto it: the
+ * browser reports both alike, but only a moving pointer arrives somewhere other than where it last moved to. A person
+ * who moves onto a trigger just after a scroll still gets its tooltip.
+ */
+function carriedByScroll(event: Event | undefined, node: unknown) {
+  return (
+    event instanceof MouseEvent &&
+    event.clientX === lastPointer.x &&
+    event.clientY === lastPointer.y &&
+    scrolledAround(node)
+  );
 }
 
 /** Every mounted TooltipTrigger's element, for a scroll to turn down the hover the browser reports on it. */
@@ -59,7 +89,8 @@ const triggerElements = new WeakSet<Element>();
  */
 function pointerArrived(event: Event) {
   const target = event.target;
-  if (target instanceof Element && triggerElements.has(target) && scrolledAround(target)) event.stopPropagation();
+  if (target instanceof Element && triggerElements.has(target) && carriedByScroll(event, target))
+    event.stopPropagation();
 }
 
 function scrolled(event: Event) {
@@ -69,8 +100,8 @@ function scrolled(event: Event) {
   lastScroll.at = performance.now();
   lastScroll.scroller = scroller;
   for (const tooltip of openTooltips) {
-    if (tooltip.trigger && scroller.contains(tooltip.trigger) && !keyboardFocused(tooltip.trigger, scroller))
-      tooltip.close();
+    const trigger = tooltip.trigger;
+    if (trigger && scroller.contains(trigger) && !keyboardFocused(trigger, scroller, tooltip.byOwner)) tooltip.close();
   }
 }
 
@@ -91,14 +122,15 @@ function focusArrived(event: Event) {
 }
 
 /**
- * Whether focus came by keyboard to `trigger`, inside it or to a control around it, and is still there. A hovered
- * tooltip whose trigger then gets a Tab stays open without asking again, so it is still registered as hovered; with
- * focus on its trigger it stays through a scroll, as one opened by focus does.
+ * Whether focus came by keyboard to `trigger` or inside it, or to a control around it that opened the tooltip itself,
+ * and is still there. A hovered tooltip whose trigger then gets a Tab stays open without asking again, so it is still
+ * registered as hovered; with focus on its trigger it stays through a scroll, as one opened by focus does. A hovered
+ * tooltip inside a focused table that scrolls with the page is not one its focus opened, so it closes.
  */
-function keyboardFocused(trigger: Element, scroller: Node) {
+function keyboardFocused(trigger: Element, scroller: Node, byOwner: boolean) {
   const focused = trigger.ownerDocument.activeElement;
   if (!focused || keyboardFocus?.deref() !== focused) return false;
-  return trigger.contains(focused) || focusedAround(trigger, focused, scroller);
+  return trigger.contains(focused) || (byOwner && focusedAround(trigger, focused, scroller));
 }
 
 /**
@@ -155,7 +187,7 @@ function Tooltip({
     if (registered.current) openTooltips.delete(registered.current);
     registered.current = null;
   };
-  const register = (trigger: Element | null) => {
+  const register = (trigger: Element | null, byOwner = false) => {
     unregister();
     watch(trigger?.ownerDocument ?? content.current?.ownerDocument ?? document);
     const entry: OpenTooltip = {
@@ -166,6 +198,7 @@ function Tooltip({
         content.current?.setAttribute("data-scrolled-away", "");
         if (active.isOpen()) active.close();
       },
+      byOwner,
     };
     registered.current = entry;
     openTooltips.add(entry);
@@ -176,7 +209,7 @@ function Tooltip({
   }, []);
   // A controlled tooltip its owner opened without asking is closed by a scroll too, unless it opened on focus.
   React.useEffect(() => {
-    if (props.open && !registered.current && openReason.current !== "trigger-focus") register(null);
+    if (props.open && !registered.current && openReason.current !== "trigger-focus") register(null, true);
     // register reads only refs and the controller.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.open]);
@@ -189,7 +222,8 @@ function Tooltip({
           onOpenChange={(open, details) => {
             const target = details.event?.target;
             // Turned down before the owner hears it, so a controlled tooltip does not open anyway.
-            if (open && details.reason === "trigger-hover" && scrolledAround(target)) return details.cancel();
+            if (open && details.reason === "trigger-hover" && carriedByScroll(details.event, target))
+              return details.cancel();
             onOpenChange?.(open, details);
             // A closing tooltip stays registered until it has faded out, so a scroll meanwhile hides it at once.
             if (details.canceled || !open) return;
@@ -347,7 +381,7 @@ function HoverTooltip({
           own.onPointerEnter?.(event);
           const element = event.currentTarget;
           // A touch has no hover to rest; a scroll carrying rows under a resting pointer is not one either.
-          if (event.pointerType === "touch" || scrolledAround(element)) return;
+          if (event.pointerType === "touch" || carriedByScroll(event.nativeEvent, element)) return;
           if (when && !when(element)) return;
           stop();
           const open = () => {
