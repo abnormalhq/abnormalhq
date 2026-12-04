@@ -33,10 +33,8 @@ export function Pricing({ lang, catalog }: { lang: Lang; catalog: ShopCatalog | 
     .filter((article) => article.category === "billing")
     .map(({ slug, title, summary }) => ({ href: path(helpPath(slug)), title, summary }));
   const shopButton = (
-    <Button asChild variant="outline" size="lg">
-      <a href={links.shop}>
-        {p.shopLink} <Icon name="up-right" className="size-4" />
-      </a>
+    <Button variant="outline" size="lg" render={<a href={links.shop} />}>
+      {p.shopLink} <Icon name="up-right" className="size-4" />
     </Button>
   );
 
@@ -63,8 +61,8 @@ export function Pricing({ lang, catalog }: { lang: Lang; catalog: ShopCatalog | 
                 actions={
                   <>
                     {/* The catalog is read while the page renders, so trying again is loading the page again. */}
-                    <Button asChild size="lg">
-                      <a href={path("/pricing/")}>{p.retry}</a>
+                    <Button size="lg" render={<a href={path("/pricing/")} />}>
+                      {p.retry}
                     </Button>
                     {shopButton}
                   </>
@@ -118,10 +116,8 @@ export function Pricing({ lang, catalog }: { lang: Lang; catalog: ShopCatalog | 
             title={p.questions.title}
             entries={billingArticles}
           >
-            <TextLink asChild className="mt-5">
-              <Link href={path("/help/")}>
-                {p.questions.all} <Icon name="arrow" className="size-4" />
-              </Link>
+            <TextLink className="mt-5" render={<Link href={path("/help/")} />}>
+              {p.questions.all} <Icon name="arrow" className="size-4" />
             </TextLink>
           </HelpLinks>
         </Container>

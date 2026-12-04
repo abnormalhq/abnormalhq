@@ -45,77 +45,73 @@ export function PlanCards({
     <div className={cn("grid grid-cols-[repeat(auto-fit,minmax(min(100%,290px),1fr))] gap-4", className)}>
       {plans.map((plan, index) => (
         <Card
-          asChild
           variant={index === 0 ? "featured" : "interactive"}
           className="row-span-5 grid grid-rows-subgrid gap-y-0 px-[1.4rem] pt-6 pb-[1.4rem] max-sm:p-6"
           key={plan.id}
+          render={<article />}
         >
-          <article>
-            <div>
-              <Heading className="text-xl/[1.4] wrap-anywhere">{plan.name}</Heading>
-              {plan.description && (
-                <p className="mt-[0.6rem] text-base/prose whitespace-pre-line wrap-anywhere text-muted-foreground">
-                  {plan.description}
-                </p>
-              )}
-            </div>
-            <div className="flex flex-col pt-6">
-              <PricingPrice
-                price={plan.amount}
-                period={plan.unit}
-                discount={index === 0 ? plan.discount?.label : undefined}
-                {...(index === 0 && plan.discount
-                  ? { originalPrice: plan.discount.original, originalPriceLabel: copy.plan.originalPrice }
-                  : { originalPrice: undefined })}
-              />
-              {index !== 0 && plan.discount && (
-                <p className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-2 text-label text-muted-foreground">
-                  <Badge className="bg-sage-soft font-medium text-sage-ink">{plan.discount.label}</Badge>
-                  <span>
-                    <span className="sr-only">{copy.plan.originalPrice} </span>
-                    <s>{plan.discount.original}</s>
-                  </span>
-                </p>
-              )}
-              {plan.card && <p className="mt-auto pt-3 text-sm/body text-muted-foreground">{plan.card}</p>}
-              {plan.note && <p className="pt-3 text-label/[1.7] text-muted-foreground">{plan.note}</p>}
-            </div>
-            <DescriptionList variant="spread" className="mt-6 border-t border-border text-sm/body">
-              {cardRows
-                // "Your own domain" is listed on the plans that include it; the table says which do not.
-                .filter((row) => row !== "ownDomains" || plan.customDomains > 0)
-                .map((row) => (
-                  <Fact label={copy.compare.rows[row]} key={row}>
-                    {plan.rows[row]}
-                  </Fact>
-                ))}
-            </DescriptionList>
-            <div className="text-sm/body">
-              <p className="text-muted-foreground">{copy.compare.rows.domains}</p>
-              <ul className="mt-2.5 flex flex-wrap gap-2 wrap-anywhere">
-                {plan.domains.map((domain) => (
-                  <li key={domain}>
-                    <Badge className="h-auto w-auto shrink border-0 py-1 text-label/body font-normal whitespace-normal text-foreground">
-                      @{domain}
-                    </Badge>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="pt-6">
-              <Button
-                asChild
-                variant={index === 0 ? "default" : "outline"}
-                size="lg"
-                className="w-full justify-between"
-              >
-                <a href={plan.href} aria-label={plan.chooseLabel}>
-                  {copy.plan.choose}
-                  <Icon name="arrow" className="size-4" />
-                </a>
-              </Button>
-            </div>
-          </article>
+          <div>
+            <Heading className="text-xl/[1.4] wrap-anywhere">{plan.name}</Heading>
+            {plan.description && (
+              <p className="mt-[0.6rem] text-base/prose whitespace-pre-line wrap-anywhere text-muted-foreground">
+                {plan.description}
+              </p>
+            )}
+          </div>
+          <div className="flex flex-col pt-6">
+            <PricingPrice
+              price={plan.amount}
+              period={plan.unit}
+              discount={index === 0 ? plan.discount?.label : undefined}
+              {...(index === 0 && plan.discount
+                ? { originalPrice: plan.discount.original, originalPriceLabel: copy.plan.originalPrice }
+                : { originalPrice: undefined })}
+            />
+            {index !== 0 && plan.discount && (
+              <p className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-2 text-label text-muted-foreground">
+                <Badge className="bg-sage-soft font-medium text-sage-ink">{plan.discount.label}</Badge>
+                <span>
+                  <span className="sr-only">{copy.plan.originalPrice} </span>
+                  <s>{plan.discount.original}</s>
+                </span>
+              </p>
+            )}
+            {plan.card && <p className="mt-auto pt-3 text-sm/body text-muted-foreground">{plan.card}</p>}
+            {plan.note && <p className="pt-3 text-label/[1.7] text-muted-foreground">{plan.note}</p>}
+          </div>
+          <DescriptionList variant="spread" className="mt-6 border-t border-border text-sm/body">
+            {cardRows
+              // "Your own domain" is listed on the plans that include it; the table says which do not.
+              .filter((row) => row !== "ownDomains" || plan.customDomains > 0)
+              .map((row) => (
+                <Fact label={copy.compare.rows[row]} key={row}>
+                  {plan.rows[row]}
+                </Fact>
+              ))}
+          </DescriptionList>
+          <div className="text-sm/body">
+            <p className="text-muted-foreground">{copy.compare.rows.domains}</p>
+            <ul className="mt-2.5 flex flex-wrap gap-2 wrap-anywhere">
+              {plan.domains.map((domain) => (
+                <li key={domain}>
+                  <Badge className="h-auto w-auto shrink border-0 py-1 text-label/body font-normal whitespace-normal text-foreground">
+                    @{domain}
+                  </Badge>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="pt-6">
+            <Button
+              variant={index === 0 ? "default" : "outline"}
+              size="lg"
+              className="w-full justify-between"
+              render={<a href={plan.href} aria-label={plan.chooseLabel} />}
+            >
+              {copy.plan.choose}
+              <Icon name="arrow" className="size-4" />
+            </Button>
+          </div>
         </Card>
       ))}
     </div>

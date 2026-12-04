@@ -176,8 +176,8 @@ function ShopRenewContent({ lang, token }: { lang: Lang; token: string }) {
           </EmptyStateDescription>
         </EmptyState>
       ) : !summary ? (
-        <Card asChild className={shopEmptyClass}>
-          <p role="status">{t.loading}</p>
+        <Card className={shopEmptyClass} render={<p role="status" />}>
+          {t.loading}
         </Card>
       ) : (
         <>
@@ -207,11 +207,9 @@ function ShopRenewContent({ lang, token }: { lang: Lang; token: string }) {
             <ShopPanel>
               <p className={shopTextClass}>{t.renewalStripeNote}</p>
               <ShopActions>
-                <ShopButton asChild>
-                  <Link href={`/${LANG_PATHS[lang]}shop/account/`}>
-                    {t.manageInAccount}
-                    <span aria-hidden="true">↗</span>
-                  </Link>
+                <ShopButton render={<Link href={`/${LANG_PATHS[lang]}shop/account/`} />}>
+                  {t.manageInAccount}
+                  <span aria-hidden="true">↗</span>
                 </ShopButton>
               </ShopActions>
             </ShopPanel>

@@ -406,7 +406,7 @@ test("help search: runs in the browser on what the page hands it, and the page w
 test("help article page: a breadcrumb back to the index, and the way to the index and to support at its foot", () => {
   const article = readFileSync("src/components/HelpArticle.tsx", "utf8");
   assert.match(article, /trail=\{\[\{ label: h\.navLabel, path: "\/help\/" \}\]\}/);
-  assert.match(article, /<Link href=\{path\("\/help\/"\)\}>/);
+  assert.match(article, /render=\{<Link href=\{path\("\/help\/"\)\} \/>\}/);
   assert.match(article, /href=\{`mailto:\$\{email\}`\}/);
   const doc = readFileSync("src/components/DocArticle.tsx", "utf8");
   assert.match(doc, /<Breadcrumb label=\{h\.breadcrumbLabel\}>/);

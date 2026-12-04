@@ -2,24 +2,24 @@
 
 import * as React from "react";
 import { cn } from "~/lib/utils";
-import { Tabs as TabsPrimitive } from "radix-ui";
+import * as TabsPrimitive from "@ui-sdk/react/tabs";
 
 /**
  * Views of one subject that swap in place: the sections of a settings page, the folders of a mailbox. The row is a
  * hairline with the tab names on it, and the current one is marked by a 2px bar in the signal color (ink in light,
  * yellow in dark and in the ink shell), so the mark stays visible on any surface.
  * Arrow keys move between tabs and Home and End jump to the ends; a tab opens as it takes focus. Pass
- * activationMode="manual" when showing a panel costs a request, so it opens on Enter or Space instead.
+ * activation="manual" when showing a panel costs a request, so it opens on Enter or Space instead. Give each tab and
+ * its panel the same `value`.
  * Name the list with aria-label or aria-labelledby. For pages with their own URLs use links (NavTabs), not tabs.
  * `variant="pill"` on the list draws the tabs as pills with the current one in ink, without the hairline:
  * the sections of a settings panel, or tabs inside a card, where a line under them would be one line too many.
  * `variant="chip"` draws small 24px outlined chips with the current one filled gray: the quick filters above a list
  * (All, Unread, Starred), where the tabs narrow the same list rather than swap a section.
  */
-function Tabs({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.Root>) {
+function Tabs({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.Tabs>) {
   return (
-    <TabsPrimitive.Root
-      data-slot="tabs"
+    <TabsPrimitive.Tabs
       className={cn("flex min-w-0 flex-col gap-4 data-[orientation=vertical]:flex-row", className)}
       {...props}
     />
@@ -28,11 +28,8 @@ function Tabs({ className, ...props }: React.ComponentProps<typeof TabsPrimitive
 
 type TabsVariant = "underline" | "pill" | "chip";
 
-/** What the list sets for its triggers: the look, so every trigger matches without repeating it, and whether arrows wrap. */
-const TabsListContext = React.createContext<{ variant: TabsVariant; loop: boolean }>({
-  variant: "underline",
-  loop: true,
-});
+/** What the list sets for its triggers: the look, so every trigger matches without repeating it. */
+const TabsListContext = React.createContext<TabsVariant>("underline");
 
 const TABS_LIST_VARIANTS = {
   underline:
@@ -44,131 +41,102 @@ const TABS_LIST_VARIANTS = {
 const TABS_TRIGGER_VARIANTS = {
   // The bar is the trigger's own edge laid over the list's hairline, so nothing moves when the tab changes.
   underline:
-    "h-9 px-2.5 font-medium after:absolute after:bg-signal after:opacity-0 after:transition-opacity after:duration-100 data-[orientation=horizontal]:after:inset-x-0 data-[orientation=horizontal]:after:bottom-0 data-[orientation=horizontal]:after:h-0.5 data-[orientation=vertical]:px-3.5 data-[orientation=vertical]:after:inset-y-0 data-[orientation=vertical]:after:left-0 data-[orientation=vertical]:after:w-0.5 data-[state=active]:after:opacity-100",
+    "h-9 px-2.5 font-medium after:absolute after:bg-signal after:opacity-0 after:transition-opacity after:duration-100 data-[orientation=horizontal]:after:inset-x-0 data-[orientation=horizontal]:after:bottom-0 data-[orientation=horizontal]:after:h-0.5 data-[orientation=vertical]:px-3.5 data-[orientation=vertical]:after:inset-y-0 data-[orientation=vertical]:after:left-0 data-[orientation=vertical]:after:w-0.5 data-selected:after:opacity-100",
   // The keyboard outline sits inside the tab, so on the active pill it takes the pill's own text color: indigo on the
   // dark theme's paper pill would be 2:1.
-  pill: "h-8 rounded-control px-3 font-semibold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:hover:text-primary-foreground data-[state=active]:focus-visible:outline-primary-foreground",
-  chip: "h-6 min-h-[24px] rounded-chip border border-input px-2 text-xs font-medium data-[state=active]:border-transparent data-[state=active]:bg-secondary data-[state=active]:text-foreground",
+  pill: "h-8 rounded-control px-3 font-semibold data-selected:bg-primary data-selected:text-primary-foreground data-selected:hover:text-primary-foreground data-selected:focus-visible:outline-primary-foreground",
+  chip: "h-6 min-h-[24px] rounded-chip border border-input px-2 text-xs font-medium data-selected:border-transparent data-selected:bg-secondary data-selected:text-foreground",
 };
+
+const MOVE_KEYS = new Set(["ArrowLeft", "ArrowRight", "Home", "End", "PageUp", "PageDown"]);
+
+// Brings a tab the keys moved to into view without the browser's focus scroll. That scroll moves a tab in a sticky row
+// back to the row's resting place, so on a long settings page scrolled down the row jumped on every arrow key. The row
+// scrolls sideways just far enough to show the tab, and the page or a box around the row scrolls only when the row is out
+// of sight: outside the window, or outside a scrolling box around it, such as a drawer's body under its fixed header.
+function reveal(list: HTMLElement, tab: HTMLElement) {
+  const view = list.ownerDocument.defaultView;
+  // The row, or the strip it sits in, such as a ScrollArea's viewport.
+  let strip: HTMLElement | null = list;
+  while (strip && !(strip.scrollWidth > strip.clientWidth && view?.getComputedStyle(strip).overflowX !== "visible")) {
+    strip = strip.parentElement;
+  }
+  const { left, right, top, bottom } = tab.getBoundingClientRect();
+  if (strip && strip !== list.ownerDocument.scrollingElement) {
+    const row = strip.getBoundingClientRect();
+    if (left < row.left) strip.scrollLeft -= row.left - left;
+    else if (right > row.right) strip.scrollLeft += right - row.right;
+  }
+  let shownTop = 0;
+  let shownBottom = view?.innerHeight ?? 0;
+  for (let box = list.parentElement; box && box !== list.ownerDocument.scrollingElement; box = box.parentElement) {
+    if (box.scrollHeight <= box.clientHeight || view?.getComputedStyle(box).overflowY === "visible") continue;
+    const shown = box.getBoundingClientRect();
+    shownTop = Math.max(shownTop, shown.top + box.clientTop);
+    shownBottom = Math.min(shownBottom, shown.top + box.clientTop + box.clientHeight);
+  }
+  if (top < shownTop || bottom > shownBottom) tab.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+}
+
+// UI SDK moves the focus between tabs with a plain focus(), as the key is handled, or a moment later for a tab that is
+// not ready. For that while, each tab of the list focuses without scrolling and is then brought into view by reveal().
+function focusWithoutScroll(list: HTMLElement) {
+  const held = [...list.querySelectorAll<HTMLElement>('[role="tab"]')].map((tab) => {
+    const focus = (options?: FocusOptions) => {
+      HTMLElement.prototype.focus.call(tab, { ...options, preventScroll: true });
+      if (tab.ownerDocument.activeElement === tab) reveal(list, tab);
+    };
+    tab.focus = focus;
+    return [tab, focus] as const;
+  });
+  setTimeout(() => {
+    // A later key holds the tabs for its own while.
+    for (const [tab, focus] of held) if (tab.focus === focus) delete (tab as { focus?: unknown }).focus;
+  }, 100);
+}
 
 /** The row scrolls sideways when the tabs do not fit, without a scrollbar of its own: arrow keys bring a tab into view. */
 function TabsList({
   className,
   variant = "underline",
-  loop = true,
+  onKeyDownCapture,
   children,
   ...props
-}: React.ComponentProps<typeof TabsPrimitive.List> & {
+}: Omit<React.ComponentProps<typeof TabsPrimitive.TabsList>, "children"> & {
+  children?: React.ReactNode;
   /** `underline` (a hairline with the signal bar), `pill` (highlighted pills) or `chip` (small outlined filters). */
   variant?: TabsVariant;
 }) {
   return (
-    <TabsPrimitive.List
-      data-slot="tabs-list"
+    <TabsPrimitive.TabsList
       data-variant={variant}
       className={cn(
         "flex min-w-0 shrink-0 [scrollbar-width:none] data-[orientation=horizontal]:overflow-x-auto data-[orientation=vertical]:flex-col",
         TABS_LIST_VARIANTS[variant],
         className,
       )}
-      loop={loop}
+      // In the capture phase, so the tabs focus without scrolling before UI SDK handles the key on the tab.
+      onKeyDownCapture={(event: React.KeyboardEvent<HTMLDivElement>) => {
+        onKeyDownCapture?.(event);
+        const list = event.currentTarget;
+        if (event.defaultPrevented || !MOVE_KEYS.has(event.key)) return;
+        // A vertical list scrolls down to its tab on purpose.
+        if (list.getAttribute("data-orientation") === "vertical") return;
+        focusWithoutScroll(list);
+      }}
       {...props}
     >
-      <TabsListContext.Provider value={{ variant, loop }}>{children}</TabsListContext.Provider>
-    </TabsPrimitive.List>
+      <TabsListContext.Provider value={variant}>{children}</TabsListContext.Provider>
+    </TabsPrimitive.TabsList>
   );
 }
 
-const KEY_TO_INTENT: Record<string, "prev" | "next" | "first" | "last"> = {
-  ArrowLeft: "prev",
-  ArrowRight: "next",
-  Home: "first",
-  PageUp: "first",
-  End: "last",
-  PageDown: "last",
-};
-
-/**
- * Shows the whole tab after a focus with preventScroll: the nearest row that scrolls sideways (the list itself, or a scroll
- * area around it) moves just far enough, and the page only when the tab is outside the window. A tab in a stuck row is
- * always inside it, so there the page stays put; a row scrolled off the screen is brought back the least distance.
- */
-function revealInRow(tab: HTMLElement) {
-  const { ownerDocument } = tab;
-  const page = ownerDocument.scrollingElement;
-  for (let row = tab.parentElement; row && row !== page && row !== ownerDocument.body; row = row.parentElement) {
-    if (row.scrollWidth <= row.clientWidth) continue;
-    const overflow = getComputedStyle(row).overflowX;
-    if (overflow !== "auto" && overflow !== "scroll") continue;
-    const tabBox = tab.getBoundingClientRect();
-    const rowBox = row.getBoundingClientRect();
-    if (tabBox.left < rowBox.left) row.scrollLeft -= rowBox.left - tabBox.left;
-    else if (tabBox.right > rowBox.right) row.scrollLeft += tabBox.right - rowBox.right;
-    break;
-  }
-  const { top, bottom } = tab.getBoundingClientRect();
-  const windowHeight = ownerDocument.defaultView?.innerHeight ?? 0;
-  if (top < 0 || bottom > windowHeight) tab.scrollIntoView?.({ block: "nearest", inline: "nearest" });
-}
-
-function TabsTrigger({
-  className,
-  onMouseDown,
-  onKeyDown,
-  ...props
-}: React.ComponentProps<typeof TabsPrimitive.Trigger>) {
-  const { variant, loop } = React.useContext(TabsListContext);
+function TabsTrigger({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.TabsTab>) {
+  const variant = React.useContext(TabsListContext);
   return (
-    <TabsPrimitive.Trigger
-      data-slot="tabs-trigger"
-      onMouseDown={(event) => {
-        onMouseDown?.(event);
-        // Radix opens a tab on mousedown with a plain focus(), and a browser that focuses an element in a sticky row scrolls
-        // the page back to the row's resting place: in a long settings page scrolled down, the row jumped down on every
-        // click. Focusing it first without scrolling turns that call into a no-op; touch is unaffected.
-        if (!event.defaultPrevented && event.button === 0 && !event.ctrlKey && !props.disabled) {
-          event.currentTarget.focus({ preventScroll: true });
-          revealInRow(event.currentTarget);
-        }
-      }}
-      onKeyDown={(event) => {
-        onKeyDown?.(event);
-        // Radix moves between tabs with a plain focus() too, which scrolled the page the same way. A row of tabs is moved
-        // through here instead, with the same keys and rules (disabled tabs skipped, wrapping unless the list says
-        // loop={false}, arrows swapped right to left); preventDefault tells Radix it is handled. Its focus handler still
-        // opens the tab and moves the tab stop. A vertical list is left to Radix.
-        const tab = event.currentTarget;
-        const intent = KEY_TO_INTENT[event.key];
-        if (event.defaultPrevented || !intent || event.target !== tab) return;
-        if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-        if (tab.getAttribute("data-orientation") !== "horizontal") return;
-        const list = tab.closest<HTMLElement>('[role="tablist"]');
-        if (!list) return;
-        const tabs = Array.from(list.querySelectorAll<HTMLButtonElement>('[role="tab"]')).filter(
-          (item) => item.closest('[role="tablist"]') === list && !item.disabled,
-        );
-        // The list's direction, not a tab's own: a tab whose label is set dir="ltr" must not turn the arrows round.
-        const rtl = list.closest("[dir]")?.getAttribute("dir") === "rtl";
-        const forward = intent === "first" || (intent === "next" && !rtl) || (intent === "prev" && rtl);
-        const ordered = forward ? tabs : tabs.slice().reverse();
-        let candidates = ordered;
-        if (intent === "prev" || intent === "next") {
-          const after = ordered.indexOf(tab) + 1;
-          candidates = loop ? [...ordered.slice(after), ...ordered.slice(0, after)] : ordered.slice(after);
-        }
-        event.preventDefault();
-        // Like Radix, the first candidate that takes the focus wins, so a tab that is hidden is passed over.
-        for (const candidate of candidates) {
-          candidate.focus({ preventScroll: true });
-          // Asked of the tab's own root: inside a shadow root the document reports the host instead.
-          if ((candidate.getRootNode() as Document | ShadowRoot).activeElement === candidate) {
-            revealInRow(candidate);
-            return;
-          }
-        }
-      }}
+    <TabsPrimitive.TabsTab
       className={cn(
-        "relative inline-flex shrink-0 items-center justify-center gap-1.5 text-base whitespace-nowrap text-muted-foreground transition-colors duration-100 select-none hover:text-foreground focus-visible:-outline-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[orientation=vertical]:justify-start data-[state=active]:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "relative inline-flex shrink-0 items-center justify-center gap-1.5 text-base whitespace-nowrap text-muted-foreground transition-colors duration-100 select-none hover:text-foreground focus-visible:-outline-offset-2 data-disabled:pointer-events-none data-disabled:opacity-50 data-[orientation=vertical]:justify-start data-selected:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         TABS_TRIGGER_VARIANTS[variant],
         className,
       )}
@@ -178,8 +146,8 @@ function TabsTrigger({
 }
 
 /** A panel is a tab stop itself, so a keyboard user reaches text that has no control in it. */
-function TabsContent({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.Content>) {
-  return <TabsPrimitive.Content data-slot="tabs-content" className={cn("min-w-0 flex-1", className)} {...props} />;
+function TabsContent({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.TabsPanel>) {
+  return <TabsPrimitive.TabsPanel className={cn("min-w-0 flex-1", className)} {...props} />;
 }
 
 export { Tabs, TabsList, TabsTrigger, TabsContent };

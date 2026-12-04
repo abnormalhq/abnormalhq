@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { ArrowDownIcon, ArrowUpIcon, ChevronsUpDownIcon } from "lucide-react";
-import { Slot } from "radix-ui";
+import { renderElement, type RenderProp } from "@ui-sdk/react/primitive";
 import { cn } from "~/lib/utils";
 import { LabelTooltip } from "~/components/ui/tooltip";
 import { usePointerFocus } from "~/components/ui/use-scroll-fade";
@@ -161,7 +161,7 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
 /**
  * A row. `current` marks the row a list's details pane shows, the one J and K move: it takes the selected tint and a
  * mark in the signal color at its start edge (ink in light, yellow in dark and in the ink shell, so it shows on the
- * tint), and `aria-current`. It is not selection (`data-state="selected"`, the checked rows).
+ * tint), and `aria-current`. It is not selection (`data-selected`, the checked rows).
  */
 function TableRow({ className, current = false, ...props }: React.ComponentProps<"tr"> & { current?: boolean }) {
   const variant = React.useContext(TableVariantContext);
@@ -176,7 +176,7 @@ function TableRow({ className, current = false, ...props }: React.ComponentProps
         variant === "plain"
           ? ""
           : // A checked row keeps its tint under the pointer and while its menu is open, as the current row does.
-            "border-b transition-colors duration-100 hover:bg-accent has-aria-expanded:bg-accent data-[state=selected]:bg-selected data-[state=selected]:hover:bg-selected data-[state=selected]:has-aria-expanded:bg-selected",
+            "border-b transition-colors duration-100 hover:bg-accent has-aria-expanded:bg-accent data-selected:bg-selected data-selected:hover:bg-selected data-selected:has-aria-expanded:bg-selected",
         current &&
           (variant === "plain"
             ? "[&>td]:bg-selected [&>td:first-child]:shadow-[inset_2px_0_0_var(--signal)]"
@@ -227,7 +227,7 @@ function TableHead({
  * list sorted the other way, so it can be opened in a new tab, prefetched, and is read as a link. The cell carries
  * `aria-sort` from `direction` ("asc", "desc", or none for a column the list is not sorted by), and an arrow shows it,
  * with a faint double arrow on the other columns.
- * `href` is the list sorted by this column; pass asChild with the router's link instead, as the only child. `title`
+ * `href` is the list sorted by this column; pass the router's link as `render` instead, without children of its own. `title`
  * says what the click does ("Sort descending"), in the page's words. `aside` sits in the cell beside the link, such
  * as a refresh button.
  */
@@ -235,7 +235,7 @@ function SortableHead({
   direction,
   href,
   title,
-  asChild = false,
+  render,
   aside,
   children,
   ...props
@@ -246,27 +246,32 @@ function SortableHead({
   href?: string;
   /** What the click does, such as "Sort descending", shown in the theme's tooltip and read as the link's description. */
   title?: string;
-  /** The child is the link itself, such as the router's, with the column's name in it. */
-  asChild?: boolean;
+  /** The link itself, such as the router's; the column's name stays in the children. */
+  render?: RenderProp;
   /** Beside the link in the same cell. */
   aside?: React.ReactNode;
 }) {
   const active = direction === "asc" || direction === "desc";
   const Icon = !active ? ChevronsUpDownIcon : direction === "asc" ? ArrowUpIcon : ArrowDownIcon;
-  const Comp = asChild ? Slot.Root : "a";
-  const link = (
-    <Comp
-      data-slot="sortable-head-link"
-      data-active={active || undefined}
-      href={asChild ? undefined : href}
-      className="group/sort -mx-1.5 inline-flex h-6 items-center gap-1 rounded-control px-1.5 transition-colors duration-100 select-none hover:bg-accent hover:text-foreground data-active:text-foreground"
-    >
-      <Slot.Slottable>{children}</Slot.Slottable>
-      <Icon
-        aria-hidden="true"
-        className="size-3 shrink-0 opacity-40 transition-opacity group-hover/sort:opacity-100 group-data-active/sort:opacity-100"
-      />
-    </Comp>
+  const link = renderElement(
+    "a",
+    {
+      "data-slot": "sortable-head-link",
+      "data-active": active || undefined,
+      href: render === undefined ? href : undefined,
+      className:
+        "group/sort -mx-1.5 inline-flex h-6 items-center gap-1 rounded-control px-1.5 transition-colors duration-100 select-none hover:bg-accent hover:text-foreground data-active:text-foreground",
+      children: (
+        <>
+          {children}
+          <Icon
+            aria-hidden="true"
+            className="size-3 shrink-0 opacity-40 transition-opacity group-hover/sort:opacity-100 group-data-active/sort:opacity-100"
+          />
+        </>
+      ),
+    },
+    render,
   );
   const hinted = <LabelTooltip label={title}>{link}</LabelTooltip>;
   return (
@@ -285,7 +290,7 @@ function SortableHead({
 
 /** Cell background of a plain table: hover, menu-open and selected are all drawn on the cells (a current or checked row keeps its tint under the pointer and while its menu is open), with the first and last cells rounded so together they form one rounded row; rows such as empty states carry `data-static` and do not respond to hover. */
 const plainCell =
-  "transition-colors duration-100 first:rounded-l-control last:rounded-r-control [tr:not([data-static]):not([data-current]):not([data-state=selected]):hover>&]:bg-accent [tr:not([data-current]):not([data-state=selected]):has([aria-expanded=true])>&]:bg-accent [tr[data-state=selected]>&]:bg-selected";
+  "transition-colors duration-100 first:rounded-l-control last:rounded-r-control [tr:not([data-static]):not([data-current]):not([data-selected]):hover>&]:bg-accent [tr:not([data-current]):not([data-selected]):has([aria-expanded=true])>&]:bg-accent [tr[data-selected]>&]:bg-selected";
 
 function TableCell({ className, pinned = false, ...props }: React.ComponentProps<"td"> & { pinned?: boolean }) {
   const plain = React.useContext(TableVariantContext) === "plain";
@@ -300,7 +305,7 @@ function TableCell({ className, pinned = false, ...props }: React.ComponentProps
         pinned &&
           plain && [
             pinnedPlain,
-            "bg-background [tr:not([data-current]):not([data-state=selected]):has([aria-expanded=true])>&]:bg-accent [tr:not([data-static]):not([data-current]):not([data-state=selected]):hover>&]:bg-accent [tr[data-current]>&]:bg-selected [tr[data-state=selected]>&]:bg-selected",
+            "bg-background [tr:not([data-current]):not([data-selected]):has([aria-expanded=true])>&]:bg-accent [tr:not([data-static]):not([data-current]):not([data-selected]):hover>&]:bg-accent [tr[data-current]>&]:bg-selected [tr[data-selected]>&]:bg-selected",
           ],
         pinned &&
           !plain && [
@@ -309,7 +314,7 @@ function TableCell({ className, pinned = false, ...props }: React.ComponentProps
             "shadow-[inset_0_-1px_0_var(--border)] [tr:last-child>&]:shadow-none",
             "in-data-[overflow=end]:shadow-[inset_1px_0_0_var(--border),inset_0_-1px_0_var(--border),-10px_0_12px_-10px_rgb(0_0_0/0.18)]",
             "in-data-[overflow=end]:[tr:last-child>&]:shadow-[inset_1px_0_0_var(--border),-10px_0_12px_-10px_rgb(0_0_0/0.18)]",
-            "bg-card transition-colors duration-100 [tr:not([data-current]):not([data-state=selected]):has([aria-expanded=true])>&]:bg-accent [tr:not([data-current]):not([data-state=selected]):hover>&]:bg-accent [tr[data-current]>&]:bg-selected [tr[data-state=selected]>&]:bg-selected",
+            "bg-card transition-colors duration-100 [tr:not([data-current]):not([data-selected]):has([aria-expanded=true])>&]:bg-accent [tr:not([data-current]):not([data-selected]):hover>&]:bg-accent [tr[data-current]>&]:bg-selected [tr[data-selected]>&]:bg-selected",
           ],
         className,
       )}

@@ -36,10 +36,8 @@ export function TrialNote({
         <p className="text-xl/[1.35] font-medium">{text.title}</p>
         <p className="mt-1.5 text-base/prose text-muted-foreground">{text.body}</p>
       </div>
-      <Button asChild variant="secondary" size="cta" className="shrink-0 max-md:w-full">
-        <a href={account}>
-          {copy.action} <Icon name="arrow" className="size-4" />
-        </a>
+      <Button variant="secondary" size="cta" className="shrink-0 max-md:w-full" render={<a href={account} />}>
+        {copy.action} <Icon name="arrow" className="size-4" />
       </Button>
     </Card>
   );

@@ -64,18 +64,14 @@ export function HomePricing({
   }, [attempt, lang]);
 
   const shopButton = (
-    <Button asChild variant="outline" size="lg">
-      <a href={shop}>
-        {copy.shopLink} <Icon name="arrow" className="size-4" />
-      </a>
+    <Button variant="outline" size="lg" render={<a href={shop} />}>
+      {copy.shopLink} <Icon name="arrow" className="size-4" />
     </Button>
   );
 
   const pricingLink = (
-    <Button asChild variant="outline" size="lg">
-      <a href={pricing}>
-        {copy.compareLink} <Icon name="arrow" className="size-4" />
-      </a>
+    <Button variant="outline" size="lg" render={<a href={pricing} />}>
+      {copy.compareLink} <Icon name="arrow" className="size-4" />
     </Button>
   );
 

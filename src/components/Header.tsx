@@ -250,59 +250,59 @@ export function Header({
         <div className="flex items-center gap-1">
           {/* Each language has its own root layout, so switching is a full page load anyway, and it has to pass through the Worker to write the cookie; no need for next/link. */}
           <LabelTooltip label={langToggle.aria} describe={false}>
-            <Button asChild variant="ghost" className="min-w-8 border-0 px-1.5 text-sm">
-              <a
-                href={otherPath}
-                onPointerDown={refreshOtherPath}
-                onClick={refreshOtherPath}
-                onContextMenu={refreshOtherPath}
-                onFocus={refreshOtherPath}
-                hrefLang={otherHtmlLang}
-                lang={otherHtmlLang}
-                aria-label={langToggle.aria}
-              >
-                {langToggle.label}
-              </a>
+            <Button
+              variant="ghost"
+              className="min-w-8 border-0 px-1.5 text-sm"
+              render={
+                <a
+                  href={otherPath}
+                  onPointerDown={refreshOtherPath}
+                  onClick={refreshOtherPath}
+                  onContextMenu={refreshOtherPath}
+                  onFocus={refreshOtherPath}
+                  hrefLang={otherHtmlLang}
+                  lang={otherHtmlLang}
+                  aria-label={langToggle.aria}
+                />
+              }
+            >
+              {langToggle.label}
             </Button>
           </LabelTooltip>
           <ThemePicker copy={themeCopy} onOpen={closeMenu} />
           {/* Account, WebMail and redeem share one plain word: the second action an app with accounts has. */}
           <DropdownMenu onOpenChange={(open) => open && closeMenu()}>
-            <DropdownMenuTrigger asChild>
-              <button
-                type="button"
-                className={cn(navLinkClassName, "ml-1 cursor-pointer max-nav:hidden")}
-                aria-current={onAccount ? "page" : undefined}
-              >
-                {copy.login}
-                <ChevronDownIcon className="ml-1 size-3.5 text-muted-foreground" aria-hidden="true" />
-              </button>
+            <DropdownMenuTrigger
+              render={
+                <button
+                  type="button"
+                  className={cn(navLinkClassName, "ml-1 cursor-pointer max-nav:hidden")}
+                  aria-current={onAccount ? "page" : undefined}
+                />
+              }
+            >
+              {copy.login}
+              <ChevronDownIcon className="ml-1 size-3.5 text-muted-foreground" aria-hidden="true" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="min-w-48">
-              <DropdownMenuItem asChild>
-                <a href={links.account} className="justify-between">
-                  {copy.account}
-                  <Icon name="arrow" className="size-3.5 text-muted-foreground" />
-                </a>
+              <DropdownMenuItem render={<a href={links.account} className="justify-between" />}>
+                {copy.account}
+                <Icon name="arrow" className="size-3.5 text-muted-foreground" />
               </DropdownMenuItem>
-              <DropdownMenuItem asChild>
-                <a href={links.webmail} className="justify-between">
-                  {copy.loginWebmail}
-                  <BrandArrow className="size-3 text-muted-foreground" />
-                </a>
+              <DropdownMenuItem render={<a href={links.webmail} className="justify-between" />}>
+                {copy.loginWebmail}
+                <BrandArrow className="size-3 text-muted-foreground" />
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem asChild>
-                <a href={links.redeem} className="justify-between">
-                  {copy.haveCode}
-                  <Icon name="arrow" className="size-3.5 text-muted-foreground" />
-                </a>
+              <DropdownMenuItem render={<a href={links.redeem} className="justify-between" />}>
+                {copy.haveCode}
+                <Icon name="arrow" className="size-3.5 text-muted-foreground" />
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
           {/* The one filled button of the bar: the main action, the same size as every other action on the page. */}
-          <Button asChild size="cta" className="ml-2 max-sm:hidden">
-            <a href={links.shop}>{copy.buy}</a>
+          <Button size="cta" className="ml-2 max-sm:hidden" render={<a href={links.shop} />}>
+            {copy.buy}
           </Button>
           <IconButton
             variant="ghost"
@@ -359,10 +359,8 @@ export function Header({
           >
             {copy.haveCode}
           </a>
-          <Button asChild size="cta" className="mt-8 w-full">
-            <a href={links.shop} onClick={closeMenu}>
-              {copy.buy}
-            </a>
+          <Button size="cta" className="mt-8 w-full" render={<a href={links.shop} onClick={closeMenu} />}>
+            {copy.buy}
           </Button>
         </Container>
       </nav>

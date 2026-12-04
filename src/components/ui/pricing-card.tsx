@@ -115,7 +115,7 @@ function PricingCard({
   className,
   children,
   ...props
-}: Omit<React.ComponentProps<typeof Card>, "variant" | "asChild"> & {
+}: Omit<React.ComponentProps<typeof Card>, "variant" | "render"> & {
   name: React.ReactNode;
   price: React.ReactNode;
   period?: React.ReactNode;

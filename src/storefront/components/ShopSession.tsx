@@ -49,8 +49,8 @@ export function ShopSession({ lang, onSignedOut }: { lang: Lang; onSignedOut?: (
   return (
     <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm/body text-muted-foreground">
       <span>
-        <TextLink variant="inline" asChild>
-          <Link href={`/${LANG_PATHS[lang]}shop/account/`}>{t.signedInAs(email)}</Link>
+        <TextLink variant="inline" render={<Link href={`/${LANG_PATHS[lang]}shop/account/`} />}>
+          {t.signedInAs(email)}
         </TextLink>
         {" · "}
         {t.sessionNote}

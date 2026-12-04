@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import type { VariantProps } from "class-variance-authority";
-import { ToggleGroup as ToggleGroupPrimitive } from "radix-ui";
+import { Toggle as TogglePrimitive, ToggleGroup as ToggleGroupPrimitive } from "@ui-sdk/react/toggle";
 import { cn } from "~/lib/utils";
 import { toggleVariants } from "~/components/ui/toggle";
 
@@ -10,8 +10,8 @@ import { toggleVariants } from "~/components/ui/toggle";
 const ToggleGroupContext = React.createContext<VariantProps<typeof toggleVariants>>({});
 
 /**
- * Toggles joined into one control: one pressed at a time (type="single", such as a view switcher) or several
- * (type="multiple", such as text styles). `outline` is a segmented control: a sunken track at the control height
+ * Toggles joined into one control: one pressed at a time (such as a view switcher; `deselectable={false}` keeps one
+ * pressed) or several with `multiple` (such as text styles). The value is always the list of pressed items' values. `outline` is a segmented control: a sunken track at the control height
  * with the pressed segment raised on it (`--segment`: white in light, a lighter step in dark, so it reads as raised in a
  * dialog too).
  */
@@ -21,10 +21,11 @@ function ToggleGroup({
   size = "default",
   children,
   ...props
-}: React.ComponentProps<typeof ToggleGroupPrimitive.Root> & VariantProps<typeof toggleVariants>) {
+}: Omit<React.ComponentProps<typeof ToggleGroupPrimitive>, "children"> & {
+  children?: React.ReactNode;
+} & VariantProps<typeof toggleVariants>) {
   return (
-    <ToggleGroupPrimitive.Root
-      data-slot="toggle-group"
+    <ToggleGroupPrimitive
       data-variant={variant}
       data-size={size}
       className={cn(
@@ -34,7 +35,7 @@ function ToggleGroup({
       {...props}
     >
       <ToggleGroupContext.Provider value={{ variant, size }}>{children}</ToggleGroupContext.Provider>
-    </ToggleGroupPrimitive.Root>
+    </ToggleGroupPrimitive>
   );
 }
 
@@ -44,12 +45,12 @@ function ToggleGroupItem({
   variant,
   size,
   ...props
-}: React.ComponentProps<typeof ToggleGroupPrimitive.Item> & VariantProps<typeof toggleVariants>) {
+}: React.ComponentProps<typeof TogglePrimitive> & VariantProps<typeof toggleVariants>) {
   const group = React.useContext(ToggleGroupContext);
   const resolved = { variant: group.variant ?? variant, size: group.size ?? size };
   return (
-    <ToggleGroupPrimitive.Item
-      data-slot="toggle-group-item"
+    <TogglePrimitive
+      data-name="toggle-group-item"
       data-variant={resolved.variant}
       data-size={resolved.size}
       className={cn(
@@ -63,14 +64,14 @@ function ToggleGroupItem({
         // data-variant selectors, so that a page's own corners or pressed surface on an item still win over these.
         // The pressed surface falls back to the popover color for a project whose theme predates --segment.
         resolved.variant === "outline"
-          ? "rounded-chip border-0 bg-transparent hover:bg-transparent data-[size=default]:h-7 data-[size=lg]:h-9 data-[size=sm]:h-6 data-[size=sm]:min-h-[24px] data-[state=on]:bg-[color:var(--segment,var(--popover))] data-[state=on]:shadow-control data-[state=on]:hover:bg-[color:var(--segment,var(--popover))]"
+          ? "rounded-chip border-0 bg-transparent hover:bg-transparent data-[size=default]:h-7 data-[size=lg]:h-9 data-[size=sm]:h-6 data-[size=sm]:min-h-[24px] data-pressed:bg-[color:var(--segment,var(--popover))] data-pressed:shadow-control data-pressed:hover:bg-[color:var(--segment,var(--popover))]"
           : "rounded-none first:rounded-l-control last:rounded-r-control",
         className,
       )}
       {...props}
     >
       {children}
-    </ToggleGroupPrimitive.Item>
+    </TogglePrimitive>
   );
 }
 

@@ -161,13 +161,11 @@ export function PriceCalculator({
             <div>
               {/* The label wraps instead of clipping when a large text size leaves a narrow phone too little room for one line. */}
               <Button
-                asChild
                 size="cta"
                 className="h-auto min-h-11 w-full justify-between py-2 text-left whitespace-normal"
+                render={<a href={chosen.href} />}
               >
-                <a href={chosen.href}>
-                  {c.checkout} <Icon name="arrow" className="size-4" />
-                </a>
+                {c.checkout} <Icon name="arrow" className="size-4" />
               </Button>
             </div>
           </>

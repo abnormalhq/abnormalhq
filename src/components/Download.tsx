@@ -123,11 +123,9 @@ export function Download({ lang, releases }: { lang: Lang; releases?: DesktopRel
               </span>
               <p className="mt-4 text-base/prose text-muted-foreground">{platform.requirement}</p>
               <div className="mt-6">
-                <Button asChild size="lg">
-                  <a href={platform.href} download>
-                    {platform.download}
-                    <Icon name="arrow" className="size-4 rotate-90" />
-                  </a>
+                <Button size="lg" render={<a href={platform.href} download />}>
+                  {platform.download}
+                  <Icon name="arrow" className="size-4 rotate-90" />
                 </Button>
               </div>
               <div className="flex flex-col">

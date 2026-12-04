@@ -412,23 +412,29 @@ export function VideoPlayer({
             onFocus={(event) => setOverlayFocused(event.currentTarget.matches(":focus-visible"))}
             onBlur={() => setOverlayFocused(false)}
           >
-            <Tooltip open={overlayHovered || overlayFocused} onOpenChange={setOverlayHovered}>
-              <TooltipTrigger asChild>
-                <span className="grid size-18 place-items-center rounded-full bg-brand text-brand-foreground shadow-popover transition-transform duration-150 group-hover/player:scale-105 active:scale-95 max-md:size-14">
-                  {ended ? (
-                    <RotateCcwIcon className="size-7 max-md:size-6" strokeWidth={1.8} aria-hidden="true" />
-                  ) : (
-                    <PlayIcon
-                      className="size-7 translate-x-0.5 fill-current max-md:size-6"
-                      strokeWidth={1.8}
-                      aria-hidden="true"
-                    />
-                  )}
-                </span>
+            <Tooltip
+              open={overlayHovered || overlayFocused}
+              onOpenChange={(next, details) => {
+                setOverlayHovered(next);
+                if (!next && details.reason === "escape-key") setOverlayFocused(false);
+              }}
+            >
+              <TooltipTrigger
+                render={
+                  <span className="grid size-18 place-items-center rounded-full bg-brand text-brand-foreground shadow-popover transition-transform duration-150 group-hover/player:scale-105 active:scale-95 max-md:size-14" />
+                }
+              >
+                {ended ? (
+                  <RotateCcwIcon className="size-7 max-md:size-6" strokeWidth={1.8} aria-hidden="true" />
+                ) : (
+                  <PlayIcon
+                    className="size-7 translate-x-0.5 fill-current max-md:size-6"
+                    strokeWidth={1.8}
+                    aria-hidden="true"
+                  />
+                )}
               </TooltipTrigger>
-              <TooltipContent onEscapeKeyDown={() => setOverlayFocused(false)}>
-                {ended ? copy.replay : copy.play}
-              </TooltipContent>
+              <TooltipContent>{ended ? copy.replay : copy.play}</TooltipContent>
             </Tooltip>
           </button>
         )

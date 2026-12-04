@@ -39,15 +39,11 @@ export function SecurityOverview({ lang }: { lang: Lang }) {
           className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-border pt-7"
           aria-label={t.legal.relatedLabel}
         >
-          <TextLink asChild>
-            <Link href={path("/privacy/")}>
-              {s.policyLink} <Icon name="up-right" className="size-4" />
-            </Link>
+          <TextLink render={<Link href={path("/privacy/")} />}>
+            {s.policyLink} <Icon name="up-right" className="size-4" />
           </TextLink>
-          <TextLink asChild>
-            <Link href={path("/help/")}>
-              {s.helpLink} <Icon name="arrow" className="size-4" />
-            </Link>
+          <TextLink render={<Link href={path("/help/")} />}>
+            {s.helpLink} <Icon name="arrow" className="size-4" />
           </TextLink>
         </nav>
       </DocArticle>

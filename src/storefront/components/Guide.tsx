@@ -17,10 +17,8 @@ export function Guide({ lang }: { lang: Lang }) {
 
   return (
     <div className="pt-6 wrap-anywhere max-guide:pt-4">
-      <TextLink asChild className="min-h-11 gap-2.5 text-base/body font-normal">
-        <Link href={storePath(lang)}>
-          <span aria-hidden="true">←</span> {t.back}
-        </Link>
+      <TextLink className="min-h-11 gap-2.5 text-base/body font-normal" render={<Link href={storePath(lang)} />}>
+        <span aria-hidden="true">←</span> {t.back}
       </TextLink>
       <div className="mt-10 grid grid-cols-[220px_minmax(0,1fr)] gap-x-[clamp(40px,6vw,80px)] [grid-template-areas:'contents_heading'_'contents_body'] max-guide-lg:grid-cols-[180px_minmax(0,1fr)] max-guide-lg:gap-x-9 max-guide:mt-7 max-guide:grid-cols-[minmax(0,1fr)] max-guide:[grid-template-areas:'heading'_'contents'_'body']">
         <header className="max-w-185 pb-10 [grid-area:heading] max-guide:pb-7">

@@ -424,8 +424,11 @@ export function Shop({ lang }: { lang: Lang }) {
             <h2 className={shopHeadingClass}>{t.trial.title}</h2>
             <p className={shopTextClass}>{t.trial.description(catalog.trial.days, catalog.trial.quotaMb)}</p>
           </div>
-          <ShopButton asChild className="shrink-0 max-narrow:w-full">
-            <Link href={`/${LANG_PATHS[lang]}shop/account/`}>{t.trial.signin}</Link>
+          <ShopButton
+            className="shrink-0 max-narrow:w-full"
+            render={<Link href={`/${LANG_PATHS[lang]}shop/account/`} />}
+          >
+            {t.trial.signin}
           </ShopButton>
         </Card>
       )}
@@ -470,9 +473,7 @@ export function Shop({ lang }: { lang: Lang }) {
         </div>
       ) : !catalog.available || plans.length === 0 ? (
         <EmptyState className={shopEmptyStateClass}>
-          <EmptyStateTitle asChild>
-            <h2 className="text-xl">{t.closed}</h2>
-          </EmptyStateTitle>
+          <EmptyStateTitle render={<h2 className="text-xl" />}>{t.closed}</EmptyStateTitle>
           <EmptyStateDescription className={shopEmptyTextClass}>{t.closedDescription}</EmptyStateDescription>
         </EmptyState>
       ) : (
@@ -523,7 +524,7 @@ export function Shop({ lang }: { lang: Lang }) {
                 <CollapsibleTrigger className="inline-flex min-h-9 cursor-pointer items-center gap-2 text-sm/body text-foreground underline decoration-border underline-offset-4 hover:decoration-current">
                   {t.couponToggle}
                   <span
-                    className="text-muted-foreground no-underline transition-transform duration-150 group-data-[state=open]/coupon:rotate-45"
+                    className="text-muted-foreground no-underline transition-transform duration-150 group-data-open/coupon:rotate-45"
                     aria-hidden="true"
                   >
                     +
@@ -660,7 +661,6 @@ export function Shop({ lang }: { lang: Lang }) {
                   ];
               return (
                 <Card
-                  asChild
                   variant={selected || (!hasSelected && planIndex === 0) ? "featured" : "default"}
                   className={cn(
                     "row-span-4 grid scroll-mt-24 grid-rows-subgrid gap-y-0 bg-popover p-7 max-narrow:px-5 max-narrow:py-5.5",
@@ -669,249 +669,246 @@ export function Shop({ lang }: { lang: Lang }) {
                   // One after another, so the eye is led across the plans.
                   style={{ animationDelay: `${Math.min(planIndex, 5) * 70}ms` }}
                   key={product.id}
+                  render={
+                    <article ref={selected ? selectedCard : undefined} aria-current={selected ? "true" : undefined} />
+                  }
                 >
-                  <article ref={selected ? selectedCard : undefined} aria-current={selected ? "true" : undefined}>
-                    <div>
-                      {/* Quiet editorial numeral instead of repeating the yellow brand mark on every card: keeps highlighter yellow to one accent per screen. */}
-                      <div className="mb-4 flex min-h-6 items-center justify-between gap-3">
-                        <span className="font-mono text-label text-muted-foreground" aria-hidden="true">
-                          {String(planIndex + 1).padStart(2, "0")}
-                        </span>
-                        {selected && <Badge variant="brand">{t.planSelected}</Badge>}
-                      </div>
-                      <h3 className="text-xl wrap-anywhere">{product.name}</h3>
-                      {product.description && (
-                        <p className="mt-3 text-sm/[1.7] whitespace-pre-line wrap-anywhere text-muted-foreground">
-                          {product.description}
-                        </p>
-                      )}
+                  <div>
+                    {/* Quiet editorial numeral instead of repeating the yellow brand mark on every card: keeps highlighter yellow to one accent per screen. */}
+                    <div className="mb-4 flex min-h-6 items-center justify-between gap-3">
+                      <span className="font-mono text-label text-muted-foreground" aria-hidden="true">
+                        {String(planIndex + 1).padStart(2, "0")}
+                      </span>
+                      {selected && <Badge variant="brand">{t.planSelected}</Badge>}
                     </div>
-                    <div className="flex flex-col py-6.5">
-                      {catalog.payment.ldc && (
-                        <ShopPrice
-                          item={product}
-                          purchase
-                          featured={!hasSelected && planIndex === 0}
-                          unit={seatPlan ? t.seatUnit(days) : undefined}
-                          className="my-0"
-                        />
-                      )}
-                      {cardPrice ? (
-                        <p
-                          className={cn(
-                            "text-sm/body",
-                            catalog.payment.ldc ? "pt-4 text-muted-foreground" : "font-medium",
-                          )}
-                        >
-                          {seatPlan ? t.seatCardEach(cardPrice, days) : t.cardPrice(cardPrice, days)}
-                        </p>
-                      ) : null}
-                      {usdtPrice ? (
-                        <p
-                          className={cn(
-                            "flex flex-wrap items-center gap-x-2 gap-y-1 text-sm/body",
-                            catalog.payment.ldc || cardPrice
-                              ? cn(cardPrice ? "pt-1" : "pt-4", "text-muted-foreground")
-                              : "font-medium",
-                          )}
-                        >
-                          <span>{seatPlan ? t.seatUsdtEach(usdtPrice, days) : t.usdtPrice(usdtPrice, days)}</span>
-                          {usdtPayment?.network === "nile" && <ShopTestnetBadge>{t.usdtTestnet}</ShopTestnetBadge>}
-                        </p>
-                      ) : null}
-                      {couponLines.length > 0 && (
-                        <ul
-                          className={cn("mt-4 grid gap-1 border-t border-border pt-4 text-sm/[1.7]", shopArriveClass)}
-                        >
-                          {couponLines.map((line, index) => (
-                            <li
-                              className={
-                                index <
-                                Number(Boolean(ldcQuote)) + Number(Boolean(cardQuote)) + Number(Boolean(usdtQuote))
-                                  ? "font-medium"
-                                  : "text-muted-foreground"
-                              }
-                              key={line}
-                            >
-                              {line}
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-                    <div>
-                      <ShopDetails
+                    <h3 className="text-xl wrap-anywhere">{product.name}</h3>
+                    {product.description && (
+                      <p className="mt-3 text-sm/[1.7] whitespace-pre-line wrap-anywhere text-muted-foreground">
+                        {product.description}
+                      </p>
+                    )}
+                  </div>
+                  <div className="flex flex-col py-6.5">
+                    {catalog.payment.ldc && (
+                      <ShopPrice
                         item={product}
-                        lang={lang}
-                        seatRange={range ? { min: range.minQuantity, max: range.maxQuantity } : undefined}
+                        purchase
+                        featured={!hasSelected && planIndex === 0}
+                        unit={seatPlan ? t.seatUnit(days) : undefined}
+                        className="my-0"
                       />
-                      {carried && !product.domains.includes(carried.domain) && (
-                        <p className="mt-3 text-label/body text-muted-foreground">
-                          {t.planWithoutDomain(carried.domain)}
-                        </p>
-                      )}
-                    </div>
-                    {/* The order row: a seat plan's quantity and total sit with the buttons they price, so the rows above
+                    )}
+                    {cardPrice ? (
+                      <p
+                        className={cn(
+                          "text-sm/body",
+                          catalog.payment.ldc ? "pt-4 text-muted-foreground" : "font-medium",
+                        )}
+                      >
+                        {seatPlan ? t.seatCardEach(cardPrice, days) : t.cardPrice(cardPrice, days)}
+                      </p>
+                    ) : null}
+                    {usdtPrice ? (
+                      <p
+                        className={cn(
+                          "flex flex-wrap items-center gap-x-2 gap-y-1 text-sm/body",
+                          catalog.payment.ldc || cardPrice
+                            ? cn(cardPrice ? "pt-1" : "pt-4", "text-muted-foreground")
+                            : "font-medium",
+                        )}
+                      >
+                        <span>{seatPlan ? t.seatUsdtEach(usdtPrice, days) : t.usdtPrice(usdtPrice, days)}</span>
+                        {usdtPayment?.network === "nile" && <ShopTestnetBadge>{t.usdtTestnet}</ShopTestnetBadge>}
+                      </p>
+                    ) : null}
+                    {couponLines.length > 0 && (
+                      <ul className={cn("mt-4 grid gap-1 border-t border-border pt-4 text-sm/[1.7]", shopArriveClass)}>
+                        {couponLines.map((line, index) => (
+                          <li
+                            className={
+                              index <
+                              Number(Boolean(ldcQuote)) + Number(Boolean(cardQuote)) + Number(Boolean(usdtQuote))
+                                ? "font-medium"
+                                : "text-muted-foreground"
+                            }
+                            key={line}
+                          >
+                            {line}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                  <div>
+                    <ShopDetails
+                      item={product}
+                      lang={lang}
+                      seatRange={range ? { min: range.minQuantity, max: range.maxQuantity } : undefined}
+                    />
+                    {carried && !product.domains.includes(carried.domain) && (
+                      <p className="mt-3 text-label/body text-muted-foreground">
+                        {t.planWithoutDomain(carried.domain)}
+                      </p>
+                    )}
+                  </div>
+                  {/* The order row: a seat plan's quantity and total sit with the buttons they price, so the rows above
                         (heading, price, details) stay as short as their content in every card. Top-aligned: a card whose
                         row is taller leaves its room below the other cards' buttons instead of stretching them. */}
-                    <div className="pt-6">
-                      {seatPlan && range && (
-                        <div className="mb-6 border-b border-border pb-5 [&>div:first-child]:mt-0">
-                          <ShopField
-                            htmlFor={`shop-seats-${product.id}`}
-                            label={t.seatQuantity}
-                            hint={t.seatRange(range.minQuantity, range.maxQuantity)}
-                            hintId={`shop-seats-${product.id}-hint`}
-                          >
-                            <ShopSeatStepper
-                              // A range mail corrected starts the field again, with the quantity brought into it.
-                              key={`${range.minQuantity}-${range.maxQuantity}`}
-                              id={`shop-seats-${product.id}`}
-                              value={seats}
-                              min={range.minQuantity}
-                              max={range.maxQuantity}
-                              disabled={buying !== null}
-                              fewerLabel={t.seatFewer}
-                              moreLabel={t.seatMore}
-                              describedBy={`shop-seats-${product.id}-hint`}
-                              onChange={(value) => setQuantities((current) => ({ ...current, [product.id]: value }))}
-                            />
-                          </ShopField>
-                          {/* Read out when the quantity changes: the total is what the buyer is deciding on. */}
-                          <div className="text-sm/[1.7]" role="status" aria-busy={asking || undefined}>
-                            <p className="text-label/body text-muted-foreground">{t.seatTotal}</p>
-                            {tooMany ? (
-                              <p className="text-destructive">{t.seatTooMany}</p>
-                            ) : (
-                              <>
-                                {sold(ldcFigure) && ldcTerms && (
-                                  // Keyed by the amount: a new total rises in, so a change of quantity is seen to land.
-                                  <p className="animate-arrive font-medium" key={ldcFigure.totalCents}>
-                                    {t.seatTotalLdc(formatCredits(ldcFigure.totalCents), ldcTerms.periodDays)}
-                                    {ldcFigure.subtotalCents > ldcFigure.totalCents && (
-                                      <span className="ml-2 font-normal text-muted-foreground">
-                                        <span className="sr-only">{t.seatWas} </span>
-                                        <s>{formatCredits(ldcFigure.subtotalCents)} LDC</s>
-                                      </span>
-                                    )}
-                                  </p>
-                                )}
-                                {/* What each later period costs is mail's number too; said only when it is not the total above. */}
-                                {ldcFigure?.kind === "quoted" &&
-                                  ldcFigure.renewPriceCents > 0 &&
-                                  ldcFigure.renewPriceCents !== ldcFigure.totalCents && (
-                                    <p className="text-muted-foreground">
-                                      {t.seatRenewsAt(
-                                        `${formatCredits(ldcFigure.renewPriceCents)} LDC`,
-                                        ldcFigure.periodDays,
-                                      )}
-                                    </p>
+                  <div className="pt-6">
+                    {seatPlan && range && (
+                      <div className="mb-6 border-b border-border pb-5 [&>div:first-child]:mt-0">
+                        <ShopField
+                          htmlFor={`shop-seats-${product.id}`}
+                          label={t.seatQuantity}
+                          hint={t.seatRange(range.minQuantity, range.maxQuantity)}
+                          hintId={`shop-seats-${product.id}-hint`}
+                        >
+                          <ShopSeatStepper
+                            // A range mail corrected starts the field again, with the quantity brought into it.
+                            key={`${range.minQuantity}-${range.maxQuantity}`}
+                            id={`shop-seats-${product.id}`}
+                            value={seats}
+                            min={range.minQuantity}
+                            max={range.maxQuantity}
+                            disabled={buying !== null}
+                            fewerLabel={t.seatFewer}
+                            moreLabel={t.seatMore}
+                            describedBy={`shop-seats-${product.id}-hint`}
+                            onChange={(value) => setQuantities((current) => ({ ...current, [product.id]: value }))}
+                          />
+                        </ShopField>
+                        {/* Read out when the quantity changes: the total is what the buyer is deciding on. */}
+                        <div className="text-sm/[1.7]" role="status" aria-busy={asking || undefined}>
+                          <p className="text-label/body text-muted-foreground">{t.seatTotal}</p>
+                          {tooMany ? (
+                            <p className="text-destructive">{t.seatTooMany}</p>
+                          ) : (
+                            <>
+                              {sold(ldcFigure) && ldcTerms && (
+                                // Keyed by the amount: a new total rises in, so a change of quantity is seen to land.
+                                <p className="animate-arrive font-medium" key={ldcFigure.totalCents}>
+                                  {t.seatTotalLdc(formatCredits(ldcFigure.totalCents), ldcTerms.periodDays)}
+                                  {ldcFigure.subtotalCents > ldcFigure.totalCents && (
+                                    <span className="ml-2 font-normal text-muted-foreground">
+                                      <span className="sr-only">{t.seatWas} </span>
+                                      <s>{formatCredits(ldcFigure.subtotalCents)} LDC</s>
+                                    </span>
                                   )}
-                                {sold(cardFigure) && cardTerms?.currency && (
-                                  <p
-                                    className={cn(
-                                      "animate-arrive",
-                                      sold(ldcFigure) ? "text-muted-foreground" : "font-medium",
-                                    )}
-                                    key={cardFigure.totalCents}
-                                  >
-                                    {t.seatTotalCard(
-                                      formatMoney(cardFigure.totalCents, cardTerms.currency, lang),
-                                      cardTerms.periodDays,
+                                </p>
+                              )}
+                              {/* What each later period costs is mail's number too; said only when it is not the total above. */}
+                              {ldcFigure?.kind === "quoted" &&
+                                ldcFigure.renewPriceCents > 0 &&
+                                ldcFigure.renewPriceCents !== ldcFigure.totalCents && (
+                                  <p className="text-muted-foreground">
+                                    {t.seatRenewsAt(
+                                      `${formatCredits(ldcFigure.renewPriceCents)} LDC`,
+                                      ldcFigure.periodDays,
                                     )}
                                   </p>
                                 )}
-                                {sold(usdtFigure) && usdtTerms && (
-                                  <p
-                                    className={cn(
-                                      "animate-arrive",
-                                      sold(ldcFigure) || sold(cardFigure) ? "text-muted-foreground" : "font-medium",
-                                    )}
-                                    key={`usdt:${usdtFigure.totalCents}`}
-                                  >
-                                    {t.seatTotalUsdt(formatUsdt(usdtFigure.totalCents), usdtTerms.periodDays)}
-                                  </p>
-                                )}
-                                {/* Only the way of paying that cannot take this quantity is closed, and says why. */}
-                                {ldcFigure?.kind === "tooMany" && (
-                                  <p className="text-destructive">{t.seatTooManyLdc}</p>
-                                )}
-                                {cardFigure?.kind === "tooMany" && (
-                                  <p className="text-destructive">{t.seatTooManyCard}</p>
-                                )}
-                                {usdtFigure?.kind === "tooMany" && (
-                                  <p className="text-destructive">{t.seatTooManyUsdt}</p>
-                                )}
-                                {/* Any other refusal of a quote is mail's own sentence, once when both ways got the same. */}
-                                {[
-                                  ...new Set(
-                                    figures.flatMap((figure) => (figure.kind === "refused" ? [figure.message] : [])),
-                                  ),
-                                ].map((message) => (
-                                  <p className="text-destructive" key={message}>
-                                    {message}
-                                  </p>
-                                ))}
-                              </>
-                            )}
-                          </div>
-                          <p className="mt-2 text-label/[1.6] text-muted-foreground">
-                            {ldcTerms &&
-                              ldcTerms.discountPercent > 0 &&
-                              `${t.seatDiscountNote(ldcTerms.discountPercent)} `}
-                            {/* An estimate says so; mail's own total says that instead. */}
-                            {figures.some((figure) => figure.kind === "estimate")
-                              ? limited
-                                ? t.seatLimited
-                                : t.seatEstimate
-                              : figures.some((figure) => figure.kind === "quoted")
-                                ? t.seatQuoted
-                                : null}
-                          </p>
+                              {sold(cardFigure) && cardTerms?.currency && (
+                                <p
+                                  className={cn(
+                                    "animate-arrive",
+                                    sold(ldcFigure) ? "text-muted-foreground" : "font-medium",
+                                  )}
+                                  key={cardFigure.totalCents}
+                                >
+                                  {t.seatTotalCard(
+                                    formatMoney(cardFigure.totalCents, cardTerms.currency, lang),
+                                    cardTerms.periodDays,
+                                  )}
+                                </p>
+                              )}
+                              {sold(usdtFigure) && usdtTerms && (
+                                <p
+                                  className={cn(
+                                    "animate-arrive",
+                                    sold(ldcFigure) || sold(cardFigure) ? "text-muted-foreground" : "font-medium",
+                                  )}
+                                  key={`usdt:${usdtFigure.totalCents}`}
+                                >
+                                  {t.seatTotalUsdt(formatUsdt(usdtFigure.totalCents), usdtTerms.periodDays)}
+                                </p>
+                              )}
+                              {/* Only the way of paying that cannot take this quantity is closed, and says why. */}
+                              {ldcFigure?.kind === "tooMany" && <p className="text-destructive">{t.seatTooManyLdc}</p>}
+                              {cardFigure?.kind === "tooMany" && (
+                                <p className="text-destructive">{t.seatTooManyCard}</p>
+                              )}
+                              {usdtFigure?.kind === "tooMany" && (
+                                <p className="text-destructive">{t.seatTooManyUsdt}</p>
+                              )}
+                              {/* Any other refusal of a quote is mail's own sentence, once when both ways got the same. */}
+                              {[
+                                ...new Set(
+                                  figures.flatMap((figure) => (figure.kind === "refused" ? [figure.message] : [])),
+                                ),
+                              ].map((message) => (
+                                <p className="text-destructive" key={message}>
+                                  {message}
+                                </p>
+                              ))}
+                            </>
+                          )}
                         </div>
-                      )}
-                      <div className="flex flex-wrap content-start items-start gap-2">
-                        {catalog.payment.ldc && (
-                          <ShopButton
-                            type="button"
-                            loading={buying === `${product.id}:ldc`}
-                            disabled={buying !== null || !open.ldc}
-                            onClick={() => void checkout(product.id)}
-                            aria-label={`${t.buy} · ${product.name}`}
-                          >
-                            {buying === `${product.id}:ldc` ? t.buying : t.buy}
-                            {buying !== `${product.id}:ldc` && <span aria-hidden="true">→</span>}
-                          </ShopButton>
-                        )}
-                        {cardPrice ? (
-                          <ShopButton
-                            variant={catalog.payment.ldc ? "outline" : "default"}
-                            type="button"
-                            loading={buying === `${product.id}:stripe`}
-                            disabled={buying !== null || !open.card}
-                            onClick={() => void checkout(product.id, "stripe")}
-                            aria-label={`${t.payCard} · ${product.name}`}
-                          >
-                            {buying === `${product.id}:stripe` ? t.buying : t.payCard}
-                            {buying !== `${product.id}:stripe` && <span aria-hidden="true">→</span>}
-                          </ShopButton>
-                        ) : null}
-                        {usdtPrice ? (
-                          <ShopButton
-                            variant={catalog.payment.ldc || cardPrice ? "outline" : "default"}
-                            type="button"
-                            loading={buying === `${product.id}:usdt`}
-                            disabled={buying !== null || !open.usdt}
-                            onClick={() => void checkout(product.id, "usdt")}
-                            aria-label={`${t.payUsdt} · ${product.name}`}
-                          >
-                            {buying === `${product.id}:usdt` ? t.buying : t.payUsdt}
-                            {buying !== `${product.id}:usdt` && <span aria-hidden="true">→</span>}
-                          </ShopButton>
-                        ) : null}
+                        <p className="mt-2 text-label/[1.6] text-muted-foreground">
+                          {ldcTerms &&
+                            ldcTerms.discountPercent > 0 &&
+                            `${t.seatDiscountNote(ldcTerms.discountPercent)} `}
+                          {/* An estimate says so; mail's own total says that instead. */}
+                          {figures.some((figure) => figure.kind === "estimate")
+                            ? limited
+                              ? t.seatLimited
+                              : t.seatEstimate
+                            : figures.some((figure) => figure.kind === "quoted")
+                              ? t.seatQuoted
+                              : null}
+                        </p>
                       </div>
+                    )}
+                    <div className="flex flex-wrap content-start items-start gap-2">
+                      {catalog.payment.ldc && (
+                        <ShopButton
+                          type="button"
+                          loading={buying === `${product.id}:ldc`}
+                          disabled={buying !== null || !open.ldc}
+                          onClick={() => void checkout(product.id)}
+                          aria-label={`${t.buy} · ${product.name}`}
+                        >
+                          {buying === `${product.id}:ldc` ? t.buying : t.buy}
+                          {buying !== `${product.id}:ldc` && <span aria-hidden="true">→</span>}
+                        </ShopButton>
+                      )}
+                      {cardPrice ? (
+                        <ShopButton
+                          variant={catalog.payment.ldc ? "outline" : "default"}
+                          type="button"
+                          loading={buying === `${product.id}:stripe`}
+                          disabled={buying !== null || !open.card}
+                          onClick={() => void checkout(product.id, "stripe")}
+                          aria-label={`${t.payCard} · ${product.name}`}
+                        >
+                          {buying === `${product.id}:stripe` ? t.buying : t.payCard}
+                          {buying !== `${product.id}:stripe` && <span aria-hidden="true">→</span>}
+                        </ShopButton>
+                      ) : null}
+                      {usdtPrice ? (
+                        <ShopButton
+                          variant={catalog.payment.ldc || cardPrice ? "outline" : "default"}
+                          type="button"
+                          loading={buying === `${product.id}:usdt`}
+                          disabled={buying !== null || !open.usdt}
+                          onClick={() => void checkout(product.id, "usdt")}
+                          aria-label={`${t.payUsdt} · ${product.name}`}
+                        >
+                          {buying === `${product.id}:usdt` ? t.buying : t.payUsdt}
+                          {buying !== `${product.id}:usdt` && <span aria-hidden="true">→</span>}
+                        </ShopButton>
+                      ) : null}
                     </div>
-                  </article>
+                  </div>
                 </Card>
               );
             })}

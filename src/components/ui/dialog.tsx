@@ -2,35 +2,34 @@
 
 import * as React from "react";
 import { cn } from "~/lib/utils";
-import { Dialog as DialogPrimitive } from "radix-ui";
+import * as DialogPrimitive from "@ui-sdk/react/dialog";
 
 import { Button } from "~/components/ui/button";
 import { IconButton } from "~/components/ui/icon-button";
 import { XIcon } from "lucide-react";
 
-/** Dialog is a raised surface: panel radius, 1px hairline, soft shadow, fading in from 2px below. */
-function Dialog({ ...props }: React.ComponentProps<typeof DialogPrimitive.Root>) {
-  return <DialogPrimitive.Root data-slot="dialog" {...props} />;
+/**
+ * Dialog is a raised surface: panel radius, 1px hairline, soft shadow, fading in from 2px below. It sits in the
+ * browser's top layer, so it needs no portal and nothing on the page covers it. `dismissible={false}` keeps Escape and
+ * a click outside from closing it, such as while a form saves; `onDismissAttempt` hears what was refused.
+ */
+function Dialog({ ...props }: React.ComponentProps<typeof DialogPrimitive.Dialog>) {
+  return <DialogPrimitive.Dialog {...props} />;
 }
 
-function DialogTrigger({ ...props }: React.ComponentProps<typeof DialogPrimitive.Trigger>) {
-  return <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />;
+function DialogTrigger({ ...props }: React.ComponentProps<typeof DialogPrimitive.DialogTrigger>) {
+  return <DialogPrimitive.DialogTrigger {...props} />;
 }
 
-function DialogPortal({ ...props }: React.ComponentProps<typeof DialogPrimitive.Portal>) {
-  return <DialogPrimitive.Portal data-slot="dialog-portal" {...props} />;
+function DialogClose({ ...props }: React.ComponentProps<typeof DialogPrimitive.DialogClose>) {
+  return <DialogPrimitive.DialogClose {...props} />;
 }
 
-function DialogClose({ ...props }: React.ComponentProps<typeof DialogPrimitive.Close>) {
-  return <DialogPrimitive.Close data-slot="dialog-close" {...props} />;
-}
-
-function DialogOverlay({ className, ...props }: React.ComponentProps<typeof DialogPrimitive.Overlay>) {
+function DialogOverlay({ className, ...props }: React.ComponentProps<typeof DialogPrimitive.DialogBackdrop>) {
   return (
-    <DialogPrimitive.Overlay
-      data-slot="dialog-overlay"
+    <DialogPrimitive.DialogBackdrop
       className={cn(
-        "fixed inset-0 isolate z-overlay bg-overlay data-open:animate-fade-in data-closed:animate-fade-out",
+        "fixed inset-0 isolate bg-overlay data-open:animate-fade-in data-closed:animate-fade-out",
         className,
       )}
       {...props}
@@ -65,28 +64,37 @@ function DialogContent({
   showCloseButton = true,
   closeLabel,
   ...props
-}: React.ComponentProps<typeof DialogPrimitive.Content> & ContentCloseProps) {
+}: Omit<React.ComponentProps<typeof DialogPrimitive.DialogContent>, "children"> & {
+  children?: React.ReactNode;
+} & ContentCloseProps) {
   return (
-    <DialogPortal>
+    <>
       <DialogOverlay />
-      <DialogPrimitive.Content
-        data-slot="dialog-content"
+      <DialogPrimitive.DialogContent
         className={cn(
-          "fixed top-1/2 left-1/2 z-overlay grid max-h-[calc(100dvh-2rem)] w-full overflow-y-auto max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-dialog border border-border bg-popover p-5 text-base shadow-popover text-popover-foreground outline-none data-open:animate-arrive data-closed:animate-leave sm:max-w-md",
+          "fixed top-1/2 left-1/2 grid max-h-[calc(100dvh-2rem)] w-full overflow-y-auto max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-dialog border border-border bg-popover p-5 text-base shadow-popover text-popover-foreground outline-none data-open:animate-arrive data-closed:animate-leave sm:max-w-md",
           className,
         )}
         {...props}
       >
         {children}
         {showCloseButton && (
-          <DialogPrimitive.Close data-slot="dialog-close" asChild>
-            <IconButton variant="ghost" className="absolute top-3 right-3" size="icon-sm" label={closeLabel as string}>
-              <XIcon />
-            </IconButton>
-          </DialogPrimitive.Close>
+          <DialogPrimitive.DialogClose
+            render={
+              <IconButton
+                data-name="dialog-close"
+                variant="ghost"
+                className="absolute top-3 right-3"
+                size="icon-sm"
+                label={closeLabel as string}
+              >
+                <XIcon />
+              </IconButton>
+            }
+          />
         )}
-      </DialogPrimitive.Content>
-    </DialogPortal>
+      </DialogPrimitive.DialogContent>
+    </>
   );
 }
 
@@ -112,25 +120,20 @@ function DialogFooter({
       {...props}
     >
       {showCloseButton && (
-        <DialogPrimitive.Close asChild>
-          <Button variant="outline">{closeLabel}</Button>
-        </DialogPrimitive.Close>
+        <DialogPrimitive.DialogClose render={<Button variant="outline" />}>{closeLabel}</DialogPrimitive.DialogClose>
       )}
       {children}
     </div>
   );
 }
 
-function DialogTitle({ className, ...props }: React.ComponentProps<typeof DialogPrimitive.Title>) {
-  return (
-    <DialogPrimitive.Title data-slot="dialog-title" className={cn("text-xl font-semibold", className)} {...props} />
-  );
+function DialogTitle({ className, ...props }: React.ComponentProps<typeof DialogPrimitive.DialogTitle>) {
+  return <DialogPrimitive.DialogTitle className={cn("text-xl font-semibold", className)} {...props} />;
 }
 
-function DialogDescription({ className, ...props }: React.ComponentProps<typeof DialogPrimitive.Description>) {
+function DialogDescription({ className, ...props }: React.ComponentProps<typeof DialogPrimitive.DialogDescription>) {
   return (
-    <DialogPrimitive.Description
-      data-slot="dialog-description"
+    <DialogPrimitive.DialogDescription
       className={cn(
         "text-base text-pretty text-muted-foreground *:[a]:underline *:[a]:decoration-border *:[a]:underline-offset-4 *:[a]:hover:decoration-current",
         className,
@@ -148,7 +151,6 @@ export {
   DialogFooter,
   DialogHeader,
   DialogOverlay,
-  DialogPortal,
   DialogTitle,
   DialogTrigger,
 };

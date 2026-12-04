@@ -371,209 +371,210 @@ export function OnboardForm({ lang, apiBase, defaultDomain, supportEmail, homePa
   return (
     <>
       <div hidden={state.formHidden}>
-        <Card asChild className={panelClass}>
-          <form noValidate aria-busy={state.busy || undefined} onSubmit={onSubmit}>
-            <div className="flex items-start justify-between gap-4.5 border-b border-border pb-6.5 max-desk:flex-wrap max-desk:gap-2.5 max-narrow:pb-5">
-              <div>
-                <h2 className="text-xl max-narrow:text-lg max-narrow:leading-[1.4]">{t.ui.formTitle}</h2>
-                <p className="mt-1.75 text-sm/body text-muted-foreground">{t.ui.formDescription}</p>
-              </div>
-              <Badge className="gap-1.5 border-0 bg-highlight-muted text-label/body text-foreground">
-                <span className="size-1.25 rounded-full bg-success" aria-hidden="true" />
-                {t.ui.formBadge}
-              </Badge>
+        <Card
+          className={panelClass}
+          render={<form noValidate aria-busy={state.busy || undefined} onSubmit={onSubmit} />}
+        >
+          <div className="flex items-start justify-between gap-4.5 border-b border-border pb-6.5 max-desk:flex-wrap max-desk:gap-2.5 max-narrow:pb-5">
+            <div>
+              <h2 className="text-xl max-narrow:text-lg max-narrow:leading-[1.4]">{t.ui.formTitle}</h2>
+              <p className="mt-1.75 text-sm/body text-muted-foreground">{t.ui.formDescription}</p>
             </div>
-            {/* The whole form is frozen while the request is in flight: results are matched to the rows as submitted, so edits made after submitting are never taken as activated. */}
-            <fieldset disabled={state.busy} className="m-0 min-w-0 border-0 p-0">
-              <ol className="[counter-reset:step]">
-                <li className={stepClass}>
-                  <div>
-                    <Label className={stepLabelClass} htmlFor="code">
-                      {t.steps.code.label}
+            <Badge className="gap-1.5 border-0 bg-highlight-muted text-label/body text-foreground">
+              <span className="size-1.25 rounded-full bg-success" aria-hidden="true" />
+              {t.ui.formBadge}
+            </Badge>
+          </div>
+          {/* The whole form is frozen while the request is in flight: results are matched to the rows as submitted, so edits made after submitting are never taken as activated. */}
+          <fieldset disabled={state.busy} className="m-0 min-w-0 border-0 p-0">
+            <ol className="[counter-reset:step]">
+              <li className={stepClass}>
+                <div>
+                  <Label className={stepLabelClass} htmlFor="code">
+                    {t.steps.code.label}
+                  </Label>
+                  <p className={stepHintClass}>{t.steps.code.hint}</p>
+                </div>
+                <div className={stepControlClass}>
+                  <Input
+                    className={cn(inputClass, "font-mono tracking-[0.1em] uppercase max-narrow:tracking-[0.02em]")}
+                    id="code"
+                    name="code"
+                    type="text"
+                    inputMode="text"
+                    autoComplete="one-time-code"
+                    autoCapitalize="characters"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    placeholder={t.steps.code.placeholder}
+                    aria-describedby="code-msg"
+                    aria-invalid={state.codeInvalid || undefined}
+                    value={state.code}
+                    onChange={(event) => onCodeInput(event.currentTarget)}
+                    onBlur={() => dispatch({ type: "code/blur" })}
+                    ref={codeInput}
+                  />
+                  <Msg id="code-msg" note={state.codeNote} />
+                </div>
+              </li>
+              <li className={stepClass} hidden={!showDomain && !showCount}>
+                <div>
+                  <span className={stepLabelClass}>{t.steps.options.label}</span>
+                  <p className={stepHintClass}>{t.steps.options.hint}</p>
+                </div>
+                <div className={cn(stepControlClass, "grid grid-cols-2 gap-4 max-narrow:grid-cols-[1fr]")}>
+                  <div className="min-w-0" hidden={!showDomain}>
+                    <Label className={fieldLabelClass} htmlFor="domain">
+                      {t.steps.options.domain}
                     </Label>
-                    <p className={stepHintClass}>{t.steps.code.hint}</p>
-                  </div>
-                  <div className={stepControlClass}>
-                    <Input
-                      className={cn(inputClass, "font-mono tracking-[0.1em] uppercase max-narrow:tracking-[0.02em]")}
-                      id="code"
-                      name="code"
-                      type="text"
-                      inputMode="text"
-                      autoComplete="one-time-code"
-                      autoCapitalize="characters"
-                      autoCorrect="off"
-                      spellCheck={false}
-                      placeholder={t.steps.code.placeholder}
-                      aria-describedby="code-msg"
-                      aria-invalid={state.codeInvalid || undefined}
-                      value={state.code}
-                      onChange={(event) => onCodeInput(event.currentTarget)}
-                      onBlur={() => dispatch({ type: "code/blur" })}
-                      ref={codeInput}
-                    />
-                    <Msg id="code-msg" note={state.codeNote} />
-                  </div>
-                </li>
-                <li className={stepClass} hidden={!showDomain && !showCount}>
-                  <div>
-                    <span className={stepLabelClass}>{t.steps.options.label}</span>
-                    <p className={stepHintClass}>{t.steps.options.hint}</p>
-                  </div>
-                  <div className={cn(stepControlClass, "grid grid-cols-2 gap-4 max-narrow:grid-cols-[1fr]")}>
-                    <div className="min-w-0" hidden={!showDomain}>
-                      <Label className={fieldLabelClass} htmlFor="domain">
-                        {t.steps.options.domain}
-                      </Label>
-                      <NativeSelect
-                        className={cn(inputClass, "cursor-pointer [&_option]:bg-transparent")}
-                        id="domain"
-                        name="domain"
-                        aria-invalid={state.domainInvalid || undefined}
-                        value={domain}
-                        onChange={(event) => onDomainChange(event.currentTarget.value)}
-                        ref={domainSelect}
-                      >
-                        {domains.map((value) => (
-                          <option key={value} value={value}>
-                            {value}
-                          </option>
-                        ))}
-                      </NativeSelect>
-                    </div>
-                    <div className="min-w-0" hidden={!showCount}>
-                      <Label className={fieldLabelClass} htmlFor="count">
-                        {t.steps.options.count}
-                      </Label>
-                      <NativeSelect
-                        className={cn(inputClass, "cursor-pointer [&_option]:bg-transparent")}
-                        id="count"
-                        name="count"
-                        aria-describedby="count-msg"
-                        aria-invalid={state.countError !== null || undefined}
-                        value={String(Math.min(state.rows.length, allowed))}
-                        onChange={(event) =>
-                          dispatch({
-                            type: "count/change",
-                            value: Number(event.currentTarget.value) || 1,
-                          })
-                        }
-                        ref={countSelect}
-                      >
-                        {Array.from({ length: allowed }, (_, i) => String(i + 1)).map((value) => (
-                          <option key={value} value={value}>
-                            {value}
-                          </option>
-                        ))}
-                      </NativeSelect>
-                      <Msg id="count-msg" note={countNote} />
-                    </div>
-                  </div>
-                </li>
-                <li className={stepClass}>
-                  <div>
-                    <span className={stepLabelClass}>{t.steps.accounts.label}</span>
-                    <p className={stepHintClass}>{t.steps.accounts.hint}</p>
-                    {state.cdk?.quotaSupportedByDomain?.[domain] === false && (
-                      <p className={stepHintClass}>{t.steps.accounts.noQuota}</p>
-                    )}
-                  </div>
-                  <div className={stepControlClass}>
-                    <div className="grid gap-5 [&>*+*]:border-t [&>*+*]:border-dashed [&>*+*]:border-border [&>*+*]:pt-5">
-                      {state.rows.map((row, index) => (
-                        <AccountRow
-                          key={row.id}
-                          t={t}
-                          row={row}
-                          ordinal={index + 1}
-                          multiple={multiple}
-                          domain={domain}
-                          onUsernameInput={onUsernameInput}
-                          onUsernameBlur={onUsernameBlur}
-                          onPasswordInput={(id, value) => dispatch({ type: "row/password", id, value })}
-                          onTogglePassword={(id) => dispatch({ type: "row/toggle-password", id })}
-                          onGeneratePassword={(id) =>
-                            dispatch({
-                              type: "row/generated",
-                              id,
-                              password: generatePassword(),
-                            })
-                          }
-                          register={registerRowInput}
-                        />
+                    <NativeSelect
+                      className={cn(inputClass, "cursor-pointer [&_option]:bg-transparent")}
+                      id="domain"
+                      name="domain"
+                      aria-invalid={state.domainInvalid || undefined}
+                      value={domain}
+                      onChange={(event) => onDomainChange(event.currentTarget.value)}
+                      ref={domainSelect}
+                    >
+                      {domains.map((value) => (
+                        <option key={value} value={value}>
+                          {value}
+                        </option>
                       ))}
-                    </div>
+                    </NativeSelect>
                   </div>
-                </li>
-                <li className={stepClass}>
-                  <div>
-                    <Label className={stepLabelClass} htmlFor="notify">
-                      {t.steps.notify.label}
-                      <Badge size="sm" className="tracking-normal">
-                        {t.ui.optional}
-                      </Badge>
+                  <div className="min-w-0" hidden={!showCount}>
+                    <Label className={fieldLabelClass} htmlFor="count">
+                      {t.steps.options.count}
                     </Label>
-                    <p className={stepHintClass}>{t.steps.notify.hint}</p>
-                  </div>
-                  <div className={stepControlClass}>
-                    <Input
-                      className={inputClass}
-                      id="notify"
-                      name="notify"
-                      type="email"
-                      inputMode="email"
-                      autoComplete="email"
-                      autoCapitalize="none"
-                      autoCorrect="off"
-                      spellCheck={false}
-                      placeholder={t.steps.notify.placeholder}
-                      maxLength={254}
-                      aria-describedby="notify-msg"
-                      aria-invalid={state.notifyInvalid || undefined}
-                      value={state.notify}
+                    <NativeSelect
+                      className={cn(inputClass, "cursor-pointer [&_option]:bg-transparent")}
+                      id="count"
+                      name="count"
+                      aria-describedby="count-msg"
+                      aria-invalid={state.countError !== null || undefined}
+                      value={String(Math.min(state.rows.length, allowed))}
                       onChange={(event) =>
                         dispatch({
-                          type: "notify/input",
-                          value: event.currentTarget.value,
+                          type: "count/change",
+                          value: Number(event.currentTarget.value) || 1,
                         })
                       }
-                      onBlur={() => dispatch({ type: "notify/blur" })}
-                      ref={notifyInput}
-                    />
-                    <Msg id="notify-msg" note={state.notifyNote} />
+                      ref={countSelect}
+                    >
+                      {Array.from({ length: allowed }, (_, i) => String(i + 1)).map((value) => (
+                        <option key={value} value={value}>
+                          {value}
+                        </option>
+                      ))}
+                    </NativeSelect>
+                    <Msg id="count-msg" note={countNote} />
                   </div>
-                </li>
-              </ol>
-            </fieldset>
-            <div className="mt-6.5 flex flex-col items-stretch gap-3 pl-10.5 max-narrow:mt-5.5 max-narrow:pl-0">
-              {check.widget}
-              <Button
-                ref={submitButton}
-                type="submit"
-                size="lg"
-                className="h-auto min-h-10 gap-2.5 py-2 whitespace-normal disabled:cursor-progress"
-                disabled={state.busy || check.waiting}
-              >
-                {state.busy ? t.buttons.submitting : t.buttons.submit(state.rows.length)}
-                {state.busy ? (
-                  <Spinner />
-                ) : (
-                  <span className="text-lg/none font-normal" aria-hidden="true">
-                    ↗
-                  </span>
-                )}
-              </Button>
-              <p className="text-center text-label/[1.7] text-muted-foreground">{t.submitNote}</p>
-            </div>
-            <Msg
-              className="not-empty:mt-4.5 not-empty:rounded-control not-empty:bg-destructive/8 not-empty:px-3 not-empty:py-2.5"
-              live="assertive"
-              note={state.formNote}
-            />
-            <noscript>
-              <FieldMessage tone="error">{t.noscript}</FieldMessage>
-            </noscript>
-          </form>
+                </div>
+              </li>
+              <li className={stepClass}>
+                <div>
+                  <span className={stepLabelClass}>{t.steps.accounts.label}</span>
+                  <p className={stepHintClass}>{t.steps.accounts.hint}</p>
+                  {state.cdk?.quotaSupportedByDomain?.[domain] === false && (
+                    <p className={stepHintClass}>{t.steps.accounts.noQuota}</p>
+                  )}
+                </div>
+                <div className={stepControlClass}>
+                  <div className="grid gap-5 [&>*+*]:border-t [&>*+*]:border-dashed [&>*+*]:border-border [&>*+*]:pt-5">
+                    {state.rows.map((row, index) => (
+                      <AccountRow
+                        key={row.id}
+                        t={t}
+                        row={row}
+                        ordinal={index + 1}
+                        multiple={multiple}
+                        domain={domain}
+                        onUsernameInput={onUsernameInput}
+                        onUsernameBlur={onUsernameBlur}
+                        onPasswordInput={(id, value) => dispatch({ type: "row/password", id, value })}
+                        onTogglePassword={(id) => dispatch({ type: "row/toggle-password", id })}
+                        onGeneratePassword={(id) =>
+                          dispatch({
+                            type: "row/generated",
+                            id,
+                            password: generatePassword(),
+                          })
+                        }
+                        register={registerRowInput}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </li>
+              <li className={stepClass}>
+                <div>
+                  <Label className={stepLabelClass} htmlFor="notify">
+                    {t.steps.notify.label}
+                    <Badge size="sm" className="tracking-normal">
+                      {t.ui.optional}
+                    </Badge>
+                  </Label>
+                  <p className={stepHintClass}>{t.steps.notify.hint}</p>
+                </div>
+                <div className={stepControlClass}>
+                  <Input
+                    className={inputClass}
+                    id="notify"
+                    name="notify"
+                    type="email"
+                    inputMode="email"
+                    autoComplete="email"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    placeholder={t.steps.notify.placeholder}
+                    maxLength={254}
+                    aria-describedby="notify-msg"
+                    aria-invalid={state.notifyInvalid || undefined}
+                    value={state.notify}
+                    onChange={(event) =>
+                      dispatch({
+                        type: "notify/input",
+                        value: event.currentTarget.value,
+                      })
+                    }
+                    onBlur={() => dispatch({ type: "notify/blur" })}
+                    ref={notifyInput}
+                  />
+                  <Msg id="notify-msg" note={state.notifyNote} />
+                </div>
+              </li>
+            </ol>
+          </fieldset>
+          <div className="mt-6.5 flex flex-col items-stretch gap-3 pl-10.5 max-narrow:mt-5.5 max-narrow:pl-0">
+            {check.widget}
+            <Button
+              ref={submitButton}
+              type="submit"
+              size="lg"
+              className="h-auto min-h-10 gap-2.5 py-2 whitespace-normal disabled:cursor-progress"
+              disabled={state.busy || check.waiting}
+            >
+              {state.busy ? t.buttons.submitting : t.buttons.submit(state.rows.length)}
+              {state.busy ? (
+                <Spinner />
+              ) : (
+                <span className="text-lg/none font-normal" aria-hidden="true">
+                  ↗
+                </span>
+              )}
+            </Button>
+            <p className="text-center text-label/[1.7] text-muted-foreground">{t.submitNote}</p>
+          </div>
+          <Msg
+            className="not-empty:mt-4.5 not-empty:rounded-control not-empty:bg-destructive/8 not-empty:px-3 not-empty:py-2.5"
+            live="assertive"
+            note={state.formNote}
+          />
+          <noscript>
+            <FieldMessage tone="error">{t.noscript}</FieldMessage>
+          </noscript>
         </Card>
       </div>
       <ResultPanel

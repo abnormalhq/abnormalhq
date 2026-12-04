@@ -71,27 +71,25 @@ export function SiteLayout({ lang, children }: { lang: Lang; children: ReactNode
               }}
               megaCard={
                 // The panel's picture card: Abnormal Mail itself, the card the link to it.
-                <BentoTile asChild className="col-span-6 p-6! pb-0! sm:p-6! lg:p-6!">
-                  <a href={links.webmail}>
-                    <span className="flex items-center justify-between gap-4 text-lead font-medium">
-                      {t.header.loginWebmail}
-                      <BrandArrow className="size-3.5 text-muted-foreground" />
-                    </span>
-                    <span className="-mb-px mt-5 block h-44 overflow-hidden rounded-t-panel border border-b-0 border-border">
-                      <ThemedImage
-                        className="block h-auto w-full"
-                        light={{ src: screenSrc(lang, inbox.key, inbox.width), srcSet: screenSrcSet(lang, inbox) }}
-                        dark={{
-                          src: screenSrc(lang, inbox.key, inbox.width, "dark"),
-                          srcSet: screenSrcSet(lang, inbox, "dark"),
-                        }}
-                        sizes="620px"
-                        width={inbox.width}
-                        height={inbox.height}
-                        alt=""
-                      />
-                    </span>
-                  </a>
+                <BentoTile className="col-span-6 p-6! pb-0! sm:p-6! lg:p-6!" render={<a href={links.webmail} />}>
+                  <span className="flex items-center justify-between gap-4 text-lead font-medium">
+                    {t.header.loginWebmail}
+                    <BrandArrow className="size-3.5 text-muted-foreground" />
+                  </span>
+                  <span className="-mb-px mt-5 block h-44 overflow-hidden rounded-t-panel border border-b-0 border-border">
+                    <ThemedImage
+                      className="block h-auto w-full"
+                      light={{ src: screenSrc(lang, inbox.key, inbox.width), srcSet: screenSrcSet(lang, inbox) }}
+                      dark={{
+                        src: screenSrc(lang, inbox.key, inbox.width, "dark"),
+                        srcSet: screenSrcSet(lang, inbox, "dark"),
+                      }}
+                      sizes="620px"
+                      width={inbox.width}
+                      height={inbox.height}
+                      alt=""
+                    />
+                  </span>
                 </BentoTile>
               }
             />

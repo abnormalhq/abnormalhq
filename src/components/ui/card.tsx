@@ -1,6 +1,6 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
-import { Slot } from "radix-ui";
+import { renderElement, type RenderProp } from "@ui-sdk/react/primitive";
 import { cn } from "~/lib/utils";
 
 /**
@@ -21,11 +21,18 @@ const cardVariants = cva("flex min-w-0 flex-col rounded-panel border border-bord
 function Card({
   className,
   variant,
-  asChild = false,
+  render,
   ...props
-}: React.ComponentProps<"section"> & VariantProps<typeof cardVariants> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "section";
-  return <Comp data-slot="card" className={cn(cardVariants({ variant }), className)} {...props} />;
+}: React.ComponentProps<"section"> & VariantProps<typeof cardVariants> & { render?: RenderProp }) {
+  return renderElement(
+    "section",
+    {
+      "data-slot": "card",
+      className: cn(cardVariants({ variant }), className),
+      ...props,
+    },
+    render,
+  );
 }
 
 function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
@@ -42,13 +49,18 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 /**
- * An h2 by default. The right level depends on where the card sits, so pass asChild with the element that fits the
- * outline, such as `<CardTitle asChild><h3>…</h3></CardTitle>` under a section's h2, or a div for no heading at all.
+ * An h2 by default. The right level depends on where the card sits, so pass the element that fits the
+ * outline, such as `<CardTitle render={<h3 />}>…</CardTitle>` under a section's h2, or a div for no heading at all.
  */
-function CardTitle({ className, asChild = false, ...props }: React.ComponentProps<"h2"> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "h2";
-  return (
-    <Comp data-slot="card-title" className={cn("flex items-center gap-2 text-lg font-bold", className)} {...props} />
+function CardTitle({ className, render, ...props }: React.ComponentProps<"h2"> & { render?: RenderProp }) {
+  return renderElement(
+    "h2",
+    {
+      "data-slot": "card-title",
+      className: cn("flex items-center gap-2 text-lg font-bold", className),
+      ...props,
+    },
+    render,
   );
 }
 

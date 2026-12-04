@@ -73,11 +73,13 @@ export function Onboard({ lang }: { lang: Lang }) {
           </h2>
           <p className={cn("mt-1", asideTextClass)}>{shopCopy[lang].entryDescription}</p>
         </div>
-        <Button asChild size="lg" className="h-auto min-h-10 gap-3 py-2 whitespace-normal">
-          <Link href={`/${LANG_PATHS[lang]}shop/`}>
-            {shopCopy[lang].entryButton}
-            <span aria-hidden="true">↗</span>
-          </Link>
+        <Button
+          size="lg"
+          className="h-auto min-h-10 gap-3 py-2 whitespace-normal"
+          render={<Link href={`/${LANG_PATHS[lang]}shop/`} />}
+        >
+          {shopCopy[lang].entryButton}
+          <span aria-hidden="true">↗</span>
         </Button>
       </section>
 
@@ -96,33 +98,31 @@ export function Onboard({ lang }: { lang: Lang }) {
           aria-label={t.ui.supportTitle}
         >
           <Card
-            asChild
             className="block bg-surface px-5.5 pt-6 pb-5 max-desk:px-5 max-desk:py-5.75 max-tablet:row-span-2 max-narrow:relative max-narrow:row-auto max-narrow:p-5.5"
+            render={<div />}
           >
-            <div>
+            <IconTile
+              variant="outline"
+              className="mb-5 size-10 max-narrow:mb-4.5 max-narrow:size-9.5"
+              aria-hidden="true"
+            >
+              <BookOpenIcon className="size-6.25" strokeWidth={1.5} />
+            </IconTile>
+            <h2 className="text-xl/[1.35]">{t.ui.guideTitle}</h2>
+            <p className={cn("mt-2.5 max-narrow:max-w-[44ch]", asideTextClass)}>{t.ui.guideDescription}</p>
+            <Link
+              href={`/${LANG_PATHS[lang]}guide/`}
+              className="group mt-5.75 flex min-h-11 items-center justify-between gap-3 border-t border-border pt-3.75 text-sm/body font-medium max-narrow:mt-4.5"
+            >
+              {t.ui.guideLink}
               <IconTile
-                variant="outline"
-                className="mb-5 size-10 max-narrow:mb-4.5 max-narrow:size-9.5"
+                variant="highlight"
+                className="size-6.5 rounded-chip text-md transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                 aria-hidden="true"
               >
-                <BookOpenIcon className="size-6.25" strokeWidth={1.5} />
+                ↗
               </IconTile>
-              <h2 className="text-xl/[1.35]">{t.ui.guideTitle}</h2>
-              <p className={cn("mt-2.5 max-narrow:max-w-[44ch]", asideTextClass)}>{t.ui.guideDescription}</p>
-              <Link
-                href={`/${LANG_PATHS[lang]}guide/`}
-                className="group mt-5.75 flex min-h-11 items-center justify-between gap-3 border-t border-border pt-3.75 text-sm/body font-medium max-narrow:mt-4.5"
-              >
-                {t.ui.guideLink}
-                <IconTile
-                  variant="highlight"
-                  className="size-6.5 rounded-chip text-md transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                  aria-hidden="true"
-                >
-                  ↗
-                </IconTile>
-              </Link>
-            </div>
+            </Link>
           </Card>
           <div className="grid grid-cols-[20px_minmax(0,1fr)] gap-x-2.5 gap-y-2 rounded-mark border border-border p-5">
             <span className="text-muted-foreground" aria-hidden="true">

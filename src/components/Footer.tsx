@@ -44,15 +44,11 @@ export function Footer({ lang }: { lang: Lang }) {
           <div className="lg:col-span-4 lg:self-end">
             <p className="text-lead text-pretty text-foreground/80">{t.closing.body}</p>
             <div className="mt-8 flex flex-wrap gap-3 max-sm:grid">
-              <Button asChild size="cta" className="h-14 px-8 text-lg">
-                <a href={links.shop}>
-                  {t.closing.buy} <Icon name="arrow" className="size-4" />
-                </a>
+              <Button size="cta" className="h-14 px-8 text-lg" render={<a href={links.shop} />}>
+                {t.closing.buy} <Icon name="arrow" className="size-4" />
               </Button>
-              <InquiryButton>
-                <Button variant="secondary" size="cta" className="h-14 px-8 text-lg">
-                  {t.closing.custom}
-                </Button>
+              <InquiryButton render={<Button variant="secondary" size="cta" className="h-14 px-8 text-lg" />}>
+                {t.closing.custom}
               </InquiryButton>
             </div>
           </div>

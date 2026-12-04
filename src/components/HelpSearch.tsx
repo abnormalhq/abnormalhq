@@ -106,41 +106,35 @@ export function HelpSearch({
       <Container className={sectionSpaceClassName}>
         {/* A tile per topic: a topic with many articles spans two columns, so its list runs in two. */}
         {/* The tiles keep the topics' order, so the reading and tab order match what is seen. */}
-        <Bento asChild>
-          <ul role="list" id={`${id}-results`}>
-            {visible.map((group) => {
-              const wide = group.entries.length > 3;
-              return (
-                <BentoTile asChild wide={wide} key={group.id}>
-                  <li>
-                    <section aria-labelledby={`${id}-${group.id}`} className="flex flex-col gap-3">
-                      <BentoTitle asChild>
-                        <h2 id={`${id}-${group.id}`}>{group.title}</h2>
-                      </BentoTitle>
-                      <ul className={wide ? "grid sm:grid-cols-2 sm:gap-x-8" : "grid"}>
-                        {group.entries.map((entry) => (
-                          <li className="border-t border-border" key={entry.href}>
-                            <Link className="group/entry flex h-full items-start gap-4 py-4" href={entry.href}>
-                              <span className="min-w-0 flex-1">
-                                <span className="block text-base/normal font-medium underline decoration-transparent underline-offset-4 transition-[text-decoration-color] duration-150 group-hover/entry:decoration-current">
-                                  {entry.title}
-                                </span>
-                                <span className="mt-1 block text-sm/prose text-muted-foreground">{entry.summary}</span>
-                              </span>
-                              <Icon
-                                name="arrow"
-                                className="mt-1 size-4 text-muted-foreground transition-colors duration-150 group-hover/entry:text-foreground"
-                              />
-                            </Link>
-                          </li>
-                        ))}
-                      </ul>
-                    </section>
-                  </li>
-                </BentoTile>
-              );
-            })}
-          </ul>
+        <Bento render={<ul role="list" id={`${id}-results`} />}>
+          {visible.map((group) => {
+            const wide = group.entries.length > 3;
+            return (
+              <BentoTile wide={wide} key={group.id} render={<li />}>
+                <section aria-labelledby={`${id}-${group.id}`} className="flex flex-col gap-3">
+                  <BentoTitle render={<h2 id={`${id}-${group.id}`} />}>{group.title}</BentoTitle>
+                  <ul className={wide ? "grid sm:grid-cols-2 sm:gap-x-8" : "grid"}>
+                    {group.entries.map((entry) => (
+                      <li className="border-t border-border" key={entry.href}>
+                        <Link className="group/entry flex h-full items-start gap-4 py-4" href={entry.href}>
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-base/normal font-medium underline decoration-transparent underline-offset-4 transition-[text-decoration-color] duration-150 group-hover/entry:decoration-current">
+                              {entry.title}
+                            </span>
+                            <span className="mt-1 block text-sm/prose text-muted-foreground">{entry.summary}</span>
+                          </span>
+                          <Icon
+                            name="arrow"
+                            className="mt-1 size-4 text-muted-foreground transition-colors duration-150 group-hover/entry:text-foreground"
+                          />
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              </BentoTile>
+            );
+          })}
         </Bento>
         {children}
       </Container>

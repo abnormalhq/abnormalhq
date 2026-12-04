@@ -165,10 +165,12 @@ export function ResultPanel({ t, issued, outcome, supportEmail, homePath, titleR
         <Endpoint t={t} label={t.result.imap} endpoint={outcome?.imap ?? null} />
         <Endpoint t={t} label={t.result.smtp} endpoint={outcome?.smtp ?? null} />
       </DescriptionList>
-      <Button asChild size="lg" className="mt-6 h-auto min-h-10 py-2 whitespace-normal">
-        <a href={webmail ?? "#"} target="_blank" rel="noopener noreferrer" hidden={!webmail}>
-          {t.buttons.openWebmail}
-        </a>
+      <Button
+        size="lg"
+        className="mt-6 h-auto min-h-10 py-2 whitespace-normal"
+        render={<a href={webmail ?? "#"} target="_blank" rel="noopener noreferrer" hidden={!webmail} />}
+      >
+        {t.buttons.openWebmail}
       </Button>
       <p className={noteClass}>
         {t.result.note[0]}
