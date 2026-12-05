@@ -615,9 +615,15 @@
     box-shadow: 0 14px 36px var(--j-phone-shadow);
   }
 
+  /* The calendar fills the room left of the phone (its 200px, a 24px gap and the 48px margin) down to the frame's bottom,
+     cropped from its top left corner, so the two sit side by side instead of one over the other. */
   .j-photo-frame .j-product-shot-side {
     left: calc(var(--spacing) * 12);
-    width: 74%;
+    /* An image keeps its own size between left and right, so the room is spelled out: 48px + 272px across, 56px down. */
+    width: calc(100% - var(--spacing) * 80);
+    height: calc(100% - var(--spacing) * 14);
+    object-fit: cover;
+    object-position: left top;
   }
 
   .j-product-phone {
@@ -1512,12 +1518,18 @@
 
   @media (max-width: 700px) {
     /* Wider than the frame on a phone, so the shot still runs off the bottom edge and its text stays legible. */
-    .j-photo-frame .j-product-shot,
-    .j-photo-frame .j-product-shot-side {
+    .j-photo-frame .j-product-shot {
       top: calc(var(--spacing) * 8);
       left: calc(var(--spacing) * 5);
       width: 150%;
       max-width: none;
+    }
+    /* Beside the 96px phone: 20px on the left, and the phone's 16px margin and a 12px gap on the right. */
+    .j-photo-frame .j-product-shot-side {
+      top: calc(var(--spacing) * 8);
+      left: calc(var(--spacing) * 5);
+      width: calc(100% - var(--spacing) * 36);
+      height: calc(100% - var(--spacing) * 8);
     }
     .j-product-phone {
       top: calc(var(--spacing) * 6);
