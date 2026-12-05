@@ -203,6 +203,12 @@ export interface Copy {
     description: string;
     /** The frame's title, its accessible name. */
     label: string;
+    /** Shown over the frame until the demo has loaded. */
+    loading: string;
+    /** Added when the demo is slow to load (a slow network), before the link to it. */
+    slow: string;
+    /** The link to the demo in a new tab, offered when it is slow and without JavaScript. */
+    open: string;
   };
   /** The "What's inside" section (src/components/Features.tsx): what a mailbox can do, and where it can be used. */
   features: {

@@ -118,6 +118,9 @@ export const zh: CopyMessages = {
     description:
       "这就是真实的 Abnormal Mail，装着一个示例邮箱：打开邮件、加星、归档、按分类和标签筛选、搜索、回复，或者看看日历。",
     label: "Abnormal Mail 交互演示",
+    loading: "正在加载演示…",
+    slow: "还在加载，网络较慢时可能要多等一会儿。",
+    open: "在新标签页打开",
   },
   features: {
     title: "一个邮箱，该有的都有",
