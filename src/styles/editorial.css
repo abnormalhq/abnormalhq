@@ -45,6 +45,8 @@
     --j-radius-30: 30px;
     --j-radius-42: 42px;
     --j-film-ground: #0d0d0d;
+    /* The dark phone screenshot's own background, which "Use it anywhere" shows in both themes. */
+    --j-phone-dark-screen: #0a0a0a;
     --j-on-yellow: #111111;
     --j-window-bar: #1a1a1a;
     --j-window-dot: #3a3a3a;
@@ -60,6 +62,8 @@
     --j-band-ink: #f9f8f5;
     --j-band-raised: #1c1c1c;
     --j-photo-bg: #e7e5e2;
+    /* WebMail's own background at the phone screenshots' top and bottom edges, light and dark. */
+    --j-phone-screen: #e8e9e2;
     --j-surface: #eae8e5;
     --j-surface-hover: #e2e0dc;
     --j-field-bg: #f0efed;
@@ -94,6 +98,7 @@
     --j-band-ink: #f0f0ea;
     --j-band-raised: #1c1c19;
     --j-photo-bg: #252520;
+    --j-phone-screen: #0a0a0a;
     --j-surface: #1e1e1b;
     --j-surface-hover: #262622;
     --j-field-bg: #1e1e1b;
@@ -121,6 +126,7 @@
       --j-band-ink: #f0f0ea;
       --j-band-raised: #1c1c19;
       --j-photo-bg: #252520;
+      --j-phone-screen: #0a0a0a;
       --j-surface: #1e1e1b;
       --j-surface-hover: #262622;
       --j-field-bg: #1e1e1b;
@@ -141,8 +147,8 @@
   }
 
   /*
- * The header and the footer share the page's column: the design's narrow one on the home page, the registry's wide one
- * (Container: 1280px, 80/48/24px gutters) on every other page, so their edges always meet the content's.
+ * The header and the footer keep the registry's wide column (Container: 1280px, 80/48/24px gutters) on every page,
+ * the home page included, so they stay put when a visitor moves between pages.
  */
   .j-col {
     width: min(1280px, calc(100% - 160px));
@@ -158,7 +164,6 @@
       width: calc(100% - 48px);
     }
   }
-  :root:has(.j-home) .j-col,
   .j-container {
     width: 100%;
     max-width: calc(var(--j-col) + 48px);
@@ -615,9 +620,15 @@
     box-shadow: 0 14px 36px var(--j-phone-shadow);
   }
 
+  /* The calendar fills the room left of the phone (its 200px, a 24px gap and the 48px margin) down to the frame's bottom,
+     cropped from its top left corner, so the two sit side by side instead of one over the other. */
   .j-photo-frame .j-product-shot-side {
     left: calc(var(--spacing) * 12);
-    width: 74%;
+    /* An image keeps its own size between left and right, so the room is spelled out: 48px + 272px across, 56px down. */
+    width: calc(100% - var(--spacing) * 80);
+    height: calc(100% - var(--spacing) * 14);
+    object-fit: cover;
+    object-position: left top;
   }
 
   .j-product-phone {
@@ -628,7 +639,7 @@
     border: 4px solid var(--j-phone-frame);
     border-radius: var(--j-radius-30);
     overflow: hidden;
-    background: var(--j-band);
+    background: var(--j-phone-screen);
     box-shadow: 0 14px 36px var(--j-phone-shadow);
   }
 
@@ -1027,7 +1038,7 @@
     display: flex;
     flex-direction: column;
     padding-bottom: calc(var(--spacing) * 4);
-    background: var(--j-band);
+    background: var(--j-phone-dark-screen);
     border-radius: var(--j-radius-42);
     border: 4px solid var(--j-phone-frame);
     overflow: hidden;
@@ -1512,17 +1523,26 @@
 
   @media (max-width: 700px) {
     /* Wider than the frame on a phone, so the shot still runs off the bottom edge and its text stays legible. */
-    .j-photo-frame .j-product-shot,
-    .j-photo-frame .j-product-shot-side {
+    .j-photo-frame .j-product-shot {
       top: calc(var(--spacing) * 8);
       left: calc(var(--spacing) * 5);
       width: 150%;
       max-width: none;
     }
+    /* Beside the 96px phone: 20px on the left, and the phone's 16px margin and a 12px gap on the right. */
+    .j-photo-frame .j-product-shot-side {
+      top: calc(var(--spacing) * 8);
+      left: calc(var(--spacing) * 5);
+      width: calc(100% - var(--spacing) * 36);
+      height: calc(100% - var(--spacing) * 8);
+    }
+    /* At this size the frame's corners would reach the screenshot's top and bottom icons, so a strip above and below keeps
+       them clear, as the status bar does on the larger phone frame. */
     .j-product-phone {
       top: calc(var(--spacing) * 6);
       right: calc(var(--spacing) * 4);
       width: 96px;
+      padding: calc(var(--spacing) * 2) 0 calc(var(--spacing) * 1.5);
       border-width: 3px;
       border-radius: var(--j-radius-16);
     }
