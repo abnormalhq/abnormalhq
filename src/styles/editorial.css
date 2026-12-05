@@ -141,8 +141,8 @@
   }
 
   /*
- * The header and the footer share the page's column: the design's narrow one on the home page, the registry's wide one
- * (Container: 1280px, 80/48/24px gutters) on every other page, so their edges always meet the content's.
+ * The header and the footer keep the registry's wide column (Container: 1280px, 80/48/24px gutters) on every page,
+ * the home page included, so they stay put when a visitor moves between pages.
  */
   .j-col {
     width: min(1280px, calc(100% - 160px));
@@ -158,7 +158,6 @@
       width: calc(100% - 48px);
     }
   }
-  :root:has(.j-home) .j-col,
   .j-container {
     width: 100%;
     max-width: calc(var(--j-col) + 48px);

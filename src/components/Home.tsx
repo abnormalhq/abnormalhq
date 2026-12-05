@@ -14,7 +14,7 @@ import { Start } from "./Start";
  * Home page, shared by src/app/(en)/page.tsx (English) and src/app/(zh)/zh/page.tsx (Chinese), in the editorial design
  * (editorial.css): paper chapters and ink ones in turn on one narrow column, with two product shots across the page. What Mail
  * is and for whom, the real thing to try, what it does, its privacy, where it runs, the film, the plans, where to start and
- * the questions. The `j-home` wrapper also narrows the header and the footer to the same column.
+ * the questions.
  */
 export function Home({ lang }: { lang: Lang }) {
   return (

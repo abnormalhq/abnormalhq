@@ -135,7 +135,9 @@
    * with its top at the top of the screen, as its own top padding already leaves room for the header and its title
    * sits under it. No smooth scrolling: a jump is a jump.
    */
+  /* The scrollbar's room is kept on every page, so a page too short to scroll is as wide as the rest. */
   html {
+    scrollbar-gutter: stable;
     scroll-padding-top: 3.5rem;
     @variant sm {
       scroll-padding-top: 4.9375rem;
