@@ -45,6 +45,8 @@
     --j-radius-30: 30px;
     --j-radius-42: 42px;
     --j-film-ground: #0d0d0d;
+    /* The dark phone screenshot's own background, which "Use it anywhere" shows in both themes. */
+    --j-phone-dark-screen: #0a0a0a;
     --j-on-yellow: #111111;
     --j-window-bar: #1a1a1a;
     --j-window-dot: #3a3a3a;
@@ -60,6 +62,8 @@
     --j-band-ink: #f9f8f5;
     --j-band-raised: #1c1c1c;
     --j-photo-bg: #e7e5e2;
+    /* WebMail's own background at the phone screenshots' top and bottom edges, light and dark. */
+    --j-phone-screen: #e8e9e2;
     --j-surface: #eae8e5;
     --j-surface-hover: #e2e0dc;
     --j-field-bg: #f0efed;
@@ -94,6 +98,7 @@
     --j-band-ink: #f0f0ea;
     --j-band-raised: #1c1c19;
     --j-photo-bg: #252520;
+    --j-phone-screen: #0a0a0a;
     --j-surface: #1e1e1b;
     --j-surface-hover: #262622;
     --j-field-bg: #1e1e1b;
@@ -121,6 +126,7 @@
       --j-band-ink: #f0f0ea;
       --j-band-raised: #1c1c19;
       --j-photo-bg: #252520;
+      --j-phone-screen: #0a0a0a;
       --j-surface: #1e1e1b;
       --j-surface-hover: #262622;
       --j-field-bg: #1e1e1b;
@@ -633,7 +639,7 @@
     border: 4px solid var(--j-phone-frame);
     border-radius: var(--j-radius-30);
     overflow: hidden;
-    background: var(--j-band);
+    background: var(--j-phone-screen);
     box-shadow: 0 14px 36px var(--j-phone-shadow);
   }
 
@@ -1032,7 +1038,7 @@
     display: flex;
     flex-direction: column;
     padding-bottom: calc(var(--spacing) * 4);
-    background: var(--j-band);
+    background: var(--j-phone-dark-screen);
     border-radius: var(--j-radius-42);
     border: 4px solid var(--j-phone-frame);
     overflow: hidden;
