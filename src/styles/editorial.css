@@ -18,6 +18,7 @@
    * custom properties above and the theme's spacing steps.
    */
   :root {
+    --j-text-8: 8px;
     --j-text-9: 9px;
     --j-text-10: 10px;
     --j-text-11: 11px;
@@ -1065,20 +1066,19 @@
     height: auto;
   }
 
+  /* As on the phone itself: the time and the signal each centred in the room beside the island, in a small semibold face. */
   .j-phone-status {
     height: calc(var(--spacing) * 6.5);
     flex: none;
-    padding: 0 calc(var(--spacing) * 4);
+    padding: 0 calc(var(--spacing) * 1);
     display: grid;
     grid-template-columns: 1fr auto 1fr;
+    justify-items: center;
     align-items: center;
-    font-size: var(--j-text-9);
-    font-weight: 700;
+    font-size: var(--j-text-8);
+    font-weight: 600;
+    letter-spacing: 0.01em;
     white-space: nowrap;
-  }
-
-  .j-phone-status > :last-child {
-    justify-self: end;
   }
 
   .j-phone-island {
@@ -1096,13 +1096,14 @@
     justify-content: center;
   }
 
+  /* The home indicator at the phone's own proportions: about a third of the width and a hairline thick. */
   .j-phone-home::after {
     content: "";
-    width: 36%;
-    height: calc(var(--spacing) * 1);
+    width: 34%;
+    height: calc(var(--spacing) * 0.625);
     border-radius: var(--j-radius-4);
     background: currentColor;
-    opacity: 0.45;
+    opacity: 0.5;
   }
 
   .j-device-caption {
