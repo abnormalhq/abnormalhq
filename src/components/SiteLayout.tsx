@@ -29,7 +29,8 @@ export function SiteLayout({ lang, children }: { lang: Lang; children: ReactNode
     const { label } = t.legalPages.find(({ path: candidate }) => candidate === page)!;
     return { href: path(page), label };
   };
-  // The wordmark is set in Bricolage Grotesque; the text and display faces come from npm (global.css).
+  // Text and display lines are Manrope and the wordmark Bricolage Grotesque, both from the theme's fonts in public/fonts.
+  preload("/fonts/Manrope-Variable.woff2", fontOptions);
   preload("/fonts/BricolageGrotesque-Variable.woff2", fontOptions);
   const inbox = screens.find(({ key }) => key === "inbox")!;
 

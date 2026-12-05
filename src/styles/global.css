@@ -5,12 +5,10 @@
 @import "./abnormal.css";
 @import "./abnormal-fonts.css";
 /*
- * The site's own faces, from the editorial design (editorial.css): Manrope for display and text, IBM Plex Mono for
- * addresses, and Noto Sans SC for Chinese where the system has no PingFang. All come from npm, the Chinese one split by
- * unicode-range, so a page downloads only the slices of the characters it shows.
+ * Manrope and IBM Plex Mono are the theme's own faces now (abnormal-fonts.css, files in public/fonts). The site adds
+ * Noto Sans SC for Chinese where the system has no PingFang, from npm, split by unicode-range so a page downloads only
+ * the slices of the characters it shows.
  */
-@import "@fontsource-variable/manrope/wght.css";
-@import "@fontsource/ibm-plex-mono/400.css";
 @import "@fontsource-variable/noto-sans-sc/wght.css";
 /* The editorial look of the header, the footer and the home page; its colors also feed the tokens below. */
 @import "./editorial.css";
@@ -83,49 +81,13 @@
 }
 
 /*
- * The site's faces. The theme reads its text face from --font-inter, its display face from --display-face and its code
- * face from --font-jetbrains-mono, so setting them here swaps the faces site-wide without touching the registry copy of
- * the theme. Manrope has no Chinese, so the Chinese faces follow it: PingFang where the system has it, else Noto Sans SC.
+ * The site's faces. The theme's text face is Manrope; the site chains Noto Sans SC after PingFang for Chinese, and sets
+ * its display lines in the same sans (--display-face) rather than the theme's serif. The palette is the theme's own:
+ * the registry took the editorial values from this site.
  */
 :root {
-  --font-inter: "Manrope Variable", "PingFang SC", "Noto Sans SC Variable";
+  --font-manrope: "Manrope Variable", "PingFang SC", "Noto Sans SC Variable";
   --display-face: "Manrope Variable", "PingFang SC", "Noto Sans SC Variable", sans-serif;
-  --font-jetbrains-mono: "IBM Plex Mono";
-}
-
-/*
- * The editorial palette on every page: the registry's paper, ink, surface, line and highlighter take the design's values
- * (editorial.css), so the pages built from registry components sit on the same paper as the home page. Only the light
- * theme moves; the registry's dark theme is already the design's ink.
- */
-:root:not([data-theme="dark"]) {
-  --bg: #f9f8f5;
-  --surface: #eae8e5;
-  --text: #111111;
-  --text-secondary: #666666;
-  --border: #dddddd;
-  --hover: #f0efed;
-  --selected: #eae8e5;
-  --brand: #111111;
-  --highlight: #f4d939;
-  --signal: #111111;
-  --canvas: #eae8e5;
-  --sidebar: #f0efed;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]):not([data-theme="dark"]) {
-    --bg: #141412;
-    --surface: #252520;
-    --text: #f0f0ea;
-    --text-secondary: #a6a69c;
-    --border: #2e2e29;
-    --hover: #1c1c19;
-    --selected: #262622;
-    --brand: #f0f0ea;
-    --signal: #ffe14d;
-    --canvas: #0b0b0a;
-    --sidebar: #0f0f0d;
-  }
 }
 
 /* Only the site's own global rules go below; component styles are written in className. */

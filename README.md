@@ -344,7 +344,7 @@ Layout, typography, states and responsive design all use Tailwind utilities. Onl
 
 ## Visual design
 
-The visuals are unified with [mailhq](https://github.com/abnormalhq/mail), using the abnormal brand (direction A): ink on warm gray paper, with the dark theme being the ink itself; the primary color is the ink, and highlight yellow is the only chromatic brand color. Body text is Inter, headings Bricolage Grotesque, code JetBrains Mono, laid over a Resend-style structure: 1px hairline dividers, unfilled panels, no shadows.
+The visuals are unified with [mailhq](https://github.com/abnormalhq/mail), using the abnormal brand (direction A): ink on warm gray paper, with the dark theme being the ink itself; the primary color is the ink, and highlight yellow is the only chromatic brand color. Body text and headings are Manrope (the editorial look the registry took from this site), the wordmark Bricolage Grotesque, code IBM Plex Mono, laid over a Resend-style structure: 1px hairline dividers, unfilled panels, no shadows.
 
 - Tokens (colors, radii, focus color) live in the registry's `@abnormal/theme`, installed into `src/styles/abnormal.css`; to change colors, change the ui repository. Tailwind utilities use the mapped names `text-foreground`, `text-muted-foreground`, `text-brand` and so on. `eslint/eslint-plugin-abnormal.mjs` (the registry's `@abnormal/eslint-plugin`) rejects hand-picked values in classes, JSX style objects and CSS: palette and literal colors, arbitrary font sizes, whole-pixel spacing, Tailwind's own radii and shadows, numeric layers and named letter spacing; each message names the theme token to use. A value that has to stay (a QR code's white, the film's paper backdrop, a drawing's glyphs) takes a comment containing `abnormal-allow:` that says why.
 - The brand color is the ink and is used only on primary buttons: `#141412` with white text in light mode (18.4:1), `#f0f0ea` with ink text in dark mode (16.1:1). Check icons and link hovers use ink or gray.
@@ -355,7 +355,7 @@ The visuals are unified with [mailhq](https://github.com/abnormalhq/mail), using
 - Radii are tightened to echo the square logo: badges 4px, buttons and controls 6px, small panels 8px, cards and dialogs 12px. Buttons scale to 0.98 when pressed; hover only changes the fill or outline, with no lift and no shadow.
 - Controls follow mailhq: a translucent `control` fill and a thin `input` outline; the outline darkens on hover and focus, and keyboard focus is a 2px gray outline. Only floating layers (theme menu, inquiry dialog) use `--popover-bg` and the popover shadow.
 - The brand mark is the registry's BrandMark: nine ink squares on a highlight-yellow square, three by three, with the top right one stepped out of line; its colors are fixed and do not follow the theme. `src/app/icon.svg` is the same drawing on a round tile, redrawn on a 32px grid so it lands on whole pixels in a tab, and the 16 and 32px frames of `favicon.ico` are snapped to whole pixels the same way.
-- The three variable fonts Inter (body), Bricolage Grotesque (headings) and JetBrains Mono (code) (Latin subsets, OFL) are self-hosted in `public/fonts/`, the same files as mailhq, and the page head preloads Inter and Bricolage Grotesque; Chinese glyphs fall back to system fonts such as PingFang and Microsoft YaHei, without contacting Google Fonts.
+- Manrope (text), Bricolage Grotesque (wordmark) and IBM Plex Mono (code) (Latin subsets, OFL) are self-hosted in `public/fonts/`, the same files as mailhq, and the page head preloads Manrope and Bricolage Grotesque; Chinese glyphs fall back to system fonts such as PingFang and Microsoft YaHei, without contacting Google Fonts.
 
 ## Appearance themes
 
@@ -504,4 +504,4 @@ pnpm cf:deploy
 
 ## License
 
-The code is under the [MIT License](LICENSE). It does not cover the Abnormal name, logo and other brand assets, the site's copy and screenshots, or the fonts in `public/fonts` (Bricolage Grotesque, Inter, JetBrains Mono), which keep their own SIL Open Font License.
+The code is under the [MIT License](LICENSE). It does not cover the Abnormal name, logo and other brand assets, the site's copy and screenshots, or the fonts in `public/fonts` (Bricolage Grotesque, Manrope, IBM Plex Mono), which keep their own SIL Open Font License.
