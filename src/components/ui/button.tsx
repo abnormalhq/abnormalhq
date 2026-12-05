@@ -5,7 +5,7 @@ import { renderElement, type RenderProp } from "@ui-sdk/react/primitive";
 import { Spinner } from "~/components/ui/spinner";
 
 /**
- * A uniform 32px height and control radius. The primary action is solid ink (weight 600).
+ * A uniform 32px height, drawn as the website's pill (radius-button). The primary action is solid ink (weight 600).
  * `cta` is the size of a landing page's actions: 44px tall, a 16px label at weight 500 and 24px side padding. It is the
  * one size that moves: with a mouse it steps 1px up on hover, and a press sinks it 1px below rest and scales it to
  * 0.985, so a visitor sees each button answer; with reduced motion it stays put. Product screens keep the still sizes.
@@ -26,7 +26,7 @@ import { Spinner } from "~/components/ui/spinner";
  * dimmed, and its clicks stopped.
  */
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center rounded-control border border-transparent font-medium whitespace-nowrap transition-[background-color,border-color,color,box-shadow,opacity] duration-100 select-none disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive data-loading:[&>svg]:hidden [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 items-center justify-center rounded-button border border-transparent font-medium whitespace-nowrap transition-[background-color,border-color,color,box-shadow,opacity] duration-100 select-none disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive data-loading:[&>svg]:hidden [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {

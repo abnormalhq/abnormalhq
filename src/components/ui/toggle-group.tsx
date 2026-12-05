@@ -29,7 +29,7 @@ function ToggleGroup({
       data-variant={variant}
       data-size={size}
       className={cn(
-        "flex w-fit items-center rounded-control data-[variant=outline]:gap-0.5 data-[variant=outline]:bg-control data-[variant=outline]:p-0.5",
+        "flex w-fit items-center rounded-button data-[variant=outline]:gap-0.5 data-[variant=outline]:bg-control data-[variant=outline]:p-0.5",
         className,
       )}
       {...props}
@@ -64,8 +64,8 @@ function ToggleGroupItem({
         // data-variant selectors, so that a page's own corners or pressed surface on an item still win over these.
         // The pressed surface falls back to the popover color for a project whose theme predates --segment.
         resolved.variant === "outline"
-          ? "rounded-chip border-0 bg-transparent hover:bg-transparent data-[size=default]:h-7 data-[size=lg]:h-9 data-[size=sm]:h-6 data-[size=sm]:min-h-[24px] data-pressed:bg-[color:var(--segment,var(--popover))] data-pressed:shadow-control data-pressed:hover:bg-[color:var(--segment,var(--popover))]"
-          : "rounded-none first:rounded-l-control last:rounded-r-control",
+          ? "rounded-button border-0 bg-transparent hover:bg-transparent data-[size=default]:h-7 data-[size=lg]:h-9 data-[size=sm]:h-6 data-[size=sm]:min-h-[24px] data-pressed:bg-[color:var(--segment,var(--popover))] data-pressed:shadow-control data-pressed:hover:bg-[color:var(--segment,var(--popover))]"
+          : "rounded-none first:rounded-l-button last:rounded-r-button",
         className,
       )}
       {...props}

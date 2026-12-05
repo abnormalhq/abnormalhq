@@ -1,6 +1,6 @@
 /*
  * Self-hosted variable fonts for projects without next/font. Install with `shadcn add @abnormal/fonts`,
- * import it after the theme, and put the three woff2 files in public/fonts (a registry item can only carry text,
+ * import it after the theme, and put the five woff2 files in public/fonts (a registry item can only carry text,
  * so they are served at <registry>/fonts/ to download).
  *
  * The editorial serif of the public pages (font-serif) comes from npm, because its Chinese half is a hundred files
@@ -12,9 +12,9 @@
 @import "@fontsource-variable/noto-serif-sc/wght.css";
 
 @font-face {
-  font-family: "Inter";
-  src: url("/fonts/Inter-Variable.woff2") format("woff2");
-  font-weight: 100 900;
+  font-family: "Manrope Variable";
+  src: url("/fonts/Manrope-Variable.woff2") format("woff2");
+  font-weight: 200 800;
   font-style: normal;
   font-display: swap;
 }
@@ -26,9 +26,23 @@
   font-display: swap;
 }
 @font-face {
-  font-family: "JetBrains Mono";
-  src: url("/fonts/JetBrainsMono-Variable.woff2") format("woff2");
-  font-weight: 100 800;
+  font-family: "IBM Plex Mono";
+  src: url("/fonts/IBMPlexMono-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/fonts/IBMPlexMono-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/fonts/IBMPlexMono-600.woff2") format("woff2");
+  font-weight: 600;
   font-style: normal;
   font-display: swap;
 }

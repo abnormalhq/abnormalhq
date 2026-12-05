@@ -58,7 +58,8 @@ export function card(lang: Lang): string {
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500&family=Noto+Sans+SC:wght@400;500&display=block">
 <style>
   @font-face { font-family: Bricolage; src: url(${font("BricolageGrotesque-Variable.woff2")}) format("woff2"); font-weight: 200 800; }
-  @font-face { font-family: Mono; src: url(${font("JetBrainsMono-Variable.woff2")}) format("woff2"); font-weight: 100 800; }
+  @font-face { font-family: Mono; src: url(${font("IBMPlexMono-400.woff2")}) format("woff2"); font-weight: 400; }
+  @font-face { font-family: Mono; src: url(${font("IBMPlexMono-500.woff2")}) format("woff2"); font-weight: 500; }
   * { box-sizing: border-box; margin: 0; }
   body { width: 1200px; height: 630px; overflow: hidden; background: #f7f7f4; color: #141412;
     font-family: "Albert Sans", "PingFang SC", "Noto Sans SC", sans-serif; position: relative; }

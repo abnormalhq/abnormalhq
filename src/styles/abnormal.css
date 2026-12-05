@@ -6,11 +6,11 @@
  *   @import "tailwindcss";
  *   @import "./abnormal.css";
  *
- * The palette is ink #141412 on warm paper #f7f7f4; dark mode is the ink itself.
- * - The primary color is the ink: light #141412 with white text (18.4:1), dark #f0f0ea with ink text (16.1:1).
- * - Highlighter yellow #ffe14d is the brand's one loud color. It marks the one thing on a screen that is new or that the
+ * The palette is ink #111111 on warm paper #f9f8f5, the editorial look of the website; dark mode is the ink itself.
+ * - The primary color is the ink: light #111111 with white text (18.9:1), dark #f0f0ea with ink text (16.1:1).
+ * - Highlighter yellow #f4d939 is the brand's one loud color. It marks the one thing on a screen that is new or that the
  *   person should act on (a count waiting for them, the 2px mark on the selected row, the lead action of a marketing
- *   page), always carries ink text (14.2:1), and is never text on a light background nor the background of long text.
+ *   page), always carries ink text (13.3:1), and is never text on a light background nor the background of long text.
  * - Selection is ink, not yellow: a selected row, a pressed toggle and the current page of a pager take `selected`, a
  *   quiet ink tint one step deeper than hover. The current navigation item sits on the canvas, so it takes the paper
  *   (`sidebar-accent`), as the open card in a list does.
@@ -81,32 +81,32 @@
 }
 
 :root {
-  --brand: #141412;
+  --brand: #111111;
   --brand-foreground: #ffffff;
-  --highlight: #ffe14d;
-  --highlight-foreground: #141412;
+  --highlight: #f4d939;
+  --highlight-foreground: #111111;
   /* Soft yellow surface for something the person turned on or that matched (a search hit, an enabled mode): text
-     16.6:1, secondary text 6.1:1. Selected rows use --selected. */
-  --highlight-muted: #fff4bf;
+     16.5:1, secondary text 5.0:1. Selected rows use --selected. */
+  --highlight-muted: #fbf0c0;
   /* The selected row, the current navigation item, a pressed toggle: ink at about 6% over the paper, a step deeper than
-     hover, opaque like hover. Text 15.4:1, secondary text 5.5:1. */
-  --selected: #e8e8e3;
+     hover, opaque like hover. Text 15.4:1, secondary text 4.7:1. */
+  --selected: #eae8e5;
   /* Small indicators that must stay visible on any surface (dots, progress, numbering): ink in light, yellow in dark. */
-  --signal: #141412;
-  --bg: #f7f7f4;
-  --surface: #ecece6;
-  --text: #141412;
-  --text-secondary: #5c5c55;
-  --border: #e3e3dc;
-  --hover: #efefea;
-  --popover-hover: #efefea;
-  --control: #1414120b;
+  --signal: #111111;
+  --bg: #f9f8f5;
+  --surface: #eae8e5;
+  --text: #111111;
+  --text-secondary: #666666;
+  --border: #dddddd;
+  --hover: #f0efed;
+  --popover-hover: #f0efed;
+  --control: #1111110b;
   /* The pressed segment of a segmented control or tab strip, raised on the --control track: popover white in light. In
      dark it is a lighter step laid over the track, because the dark popover is the darkest surface and a pressed segment
      painted in it read as a hole in the track inside a dialog. */
   --segment: #ffffff;
-  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235c5c55' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  --input: #14141222;
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23666666' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --input: #11111122;
   /* The scrollbar's thumb: at least 3:1 against every surface it can sit on (page, popover, sidebar, canvas), so the
      reader can see that a box scrolls and how far along it is. The track stays transparent. */
   --scrollbar-thumb: #84847c;
@@ -119,25 +119,25 @@
   --overlay: rgb(0 0 0 / 0.4);
   --card: var(--bg);
   --popover-bg: #ffffff;
-  --sidebar: #f2f2ee;
+  --sidebar: #f0efed;
   /* The canvas behind a product's navigation, lists and its one inset sheet. It sits a clear step below the paper, so the
-     sheet reads as a sheet: in light a little deeper than the surface (secondary text 5.5:1), in dark below the sidebar. */
-  --canvas: #e8e8e1;
+     sheet reads as a sheet: in light a little deeper than the surface (secondary text 4.6:1), in dark below the sidebar. */
+  --canvas: #e8e6e2;
   --sidebar-foreground: var(--text);
   --sidebar-border: var(--border);
   /* The current navigation item on the canvas: the paper itself, as the open card in a list is, so what is open reads as
      the page it opens. An opaque tint here would sit one shade off the canvas and vanish. */
   --sidebar-accent: var(--bg);
   /* The ink shell's own color (see .ink): the brand ink on a paper page, one step darker than the page in dark mode. */
-  --ink: #141412;
-  /* Focus outline: indigo, 7.0:1 against the paper and 6.1:1 against the canvas, and never mistaken for a border. */
+  --ink: #111111;
+  /* Focus outline: indigo, 7.1:1 against the paper and 6.1:1 against the canvas, and never mistaken for a border. */
   --focus: #12549d;
   --panel-shadow: 0 0 #0000;
   /* A raised control (an outline button, a select, the pressed segment of a segmented control): one soft pixel below. */
-  --control-shadow: 0 1px 2px #14141214;
+  --control-shadow: 0 1px 2px #11111114;
   /* A sheet set into the canvas (AppFrame, Workspace frame="canvas"): a soft shadow below and a faint edge. */
-  --sheet-shadow: 0 1px 3px #14141214, 0 0 0 1px #1414120f;
-  --popover-shadow: 0 4px 12px #1414120d, 0 16px 40px #14141217;
+  --sheet-shadow: 0 1px 3px #11111114, 0 0 0 1px #1111110f;
+  --popover-shadow: 0 4px 12px #1111110d, 0 16px 40px #11111117;
   /*
    * Supporting colors. The color itself is text-safe on the paper and popovers (at least 4.8:1), -soft is a fill for a
    * band or a callout, and -ink is the text on that fill (at least 7:1).
@@ -194,7 +194,7 @@
   --highlight-muted: #34311b;
   /* Text 12.9:1, secondary text 6.3:1. */
   --selected: #242420;
-  --signal: #ffe14d;
+  --signal: #f4d939;
   --bg: #141412;
   --surface: #252520;
   --text: #f0f0ea;
@@ -269,7 +269,7 @@
     --brand-foreground: #141412;
     --highlight-muted: #34311b;
     --selected: #242420;
-    --signal: #ffe14d;
+    --signal: #f4d939;
     --bg: #141412;
     --surface: #252520;
     --text: #f0f0ea;
@@ -370,7 +370,7 @@
   --highlight-muted: #34311b;
   /* One step above the dark selected, since the shell is the darkest surface there is. */
   --selected: #262622;
-  --signal: #ffe14d;
+  --signal: #f4d939;
   --surface: #252520;
   --text: #f0f0ea;
   --text-secondary: #a6a69c;
@@ -655,18 +655,19 @@
   --shadow-popover: var(--popover-shadow);
 
   /*
-   * Text and the headings inside a product are Inter. Public pages (the website, the developer site, the status page)
-   * set their titles like a magazine, in the serif (font-serif): Newsreader for Latin and Noto Serif SC for Chinese,
-   * both from npm (see abnormal-fonts.css). Bricolage Grotesque (font-heading) is kept for the wordmark; JetBrains Mono is for code, identifiers and time codes only, never for a
-   * name or an address. next/font projects set --font-inter and friends; projects using @abnormal/fonts fall back to the
-   * family names. None of them has Chinese glyphs, so the Chinese fallbacks are chained in explicitly.
+   * Text and the headings inside a product are Manrope, the website's one sans. Public pages (the developer site, the
+   * status page) may set their titles like a magazine, in the serif (font-serif): Newsreader for Latin and Noto Serif SC
+   * for Chinese, both from npm (see abnormal-fonts.css). Bricolage Grotesque (font-heading) is kept for the wordmark. IBM
+   * Plex Mono is for code, identifiers and time codes only, never for a name or an address. next/font projects set --font-manrope
+   * and friends; projects using @abnormal/fonts fall back to the family names. None of them has Chinese glyphs, so the
+   * Chinese fallbacks are chained in explicitly.
    */
   --font-sans:
-    var(--font-inter, "Inter"), -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
-    "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    var(--font-manrope, "Manrope Variable"), -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
   --font-heading:
-    var(--font-bricolage, "Bricolage Grotesque"), var(--font-inter, "Inter"), -apple-system, BlinkMacSystemFont,
-    "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    var(--font-bricolage, "Bricolage Grotesque"), var(--font-manrope, "Manrope Variable"), -apple-system,
+    BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
   --font-serif:
     var(--font-newsreader, "Newsreader Variable"), var(--font-noto-serif-sc, "Noto Serif SC Variable"), "Songti SC",
     "Noto Serif CJK SC", "Source Han Serif SC", "STSong", serif;
@@ -685,12 +686,16 @@
     serif
   );
   --font-mono:
-    var(--font-jetbrains-mono, "JetBrains Mono"), ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono",
-    "PingFang SC", "Microsoft YaHei", monospace;
+    var(--font-plex-mono, "IBM Plex Mono"), ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", "PingFang SC",
+    "Microsoft YaHei", monospace;
 
-  /* Corners are tight, matching the square brand tile: badges 4, controls 6, popovers 8, cards and dialogs 12. */
+  /*
+   * Corners: badges 4, fields and popovers 8, cards and dialogs 12. Buttons, toggles and tab pills are the website's
+   * highlighter pills (radius-button), so an action reads apart from a field at a glance.
+   */
   --radius-chip: 4px;
-  --radius-control: 6px;
+  --radius-control: 8px;
+  --radius-button: 9999px;
   --radius-mark: 8px;
   --radius-dialog: 12px;
   --radius-panel: 12px;
@@ -842,7 +847,7 @@
     font-synthesis: none;
   }
   /*
-   * Figures are proportional by default: Inter's tabular figures also widen the hyphen and the dashes, so "2026-11-16"
+   * Figures are proportional by default: the tabular figures of the text face also widen the hyphen and the dashes, so "2026-11-16"
    * or "sign-in" set in tabular-nums look monospaced. Columns of numbers that must line up (counts, sizes, times in a
    * list, a stat) ask for tabular-nums themselves; the components that show such numbers already do.
    */
@@ -852,7 +857,6 @@
     font-family: var(--font-sans);
     font-size: var(--text-base);
     line-height: var(--leading-body);
-    font-feature-settings: "cv11", "ss03";
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
