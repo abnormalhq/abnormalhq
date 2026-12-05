@@ -5,12 +5,15 @@
 @import "./abnormal.css";
 @import "./abnormal-fonts.css";
 /*
- * The site's own faces (the taste rules deal a software page one sans for display and text, and leave Inter to the
- * products): Albert Sans for Latin, and Noto Sans SC for Chinese where the system has no PingFang. Both come from npm,
- * the Chinese one split by unicode-range, so a page downloads only the slices of the characters it shows.
+ * The site's own faces, from the editorial design (editorial.css): Manrope for display and text, IBM Plex Mono for
+ * addresses, and Noto Sans SC for Chinese where the system has no PingFang. All come from npm, the Chinese one split by
+ * unicode-range, so a page downloads only the slices of the characters it shows.
  */
-@import "@fontsource-variable/albert-sans/wght.css";
+@import "@fontsource-variable/manrope/wght.css";
+@import "@fontsource/ibm-plex-mono/400.css";
 @import "@fontsource-variable/noto-sans-sc/wght.css";
+/* The editorial look of the header, the footer and the home page; its colors also feed the tokens below. */
+@import "./editorial.css";
 /* Tailwind would treat repository config (such as version-update:semver-major in dependabot.yml) as arbitrary property classes, so it is not scanned. */
 @source not "../../.github";
 
@@ -80,26 +83,62 @@
 }
 
 /*
- * The site's faces. The theme reads its text face from --font-inter and its display face from --display-face, so
- * setting them here swaps the faces site-wide without touching the registry copy of the theme. Albert Sans has no
- * Chinese, so the Chinese faces follow it: PingFang where the system has it, else Noto Sans SC.
+ * The site's faces. The theme reads its text face from --font-inter, its display face from --display-face and its code
+ * face from --font-jetbrains-mono, so setting them here swaps the faces site-wide without touching the registry copy of
+ * the theme. Manrope has no Chinese, so the Chinese faces follow it: PingFang where the system has it, else Noto Sans SC.
  */
 :root {
-  --font-inter: "Albert Sans Variable", "PingFang SC", "Noto Sans SC Variable";
-  --display-face: "Albert Sans Variable", "PingFang SC", "Noto Sans SC Variable", sans-serif;
+  --font-inter: "Manrope Variable", "PingFang SC", "Noto Sans SC Variable";
+  --display-face: "Manrope Variable", "PingFang SC", "Noto Sans SC Variable", sans-serif;
+  --font-jetbrains-mono: "IBM Plex Mono";
+}
+
+/*
+ * The editorial palette on every page: the registry's paper, ink, surface, line and highlighter take the design's values
+ * (editorial.css), so the pages built from registry components sit on the same paper as the home page. Only the light
+ * theme moves; the registry's dark theme is already the design's ink.
+ */
+:root:not([data-theme="dark"]) {
+  --bg: #f9f8f5;
+  --surface: #eae8e5;
+  --text: #111111;
+  --text-secondary: #666666;
+  --border: #dddddd;
+  --hover: #f0efed;
+  --selected: #eae8e5;
+  --brand: #111111;
+  --highlight: #f4d939;
+  --signal: #111111;
+  --canvas: #eae8e5;
+  --sidebar: #f0efed;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not([data-theme="dark"]) {
+    --bg: #141412;
+    --surface: #252520;
+    --text: #f0f0ea;
+    --text-secondary: #a6a69c;
+    --border: #2e2e29;
+    --hover: #1c1c19;
+    --selected: #262622;
+    --brand: #f0f0ea;
+    --signal: #ffe14d;
+    --canvas: #0b0b0a;
+    --sidebar: #0f0f0d;
+  }
 }
 
 /* Only the site's own global rules go below; component styles are written in className. */
 @layer base {
   /*
-   * An anchor lands clear of the fixed header (56px, 72px from sm). A landing-page section is the exception: it lands
+   * An anchor lands clear of the fixed header (56px, 79px from sm). A landing-page section is the exception: it lands
    * with its top at the top of the screen, as its own top padding already leaves room for the header and its title
    * sits under it. No smooth scrolling: a jump is a jump.
    */
   html {
     scroll-padding-top: 3.5rem;
     @variant sm {
-      scroll-padding-top: 4.5rem;
+      scroll-padding-top: 4.9375rem;
     }
   }
   [data-slot="section"],
@@ -107,7 +146,7 @@
   #features {
     scroll-margin-top: -3.5rem;
     @variant sm {
-      scroll-margin-top: -4.5rem;
+      scroll-margin-top: -4.9375rem;
     }
   }
   body {

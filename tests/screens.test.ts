@@ -64,8 +64,9 @@ test("a picture with a dark version shows one per theme, both lazy, so only the 
   const source = readFileSync("src/components/ThemedImage.tsx", "utf8");
   assert.match(source, /"dark:hidden"\)\}\s+loading="lazy"/);
   assert.match(source, /"hidden dark:block"\)\}\s+loading="lazy"/);
+  // The home page's devices show the dark screenshot on either theme, as the design draws them dark on the paper.
   assert.match(
-    readFileSync("src/components/Hero.tsx", "utf8"),
-    /dark=\{\{\s+src: screenSrc\(lang, inbox\.key, inbox\.width, "dark"\)/,
+    readFileSync("src/components/Features.tsx", "utf8"),
+    /light=\{\{ src: screenSrc\(lang, screen\.key, screen\.width, "dark"\)/,
   );
 });

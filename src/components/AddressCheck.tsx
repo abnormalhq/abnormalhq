@@ -1,7 +1,7 @@
 "use client";
 
 import { useDebouncer } from "@tanstack/react-pacer";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ChangeEvent } from "react";
 import { Button } from "~/components/ui/button";
 import { FieldMessage } from "~/components/ui/field-message";
 import { InputGroup, InputGroupInput, InputGroupSuffix } from "~/components/ui/input-group";
@@ -49,6 +49,8 @@ type Result =
  * While the catalog is still being read the form is laid out but invisible and inert, so what follows it keeps its place.
  * `domains` comes from the server on the pricing page, which has already read the catalog; in the home page's hero it is left out
  * and the catalog is read here.
+ * `look="editorial"` draws it as the home page's hero does (editorial.css): the label, one quiet field with the username and
+ * the domain in mono, and the hint under it; the result and the way on to the shop appear under the hint.
  */
 export function AddressCheck({
   lang,
@@ -57,6 +59,7 @@ export function AddressCheck({
   pricing,
   domains: given,
   className,
+  look = "default",
 }: {
   lang: Lang;
   copy: Copy["pricing"]["check"];
@@ -66,6 +69,7 @@ export function AddressCheck({
   pricing?: string;
   domains?: readonly string[];
   className?: string;
+  look?: "default" | "editorial";
 }) {
   const id = useId();
   const [loaded, setLoaded] = useState<readonly string[] | null>(null);
@@ -100,6 +104,18 @@ export function AddressCheck({
   const domains = given ?? loaded ?? [];
   const domain = domains.includes(chosenDomain) ? chosenDomain : (domains[0] ?? "");
   if (hidden || (!pending && domains.length === 0)) return null;
+  if (pending && look === "editorial") {
+    return (
+      <div className={className}>
+        <p className="j-checker-label" id={`${id}-title`}>
+          {copy.title}
+        </p>
+        <p className="j-checker-note" role="status">
+          {copy.loading}
+        </p>
+      </div>
+    );
+  }
   if (pending) {
     return (
       <div className={cn("text-left", className)}>
@@ -191,6 +207,99 @@ export function AddressCheck({
           : "error";
   const invalid = result.state === "invalid" || result.state === "taken";
 
+  const onUsernameChange = (event: ChangeEvent<HTMLInputElement>) => {
+    // Upper-case letters are lower-cased as typed with the caret kept in place, as on the redeem form.
+    const input = event.currentTarget;
+    const lowered = input.value.toLowerCase();
+    if (lowered !== input.value) {
+      const caret = input.selectionStart;
+      input.value = lowered;
+      if (caret !== null) input.setSelectionRange(caret, caret);
+    }
+    setUsername(lowered);
+    schedule(lowered, domain);
+  };
+  const onUsernameBlur = () => {
+    // A pasted full address loses its @ and what follows once the field is left, not while it is being typed.
+    const name = normalizeUsername(username);
+    if (name !== username) setUsername(name);
+  };
+
+  if (look === "editorial") {
+    return (
+      <form
+        className={className}
+        aria-labelledby={`${id}-title`}
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          schedule(username, domain, true);
+        }}
+      >
+        <label className="j-checker-label" id={`${id}-title`} htmlFor={`${id}-username`}>
+          {copy.title}
+        </label>
+        <div className="j-checker-field" data-invalid={invalid || undefined}>
+          <input
+            className="j-checker-input"
+            id={`${id}-username`}
+            type="text"
+            autoComplete="off"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            enterKeyHint="search"
+            placeholder={copy.placeholder}
+            maxLength={64}
+            aria-describedby={`${id}-hint ${id}-result`}
+            aria-invalid={invalid || undefined}
+            value={username}
+            onChange={onUsernameChange}
+            onBlur={onUsernameBlur}
+          />
+          {domains.length > 1 ? (
+            <NativeSelect
+              className="j-checker-domain h-auto w-auto border-0 bg-transparent px-0 shadow-none"
+              aria-label={copy.domainLabel}
+              value={domain}
+              onChange={(event) => {
+                setChosenDomain(event.currentTarget.value);
+                schedule(username, event.currentTarget.value);
+              }}
+            >
+              {domains.map((value) => (
+                <option key={value} value={value}>
+                  @{value}
+                </option>
+              ))}
+            </NativeSelect>
+          ) : (
+            <span className="j-checker-domain">@{domain}</span>
+          )}
+          {result.state === "checking" && (
+            <span className="j-checker-status" data-tone="busy" aria-hidden="true">
+              …
+            </span>
+          )}
+        </div>
+        <p className="j-checker-note" id={`${id}-hint`}>
+          {copy.hint}
+        </p>
+        <p className="j-checker-message" data-tone={tone} id={`${id}-result`} role="status">
+          {message}
+        </p>
+        {result.state === "available" && (
+          <div className="j-checker-proceed">
+            <a className="j-pill j-pill-yellow" href={shopHref(shop, { address: result.address })}>
+              {copy.proceed} <Icon name="arrow" className="size-3.5" />
+            </a>
+            <span className="j-checker-note mt-0">{copy.note}</span>
+          </div>
+        )}
+      </form>
+    );
+  }
+
   return (
     <form
       className={cn("text-left", !given && "animate-fade-in", className)}
@@ -227,23 +336,8 @@ export function AddressCheck({
             aria-describedby={`${id}-hint ${id}-result`}
             aria-invalid={invalid || undefined}
             value={username}
-            onChange={(event) => {
-              // Upper-case letters are lower-cased as typed with the caret kept in place, as on the redeem form.
-              const input = event.currentTarget;
-              const lowered = input.value.toLowerCase();
-              if (lowered !== input.value) {
-                const caret = input.selectionStart;
-                input.value = lowered;
-                if (caret !== null) input.setSelectionRange(caret, caret);
-              }
-              setUsername(lowered);
-              schedule(lowered, domain);
-            }}
-            onBlur={() => {
-              // A pasted full address loses its @ and what follows once the field is left, not while it is being typed.
-              const name = normalizeUsername(username);
-              if (name !== username) setUsername(name);
-            }}
+            onChange={onUsernameChange}
+            onBlur={onUsernameBlur}
           />
           {domains.length === 1 && <InputGroupSuffix>@{domain}</InputGroupSuffix>}
         </InputGroup>
