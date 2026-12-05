@@ -113,6 +113,14 @@ export function AddressCheck({
         <p className="j-checker-note" role="status">
           {copy.loading}
         </p>
+        {pricing && (
+          <noscript>
+            <p className="j-checker-note [&_a]:underline [&_a]:decoration-current/40 [&_a]:underline-offset-4 [&_a:hover]:decoration-current">
+              {/* pricing and shop are already locale paths; leave base empty so RichText does not prefix them again. */}
+              <RichText text={fillText(copy.noscript, { pricing, shop })} base="" />
+            </p>
+          </noscript>
+        )}
       </div>
     );
   }

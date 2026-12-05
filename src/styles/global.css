@@ -142,8 +142,7 @@
     }
   }
   [data-slot="section"],
-  #mail,
-  #features {
+  #mail {
     scroll-margin-top: -3.5rem;
     @variant sm {
       scroll-margin-top: -4.9375rem;

@@ -596,6 +596,46 @@
     display: block;
   }
 
+  /* Product shots in place of the design's photographs: the real WebMail rising from the frame's bottom edge. */
+  .j-product-frame {
+    position: relative;
+  }
+
+  .j-product-frame.j-on-yellow {
+    background: var(--j-yellow);
+  }
+
+  .j-photo-frame .j-product-shot {
+    position: absolute;
+    top: calc(var(--spacing) * 14);
+    left: 8%;
+    width: 84%;
+    height: auto;
+    border-radius: var(--j-radius-12) var(--j-radius-12) 0 0;
+    box-shadow: 0 14px 36px var(--j-phone-shadow);
+  }
+
+  .j-photo-frame .j-product-shot-side {
+    left: calc(var(--spacing) * 12);
+    width: 74%;
+  }
+
+  .j-product-phone {
+    position: absolute;
+    top: calc(var(--spacing) * 10);
+    right: calc(var(--spacing) * 12);
+    width: 200px;
+    border: 4px solid var(--j-phone-frame);
+    border-radius: var(--j-radius-30);
+    overflow: hidden;
+    background: var(--j-band);
+    box-shadow: 0 14px 36px var(--j-phone-shadow);
+  }
+
+  .j-photo-frame .j-product-phone-screen {
+    height: auto;
+  }
+
   /* Chapters */
   .j-chapter-dark {
     background: var(--j-band);
@@ -1471,6 +1511,21 @@
   }
 
   @media (max-width: 700px) {
+    /* Wider than the frame on a phone, so the shot still runs off the bottom edge and its text stays legible. */
+    .j-photo-frame .j-product-shot,
+    .j-photo-frame .j-product-shot-side {
+      top: calc(var(--spacing) * 8);
+      left: calc(var(--spacing) * 5);
+      width: 150%;
+      max-width: none;
+    }
+    .j-product-phone {
+      top: calc(var(--spacing) * 6);
+      right: calc(var(--spacing) * 4);
+      width: 96px;
+      border-width: 3px;
+      border-radius: var(--j-radius-16);
+    }
     .j-hero {
       padding-top: calc(var(--spacing) * 17.5);
       padding-bottom: calc(var(--spacing) * 17.5);

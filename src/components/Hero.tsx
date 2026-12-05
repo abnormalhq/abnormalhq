@@ -22,7 +22,7 @@ const cells: readonly (readonly [number, number])[] = [
  * The first screen, from the editorial design (editorial.css): the mark, the headline, the lead and the two actions, then
  * the address check, all on the page's one column. On load the mark's squares arrive one after another, the headline
  * rises, the lead and the actions fade in, and the check follows; reduced motion shows it all at rest.
- * The photograph that follows it is a band of its own (PhotoBand), drawn by Home.
+ * The product picture that follows it is a band of its own (ProductBand), drawn by Home.
  */
 export function Hero({ lang }: { lang: Lang }) {
   const { t, links } = getCopy(lang);
@@ -77,22 +77,3 @@ export function Hero({ lang }: { lang: Lang }) {
     </section>
   );
 }
-
-/**
- * A photograph across the page between two chapters, in the design's rounded frame. The pictures are atmosphere, not
- * information, so they carry no alternative text.
- */
-export function PhotoBand({ src, width, height, variant }: PhotoProps & { variant?: "workspace" }) {
-  return (
-    <section className={variant === "workspace" ? "j-workspace-photo-chapter" : "j-photo-section"} aria-hidden="true">
-      <div className="j-wide-photo-wrap">
-        <div className={variant === "workspace" ? "j-photo-frame j-workspace" : "j-photo-frame"}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- a static WebP at its own size; the Worker serves no image optimizer. */}
-          <img src={src} width={width} height={height} alt="" loading="lazy" decoding="async" />
-        </div>
-      </div>
-    </section>
-  );
-}
-
-type PhotoProps = { src: string; width: number; height: number };
