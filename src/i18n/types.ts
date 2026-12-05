@@ -240,11 +240,16 @@ export interface Copy {
       encryptionSpec: string;
       /** Passkey readiness chip in the authentication specimen. */
       passkeyReady: string;
+      /** The import specimen's heading, over the mail services listed by name, and the state beside each. */
+      importFrom: string;
+      importReady: string;
     };
     /** Second editorial chapter on the deep ink band: encryption, masked addresses, passkeys and phishing warnings. */
     privacy: {
       title: string;
       intro: string;
+      /** The three promises under the title, each a short title and one sentence. */
+      items: readonly { title: string; description: string }[];
     };
     /** Smaller things a mailbox can do, listed under the tiles as short phrases. */
     /** heading: the title of the section with the moving-in, rules, AI and install cards; title: the list of the rest under them. */
@@ -252,6 +257,8 @@ export interface Copy {
     /** Under "And also": on to the comparison with other mail services (/compare/). */
     compareLink: string;
     platformsTitle: string;
+    /** The lead under "Use it anywhere". */
+    platformsIntro: string;
     /** Each platform links either to a linked site (link) or to a page of this site (path, without the language prefix). */
     platforms: readonly {
       icon: IconName;
@@ -346,6 +353,11 @@ export interface Copy {
       seatUnitPeriod: Template<"period">;
       cardSeatUnitOnce: string;
       cardSeatUnitPeriod: Template<"period">;
+      /** The headline's unit when USDT is the only way the shop takes for a plan: per purchase or period, and per mailbox. */
+      usdtUnitOnce: string;
+      usdtUnitPeriod: Template<"period">;
+      seatUsdtUnitOnce: string;
+      seatUsdtUnitPeriod: Template<"period">;
       /** The card price per mailbox next to an LDC price, and in the comparison table's "By card" row. */
       seatCardOnce: Template<"price">;
       seatCardPeriod: Template<"price" | "period">;
@@ -403,7 +415,7 @@ export interface Copy {
       defaultSize: string;
       action: string;
     };
-    /** The price calculator on the home page and the pricing page (src/components/PriceCalculator.tsx). */
+    /** The price calculator on the pricing page (src/components/PriceCalculator.tsx). */
     calculator: {
       title: string;
       intro: string;

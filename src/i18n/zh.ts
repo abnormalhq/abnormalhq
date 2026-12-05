@@ -220,10 +220,17 @@ export const zh: CopyMessages = {
       maskedRestore: "恢复",
       encryptionSpec: "OpenPGP",
       passkeyReady: "Passkey 就绪",
+      importFrom: "从这里搬入",
+      importReady: "可导入",
     },
     privacy: {
       title: "把隐私和安全做成默认项",
       intro: "私钥留在你的浏览器里，外站用马甲地址隔开，仿冒的发件人在你回复之前就会被标出。",
+      items: [
+        { title: "钥匙只在你手里", description: "OpenPGP 私钥在你的浏览器里生成和保存，服务器上只有密文。" },
+        { title: "每个网站一个马甲", description: "给每个网站一个随机地址，哪天开始收到垃圾邮件，就把它停用。" },
+        { title: "仿冒早一步标出", description: "冒名的发件人和形近域名会在你回复之前被标出，附件也会先查毒。" },
+      ],
     },
     more: {
       heading: "把邮件搬进来，用起来更快",
@@ -241,6 +248,7 @@ export const zh: CopyMessages = {
     },
     compareLink: "看看和 Gmail、Outlook 等邮箱比起来怎么样",
     platformsTitle: "在哪里都能用",
+    platformsIntro: "浏览器里的 Abnormal Mail、桌面客户端和手机自带的邮件 App，打开的都是同一个邮箱。",
     platforms: [
       {
         icon: "globe",
@@ -356,6 +364,10 @@ export const zh: CopyMessages = {
       seatUnitPeriod: "LDC / 邮箱 / {period}",
       cardSeatUnitOnce: "银行卡 / 邮箱",
       cardSeatUnitPeriod: "银行卡 / 邮箱 / {period}",
+      usdtUnitOnce: "USDT / 次",
+      usdtUnitPeriod: "USDT / {period}",
+      seatUsdtUnitOnce: "USDT / 邮箱",
+      seatUsdtUnitPeriod: "USDT / 邮箱 / {period}",
       seatCardOnce: "或银行卡每个邮箱 {price}",
       seatCardPeriod: "或银行卡每个邮箱 {price} / {period}，自动续费",
       seatCardRowOnce: "每个邮箱 {price}",

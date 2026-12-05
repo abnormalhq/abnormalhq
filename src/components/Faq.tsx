@@ -1,45 +1,47 @@
-import { Container } from "~/components/ui/container";
-import { Section } from "~/components/ui/section";
-import { SectionTitle } from "~/components/ui/section-heading";
-import { TextLink } from "~/components/ui/text-link";
+import { ChevronDownIcon } from "lucide-react";
 import type { Lang } from "~/data/site";
 import { getCopy } from "~/i18n";
 import { Icon } from "./Icon";
 import { InquiryButton } from "./InquiryDialog";
 
 /**
- * The questions, open in full: every answer is on the page, in three columns under the title, so nothing waits behind a
- * click and the page's own search finds it. Contact and help sit at the title's right.
+ * The questions, one under another between hairlines, each answer folded under its question. They are native <details>,
+ * so they open without JavaScript and the browser's find-in-page opens the one it finds a match in. Contact and help sit at
+ * the title's right.
  */
 export function Faq({ lang }: { lang: Lang }) {
   const { t, links } = getCopy(lang);
   return (
-    <Section id="faq" aria-labelledby="faq-title">
-      <Container className="grid content-start gap-x-6 gap-y-10 lg:grid-cols-12">
-        <div className="lg:col-span-12 lg:grid lg:grid-cols-12 lg:items-end lg:gap-6">
-          <div className="lg:col-span-8">
-            <SectionTitle id="faq-title">{t.faq.title}</SectionTitle>
-            <p className="mt-5 max-w-[38rem] text-lead text-pretty text-foreground/80">{t.faq.description}</p>
+    <section className="j-faq-chapter" id="faq" aria-labelledby="faq-title">
+      <div className="j-container">
+        <div className="j-start-head">
+          <div>
+            <h2 className="j-chapter-heading" id="faq-title">
+              {t.faq.title}
+            </h2>
+            <p className="j-chapter-intro">{t.faq.description}</p>
           </div>
-          <div className="mt-6 flex flex-wrap gap-x-8 gap-y-3 lg:col-span-4 lg:mt-0 lg:justify-end">
-            <TextLink render={<InquiryButton />}>
-              {t.faq.contact} <Icon name="up-right" className="size-4" />
-            </TextLink>
-            <TextLink href={links.help}>
-              {t.faq.help} <Icon name="arrow" className="size-4" />
-            </TextLink>
+          <div className="j-start-links">
+            <InquiryButton className="j-start-link">
+              {t.faq.contact} <Icon name="up-right" className="size-3.5" />
+            </InquiryButton>
+            <a className="j-start-link" href={links.help}>
+              {t.faq.help} <Icon name="arrow" className="size-3.5" />
+            </a>
           </div>
         </div>
-        {/* Columns rather than a grid, so the long answers and the short ones even out and no row waits on its tallest. */}
-        <dl className="gap-x-6 sm:columns-2 lg:col-span-12 lg:columns-3">
+        <div className="j-faq-list">
           {t.faq.items.map(({ question, answer }) => (
-            <div className="mb-6 break-inside-avoid" key={question}>
-              <dt className="text-lg/[1.4] font-medium text-balance">{question}</dt>
-              <dd className="mt-1.5 text-md/[1.5] text-pretty text-muted-foreground">{answer}</dd>
-            </div>
+            <details className="j-faq-item" key={question}>
+              <summary className="j-faq-q">
+                <span>{question}</span>
+                <ChevronDownIcon className="j-faq-chevron size-4" aria-hidden="true" />
+              </summary>
+              <p className="j-faq-a">{answer}</p>
+            </details>
           ))}
-        </dl>
-      </Container>
-    </Section>
+        </div>
+      </div>
+    </section>
   );
 }

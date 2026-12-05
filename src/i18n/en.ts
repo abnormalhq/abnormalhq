@@ -233,11 +233,28 @@ export const en: CopyMessages = {
       maskedRestore: "Restore",
       encryptionSpec: "OpenPGP",
       passkeyReady: "Passkey ready",
+      importFrom: "Import from",
+      importReady: "Ready",
     },
     privacy: {
       title: "Private and protected out of the box",
       intro:
         "Private keys stay in your browser, masked addresses isolate every sign-up, and lookalike senders are flagged before you reply.",
+      items: [
+        {
+          title: "Your keys stay yours",
+          description: "OpenPGP keys are made and kept in your browser; the server only ever holds ciphertext.",
+        },
+        {
+          title: "A mask for every sign-up",
+          description: "Give each website its own random address, and switch it off the day it starts getting spam.",
+        },
+        {
+          title: "Lookalikes flagged early",
+          description:
+            "Impersonated senders and lookalike domains are marked before you reply, and attachments are scanned for viruses first.",
+        },
+      ],
     },
     more: {
       heading: "Bring your mail, then work faster",
@@ -255,6 +272,8 @@ export const en: CopyMessages = {
     },
     compareLink: "See how it compares with Gmail, Outlook and others",
     platformsTitle: "Use it anywhere",
+    platformsIntro:
+      "Abnormal Mail in the browser, the desktop app and your phone's own mail app all open the same mailbox.",
     platforms: [
       {
         icon: "globe",
@@ -377,6 +396,10 @@ export const en: CopyMessages = {
       seatUnitPeriod: "LDC / mailbox / {period}",
       cardSeatUnitOnce: "by card / mailbox",
       cardSeatUnitPeriod: "by card / mailbox / {period}",
+      usdtUnitOnce: "USDT / purchase",
+      usdtUnitPeriod: "USDT / {period}",
+      seatUsdtUnitOnce: "USDT / mailbox",
+      seatUsdtUnitPeriod: "USDT / mailbox / {period}",
       seatCardOnce: "or {price} per mailbox by card",
       seatCardPeriod: "or {price} per mailbox every {period} by card, renewing automatically",
       seatCardRowOnce: "{price} per mailbox",

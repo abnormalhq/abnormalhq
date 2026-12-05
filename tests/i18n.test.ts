@@ -161,6 +161,8 @@ const templateSlots = {
   "pricing.plan.chooseAria": { name: true } satisfies Record<TemplateSlot<Plan["chooseAria"]>, true>,
   "pricing.plan.seatUnitPeriod": { period: true } satisfies Record<TemplateSlot<Plan["seatUnitPeriod"]>, true>,
   "pricing.plan.cardSeatUnitPeriod": { period: true } satisfies Record<TemplateSlot<Plan["cardSeatUnitPeriod"]>, true>,
+  "pricing.plan.usdtUnitPeriod": { period: true } satisfies Record<TemplateSlot<Plan["usdtUnitPeriod"]>, true>,
+  "pricing.plan.seatUsdtUnitPeriod": { period: true } satisfies Record<TemplateSlot<Plan["seatUsdtUnitPeriod"]>, true>,
   "pricing.plan.seatCardOnce": { price: true } satisfies Record<TemplateSlot<Plan["seatCardOnce"]>, true>,
   "pricing.plan.seatCardPeriod": { price: true, period: true } satisfies Record<
     TemplateSlot<Plan["seatCardPeriod"]>,

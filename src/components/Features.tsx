@@ -1,458 +1,319 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
-import { Bento, BentoDescription, BentoTile, BentoTitle, BentoVisual } from "~/components/ui/bento";
 import { BrandArrow } from "~/components/ui/brand-mark";
-import { Container } from "~/components/ui/container";
-import { Section } from "~/components/ui/section";
-import { TextLink } from "~/components/ui/text-link";
 import type { Lang } from "~/data/site";
 import { getCopy } from "~/i18n";
 import type { Copy, IconName } from "~/i18n/types";
-import { screens, screenSrc, screenSrcSet } from "~/lib/screens";
-import { cn } from "~/lib/utils";
-import { FeatureChapters } from "./FeatureChapters";
+import { screens, screenSrc, screenSrcSet, type ScreenKey } from "~/lib/screens";
 import { Icon } from "./Icon";
-import { MaskedAddressSample } from "./MaskedAddressSample";
-import { SectionIntro } from "./SectionIntro";
-import { StatementLight } from "./StatementLight";
 import { ThemedImage } from "./ThemedImage";
 
 type Samples = Copy["features"]["samples"];
 
 /**
- * A row of cards that fills what is left of its screen. Each card lies on three rows of the row's own grid (title, text,
- * picture), so the titles, the texts and the pictures of a row line up whatever their lengths, and the picture row
- * takes the height that is left: the cards end on the section's foot on a short screen and on a tall one alike.
- * `fillRows` is for the grid (one row of cards; two from `sm` where the cards wrap), `fillCard` for each card.
+ * The small picture under each feature card, from the editorial design (editorial.css): one quiet card of the product
+ * drawn with the copy's sample words. The pictures only illustrate what the descriptions say, so they are hidden from
+ * assistive technology.
  */
-const fillCard = "row-span-3 grid grid-rows-subgrid gap-y-0";
-/** A sample standing in the middle of its picture, a little above it, clear of the fade at the picture's foot. */
-const sampleStage = "flex h-full flex-col justify-center pb-10";
-
-/** Micro-UI specimens for the everyday workflow items on warm paper. */
-function workflowSample(icon: IconName, s: Samples): ReactNode {
+function vignette(icon: IconName, s: Samples): ReactNode {
   switch (icon) {
     case "inbox":
       return (
-        <div className="flex flex-wrap gap-1.5">
+        <div className="j-vig-card">
           {s.inboxTabs.map((tab, index) => (
-            <span
-              key={tab}
-              className={
-                index === 0
-                  ? "inline-flex items-center gap-2 rounded-control bg-foreground px-3 py-1.5 text-label font-medium text-background"
-                  : "inline-flex items-center gap-2 rounded-control border border-border-strong px-3 py-1.5 text-label text-muted-foreground"
-              }
-            >
-              {tab}
-              <span className="font-mono text-2xs tabular-nums">{[3, 12, 5][index]}</span>
-            </span>
+            <div className="j-vig-row" key={tab}>
+              <span>{tab}</span>
+              {index === 0 ? (
+                <span className="j-badge-new">12</span>
+              ) : (
+                <span className="j-vig-muted">{index === 1 ? 3 : 1}</span>
+              )}
+            </div>
           ))}
         </div>
       );
     case "undo":
       return (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <span className="ink inline-flex items-center gap-4 rounded-mark bg-ink px-3.5 py-2 text-label text-foreground">
-            {s.sent}
-            <span className="font-medium text-highlight underline underline-offset-4">{s.undo}</span>
+        <div className="j-vig-chips">
+          <span className="j-pill j-pill-outline h-[34px] bg-(--j-card) text-xs">{s.scheduled}</span>
+          <span className="j-pill h-[34px] bg-(--j-dark-raised) text-xs text-(--j-yellow)">
+            {s.sent} · {s.undo}
           </span>
-          <span className="font-mono text-label text-muted-foreground">{s.scheduled}</span>
+        </div>
+      );
+    case "calendar":
+      return (
+        <div className="j-vig-card max-w-[250px]">
+          <div className="flex justify-between gap-3">
+            <strong className="font-semibold">{s.events[4]?.title}</strong>
+            <span className="j-vig-muted">{s.weekdays[2]} 10:00</span>
+          </div>
+          <div className="j-vig-cal-grid">
+            {s.weekdays.map((day, index) => (
+              <span className={index === 2 ? "j-vig-cal-day j-ringed" : "j-vig-cal-day"} key={day}>
+                {11 + index}
+              </span>
+            ))}
+          </div>
         </div>
       );
     case "search":
       return (
-        <div className="flex items-center justify-between gap-3 rounded-mark border border-border-strong bg-popover px-3 py-2 text-label">
-          <code className="min-w-0 truncate font-mono text-foreground" lang="en">
-            from:<span className="font-medium">alice</span> has:attachment
-          </code>
-          <span className="shrink-0 rounded-chip bg-indigo-soft px-2 py-0.5 font-mono text-2xs text-indigo-ink">
-            {s.searchHits}
+        <div className="j-vig-card j-vig-mono flex items-center gap-2">
+          <Icon name="search" className="size-3.5 shrink-0 text-(--j-label)" />
+          <span className="flex-1" lang="en">
+            from:maya has:attachment
           </span>
+          <span className="j-vig-muted font-sans">{s.searchHits}</span>
+        </div>
+      );
+    case "alert":
+      return (
+        <div className="j-vig-card flex items-start gap-2.5">
+          <Icon name="shield" className="size-3.5 shrink-0 text-(--j-taken)" />
+          <span>{s.suspicious}</span>
+        </div>
+      );
+    case "key":
+      return (
+        <div className="j-vig-card flex max-w-[240px] items-center justify-between">
+          <span>{s.passkeyReady}</span>
+          <span className="size-2.5 rounded-full bg-(--j-yellow)" />
         </div>
       );
     case "import":
       return (
-        <div className="grid gap-2 font-mono text-label text-foreground/75" lang="en">
-          <span className="flex flex-wrap justify-between gap-x-4 gap-y-1 whitespace-nowrap">
-            <span>imap.gmail.com</span>
-            <span className="tabular-nums">12,480 / 18,200</span>
-          </span>
-          <span className="block h-1.5 rounded-full bg-surface">
-            <span className="block h-1.5 w-[68%] rounded-full bg-sage" />
-          </span>
+        <div className="j-vig-card">
+          <div className="j-vig-muted mb-1">{s.importFrom}</div>
+          {["Gmail", "QQ Mail", "163", "IMAP"].map((name) => (
+            <div className="j-vig-row" key={name}>
+              <span lang="en">{name}</span>
+              <span className="j-vig-ok">{s.importReady}</span>
+            </div>
+          ))}
         </div>
       );
     case "filter":
       return (
-        <p className="rounded-mark border border-border bg-popover px-3 py-2 text-label text-foreground/75">{s.rule}</p>
+        <div className="j-vig-card flex items-center justify-between gap-3">
+          <span>{s.rule}</span>
+          <span className="j-vig-toggle" />
+        </div>
+      );
+    case "install":
+      return (
+        <div className="j-vig-card">
+          <div>{s.install}</div>
+          <div className="j-vig-muted mt-1" lang="en">
+            webmail.abnormalhq.com
+          </div>
+          <div className="mt-3 flex justify-end">
+            <span className="j-vig-button j-vig-button-ink">{s.install}</span>
+          </div>
+        </div>
+      );
+    case "lock":
+      return (
+        <div className="j-vig-card">
+          <div lang="en">{s.encryptionSpec}</div>
+          <div className="j-vig-button mt-2 bg-(--j-surface)">{s.encrypted}</div>
+        </div>
+      );
+    case "mask":
+      return (
+        <div className="j-vig-card">
+          <div className="j-vig-mono j-vig-small mb-2 wrap-anywhere">{s.masked[0]}</div>
+          <div className="flex items-center justify-between">
+            <span>{s.masked[1]}</span>
+            <span className="j-vig-toggle" />
+          </div>
+        </div>
       );
     case "spark":
       return (
-        <div className="flex flex-wrap gap-1.5">
+        <div className="j-vig-chips">
           {s.ai.map((action) => (
-            <span
-              key={action}
-              className="inline-flex items-center gap-1.5 rounded-control border border-border bg-popover px-2 py-1.5 text-label text-foreground"
-            >
-              <Icon name="spark" className="size-3 text-indigo" />
+            <span className="j-vig-card j-vig-chip" key={action}>
               {action}
             </span>
           ))}
         </div>
       );
-    case "install":
-      return (
-        <span className="inline-flex items-center gap-2.5 rounded-mark border border-border bg-popover px-3 py-2 text-label text-foreground">
-          <Icon name="install" className="size-3.5 text-muted-foreground" />
-          {s.install}
-        </span>
-      );
     default:
       return null;
   }
-}
-
-/** Specimens inside the permanent deep-ink privacy chapter. */
-function privacySample(icon: IconName, s: Samples): ReactNode {
-  switch (icon) {
-    case "lock":
-      return (
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-mark border border-border bg-background px-3 py-2.5 text-label">
-          <span className="inline-flex items-center gap-2 text-sage">
-            <Icon name="lock" className="size-3.5 shrink-0" />
-            {s.encrypted}
-          </span>
-          <span className="shrink-0 font-mono text-2xs text-muted-foreground" lang="en">
-            {s.encryptionSpec}
-          </span>
-        </div>
-      );
-    case "mask":
-      return <MaskedAddressSample address={s.masked[0]} turnOff={s.masked[1]} restore={s.maskedRestore} />;
-    case "key":
-      return (
-        <div className="flex items-center justify-between gap-3 rounded-mark border border-border bg-background px-3 py-2">
-          <span
-            className="font-mono text-xl tracking-[0.18em] whitespace-nowrap text-foreground tabular-nums"
-            aria-hidden="true"
-          >
-            482 913
-          </span>
-          <span className="shrink-0 rounded-chip bg-indigo-soft px-2 py-0.5 text-2xs font-medium text-indigo-ink">
-            {s.passkeyReady}
-          </span>
-        </div>
-      );
-    case "alert":
-      return (
-        <p className="flex gap-2.5 rounded-mark border border-border bg-background px-3 py-2.5 text-label/prose text-foreground">
-          <Icon name="alert" className="mt-0.5 size-3.5 shrink-0 text-warning" />
-          {s.suspicious}
-        </p>
-      );
-    default:
-      return null;
-  }
-}
-
-/** A WebMail screenshot in a window on a lit panel, at close to its true size and cut by the panel's edges. */
-function ScreenCrop({
-  lang,
-  screen,
-  alt,
-  className,
-}: {
-  lang: Lang;
-  screen: "inbox" | "calendar";
-  alt: string;
-  className?: string;
-}) {
-  const shot = screens.find(({ key }) => key === screen)!;
-  return (
-    <div
-      className={cn(
-        "absolute w-[72rem] max-w-none overflow-hidden rounded-panel border border-border shadow-popover",
-        className,
-      )}
-    >
-      <ThemedImage
-        className="block h-auto w-full"
-        light={{ src: screenSrc(lang, shot.key, shot.width), srcSet: screenSrcSet(lang, shot) }}
-        dark={{ src: screenSrc(lang, shot.key, shot.width, "dark"), srcSet: screenSrcSet(lang, shot, "dark") }}
-        sizes="1152px"
-        width={shot.width}
-        height={shot.height}
-        alt={alt}
-      />
-    </div>
-  );
 }
 
 /**
- * What Abnormal Mail does, told in four chapters beside one picture: the split inbox, the calendar, undo and schedule, and
- * search. The section holds on screen for two screens of scroll while the chapters open one at a time and the picture
- * changes with them (FeatureChapters); on a phone and under reduced motion each chapter stands with its picture under it.
+ * "Everything a mailbox should do": every feature as a card, its title and description over its small picture, two to
+ * a row; then the smaller things every mailbox does, as a ruled list; then the way on to the comparison page.
  */
 export function Features({ lang }: { lang: Lang }) {
-  const { t } = getCopy(lang);
+  const { t, path } = getCopy(lang);
   const f = t.features;
-  const tile = (icon: IconName) => f.items.find((item) => item.icon === icon)!;
-  const s = f.samples;
-
-  const chapters = [
-    {
-      key: "inbox",
-      ...tile("inbox"),
-      visual: (
-        <>
-          <ScreenCrop lang={lang} screen="inbox" alt={t.screens.inbox.alt} className="top-10 -left-11" />
-          <div className="absolute bottom-10 left-10 rounded-panel bg-popover p-4 shadow-popover" aria-hidden="true">
-            {workflowSample("inbox", s)}
-          </div>
-        </>
-      ),
-    },
-    {
-      key: "calendar",
-      ...tile("calendar"),
-      visual: <ScreenCrop lang={lang} screen="calendar" alt={t.screens.calendar.alt} className="top-10 -left-56" />,
-    },
-    {
-      key: "undo",
-      ...tile("undo"),
-      visual: (
-        <>
-          <ScreenCrop lang={lang} screen="inbox" alt="" className="top-10 left-10 opacity-60" />
-          <div className="absolute bottom-10 left-10 rounded-panel bg-popover p-4 shadow-popover" aria-hidden="true">
-            {workflowSample("undo", s)}
-          </div>
-        </>
-      ),
-    },
-    {
-      key: "search",
-      ...tile("search"),
-      visual: (
-        <>
-          <ScreenCrop lang={lang} screen="inbox" alt="" className="top-24 -left-10 opacity-60" />
-          <div className="absolute top-10 left-10 w-[min(26rem,calc(100%-5rem))]" aria-hidden="true">
-            {workflowSample("search", s)}
-          </div>
-        </>
-      ),
-    },
-  ];
 
   return (
-    // "mail" is the header's link to this section, "features" an older anchor; both keep landing here.
-    <section id="mail" aria-labelledby="features-title">
-      <FeatureChapters
-        id="features"
-        title={f.title}
-        titleId="features-title"
-        intro={`${f.intro[0]}${t.space}${f.intro[1]}`}
-        chapters={chapters.map(({ key, title, description, visual }) => ({ key, title, description, visual }))}
-      />
+    // "mail" is where the header's "Mail" points; "features" and "more" keep older links landing here.
+    <section className="j-features-chapter" id="mail" aria-labelledby="features-title">
+      <div className="j-container" id="features">
+        <h2 className="j-chapter-heading" id="features-title">
+          {f.title}
+        </h2>
+        <p className="j-chapter-intro">
+          {f.intro[0]}
+          {t.space}
+          {f.intro[1]}
+        </p>
+        <div className="j-feature-grid">
+          {f.items.map((item) => (
+            <article className="j-feature-card" key={item.title}>
+              <div className="j-feature-card-text">
+                <h3 className="j-feature-title">{item.title}</h3>
+                <p className="j-feature-desc">{item.description}</p>
+              </div>
+              <div className="j-vignette-band" aria-hidden="true">
+                {vignette(item.icon, f.samples)}
+              </div>
+            </article>
+          ))}
+        </div>
+        <h3 className="sr-only">{f.more.title}</h3>
+        <ul className="j-also-grid" id="more" role="list">
+          {f.more.items.map((item) => (
+            <li className="j-also-item" key={item}>
+              <span className="j-also-title">{item}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="j-compare-link">
+          <Link className="j-start-link" href={path("/compare/")}>
+            {f.compareLink} <Icon name="arrow" className="size-3.5" />
+          </Link>
+        </p>
+      </div>
     </section>
   );
 }
 
-/** The cards after the chapters: moving in, rules, AI and installing it, then the shorter list of what else is there. */
-export function MoreFeatures({ lang }: { lang: Lang }) {
-  const { t, path } = getCopy(lang);
-  const f = t.features;
-  const tile = (icon: IconName) => f.items.find((item) => item.icon === icon)!;
-  const cards: readonly IconName[] = ["import", "filter", "spark", "install"];
+/** "Private and protected out of the box": the second ink chapter, three promises under the mark in highlighter. */
+export function Privacy({ lang }: { lang: Lang }) {
+  const { t } = getCopy(lang);
+  const p = t.features.privacy;
 
   return (
-    <Section id="more" aria-labelledby="features-more-title">
-      <Container className="flex flex-1 flex-col">
-        <SectionIntro title={f.more.heading} titleId="features-more-title" />
-        {/* Two cards a row until there is room for four that still hold a sentence a line (1280px). The text keeps
-            32px over its picture, and the pictures take the height the screen has left (fillCard). */}
-        <Bento
-          className="flex-1 sm:grid-rows-[repeat(2,auto_auto_1fr)] lg:grid-cols-2 xl:grid-cols-4 xl:grid-rows-[auto_auto_1fr]"
-          render={<ul role="list" />}
-        >
-          {cards.map((key) => {
-            const item = tile(key);
-            return (
-              <BentoTile key={key} className={fillCard} render={<li />}>
-                <BentoTitle>{item.title}</BentoTitle>
-                <BentoDescription className="mb-8">{item.description}</BentoDescription>
-                <BentoVisual aria-hidden="true" className="mt-0 min-h-36 xl:p-4 xl:pb-0">
-                  <div className={sampleStage}>{workflowSample(key, f.samples)}</div>
-                </BentoVisual>
-              </BentoTile>
-            );
-          })}
-        </Bento>
-        {/* The shorter list under its own heading: the same columns as the cards above it, so every entry starts on a
-            card's left edge and the eight come out as full rows. */}
-        <h3 className="mt-7 text-lead font-medium" id="features-also-title">
-          {f.more.title}
-        </h3>
-        <ul
-          role="list"
-          className="mt-3 grid gap-x-6 sm:grid-cols-2 xl:grid-cols-4"
-          aria-labelledby="features-also-title"
-        >
-          {f.more.items.map((item) => (
-            <li className="py-1.5 text-md text-foreground/80" key={item}>
-              {item}
-            </li>
+    <section className="j-chapter-dark j-privacy-chapter" id="privacy" aria-labelledby="privacy-title">
+      <div className="j-container">
+        <svg className="j-privacy-mark" width="24" height="24" viewBox="7 7 34 34" aria-hidden="true">
+          <path
+            d="M9 12h7v7h-7ZM19 12h7v7h-7ZM32 9h7v7h-7ZM9 22h7v7h-7ZM19 22h7v7h-7ZM29 22h7v7h-7ZM9 32h7v7h-7ZM19 32h7v7h-7ZM29 32h7v7h-7Z"
+            fill="#f4d939"
+          />
+        </svg>
+        <h2 className="j-chapter-heading" id="privacy-title">
+          {p.title}
+        </h2>
+        <div className="j-privacy-grid">
+          {p.items.map((item) => (
+            <div key={item.title}>
+              <h3 className="j-privacy-title">{item.title}</h3>
+              <p className="j-privacy-desc">{item.description}</p>
+            </div>
           ))}
-        </ul>
-        <TextLink className="mt-5" href={path("/compare/")}>
-          {f.compareLink} <Icon name="arrow" className="size-4" />
-        </TextLink>
-      </Container>
-    </Section>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** One WebMail screenshot, in its dark version on either theme: the design draws the devices dark on the paper. */
+function Screen({ lang, name, sizes }: { lang: Lang; name: ScreenKey; sizes: string }) {
+  const screen = screens.find(({ key }) => key === name)!;
+  return (
+    <ThemedImage
+      className="j-device-screen"
+      light={{ src: screenSrc(lang, screen.key, screen.width, "dark"), srcSet: screenSrcSet(lang, screen, "dark") }}
+      sizes={sizes}
+      width={screen.width}
+      height={screen.height}
+      alt=""
+    />
   );
 }
 
 /**
- * Privacy, over two screens: first its promise set large, lighting up word by word as it is read (StatementLight), then
- * the four things that keep it, each with a piece of the product.
+ * "Use it anywhere": the three places a mailbox opens, as three devices stacked down the column (a browser, the desktop
+ * app's window and a phone), each showing the real WebMail and named under it with its way in.
  */
-export function Privacy({ lang }: { lang: Lang }) {
-  const { t } = getCopy(lang);
-  const f = t.features;
-  const tile = (icon: IconName) => f.items.find((item) => item.icon === icon)!;
-  const cards: readonly IconName[] = ["lock", "mask", "key", "alert"];
-
-  return (
-    <Section screens={2} id="privacy" aria-labelledby="privacy-title">
-      <Container className="flex flex-1 flex-col">
-        {/* The first screen is the title and the promise, the promise in the middle of what is left of it; the cards open
-            the second screen, 120px under its top like any title. */}
-        <div className="flex flex-col lg:min-h-[calc(100svh-12rem)]">
-          <SectionIntro title={f.privacy.title} titleId="privacy-title" />
-          <div className="flex flex-1 items-center">
-            <StatementLight text={f.privacy.intro} />
-          </div>
-        </div>
-        {/* Two cards a row, two rows: wide enough for each piece of the product to stand at its true size on one line, and
-            together they fill the second screen, however tall it is (fillCard). */}
-        <div className="flex flex-1 flex-col pt-16 lg:pt-48">
-          <Bento className="flex-1 sm:grid-rows-[repeat(2,auto_auto_1fr)] lg:grid-cols-2" render={<ul role="list" />}>
-            {cards.map((key) => {
-              const item = tile(key);
-              return (
-                <BentoTile key={key} className={fillCard} render={<li />}>
-                  <BentoTitle>{item.title}</BentoTitle>
-                  <BentoDescription className="mb-8 max-w-[64ch]">{item.description}</BentoDescription>
-                  <BentoVisual className="mt-0 min-h-36 lg:p-6 lg:pb-0">
-                    <div className={sampleStage}>
-                      <div className="max-w-sm">{privacySample(key, f.samples)}</div>
-                    </div>
-                  </BentoVisual>
-                </BentoTile>
-              );
-            })}
-          </Bento>
-        </div>
-      </Container>
-    </Section>
-  );
-}
-
-/** Where it runs: WebMail, the desktop app and the mail apps already on a phone, each card the link to it. */
 export function Apps({ lang }: { lang: Lang }) {
   const { t, links, path } = getCopy(lang);
   const f = t.features;
-  const phone = screens.find(({ key }) => key === "phone")!;
+  const [web, desktop, phone] = f.platforms;
+
+  const caption = (platform: (typeof f.platforms)[number] | undefined) => {
+    if (!platform) return null;
+    const href = platform.link ? links[platform.link] : path(platform.path ?? "/");
+    return (
+      <div className="j-device-caption">
+        <h3 className="j-device-name">{platform.name}</h3>
+        <p className="j-device-desc">{platform.description}</p>
+        <p className="j-device-action">
+          <a className="j-start-link" href={href}>
+            {platform.action}
+            {platform.link === "webmail" ? (
+              <BrandArrow className="size-3" />
+            ) : (
+              <Icon name="arrow" className="size-3.5" />
+            )}
+          </a>
+        </p>
+      </div>
+    );
+  };
 
   return (
-    <Section id="apps" aria-labelledby="apps-title">
-      <Container className="flex flex-1 flex-col">
-        <SectionIntro title={f.platformsTitle} titleId="apps-title" />
-        {/* The three cards fill what is left of the screen, their pictures taking the height (fillCard): more of the
-            inbox and of the phone shows on a taller screen. */}
-        <Bento
-          className="flex-1 sm:grid-rows-[repeat(2,auto_auto_1fr)] lg:grid-rows-[auto_auto_1fr]"
-          render={<ul role="list" />}
-        >
-          {f.platforms.map((platform) => (
-            <li className={fillCard} key={platform.name}>
-              <BentoTile
-                className={fillCard}
-                render={<a href={platform.link ? links[platform.link] : path(platform.path ?? "/")} />}
-              >
-                <BentoTitle render={<h3 className="flex items-center justify-between gap-4" />}>
-                  {platform.name}
-                  {platform.link === "webmail" ? (
-                    <BrandArrow className="size-3.5 text-muted-foreground" />
-                  ) : (
-                    <Icon name="arrow" className="size-4 text-muted-foreground" />
-                  )}
-                </BentoTitle>
-                <BentoDescription className="mb-8">{platform.description}</BentoDescription>
-                <BentoVisual aria-hidden="true" className="mt-0 min-h-64 p-0 lg:min-h-80 lg:p-0">
-                  {platform.icon === "phone" ? (
-                    <div className="absolute top-8 left-1/2 w-56 -translate-x-1/2 overflow-hidden rounded-tile border-4 border-foreground/85 shadow-popover">
-                      <ThemedImage
-                        className="block h-auto w-full"
-                        light={{ src: screenSrc(lang, phone.key, phone.width), srcSet: screenSrcSet(lang, phone) }}
-                        dark={{
-                          src: screenSrc(lang, phone.key, phone.width, "dark"),
-                          srcSet: screenSrcSet(lang, phone, "dark"),
-                        }}
-                        sizes="224px"
-                        width={phone.width}
-                        height={phone.height}
-                        alt=""
-                      />
-                    </div>
-                  ) : platform.icon === "laptop" ? (
-                    // A piece of the download page: the three systems and their downloads. With three cards a row
-                    // under 1280px a row has room for the system's name and the arrow only.
-                    <div className="absolute inset-x-8 inset-y-0 grid content-center gap-2 pb-10">
-                      {[t.download.macos, t.download.windows, t.download.linux].map((system) => (
-                        <span
-                          className="flex items-center justify-between gap-4 rounded-mark bg-popover px-4 py-3 text-sm shadow-control"
-                          key={system.name}
-                        >
-                          <span className="font-medium">{system.name}</span>
-                          <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-muted-foreground">
-                            <span className="lg:max-xl:hidden">{system.download}</span>
-                            <Icon name="arrow" className="size-3.5 rotate-90" />
-                          </span>
-                        </span>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="absolute top-8 left-8 w-[44rem] overflow-hidden rounded-panel border border-border shadow-popover">
-                      <ThemedImage
-                        className="block h-auto w-full"
-                        light={{
-                          src: screenSrc(lang, "inbox", 1440),
-                          srcSet: screenSrcSet(
-                            lang,
-                            screens.find(({ key }) => key === "inbox")!,
-                          ),
-                        }}
-                        dark={{
-                          src: screenSrc(lang, "inbox", 1440, "dark"),
-                          srcSet: screenSrcSet(
-                            lang,
-                            screens.find(({ key }) => key === "inbox")!,
-                            "dark",
-                          ),
-                        }}
-                        sizes="704px"
-                        width={1440}
-                        height={900}
-                        alt=""
-                      />
-                    </div>
-                  )}
-                </BentoVisual>
-              </BentoTile>
-            </li>
-          ))}
-        </Bento>
-      </Container>
-    </Section>
+    <section className="j-anywhere-chapter" id="apps" aria-labelledby="platforms-title">
+      <div className="j-container">
+        <h2 className="j-chapter-heading" id="platforms-title">
+          {f.platformsTitle}
+        </h2>
+        <p className="j-chapter-intro">{f.platformsIntro}</p>
+        <div className="j-devices-stack">
+          <div className="j-device">
+            <div className="j-mini-browser" aria-hidden="true">
+              <div className="j-mini-browser-bar">
+                <strong className="tracking-[-0.4px]">abnormal.</strong>
+                <span lang="en">webmail.abnormalhq.com</span>
+              </div>
+              <Screen lang={lang} name="calendar" sizes="(min-width: 640px) 610px, 100vw" />
+            </div>
+            {caption(web)}
+          </div>
+          <div className="j-device">
+            <div className="j-mini-desktop" aria-hidden="true">
+              <div className="j-mini-desktop-titlebar">
+                <span className="j-win-dot" />
+                <span className="j-win-dot" />
+                <span className="j-win-dot" />
+                <span className="ml-2" lang="en">
+                  Abnormal Mail — macOS, Windows &amp; Linux
+                </span>
+              </div>
+              <Screen lang={lang} name="inbox" sizes="(min-width: 640px) 610px, 100vw" />
+            </div>
+            {caption(desktop)}
+          </div>
+          <div className="j-device">
+            <div className="j-phone-frame" aria-hidden="true">
+              <div className="j-phone-status">
+                <span>9:41</span>
+                <span>5G · 100%</span>
+              </div>
+              <Screen lang={lang} name="phone" sizes="242px" />
+            </div>
+            {caption(phone)}
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }
