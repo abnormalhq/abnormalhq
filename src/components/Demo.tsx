@@ -21,7 +21,7 @@ export function Demo({ lang }: { lang: Lang }) {
         </h2>
         <p className="j-chapter-intro">{d.description}</p>
         <div className="j-webmail-shell">
-          <WebmailDemo className="h-full rounded-none border-0" lang={lang} label={d.label} />
+          <WebmailDemo className="h-full rounded-none border-0" lang={lang} copy={d} />
         </div>
         <div className="j-sample-cta">
           <a className="j-pill j-pill-yellow" href={`${DEMO_PAGE}?${new URLSearchParams({ lang })}`}>

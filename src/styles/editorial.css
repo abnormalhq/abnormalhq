@@ -700,6 +700,28 @@
     border: 0;
   }
 
+  /* What stands in for the demo while it loads: a turning ring and a line, centred on the frame's own ground (the page's
+     card colour, so it follows the theme). */
+  .j-demo-loading {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--spacing) * 3);
+    padding: 0 calc(var(--spacing) * 6);
+    color: var(--j-muted);
+    font-size: var(--j-text-14);
+    text-align: center;
+  }
+
+  .j-demo-loading a {
+    color: var(--j-ink);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
   .j-sample-cta {
     margin-top: calc(var(--spacing) * 10);
     text-align: center;

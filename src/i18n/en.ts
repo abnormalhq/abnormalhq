@@ -122,6 +122,9 @@ export const en: CopyMessages = {
     description:
       "This is the real Abnormal Mail with a sample mailbox: open mail, star, archive, filter by category and label, search, reply, or look at the calendar.",
     label: "Interactive Abnormal Mail demo",
+    loading: "Loading the demo…",
+    slow: "Still loading: on a slow connection this can take a while.",
+    open: "Open it in a new tab",
   },
   features: {
     title: "Everything a mailbox should do",
