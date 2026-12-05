@@ -335,6 +335,13 @@ const WARM_FOR = 400;
 const HOVER_GRACE = 120;
 
 /**
+ * The HoverTooltip whose element the pointer just left while its hint was open, and until when it may be on its way to
+ * that hint. Another HoverTooltip the pointer crosses meanwhile waits that long before opening, so a stacked neighbor,
+ * such as the cut-off address above, does not take over the hint the pointer is heading for.
+ */
+const leaving = { owner: null as object | null, until: -Infinity };
+
+/**
  * A hint over words that are already on the page, such as a number or a cut-off address in a table cell: it opens
  * while a mouse rests on the element and adds nothing else. The element is not a tooltip trigger (no button type, no
  * aria-describedby, no focus stop), since a screen reader and the keyboard reach its words themselves, and a plain
@@ -342,7 +349,8 @@ const HOVER_GRACE = 120;
  * sr-only text beside the words. `when` is asked as the pointer arrives, and the hint opens only if it says yes, as a
  * TruncatedText does for text that was really cut. It opens after the delay, at once while another tooltip is open or
  * was a moment ago, and a scroll around the element closes it like any hovered tooltip. The pointer can move onto the
- * hint and rest there; it closes once the pointer has left both.
+ * hint and rest there; it closes once the pointer has left both, and another HoverTooltip it crosses on the way does not
+ * take over.
  */
 function HoverTooltip({
   label,
@@ -375,12 +383,17 @@ function HoverTooltip({
   const stay = () => {
     if (closing.current !== null) clearTimeout(closing.current);
     closing.current = null;
+    if (leaving.owner === controller) leaving.owner = null;
   };
   // The pointer may cross the gap to the hint and rest on it, to read or select it, as on a trigger's tooltip: it closes
   // only once the pointer is off both the element and the hint for a moment.
   const leave = () => {
     stop();
     stay();
+    if (controller.isOpen()) {
+      leaving.owner = controller;
+      leaving.until = performance.now() + HOVER_GRACE;
+    }
     closing.current = setTimeout(() => {
       closing.current = null;
       if (controller.isOpen()) controller.close();
@@ -389,9 +402,10 @@ function HoverTooltip({
   React.useEffect(
     () => () => {
       stop();
-      stay();
+      if (closing.current !== null) clearTimeout(closing.current);
+      if (leaving.owner === controller) leaving.owner = null;
     },
-    [],
+    [controller],
   );
   const shown = label !== null && label !== undefined && label !== false && label !== "";
   if (!shown) return children;
@@ -417,8 +431,14 @@ function HoverTooltip({
             timer.current = null;
             void controller.open({ anchor: element });
           };
-          if (openTooltips.size > 0 || performance.now() - lastClosedAt < WARM_FOR) open();
-          else timer.current = setTimeout(open, delay);
+          // Another hint the pointer may be crossing over this element to reach keeps it until its grace has run out.
+          const now = performance.now();
+          const crossing =
+            leaving.owner !== null && leaving.owner !== controller ? Math.max(0, leaving.until - now) : 0;
+          const warm = openTooltips.size > 0 || now - lastClosedAt < WARM_FOR;
+          const wait = warm ? crossing : Math.max(delay, crossing);
+          if (wait === 0) open();
+          else timer.current = setTimeout(open, wait);
         }}
         onPointerLeave={(event) => {
           own.onPointerLeave?.(event);
