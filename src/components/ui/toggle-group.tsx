@@ -10,7 +10,7 @@ import { toggleVariants } from "~/components/ui/toggle";
 const ToggleGroupContext = React.createContext<VariantProps<typeof toggleVariants>>({});
 
 /**
- * Toggles joined into one control: one pressed at a time (such as a view switcher; `deselectable={false}` keeps one
+ * Toggles grouped into one control: one pressed at a time (such as a view switcher; `deselectable={false}` keeps one
  * pressed) or several with `multiple` (such as text styles). The value is always the list of pressed items' values. `outline` is a segmented control: a sunken track at the control height
  * with the pressed segment raised on it (`--segment`: white in light, a lighter step in dark, so it reads as raised in a
  * dialog too).
@@ -29,7 +29,7 @@ function ToggleGroup({
       data-variant={variant}
       data-size={size}
       className={cn(
-        "flex w-fit items-center rounded-button data-[variant=outline]:gap-0.5 data-[variant=outline]:bg-control data-[variant=outline]:p-0.5",
+        "flex w-fit items-center gap-0.5 rounded-button data-[variant=outline]:bg-control data-[variant=outline]:p-0.5",
         className,
       )}
       {...props}
@@ -59,13 +59,15 @@ function ToggleGroupItem({
         // width, and a full-width group equal parts. With min-w-0, a fitted group split into equal thirds that cramped a
         // long label and padded a short one.
         "min-w-max flex-1 focus-visible:z-raised",
-        // Plain items join squared where they meet. In the outline track each item is a segment 4px shorter than the size,
-        // so the track keeps the control height, and the pressed one is raised on it. Picked here rather than with
+        // Plain items are pills of their own, 2px apart: joined squared where they met, a pressed pill and a hovered one
+        // beside it read as one shape with a flat edge. One corner class, so a page's own rounded-* replaces it whole. In
+        // the outline track each item is a segment 4px shorter than the size, so the track keeps the control height, and
+        // the pressed one is raised on it. Picked here rather than with
         // data-variant selectors, so that a page's own corners or pressed surface on an item still win over these.
         // The pressed surface falls back to the popover color for a project whose theme predates --segment.
         resolved.variant === "outline"
           ? "rounded-button border-0 bg-transparent hover:bg-transparent data-[size=default]:h-7 data-[size=lg]:h-9 data-[size=sm]:h-6 data-[size=sm]:min-h-[24px] data-pressed:bg-[color:var(--segment,var(--popover))] data-pressed:shadow-control data-pressed:hover:bg-[color:var(--segment,var(--popover))]"
-          : "rounded-none first:rounded-l-button last:rounded-r-button",
+          : "rounded-button",
         className,
       )}
       {...props}
