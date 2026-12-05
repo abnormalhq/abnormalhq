@@ -137,6 +137,15 @@ export function planView(
       ? fillText(t.unitPeriod, { period })
       : t.unitOnce;
   const ldcPrice = `${formatCredits(product.priceCents)} ${ldcUnit}`;
+  // USDT leads only where the shop takes neither LDC nor a card for the plan, as the calculator and the shop judge it.
+  const usdtMinor = !payment.ldc && !fiat ? usdtPrice(product, payment) : null;
+  const usdtUnit = seat
+    ? days > 0
+      ? fillText(t.seatUsdtUnitPeriod, { period })
+      : t.seatUsdtUnitOnce
+    : days > 0
+      ? fillText(t.usdtUnitPeriod, { period })
+      : t.usdtUnitOnce;
   // A card subscription renews at its card price by itself; the LDC renewal price is what a manual renewal costs.
   const renewal = fillText(seat ? t.seatRenewAt : t.renewAt, {
     price: formatCredits(product.renewPriceCents || product.priceCents),
@@ -148,9 +157,11 @@ export function planView(
     id: product.id,
     name: product.name,
     description: product.description,
-    ...(payment.ldc || !fiat
-      ? { amount: formatCredits(product.priceCents), unit: ldcUnit, ...(cardLine ? { card: cardLine } : {}) }
-      : { amount: fiat, unit: cardUnit }),
+    ...(usdtMinor !== null
+      ? { amount: formatCredits(usdtMinor), unit: usdtUnit }
+      : payment.ldc || !fiat
+        ? { amount: formatCredits(product.priceCents), unit: ldcUnit, ...(cardLine ? { card: cardLine } : {}) }
+        : { amount: fiat, unit: cardUnit }),
     ...(payment.ldc && product.discountPercent > 0
       ? {
           discount: {
@@ -160,10 +171,16 @@ export function planView(
         }
       : {}),
     rows: {
-      price: payment.ldc ? ldcPrice : compare.none,
+      price: payment.ldc ? ldcPrice : usdtMinor !== null ? `${formatCredits(usdtMinor)} ${usdtUnit}` : compare.none,
       card: cardRow ?? compare.none,
       billing: days > 0 ? fillText(t.billingPeriod, { period }) : t.billingOnce,
-      renewal: days > 0 ? (payment.ldc || !cardRow ? renewal : cardRow) : compare.noRenewal,
+      // USDT renewals are priced by the shop at the time, so a USDT-only plan states only its period.
+      renewal:
+        days > 0
+          ? payment.ldc
+            ? renewal
+            : (cardRow ?? (usdtMinor !== null ? fillText(t.billingPeriod, { period }) : renewal))
+          : compare.noRenewal,
       mailboxes:
         seat && seat.maxQuantity > seat.minQuantity
           ? fillText(t.seatMailboxes, { min: seat.minQuantity, max: seat.maxQuantity })
@@ -204,7 +221,19 @@ export function planView(
   };
 }
 
-/** The plans on sale as the pages show them; empty while the shop is closed. */
+/** The plan's own USDT price (one mailbox's for a plan sold per mailbox) while the shop takes USDT; null otherwise. */
+function usdtPrice(product: ShopProduct | SeatProduct, payment: ShopCatalog["payment"]): number | null {
+  return payment.usdt && product.usdtPriceMinor ? product.usdtPriceMinor : null;
+}
+
+/** Whether the shop takes any way of paying for the plan: LDC, a card at the plan's own card price, or USDT at its own. */
+function payable(product: ShopProduct | SeatProduct, payment: ShopCatalog["payment"]): boolean {
+  return (
+    payment.ldc || Boolean(payment.stripe?.currency && product.fiatPriceMinor) || usdtPrice(product, payment) !== null
+  );
+}
+
+/** The plans on sale as the pages show them; empty while the shop is closed. A plan nothing can pay for is left out. */
 export function planViews(
   catalog: ShopCatalog,
   lang: Lang,
@@ -213,7 +242,9 @@ export function planViews(
 ): PlanView[] {
   if (!catalog.available) return [];
   // Fixed plans first, then the plans sold per mailbox (`seatProducts`, absent on a backend without them).
-  return catalogPlans(catalog).map((product) => planView(product, catalog.payment, lang, copy, shop));
+  return catalogPlans(catalog)
+    .filter((product) => payable(product, catalog.payment))
+    .map((product) => planView(product, catalog.payment, lang, copy, shop));
 }
 
 /** The order the comparison table lists its rows in. */

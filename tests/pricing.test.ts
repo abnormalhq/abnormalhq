@@ -351,3 +351,42 @@ test("the free trial is offered only while the catalog has one, with the catalog
   assert.match(trialText({ days: 7, quotaMb: 0 }, en.pricing.trial)!.body, /^Claim one standard-size mailbox,/);
   assert.match(trialText({ days: 7, quotaMb: 0 }, zh.pricing.trial)!.body, /^领取 1 个邮箱（标准容量）/);
 });
+
+test("a plan card prices a plan in a way the shop takes for it, and leaves out a plan nothing can pay for", () => {
+  const usdtPayment: UsdtPayment = { currency: "usdt", network: "nile", contract: "TXYZ", chains: [] };
+  const usdtOnly: ShopCatalog = {
+    ...seatCatalog,
+    payment: { ldc: false, stripe: null, usdt: usdtPayment },
+    products: [{ ...catalog.products[0]!, usdtPriceMinor: 150 }, { ...catalog.products[1]! }],
+    seatProducts: [{ ...seatPlan, usdtPriceMinor: 60, unitUsdtPriceMinor: 60 }],
+  };
+  // USDT only: the solo plan in USDT, the second plan (no USDT price) left out, the seat plan per mailbox in USDT.
+  const views = planViews(usdtOnly, "en", en.pricing, "/shop/");
+  assert.deepEqual(
+    views.map((view) => ({ id: view.id, amount: view.amount, unit: view.unit, discount: view.discount })),
+    [
+      { id: catalog.products[0]!.id, amount: "1.50", unit: "USDT / purchase", discount: undefined },
+      { id: seatPlan.id, amount: "0.60", unit: "USDT / mailbox / 30 days", discount: undefined },
+    ],
+  );
+  assert.equal(views[0]!.rows.price, "1.50 USDT / purchase");
+  assert.equal(views[1]!.rows.renewal, "Subscription, every 30 days");
+  const [zhSolo] = planViews(usdtOnly, "zh", zh.pricing, "/zh/shop/");
+  assert.equal(zhSolo!.unit, "USDT / 次");
+
+  // LDC alongside USDT: LDC leads as before, and every plan is on sale.
+  const mixed: ShopCatalog = { ...usdtOnly, payment: { ldc: true, stripe: null, usdt: usdtPayment } };
+  const both = planViews(mixed, "en", en.pricing, "/shop/");
+  assert.equal(both.length, 3);
+  assert.deepEqual({ amount: both[0]!.amount, unit: both[0]!.unit }, { amount: "7.50", unit: "LDC / purchase" });
+
+  // Card only: a plan with a card price shows it, one without is left out rather than shown in LDC.
+  const cardOnly: ShopCatalog = { ...catalog, payment: { ldc: false, stripe: { currency: "usd" } } };
+  assert.deepEqual(
+    planViews(cardOnly, "en", en.pricing, "/shop/").map((view) => ({ id: view.id, amount: view.amount })),
+    [{ id: team.id, amount: "$2.99" }],
+  );
+
+  // No way of paying at all: no cards.
+  assert.deepEqual(planViews({ ...usdtOnly, payment: { ldc: false, stripe: null } }, "en", en.pricing, "/shop/"), []);
+});

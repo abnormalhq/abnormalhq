@@ -353,6 +353,11 @@ export interface Copy {
       seatUnitPeriod: Template<"period">;
       cardSeatUnitOnce: string;
       cardSeatUnitPeriod: Template<"period">;
+      /** The headline's unit when USDT is the only way the shop takes for a plan: per purchase or period, and per mailbox. */
+      usdtUnitOnce: string;
+      usdtUnitPeriod: Template<"period">;
+      seatUsdtUnitOnce: string;
+      seatUsdtUnitPeriod: Template<"period">;
       /** The card price per mailbox next to an LDC price, and in the comparison table's "By card" row. */
       seatCardOnce: Template<"price">;
       seatCardPeriod: Template<"price" | "period">;
