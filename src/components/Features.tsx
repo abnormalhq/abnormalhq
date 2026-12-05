@@ -304,6 +304,10 @@ export function Apps({ lang }: { lang: Lang }) {
           </div>
           <div className="j-device">
             <div className="j-phone-frame" aria-hidden="true">
+              <div className="j-phone-status">
+                <span>9:41</span>
+                <span>5G · 100%</span>
+              </div>
               <Screen lang={lang} name="phone" sizes="242px" />
             </div>
             {caption(phone)}
