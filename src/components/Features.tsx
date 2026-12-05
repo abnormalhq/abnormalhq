@@ -6,6 +6,7 @@ import { getCopy } from "~/i18n";
 import type { Copy, IconName } from "~/i18n/types";
 import { screens, screenSrc, screenSrcSet, type ScreenKey } from "~/lib/screens";
 import { Icon } from "./Icon";
+import { PhoneShell } from "./PhoneShell";
 import { ThemedImage } from "./ThemedImage";
 
 type Samples = Copy["features"]["samples"];
@@ -303,12 +304,10 @@ export function Apps({ lang }: { lang: Lang }) {
             {caption(desktop)}
           </div>
           <div className="j-device">
-            <div className="j-phone-frame" aria-hidden="true">
-              <div className="j-phone-status">
-                <span>9:41</span>
-                <span>5G · 100%</span>
-              </div>
-              <Screen lang={lang} name="phone" sizes="242px" />
+            <div aria-hidden="true">
+              <PhoneShell className="j-phone-apps" darkShot>
+                <Screen lang={lang} name="phone" sizes="226px" />
+              </PhoneShell>
             </div>
             {caption(phone)}
           </div>

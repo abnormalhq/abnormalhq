@@ -1,5 +1,6 @@
 import type { Lang } from "~/data/site";
 import { screenSrc, screenSrcSet, screens, type ScreenKey } from "~/lib/screens";
+import { PhoneShell } from "./PhoneShell";
 import { ThemedImage } from "./ThemedImage";
 
 function Shot({ lang, name, className, sizes }: { lang: Lang; name: ScreenKey; className: string; sizes: string }) {
@@ -42,7 +43,9 @@ export function ProductBand({ lang, variant }: { lang: Lang; variant: "inbox" | 
                 sizes="(max-width: 700px) 90vw, 760px"
               />
               <div className="j-product-phone">
-                <Shot lang={lang} name="phone" className="j-product-phone-screen" sizes="200px" />
+                <PhoneShell>
+                  <Shot lang={lang} name="phone" className="j-device-screen" sizes="176px" />
+                </PhoneShell>
               </div>
             </>
           ) : (
