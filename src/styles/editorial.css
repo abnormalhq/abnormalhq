@@ -634,27 +634,9 @@
   }
 
   .j-product-phone {
-    --j-phone-radius: 34px;
-    --j-phone-bezel: calc(var(--spacing) * 1.75);
     position: absolute;
     top: calc(var(--spacing) * 5);
     right: calc(var(--spacing) * 12);
-    width: 190px;
-  }
-
-  .j-photo-frame .j-product-phone-screen {
-    height: auto;
-  }
-
-  .j-product-phone .j-phone-status {
-    height: calc(var(--spacing) * 6.5);
-    padding: 0 calc(var(--spacing) * 4);
-    font-size: var(--j-text-9);
-  }
-
-  .j-product-phone .j-phone-island {
-    width: calc(var(--spacing) * 12);
-    height: calc(var(--spacing) * 3.5);
   }
 
   /* Chapters */
@@ -1041,12 +1023,14 @@
     height: auto;
   }
 
-  /* A phone (PhoneShell): a dark body around the screen, the screen inset by the bezel with its corners concentric to the
-     body's (radius minus bezel). A status bar above the screenshot and a home indicator below keep the app's own controls
-     clear of the corners. Each size sets --j-phone-radius and --j-phone-bezel. */
+  /* A phone (PhoneShell), one build everywhere: a dark body around the screen, the screen inset by the bezel with its
+     corners concentric to the body's (radius minus bezel), a status bar with the camera island above the screenshot and a
+     home indicator below it, so the corners never reach the app's own controls. It is drawn at 190px; every other size
+     zooms the whole phone, so each one has exactly the same proportions. */
   .j-phone {
-    --j-phone-radius: 40px;
-    --j-phone-bezel: calc(var(--spacing) * 2);
+    --j-phone-radius: 34px;
+    --j-phone-bezel: calc(var(--spacing) * 1.75);
+    width: 190px;
     padding: var(--j-phone-bezel);
     background: var(--j-phone-body);
     border-radius: var(--j-phone-radius);
@@ -1055,8 +1039,9 @@
       0 14px 36px var(--j-phone-shadow);
   }
 
+  /* "Use it anywhere": 242px across, 210px on phones. */
   .j-phone-apps {
-    width: 242px;
+    zoom: 1.2737;
   }
 
   .j-phone-screen {
@@ -1073,20 +1058,21 @@
     color: var(--j-on-ink);
   }
 
-  .j-phone .j-device-screen {
+  .j-phone .j-device-screen,
+  .j-photo-frame .j-phone .j-device-screen {
     display: block;
     width: 100%;
     height: auto;
   }
 
   .j-phone-status {
-    height: calc(var(--spacing) * 7);
+    height: calc(var(--spacing) * 6.5);
     flex: none;
-    padding: 0 calc(var(--spacing) * 5);
+    padding: 0 calc(var(--spacing) * 4);
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    font-size: var(--j-text-10);
+    font-size: var(--j-text-9);
     font-weight: 700;
     white-space: nowrap;
   }
@@ -1095,14 +1081,9 @@
     justify-self: end;
   }
 
-  .j-phone-status-yellow {
-    background: var(--j-yellow);
-    color: var(--j-on-yellow);
-  }
-
   .j-phone-island {
-    width: calc(var(--spacing) * 14);
-    height: calc(var(--spacing) * 4);
+    width: calc(var(--spacing) * 12);
+    height: calc(var(--spacing) * 3.5);
     border-radius: var(--j-radius-10);
     background: var(--j-phone-body);
   }
@@ -1602,30 +1583,13 @@
       width: calc(100% - var(--spacing) * 36);
       height: calc(100% - var(--spacing) * 8);
     }
-    /* The small phone keeps the same build at a third of the size: a thinner bezel, a short status bar with only the island,
-       and a slimmer home indicator. */
+    /* The same phone at 96px across. */
     .j-product-phone {
-      --j-phone-radius: 18px;
-      --j-phone-bezel: calc(var(--spacing) * 0.75);
       top: calc(var(--spacing) * 5);
       right: calc(var(--spacing) * 4);
-      width: 96px;
     }
-    .j-product-phone .j-phone-status {
-      height: calc(var(--spacing) * 3);
-      padding: 0;
-      font-size: 0;
-    }
-    .j-product-phone .j-phone-island {
-      width: calc(var(--spacing) * 6);
-      height: calc(var(--spacing) * 1.5);
-      border-radius: var(--j-radius-4);
-    }
-    .j-product-phone .j-phone-home {
-      height: calc(var(--spacing) * 2);
-    }
-    .j-product-phone .j-phone-home::after {
-      height: calc(var(--spacing) * 0.5);
+    .j-product-phone .j-phone {
+      zoom: 0.5053;
     }
     .j-hero {
       padding-top: calc(var(--spacing) * 17.5);
@@ -1661,7 +1625,7 @@
       padding: calc(var(--spacing) * 4.5) 0;
     }
     .j-phone-apps {
-      width: 210px;
+      zoom: 1.1053;
     }
     .j-photo-frame,
     .j-photo-frame.j-workspace {

@@ -305,7 +305,7 @@ export function Apps({ lang }: { lang: Lang }) {
           </div>
           <div className="j-device">
             <div aria-hidden="true">
-              <PhoneShell className="j-phone-apps" yellow darkShot>
+              <PhoneShell className="j-phone-apps" darkShot>
                 <Screen lang={lang} name="phone" sizes="226px" />
               </PhoneShell>
             </div>

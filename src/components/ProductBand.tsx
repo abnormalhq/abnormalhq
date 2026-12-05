@@ -42,9 +42,11 @@ export function ProductBand({ lang, variant }: { lang: Lang; variant: "inbox" | 
                 className="j-product-shot j-product-shot-side"
                 sizes="(max-width: 700px) 90vw, 760px"
               />
-              <PhoneShell className="j-product-phone">
-                <Shot lang={lang} name="phone" className="j-product-phone-screen" sizes="176px" />
-              </PhoneShell>
+              <div className="j-product-phone">
+                <PhoneShell>
+                  <Shot lang={lang} name="phone" className="j-device-screen" sizes="176px" />
+                </PhoneShell>
+              </div>
             </>
           ) : (
             <Shot lang={lang} name="inbox" className="j-product-shot" sizes="(max-width: 700px) 90vw, 820px" />
