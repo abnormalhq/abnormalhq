@@ -4,6 +4,7 @@ import { CheckIcon } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { focusManager, useQuery, useQueryClient, type Query } from "@tanstack/react-query";
 import { Badge } from "~/components/ui/badge";
 import { EmptyState, EmptyStateActions, EmptyStateDescription } from "~/components/ui/empty-state";
 import { CopyButton } from "~/components/ui/copy-button";
@@ -85,15 +86,61 @@ const noSubscription = () => () => {};
 const USDT_PAID_READS = 6;
 const USDT_PAID_READ_MS = 2_000;
 
+type OrderKey = readonly ["shop-order", string, Lang];
+
+/** What refreshOrder's reads throw while the order still reads pending, so Query asks again. */
+class OrderStillPending extends Error {
+  constructor(readonly order: PublicShopOrder) {
+    super("The order is still pending");
+  }
+}
+
+/** The wait before the next look at a pending card order in this round, or false: not a pending card order, or the round ran out. */
+function cardPollInterval(
+  query: Query<PublicShopOrder, Error, PublicShopOrder, OrderKey>,
+  start: { at: number; reads: number },
+): number | false {
+  const order = query.state.data?.order;
+  if (order?.status !== "pending" || order.provider === "usdt") return false;
+  const reads = query.state.dataUpdateCount + query.state.errorUpdateCount;
+  // The first read that finds the order pending starts the first round; the page starts the later ones.
+  if (!start.at) Object.assign(start, { at: Date.now(), reads });
+  if (Date.now() - start.at >= CARD_POLL_LIMIT_MS) return false;
+  return cardPollDelay(reads - start.reads);
+}
+
 function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId: string; paymentError: boolean }) {
   const t = useShopCopy();
   const validId = /^[a-z0-9]{15}$/.test(orderId);
-  const [result, setResult] = useState<PublicShopOrder | null>(null);
+  const queryClient = useQueryClient();
+  const orderKey: OrderKey = ["shop-order", orderId, lang];
+  // The current round of looking at a pending card order: when it began, and how many reads came before it.
+  const pollStart = useRef({ at: 0, reads: 0 });
+  const orderQuery = useQuery({
+    queryKey: orderKey,
+    queryFn: ({ signal }) => getShopOrder(orderId, signal, lang),
+    enabled: validId,
+    // A failed first read shows the error and a Retry button; a failed look while polling leaves the manual check available.
+    retry: false,
+    // A slower read must not replace a payment already shown as confirmed (by the manual check, say).
+    structuralSharing: (current, next) =>
+      (current as PublicShopOrder | undefined)?.order.status === "paid" ? current : next,
+    // A card or Linux DO Credit payment is confirmed by mail's webhook a little after the bank's page: look again at the pace
+    // of cardPollDelay while the tab is visible, until the round runs out. The USDT panel asks pay/usdt instead, which also
+    // has mail look at the chain.
+    refetchInterval: (query) => cardPollInterval(query, pollStart.current),
+    refetchIntervalInBackground: false,
+    // The buyer coming back (from the bank's page, a 3-D Secure app or another tab) is handled below, with a new round.
+    refetchOnWindowFocus: false,
+  });
+  const result = orderQuery.data ?? null;
+  // Errors of what the buyer pressed (the manual check, a USDT payment's last reads); a failed first read is loadError.
   const [error, setError] = useState("");
+  const loadError =
+    !result && orderQuery.error ? describeShopError(orderQuery.error, lang, t, { notFound: t.notFound }) : "";
   const [notice, setNotice] = useState("");
   const [checking, setChecking] = useState(false);
   const checkLock = useRef(false);
-  const [attempt, setAttempt] = useState(0);
   // A card order is paid on this page with Stripe Elements by default; without a publishable key in the backend, or when the form cannot load, the "Pay with Stripe" form takes over.
   const [hostedCard, setHostedCard] = useState(false);
   // Each time the buyer pays on this page, polling starts over (the first round may have run out while they typed the card).
@@ -103,8 +150,6 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
   const successMark = useRef<HTMLDivElement>(null);
   // This tab showed the order waiting for payment (now or before the trip to the payment page): its payment is celebrated.
   const awaited = useRef(false);
-  // Aborted when the page goes away, for what runs on after an event (refreshOrder's reads).
-  const lifetime = useRef<AbortController | null>(null);
   const order = result?.order;
   const paid = order?.status === "paid";
   const pending = order?.status === "pending";
@@ -125,82 +170,32 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
   const couponUsed = order ? orderCoupon(order, JSON.parse(remembered) as ReturnType<typeof recallCoupon>) : null;
   const amount = (cents: number) => formatAmount(cents, order?.provider, order?.currency, lang);
 
+  // Each round of looking starts when the order is first seen pending, again after a payment made on this page (pollRound),
+  // and again, with a look at once, each time the buyer comes back to the tab, also when this round had already run out.
+  const cardPolling = pending && !usdt;
   useEffect(() => {
-    const controller = new AbortController();
-    lifetime.current = controller;
-    return () => controller.abort();
-  }, []);
-
-  useEffect(() => {
-    if (!validId) return;
-    const controller = new AbortController();
-    getShopOrder(orderId, controller.signal, lang)
-      .then(setResult)
-      .catch((cause: unknown) => {
-        if (!controller.signal.aborted) setError(describeShopError(cause, lang, t, { notFound: t.notFound }));
-      });
-    return () => controller.abort();
-  }, [orderId, validId, attempt, lang, t]);
-
-  useEffect(() => {
-    // The USDT panel asks pay/usdt instead, which also has mail look at the chain.
-    if (!pending || usdt) return;
-    const controller = new AbortController();
-    let started = Date.now();
-    let attempts = 0;
-    let timer = 0;
-    // A read is on its way: coming back to the tab meanwhile does not send a second one.
-    let busy = false;
-    let ended = false;
-
-    async function poll() {
-      window.clearTimeout(timer);
-      if (controller.signal.aborted || busy) return;
-      if (document.visibilityState === "visible" && !checkLock.current) {
-        attempts += 1;
-        busy = true;
-        try {
-          const next = await getShopOrder(orderId, controller.signal, lang);
-          if (controller.signal.aborted) return;
-          // A slower poll must not replace a payment confirmed by a manual check.
-          setResult((current) => (current?.order.status === "paid" ? current : next));
-          if (next.order.status === "paid") return;
-        } catch {
-          // Transient background failures (a read that timed out among them) leave the manual check available.
-          if (controller.signal.aborted) return;
-        } finally {
-          busy = false;
-        }
-      }
-      if (Date.now() - started < CARD_POLL_LIMIT_MS) {
-        timer = window.setTimeout(() => void poll(), cardPollDelay(attempts));
-        return;
-      }
-      ended = true;
-      setPollEnded(pollRound);
-    }
-
-    // The buyer is back (from the bank's page, a 3-D Secure app or another tab): look at once and at the quick pace again,
-    // with a new allowance, also when this round had already run out.
-    function resume() {
-      if (document.visibilityState !== "visible" || controller.signal.aborted) return;
-      started = Date.now();
-      attempts = 0;
-      if (ended) {
-        ended = false;
-        setPollEnded(-1);
-      }
-      void poll();
-    }
-
-    timer = window.setTimeout(() => void poll(), CARD_POLL_MS);
-    document.addEventListener("visibilitychange", resume);
-    return () => {
-      controller.abort();
-      window.clearTimeout(timer);
-      document.removeEventListener("visibilitychange", resume);
+    if (!cardPolling) return;
+    const restart = () => {
+      const { dataUpdateCount, errorUpdateCount } = queryClient.getQueryState(orderKey) ?? {};
+      pollStart.current = { at: Date.now(), reads: (dataUpdateCount ?? 0) + (errorUpdateCount ?? 0) };
+      setPollEnded(-1);
     };
-  }, [orderId, pending, usdt, lang, pollRound]);
+    restart();
+    const ended = window.setInterval(() => {
+      if (Date.now() - pollStart.current.at >= CARD_POLL_LIMIT_MS) setPollEnded(pollRound);
+    }, CARD_POLL_MS);
+    const unsubscribe = focusManager.subscribe((focused) => {
+      if (!focused) return;
+      restart();
+      void queryClient.refetchQueries({ queryKey: orderKey, exact: true });
+    });
+    return () => {
+      window.clearInterval(ended);
+      unsubscribe();
+    };
+    // orderKey is rebuilt each render from orderId and lang.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cardPolling, pollRound, queryClient, orderId, lang]);
 
   // Confetti for a payment that was just made, once: not for opening an order that was paid some other day.
   useEffect(() => {
@@ -226,9 +221,9 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
     setNotice("");
     try {
       await reconcileShopOrder(orderId, lang);
-      const next = await getShopOrder(orderId, undefined, lang);
-      setResult((current) => (current?.order.status === "paid" ? current : next));
-      if (next.order.status !== "paid") setNotice(t.checked);
+      // A look already on its way is cancelled, so the answer shown is the one read after the reconcile.
+      const { data: next } = await orderQuery.refetch({ throwOnError: true });
+      if (next?.order.status !== "paid") setNotice(t.checked);
     } catch (cause) {
       setError(describeShopError(cause, lang, t, { notFound: t.notFound }));
     } finally {
@@ -243,23 +238,21 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
    * a replica answers with the order still pending) is tried again a few times before the error is shown.
    */
   async function refreshOrder() {
-    // The reads end with the page: leaving it (or opening another order) does not leave them running.
-    const signal = lifetime.current?.signal;
-    for (let attempt = 1; ; attempt++) {
-      try {
-        const next = await getShopOrder(orderId, signal, lang);
-        if (signal?.aborted) return;
-        setResult((current) => (current?.order.status === "paid" ? current : next));
-        if (next.order.status === "paid" || attempt >= USDT_PAID_READS) return;
-      } catch (cause) {
-        if (signal?.aborted) return;
-        if (attempt >= USDT_PAID_READS) {
-          setError(describeShopError(cause, lang, t, { notFound: t.notFound }));
-          return;
-        }
-      }
-      await new Promise((resolve) => setTimeout(resolve, USDT_PAID_READ_MS));
-      if (signal?.aborted) return;
+    try {
+      await queryClient.fetchQuery({
+        queryKey: orderKey,
+        queryFn: async ({ signal }) => {
+          const next = await getShopOrder(orderId, signal, lang);
+          if (next.order.status !== "paid") throw new OrderStillPending(next);
+          return next;
+        },
+        retry: USDT_PAID_READS - 1,
+        retryDelay: USDT_PAID_READ_MS,
+      });
+    } catch (cause) {
+      // Still pending after every read: show what mail last said, as before the payment; any other failure is shown.
+      if (cause instanceof OrderStillPending) queryClient.setQueryData(orderKey, cause.order);
+      else setError(describeShopError(cause, lang, t, { notFound: t.notFound }));
     }
   }
 
@@ -274,9 +267,8 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
           // This order may only be visible to the account: re-read it after logging out. Reading a paid order again is
           // not a new payment: it is not celebrated a second time.
           awaited.current = false;
-          setResult(null);
           setError("");
-          setAttempt((value) => value + 1);
+          void queryClient.resetQueries({ queryKey: orderKey, exact: true });
         }}
       />
       <ShopHero
@@ -347,19 +339,13 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
             <ShopButton type="submit">{t.searchButton}</ShopButton>
           </form>
         </ShopPanel>
-      ) : !result && error ? (
+      ) : loadError ? (
         <EmptyState className={shopEmptyStateClass}>
           <EmptyStateDescription className={shopEmptyTextClass} role="alert">
-            {error}
+            {loadError}
           </EmptyStateDescription>
           <EmptyStateActions className="mt-4.5">
-            <ShopButton
-              variant="outline"
-              onClick={() => {
-                setError("");
-                setAttempt((value) => value + 1);
-              }}
-            >
+            <ShopButton variant="outline" onClick={() => void orderQuery.refetch()}>
               {t.retry}
             </ShopButton>
           </EmptyStateActions>

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CheckIcon } from "lucide-react";
 import { Alert, AlertDescription } from "~/components/ui/alert";
@@ -20,7 +21,6 @@ import {
   formatMoney,
   formatUsdt,
   getAccount,
-  getShopCatalog,
   LOGIN_TURNSTILE_ACTION,
   logoutAccount,
   openBillingPortal,
@@ -37,6 +37,7 @@ import {
   verifyLogin,
   type CustomerAccount,
 } from "~/storefront/lib/shop";
+import { shopCatalogQuery } from "~/storefront/lib/catalog-query";
 import { describeShopError } from "~/storefront/lib/shop-error";
 import type { ShopCopy } from "~/storefront/lib/shop-copy.types";
 import { useShopCopy } from "./copy/hooks";
@@ -125,21 +126,14 @@ export function ShopAccount({ lang }: { lang: Lang }) {
   const [registeredTo, setRegisteredTo] = useState("");
   const [forgotTo, setForgotTo] = useState("");
   // Only the login form needs it: read the Turnstile site key from the catalog (null when verification is off).
-  const [turnstileSiteKey, setTurnstileSiteKey] = useState<string | null>(null);
 
   // The form appears only when logged out and not confirming a login link or resetting a password.
   const showsLoginForm = account === null && !loginToken && !resetToken && !googleReturn;
   // The widget lives as long as the form: hiding the form (after logging in) removes it, and showing it again (after logging out) renders a new one into the new container.
+  // If the catalog cannot be read the Turnstile widget is not rendered; submit as usual and let the backend decide.
+  const turnstileSiteKey =
+    useQuery({ ...shopCatalogQuery(lang), enabled: showsLoginForm }).data?.turnstileSiteKey ?? null;
   const check = useTurnstile(showsLoginForm ? turnstileSiteKey : null, LOGIN_TURNSTILE_ACTION, lang);
-  useEffect(() => {
-    if (!showsLoginForm) return;
-    const controller = new AbortController();
-    getShopCatalog(controller.signal, lang)
-      .then((catalog) => setTurnstileSiteKey(catalog.turnstileSiteKey ?? null))
-      // If the catalog cannot be read the Turnstile widget is not rendered; submit as usual and let the backend decide.
-      .catch(() => undefined);
-    return () => controller.abort();
-  }, [showsLoginForm, lang]);
 
   useEffect(() => {
     const controller = new AbortController();

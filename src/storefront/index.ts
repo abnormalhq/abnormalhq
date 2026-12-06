@@ -21,4 +21,4 @@ export {
   type ShopCatalog,
   type ShopProduct,
 } from "./lib/catalog.ts";
-export { sharedCatalog, subscribeCatalog } from "./lib/catalog-shared.ts";
+export { shopCatalogQuery } from "./lib/catalog-query.ts";

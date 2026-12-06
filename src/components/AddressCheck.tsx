@@ -1,6 +1,7 @@
 "use client";
 
 import { useDebouncer } from "@tanstack/react-pacer";
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useId, useRef, useState, type ChangeEvent } from "react";
 import { Button } from "~/components/ui/button";
 import { FieldMessage } from "~/components/ui/field-message";
@@ -19,9 +20,7 @@ import {
   catalogDomains,
   checkAddress,
   ShopApiError,
-  type ShopCatalog,
-  sharedCatalog,
-  subscribeCatalog,
+  shopCatalogQuery,
   normalizeUsername,
   usernameProblem,
 } from "~/storefront";
@@ -72,7 +71,6 @@ export function AddressCheck({
   look?: "default" | "editorial";
 }) {
   const id = useId();
-  const [loaded, setLoaded] = useState<readonly string[] | null>(null);
   const [hidden, setHidden] = useState(false);
   const [username, setUsername] = useState("");
   const [chosenDomain, setChosenDomain] = useState("");
@@ -81,20 +79,18 @@ export function AddressCheck({
   // Typing asks the server once it pauses; a newer keystroke replaces the wait, and unmounting cancels it.
   const checkLater = useDebouncer((name: string, on: string) => void check(name, on), { wait: CHECK_DELAY_MS });
 
-  useEffect(() => {
-    if (given) return;
-    let current = true;
-    const show = (catalog: ShopCatalog) =>
-      current && setLoaded(catalog.available && catalog.addressCheck ? catalogDomains(catalog) : []);
-    // No catalog, no domains to offer: the check stays out of the page, and the pricing section says what went wrong.
-    sharedCatalog(lang).then(show, () => current && setLoaded([]));
-    // The pricing section's "Try again" reads the catalog anew; its answer brings the check back.
-    const unsubscribe = subscribeCatalog(lang, show);
-    return () => {
-      current = false;
-      unsubscribe();
-    };
-  }, [given, lang]);
+  // The pricing section's "Try again" reads the same query anew; its answer brings the check back.
+  const catalogQuery = useQuery({ ...shopCatalogQuery(lang), enabled: !given });
+  const catalog = catalogQuery.data;
+  // No catalog, no domains to offer: the check stays out of the page, and the pricing section says what went wrong.
+  const loaded =
+    catalog !== undefined
+      ? catalog.available && catalog.addressCheck
+        ? catalogDomains(catalog)
+        : []
+      : catalogQuery.isError
+        ? []
+        : null;
 
   useEffect(() => () => request.current?.abort(), []);
 

@@ -168,10 +168,17 @@ test("catalog client: the address check exists only when the backend says so", a
 
 /* ---- The catalog shared on the home page ---- */
 
-/** The module keeps its requests for as long as it lives: each test starts with a fresh one. */
-async function freshSharedCatalog() {
-  vi.resetModules();
-  return import("~/storefront/lib/catalog-shared");
+/** The query client lives as long as the tab: each test starts with a fresh one. */
+async function freshCatalogQuery() {
+  const { QueryClient } = await import("@tanstack/react-query");
+  const { shopCatalogQuery, SHARED_CATALOG_SECONDS } = await import("~/storefront/lib/catalog-query");
+  const client = new QueryClient();
+  return {
+    SHARED_CATALOG_SECONDS,
+    read: (lang: "en" | "zh") => client.fetchQuery(shopCatalogQuery(lang)),
+    client,
+    shopCatalogQuery,
+  };
 }
 
 beforeEach(() => {
@@ -180,55 +187,60 @@ beforeEach(() => {
 
 test("shared catalog: one request for the page's readers, and a good answer is reused for a minute only", async () => {
   vi.useFakeTimers({ toFake: ["Date"] });
-  const { sharedCatalog, SHARED_CATALOG_SECONDS } = await freshSharedCatalog();
+  const { read, SHARED_CATALOG_SECONDS } = await freshCatalogQuery();
   expect(SHARED_CATALOG_SECONDS).toBe(CATALOG_CACHE_SECONDS);
   let name = "Before";
   const product = catalogResponse.products[0]!;
   const fetched = vi.fn(async () => Response.json({ ...catalogResponse, products: [{ ...product, name }] }));
   vi.stubGlobal("fetch", fetched);
 
-  const [pricing, check] = await Promise.all([sharedCatalog("en"), sharedCatalog("en")]);
+  const [pricing, check] = await Promise.all([read("en"), read("en")]);
   expect(fetched).toHaveBeenCalledTimes(1);
   expect(check).toBe(pricing);
   // The other language is another answer.
-  await sharedCatalog("zh");
+  await read("zh");
   expect(fetched).toHaveBeenCalledTimes(2);
 
-  // Home -> pricing -> home without a page load: the module is the same, the catalog has changed meanwhile.
+  // Home -> pricing -> home without a page load: the client is the same, the catalog has changed meanwhile.
   name = "After";
   vi.advanceTimersByTime((SHARED_CATALOG_SECONDS - 1) * 1000);
-  expect(await sharedCatalog("en")).toBe(pricing);
+  expect(await read("en")).toBe(pricing);
   vi.advanceTimersByTime(1000);
-  const later = await sharedCatalog("en");
+  const later = await read("en");
   expect(fetched).toHaveBeenCalledTimes(3);
   expect([pricing.products[0]!.name, later.products[0]!.name]).toStrictEqual(["Before", "After"]);
 });
 
 test("shared catalog: after a failed request, one reader's retry reaches the others too", async () => {
-  const { sharedCatalog, subscribeCatalog } = await freshSharedCatalog();
+  const { client, read, shopCatalogQuery } = await freshCatalogQuery();
+  const { QueryObserver } = await import("@tanstack/react-query");
   let up = false;
   const fetched = vi.fn(async () =>
     up ? Response.json({ ...catalogResponse, addressCheck: true }) : Response.json({}, { status: 503 }),
   );
   vi.stubGlobal("fetch", fetched);
 
-  // The address check, as mounted: it reads once and listens.
+  // The address check, as mounted: it watches the query without asking for it itself.
   const seen: boolean[] = [];
-  const unsubscribe = subscribeCatalog("en", (catalog) => seen.push(catalog.addressCheck === true));
+  const watch = (lang: "en" | "zh", onCatalog: (addressCheck: boolean) => void) =>
+    new QueryObserver(client, { ...shopCatalogQuery(lang), enabled: false }).subscribe(({ data }) => {
+      if (data) onCatalog(data.addressCheck === true);
+    });
+  const unsubscribe = watch("en", (addressCheck) => seen.push(addressCheck));
   const other = vi.fn();
-  subscribeCatalog("zh", other);
-  await expect(sharedCatalog("en")).rejects.toMatchObject({ status: 503 });
+  watch("zh", other);
+  await expect(read("en")).rejects.toMatchObject({ status: 503 });
   expect(seen).toStrictEqual([]);
 
   // The pricing section's "Try again".
   up = true;
-  await sharedCatalog("en");
+  await read("en");
   expect(fetched).toHaveBeenCalledTimes(2);
   expect(seen).toStrictEqual([true]);
   expect(other).not.toHaveBeenCalled();
 
-  // Reusing the answer announces nothing; a reader that has left hears nothing.
-  await sharedCatalog("en");
+  // Reusing the answer announces nothing new; a reader that has left hears nothing.
+  await read("en");
   expect(seen).toStrictEqual([true]);
   unsubscribe();
 });
