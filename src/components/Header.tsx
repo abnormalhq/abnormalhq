@@ -23,7 +23,7 @@ import {
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
 import { linksFor, type Lang, type LinkKey } from "~/data/site";
-import { isCurrentSection, localePath, switchHref } from "~/i18n/paths";
+import { isCurrentSection, localePath, publicPath, switchHref } from "~/i18n/paths";
 import type { Copy } from "~/i18n/types";
 import { cn } from "~/lib/utils";
 import { Icon } from "./Icon";
@@ -66,7 +66,8 @@ export function Header({
 }) {
   const header = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
-  const pathname = usePathname();
+  // The same on the server and in the browser, whether Next.js reports the English page's /en/ route or its address.
+  const pathname = publicPath(usePathname());
   // Open only for the current path: Header stays mounted across client navigations (brand Link), so a boolean would leave
   // inert and the scroll lock on the next page after the menu was open.
   const [menuPath, setMenuPath] = useState<string | null>(null);

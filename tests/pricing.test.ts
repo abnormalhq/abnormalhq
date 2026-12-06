@@ -207,8 +207,7 @@ test("the comparison table has a label for every row, in both languages", () => 
 test("the pricing page is rendered per request, HTML and Markdown alike, and the home page stays prerendered", () => {
   assert.ok(pagePaths.includes("/pricing/"));
   for (const file of [
-    "src/app/(en)/pricing/page.tsx",
-    "src/app/(zh)/zh/pricing/page.tsx",
+    "src/app/[locale]/pricing/page.tsx",
     "src/app/md/pricing/route.ts",
     "src/app/md/zh/pricing/route.ts",
   ]) {

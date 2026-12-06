@@ -47,6 +47,13 @@ const nextConfig: NextConfig = {
       })),
     ];
   },
+  async rewrites() {
+    return {
+      // Every page lives once, under src/app/[locale]/. English is the default language and keeps its addresses at the root, so each
+      // of its pages is rewritten to the /en/ route (whose own addresses redirect back to the root above); Chinese is under /zh/.
+      beforeFiles: [...pagePaths, ...sessionPagePaths].map((path) => ({ source: path, destination: `/en${path}` })),
+    };
+  },
   async headers() {
     return pages.map((page) => ({
       source: page.url,
@@ -61,7 +68,8 @@ const nextConfig: NextConfig = {
     }));
   },
   experimental: {
-    // English and Chinese each have their own root layout with no shared root, so the 404 has to be src/app/global-not-found.tsx.
+    // The root layout is per language (src/app/[locale]/layout.tsx): an address outside both languages has none, so the 404 is
+    // src/app/global-not-found.tsx.
     globalNotFound: true,
   },
 };

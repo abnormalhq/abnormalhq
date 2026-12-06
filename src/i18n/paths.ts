@@ -1,5 +1,5 @@
 /**
- * Languages and paths: English is the default language at the root (/, /privacy/); Chinese is under /zh/ (/zh/, /zh/privacy/), matching the two route groups under src/app.
+ * Languages and paths: English is the default language at the root (/, /privacy/); Chinese is under /zh/ (/zh/, /zh/privacy/). The pages live once under src/app/[locale]/; next.config.ts rewrites the English addresses to /en/.
  * Kept in its own file so client components can import it without pulling both languages' copy into the browser bundle.
  */
 import type { Lang } from "../data/site.ts";
@@ -23,9 +23,19 @@ export function localePath(lang: Lang, path: string): string {
 
 const prefixed = new RegExp(`^/(?:${langs.filter((lang) => lang !== defaultLang).join("|")})(?=/|$)`);
 
+const internalDefault = new RegExp(`^/${defaultLang}(?=/|$)`);
+
+/**
+ * The address a visitor sees for a pathname as Next.js reports it: an English page is rendered on its /en/ route (the rewrite in
+ * next.config.ts), so while it prerenders usePathname gives /en/privacy/, and in the browser /privacy/. Both become /privacy/.
+ */
+export function publicPath(pathname: string): string {
+  return pathname.replace(internalDefault, "") || "/";
+}
+
 /** The page path with the language prefix removed: /zh/privacy/ -> /privacy/, /zh -> /. */
 export function stripLocale(pathname: string): string {
-  const rest = pathname.replace(prefixed, "");
+  const rest = publicPath(pathname).replace(prefixed, "");
   return rest || "/";
 }
 

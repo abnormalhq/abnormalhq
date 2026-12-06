@@ -318,7 +318,7 @@ test("help pages: the index and every article are pages of both languages, with 
     }
   }
   // The routes prerender exactly the slugs of the content and 404 on anything else.
-  for (const file of ["src/app/(en)/help/[slug]/page.tsx", "src/app/(zh)/zh/help/[slug]/page.tsx"]) {
+  for (const file of ["src/app/[locale]/help/[slug]/page.tsx"]) {
     const source = readFileSync(file, "utf8");
     assert.match(source, /export const dynamicParams = false;/, file);
     assert.match(source, /return helpSlugs\.map\(\(slug\) => \(\{ slug \}\)\);/, file);

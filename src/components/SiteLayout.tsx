@@ -1,6 +1,6 @@
 /**
  * HTML skeleton shared by both languages: theme script, font preloads, skip link, header, footer and the inquiry dialog.
- * / (English) and /zh/ (Chinese) each have a root layout (the two route groups under src/app) that only hands the language to this.
+ * The root layout of every page (src/app/[locale]/layout.tsx), for / (English) and /zh/ (Chinese), only hands the language to this.
  */
 import { SkipLink } from "~/components/ui/skip-link";
 import { ThemeScript } from "~/components/ui/theme-script";

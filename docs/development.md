@@ -37,7 +37,7 @@ pnpm cf:deploy     # deploy the existing .open-next/ output
 
 ```text
 src/
-  app/            Routes: (en)/ English pages (default language, at the root), (zh)/zh/ Chinese pages, each with its own root layout; global-not-found.tsx is the 404 shared by both languages
+  app/            Routes: [locale]/ every page once, for English (default language, at the root through a rewrite) and Chinese (/zh/); global-not-found.tsx is the 404
   components/     Page sections such as SiteLayout, header, Hero (the product tabs), Features (the feature wall), FAQ and the inquiry dialog; ui/ holds components installed from the registry
   content/legal/  Privacy policy and terms of service written in MDX, one set each in zh/ and en/
   content/help/   Help center articles, one file per language (see "Help center" in docs/content-pages.md)
