@@ -33,6 +33,7 @@ import {
   orderSteps,
   takeAwaiting,
 } from "~/storefront/lib/order-progress";
+import { keepConfirmedPayment } from "~/storefront/lib/order-query";
 import { describeShopError } from "~/storefront/lib/shop-error";
 import { useShopCopy } from "./copy/hooks";
 import { cn } from "~/lib/utils";
@@ -122,9 +123,10 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
     enabled: validId,
     // A failed first read shows the error and a Retry button; a failed look while polling leaves the manual check available.
     retry: false,
-    // A slower read must not replace a payment already shown as confirmed (by the manual check, say).
-    structuralSharing: (current, next) =>
-      (current as PublicShopOrder | undefined)?.order.status === "paid" ? current : next,
+    structuralSharing: keepConfirmedPayment,
+    // The order can hold a redeem code and may be the account's alone: once the page is left it is not kept, so coming
+    // back (through the browser's history after signing out, say) reads it again instead of showing the copy.
+    gcTime: 0,
     // A card or Linux DO Credit payment is confirmed by mail's webhook a little after the bank's page: look again at the pace
     // of cardPollDelay while the tab is visible, until the round runs out. The USDT panel asks pay/usdt instead, which also
     // has mail look at the chain.

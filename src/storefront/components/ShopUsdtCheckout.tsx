@@ -37,6 +37,7 @@ import {
   type UsdtPaymentStart,
 } from "~/storefront/lib/shop";
 import { shopCatalogQuery } from "~/storefront/lib/catalog-query";
+import { catalogSettles } from "~/storefront/lib/order-query";
 import { describeShopError } from "~/storefront/lib/shop-error";
 import { useShopCopy } from "./copy/hooks";
 import { ShopActions, ShopAlert, ShopButton, ShopTestnetBadge, shopArriveClass, shopTextClass } from "./ShopParts";
@@ -122,13 +123,13 @@ export function ShopUsdtCheckout({
       ? { ready: true, ...(chain ? { chain } : {}) }
       : picked
         ? { ready: true, chain: picked }
-        : catalog.data
-          ? options.length > 1
-            ? { ready: false, options }
-            : { ready: true, chain: options[0]?.chain }
-          : catalog.isError
-            ? { ready: true }
-            : { ready: false, options: [] };
+        : options.length > 1
+          ? { ready: false, options }
+          : catalogSettles(catalog)
+            ? { ready: true, chain: options[0]?.chain }
+            : catalog.isError
+              ? { ready: true }
+              : { ready: false, options: [] };
   const callbacks = useRef({ onPaid, onWatching });
   useEffect(() => {
     callbacks.current = { onPaid, onWatching };
