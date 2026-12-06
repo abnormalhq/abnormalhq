@@ -112,4 +112,4 @@ To try the real API against a local mail: in mail set `ONBOARD_ORIGIN=http://loc
 
 The switch is done: the `abnormalhq-onboard` Worker and its repository are deleted, mail's sales settings and the Credit application point here,
 and mail's `ONBOARD_ORIGIN` (with `redeem.storefrontOrigins` in both copies of
-`docs/onboard-contract.json`) lists only `https://abnormalhq.com`. The old domain stays bound here so links already sent keep landing on the right page. The web addresses on `abnormal.bid` (`abnormal.bid`, `www.abnormal.bid`, `onboard.abnormal.bid`) were retired on 2026-11-24.
+`docs/onboard-contract.json`) lists only `https://abnormalhq.com`. The old domain stays bound here so links already sent keep landing on the right page. The web addresses on `abnormal.bid` (`abnormal.bid`, `www.abnormal.bid`, `onboard.abnormal.bid`) were retired on 2026-11-24; only `www.abnormal.bid` still redirects here ([deployment.md](deployment.md)).

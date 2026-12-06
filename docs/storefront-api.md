@@ -948,8 +948,8 @@ paid orders in the mock, so set one up on the live domain first.
 
 ### Configuration
 
-The storefront address and the mailbox redeem page in the sales settings are `https://abnormalhq.com` (mail builds Chinese pages under `/zh/` for it; for the retired
-`https://onboard.abnormalhq.com` it still builds that site's layout, Chinese at the root and English under `/en/`).
+The storefront address and the mailbox redeem page in the sales settings are `https://abnormalhq.com`; mail builds every storefront link in this
+site's layout, English at the root and Chinese under `/zh/` (`storefrontPath` in mail's `packages/core/src/lib/shop/types.ts`).
 The Credit application home page is `https://abnormalhq.com/shop/`, the notification URL is `https://abnormalhq.com/api/shop/notify`,
 and the callback URI is `https://abnormalhq.com/shop/orders/`. The current Yipay-compatible mode needs no Ed25519 public key.
 Old links keep working: the `onboard.abnormalhq.com` domain is bound to this Worker, which still answers its `/api` and 301s its pages here.
