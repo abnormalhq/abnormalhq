@@ -199,7 +199,7 @@ export const compareEn: CompareContent = {
       "Each service is shown on its free plan, or on its cheapest plan when it has no free one (Fastmail). A cell that says what a paid plan adds is marked Partly.",
       "The other services' cells come only from their own help, pricing and privacy pages, listed below, as they read on the date at the top of this page. Plans change; the provider's page is the one that counts.",
     ],
-    report: "If a cell is out of date or wrong, tell us at {email} and we will correct it.",
+    report: "If a cell is out of date or wrong, tell us at <link>{email}</link> and we will correct it.",
   },
   sourcesTitle: "Sources",
   trademarks:

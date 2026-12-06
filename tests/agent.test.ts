@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { absoluteUrl, desktopDownloads, linksFor, site } from "~/data/site.ts";
-import { copies, langs } from "~/i18n/index.ts";
+import { copies, langs, marketingTranslator } from "~/i18n/index.ts";
 import { contactChannels } from "~/lib/inquiry.ts";
 import {
   downloadMarkdown,
@@ -308,7 +308,7 @@ test("legal Markdown drops the frontmatter and keeps the metadata and body", () 
   assert.ok(markdown.includes("- Effective: 2026-01-01"));
   assert.ok(markdown.includes("- One"));
   assert.ok(markdown.includes("\n\nBody\n\n## Contact us\n"));
-  assert.ok(markdown.includes(copies.en.legal.contactBody("Terms")));
+  assert.ok(markdown.includes(marketingTranslator("en")("legal.contactBody", { title: "Terms" })));
   assert.ok(markdown.includes(`- Email: [${site.contact.email}](mailto:${site.contact.email})`));
 });
 

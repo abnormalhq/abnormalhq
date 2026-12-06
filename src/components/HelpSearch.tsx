@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useId, useSyncExternalStore, type ComponentProps, type ReactNode } from "react";
 import { Bento, BentoTile, BentoTitle } from "~/components/ui/bento";
@@ -8,7 +9,6 @@ import { sectionSpaceClassName } from "~/components/ui/section-heading";
 import { SearchInput } from "~/components/ui/search-input";
 import type { Copy } from "~/i18n/types";
 import { matchesQuery, type HelpSearchEntry } from "~/lib/help-search";
-import { fillTemplate } from "~/lib/template";
 import { Icon } from "./Icon";
 import { PageHeader } from "./PageHeader";
 
@@ -54,6 +54,7 @@ export function HelpSearch({
   /** What follows the topics, in the same column. */
   children?: ReactNode;
 }) {
+  const intl = useTranslations("marketing");
   // The query lives in the address (?q=), replaced rather than pushed: opening an article and coming back finds the same
   // narrowed list, and a search can be shared as a link. The page is prerendered without it, so the server snapshot is empty.
   const query = useSyncExternalStore(subscribeToQuery, readQuery, () => "");
@@ -100,7 +101,7 @@ export function HelpSearch({
               ? copy.empty
               : count === 1
                 ? copy.resultsOne
-                : fillTemplate(copy.results, { count: String(count) }).join(""))}
+                : intl("help.search.results", { count: String(count) }))}
         </p>
       </PageHeader>
       <Container className={sectionSpaceClassName}>

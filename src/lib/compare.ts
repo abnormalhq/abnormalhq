@@ -17,8 +17,14 @@ import {
   type Rival,
 } from "~/content/compare/index.ts";
 import type { Lang } from "~/data/site.ts";
+import { createTranslator } from "use-intl/core";
 import { catalogPlans, type ShopCatalog } from "~/storefront/index.ts";
-import { fillText, sizeLabel } from "./pricing.ts";
+import { sizeLabel } from "./pricing.ts";
+
+/** next-intl's translator over the comparison's own content (src/content/compare/), for its ICU templates. */
+export function compareTranslator(lang: Lang) {
+  return createTranslator({ locale: lang, messages: compareContent[lang] });
+}
 
 export interface CompareCell {
   text: string;
@@ -76,14 +82,15 @@ function sellsOwnDomains(catalog: ShopCatalog | null): boolean {
 export function compareView(lang: Lang, catalog: ShopCatalog | null): CompareView {
   const content = compareContent[lang];
   const ours = content.ours;
+  const intl = compareTranslator(lang);
   const storage = catalogStorage(catalog);
   const trialDays = catalog?.trial?.days;
   const ownDomains = sellsOwnDomains(catalog);
 
   const ourText: Record<CompareRow, string> = {
     ...ours.cells,
-    storage: storage ? fillText(ours.storage, { size: storage }) : ours.storageUnknown,
-    free: trialDays ? fillText(ours.freeTrial, { days: trialDays }) : ours.freeNone,
+    storage: storage ? intl("ours.storage", { size: storage }) : ours.storageUnknown,
+    free: trialDays ? intl("ours.freeTrial", { days: trialDays }) : ours.freeNone,
     ownDomain: ownDomains ? ours.ownDomainYes : ours.ownDomainNo,
   };
   const ourMark = (row: CompareRow): CompareMark | undefined => {
@@ -114,9 +121,9 @@ export function compareView(lang: Lang, catalog: ShopCatalog | null): CompareVie
   ];
 
   const notFit = [
-    ...(storage ? [fillText(content.notFit.storage, { size: storage })] : []),
+    ...(storage ? [intl("notFit.storage", { size: storage })] : []),
     ...content.notFit.items,
-    trialDays ? fillText(content.notFit.free, { days: trialDays }) : content.notFit.freeNone,
+    trialDays ? intl("notFit.free", { days: trialDays }) : content.notFit.freeNone,
   ];
 
   const sources = rivals.map((rival) => ({

@@ -1,5 +1,6 @@
 import { Button } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
+import type { MarketingTranslator } from "~/i18n/translator";
 import type { Copy } from "~/i18n/types";
 import { trialText } from "~/lib/pricing";
 import { cn } from "~/lib/utils";
@@ -15,15 +16,17 @@ export function TrialNote({
   trial,
   copy,
   account,
+  intl,
   className,
 }: {
   trial: ShopCatalog["trial"];
   copy: Copy["pricing"]["trial"];
   /** The buyer account page, where a signed-in buyer claims the trial. */
   account: string;
+  intl: MarketingTranslator;
   className?: string;
 }) {
-  const text = trialText(trial, copy);
+  const text = trialText(trial, copy, intl);
   if (!text) return null;
   return (
     <Card

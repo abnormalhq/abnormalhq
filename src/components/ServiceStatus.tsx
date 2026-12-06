@@ -1,8 +1,8 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
 import type { Copy } from "~/i18n/types";
-import { fillText } from "~/lib/pricing";
 import { formatUptime } from "~/lib/status";
 import { statusQueryOptions } from "~/lib/status-query";
 import { StatusLabel } from "~/components/ui/status-label";
@@ -30,6 +30,7 @@ export function ServiceStatus({
   href: string;
   className?: string;
 }) {
+  const intl = useTranslations("marketing");
   const { data: summary = null } = useQuery(statusQueryOptions);
 
   if (!summary || summary.status === "pending") return null;
@@ -37,7 +38,7 @@ export function ServiceStatus({
   const uptime =
     summary.uptime === null
       ? null
-      : fillText(copy.uptime, { percent: formatUptime(summary.uptime), days: summary.days });
+      : intl("serviceStatus.uptime", { percent: formatUptime(summary.uptime), days: summary.days });
 
   return (
     <a

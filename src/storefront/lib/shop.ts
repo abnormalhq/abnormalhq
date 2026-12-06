@@ -2,6 +2,7 @@
  * Browser clients of the shop API that need a purchase or sign-in session: orders, renewals, the buyer account and its mailboxes.
  * The catalog, the response validators and the money formatters live in catalog.ts and are re-exported here.
  */
+import * as z from "zod/mini";
 import { localDateTime } from "~/lib/dates.ts";
 import type { Lang } from "~/storefront/i18n.ts";
 import {
@@ -9,12 +10,8 @@ import {
   currencyFits,
   isBoolean,
   isCount,
-  isCurrency,
   isFiatCurrency,
-  isNullableString,
   isString,
-  isStrings,
-  oneOf,
   optional,
   parseEntitlements,
   record,
@@ -22,7 +19,9 @@ import {
   ShopApiError,
   isUsdtAddress,
   USDT_CHAINS,
+  USDT_CURRENCY,
   USDT_NETWORKS,
+  type Fields,
   type ShopPaymentProvider,
   type ShopProduct,
   type SubscriptionState,
@@ -153,82 +152,92 @@ export interface RenewalSummary {
   autoRenew?: boolean;
 }
 
-export const SUBSCRIPTION_STATES: readonly SubscriptionState[] = ["active", "grace", "suspended", "expired"];
+/*
+ * The answers below are checked with zod schemas from zod/mini, whose functional API keeps what the browser downloads small. An
+ * object schema drops the keys it does not name, and an optional field an old backend did not return is absent from the result
+ * too. The catalog (catalog.ts) keeps its own checks: the home page reads it, and should not download a schema library for it.
+ */
+
+/** A whole number of something (cents, days, mailboxes): a safe integer, not negative. */
+const count = z.int().check(z.nonnegative());
+const atLeastOne = z.int().check(z.gte(1));
+const strings = z.array(z.string());
+const nullableString = z.nullable(z.string());
+/** A card currency: a three-letter lower-case ISO 4217 code, as mail stores it (isFiatCurrency). */
+const fiatCurrency = z.string().check(z.refine(isFiatCurrency));
+/** Currency of an amount: a card currency, "usdt" for a USDT amount, or the empty string for LDC. */
+const currency = z.union([z.literal(""), z.literal(USDT_CURRENCY), fiatCurrency]);
+
+/** The value as the schema reads it, or null when it does not match. */
+function parsed<T>(schema: z.ZodMiniType<T>, value: unknown): T | null {
+  const result = z.safeParse(schema, value);
+  return result.success ? result.data : null;
+}
+
+export const SUBSCRIPTION_STATES = [
+  "active",
+  "grace",
+  "suspended",
+  "expired",
+] as const satisfies readonly SubscriptionState[];
 export const CODE_STATUSES = ["available", "used", "expired", "disabled"] as const;
-export const PAYMENT_PROVIDERS: readonly ShopPaymentProvider[] = ["ldc", "stripe", "usdt"];
+export const PAYMENT_PROVIDERS = ["ldc", "stripe", "usdt"] as const satisfies readonly ShopPaymentProvider[];
 export type CodeStatus = (typeof CODE_STATUSES)[number];
 
-const isProvider = oneOf(PAYMENT_PROVIDERS);
-const isState = oneOf(SUBSCRIPTION_STATES);
-const isCodeStatus = oneOf(CODE_STATUSES);
-const isKind = oneOf(["purchase", "renewal"] as const);
-const isOrderStatus = oneOf(["pending", "paid"] as const);
+const provider = z.enum(PAYMENT_PROVIDERS);
+const subscriptionState = z.enum(SUBSCRIPTION_STATES);
+const codeStatus = z.enum(CODE_STATUSES);
+const orderKind = z.enum(["purchase", "renewal"]);
+const orderStatus = z.enum(["pending", "paid"]);
 
-function isNullableCodeStatus(value: unknown): value is CodeStatus | null {
-  return value === null || isCodeStatus(value);
-}
+const orderFields = z.object({
+  id: z.string(),
+  trial: z.optional(z.boolean()),
+  trialUpgrade: z.optional(z.boolean()),
+  productName: z.string(),
+  status: orderStatus,
+  created: z.string(),
+  paidAt: nullableString,
+  kind: z.optional(orderKind),
+  periods: z.optional(count),
+  subscriptionId: z.optional(nullableString),
+  provider: z.optional(provider),
+  currency: z.optional(currency),
+  couponCode: z.optional(z.string()),
+  couponDiscountCents: z.optional(count),
+});
 
 function parseOrder(value: unknown, orderId: string): PublicShopOrder["order"] | null {
-  if (
-    !record(value) ||
-    value.id !== orderId ||
-    !optional(value.trial, isBoolean) ||
-    !optional(value.trialUpgrade, isBoolean) ||
-    !isString(value.productName) ||
-    !isOrderStatus(value.status) ||
-    !isString(value.created) ||
-    !isNullableString(value.paidAt) ||
-    !optional(value.kind, isKind) ||
-    !optional(value.periods, isCount) ||
-    !optional(value.subscriptionId, isNullableString) ||
-    !optional(value.provider, isProvider) ||
-    !optional(value.currency, isCurrency) ||
-    !optional(value.couponCode, isString) ||
-    !optional(value.couponDiscountCents, isCount)
-  )
-    return null;
+  const order = parsed(orderFields, value);
+  if (!order || order.id !== orderId) return null;
   const freeTrial =
-    value.trial === true && value.status === "paid" && value.kind === "purchase" && value.mailboxCount === 1;
-  const entitlements = parseEntitlements(value, value.couponDiscountCents ?? 0, freeTrial);
-  if (!entitlements) return null;
-  return compact({
-    id: orderId,
-    trial: value.trial,
-    trialUpgrade: value.trialUpgrade,
-    productName: value.productName,
-    ...entitlements,
-    status: value.status,
-    created: value.created,
-    paidAt: value.paidAt,
-    kind: value.kind,
-    periods: value.periods,
-    subscriptionId: value.subscriptionId,
-    provider: value.provider,
-    currency: value.currency,
-    couponCode: value.couponCode,
-    couponDiscountCents: value.couponDiscountCents,
-  });
+    order.trial === true &&
+    order.status === "paid" &&
+    order.kind === "purchase" &&
+    (value as Fields).mailboxCount === 1;
+  const entitlements = parseEntitlements(value as Fields, order.couponDiscountCents ?? 0, freeTrial);
+  return entitlements && compact({ ...order, ...entitlements });
 }
 
-function parseOrderSubscription(value: unknown): PublicShopOrder["subscription"] | undefined {
-  if (value === undefined || value === null) return null;
-  if (
-    !record(value) ||
-    !isString(value.currentPeriodEnd) ||
-    !isState(value.state) ||
-    !isNullableString(value.renewToken) ||
-    !optional(value.provider, isProvider) ||
-    !optional(value.autoRenew, isBoolean)
-  )
-    return undefined;
-  return compact({
-    currentPeriodEnd: value.currentPeriodEnd,
-    state: value.state,
-    renewToken: value.renewToken,
-    provider: value.provider,
-    autoRenew: value.autoRenew,
-  });
-}
+const orderBody = z.object({
+  order: z.unknown(),
+  // Absent or null when the order has no subscription (yet).
+  subscription: z.optional(
+    z.nullable(
+      z.object({
+        currentPeriodEnd: z.string(),
+        state: subscriptionState,
+        renewToken: nullableString,
+        provider: z.optional(provider),
+        autoRenew: z.optional(z.boolean()),
+      }),
+    ),
+  ),
+  code: nullableString,
+  codeStatus: z.nullable(codeStatus),
+  onboardUrl: z.string(),
+  usdtChain: z.optional(z.nullable(z.enum(USDT_CHAINS))),
+});
 
 export async function createShopOrder(
   productId: string,
@@ -439,118 +448,56 @@ export async function previewCouponPlans(
 }
 
 export async function getShopOrder(orderId: string, signal?: AbortSignal, lang?: Lang): Promise<PublicShopOrder> {
-  const body = await request(`orders?id=${encodeURIComponent(orderId)}`, undefined, signal, lang);
-  if (!record(body)) throw new ShopApiError("");
-  const order = parseOrder(body.order, orderId);
-  const subscription = parseOrderSubscription(body.subscription);
-  if (
-    !order ||
-    subscription === undefined ||
-    !isNullableString(body.code) ||
-    !isNullableCodeStatus(body.codeStatus) ||
-    !isString(body.onboardUrl) ||
-    !(
-      body.usdtChain === undefined ||
-      body.usdtChain === null ||
-      (USDT_CHAINS as readonly unknown[]).includes(body.usdtChain)
-    )
-  )
-    throw new ShopApiError("");
-  return {
-    order,
-    code: body.code,
-    codeStatus: body.codeStatus,
-    onboardUrl: body.onboardUrl,
-    ...(body.usdtChain === undefined ? {} : { usdtChain: body.usdtChain as UsdtChain | null }),
-    subscription,
-  };
+  const body = parsed(orderBody, await request(`orders?id=${encodeURIComponent(orderId)}`, undefined, signal, lang));
+  const order = body && parseOrder(body.order, orderId);
+  if (!body || !order) throw new ShopApiError("");
+  const { subscription = null, ...rest } = body;
+  return { ...rest, order, subscription };
 }
 
-function parseUpgradePlans(value: unknown): TrialUpgradePlan[] | undefined {
-  if (value === undefined) return undefined;
-  if (!Array.isArray(value)) throw new ShopApiError("");
-  return value.map((plan) => {
-    if (
-      !record(plan) ||
-      !isString(plan.id) ||
-      !/^[a-z0-9]{15}$/.test(plan.id) ||
-      !isString(plan.name) ||
-      !isString(plan.description) ||
-      ![
-        plan.seatMin,
-        plan.seatMax,
-        plan.quotaMb,
-        plan.customDomains,
-        plan.periodDays,
-        plan.priceCents,
-        plan.originalPriceCents,
-        plan.discountPercent,
-        plan.renewPriceCents,
-        plan.fiatPriceMinor,
-      ].every(isCount) ||
-      (plan.seatMin as number) < 1 ||
-      (plan.seatMax as number) < (plan.seatMin as number) ||
-      (plan.seatMax as number) > 1000 ||
-      (plan.periodDays as number) < 1 ||
-      (plan.priceCents as number) < 1 ||
-      (plan.renewPriceCents as number) < 1 ||
-      (plan.discountPercent as number) > 99
-    )
-      throw new ShopApiError("");
-    return plan as unknown as TrialUpgradePlan;
-  });
-}
+const upgradePlan = z
+  .object({
+    id: z.string().check(z.regex(/^[a-z0-9]{15}$/)),
+    name: z.string(),
+    description: z.string(),
+    seatMin: atLeastOne,
+    seatMax: z.int().check(z.lte(1000)),
+    quotaMb: count,
+    customDomains: count,
+    periodDays: atLeastOne,
+    priceCents: atLeastOne,
+    originalPriceCents: count,
+    discountPercent: z.int().check(z.nonnegative(), z.lte(99)),
+    renewPriceCents: atLeastOne,
+    fiatPriceMinor: count,
+  })
+  .check(z.refine((plan) => plan.seatMax >= plan.seatMin));
+
+const renewalBody = z.object({
+  upgradePlans: z.optional(z.array(upgradePlan)),
+  upgradePayment: z.optional(z.object({ ldc: z.boolean(), stripe: z.nullable(z.object({ currency: fiatCurrency })) })),
+  trial: z.optional(z.boolean()),
+  fiatRenewMinor: z.optional(count),
+  currency: z.optional(currency),
+  subscriptionId: z.string(),
+  productName: z.string(),
+  mailboxCount: count,
+  periodDays: count,
+  renewPriceCents: count,
+  currentPeriodEnd: z.string(),
+  state: subscriptionState,
+  mailboxes: strings,
+  maxPeriods: count,
+  hasContactEmail: z.boolean(),
+  provider: z.optional(provider),
+  autoRenew: z.optional(z.boolean()),
+});
 
 /** Reads a subscription's renewal info with the token from the renewal link. */
 export async function getRenewal(token: string, signal?: AbortSignal, lang?: Lang): Promise<RenewalSummary> {
-  const body = await request("renewal", { token }, signal, lang);
-  if (
-    !record(body) ||
-    !optional(body.trial, isBoolean) ||
-    !optional(body.fiatRenewMinor, isCount) ||
-    !optional(body.currency, isCurrency) ||
-    !isString(body.subscriptionId) ||
-    !isString(body.productName) ||
-    !isString(body.currentPeriodEnd) ||
-    !isState(body.state) ||
-    !isCount(body.mailboxCount) ||
-    !isCount(body.periodDays) ||
-    !isCount(body.renewPriceCents) ||
-    !isCount(body.maxPeriods) ||
-    !isStrings(body.mailboxes) ||
-    !isBoolean(body.hasContactEmail) ||
-    !optional(body.provider, isProvider) ||
-    !optional(body.autoRenew, isBoolean)
-  )
-    throw new ShopApiError("");
-  const upgradePlans = parseUpgradePlans(body.upgradePlans);
-  const payment = body.upgradePayment;
-  if (
-    payment !== undefined &&
-    (!record(payment) ||
-      !isBoolean(payment.ldc) ||
-      (payment.stripe !== null && (!record(payment.stripe) || !isFiatCurrency(payment.stripe.currency))))
-  )
-    throw new ShopApiError("");
-  return compact({
-    upgradePlans,
-    upgradePayment: payment as RenewalSummary["upgradePayment"],
-    trial: body.trial,
-    fiatRenewMinor: body.fiatRenewMinor,
-    currency: body.currency,
-    subscriptionId: body.subscriptionId,
-    productName: body.productName,
-    mailboxCount: body.mailboxCount,
-    periodDays: body.periodDays,
-    renewPriceCents: body.renewPriceCents,
-    currentPeriodEnd: body.currentPeriodEnd,
-    state: body.state,
-    mailboxes: [...body.mailboxes],
-    maxPeriods: body.maxPeriods,
-    hasContactEmail: body.hasContactEmail,
-    provider: body.provider,
-    autoRenew: body.autoRenew,
-  });
+  const renewal = parsed(renewalBody, await request("renewal", { token }, signal, lang));
+  if (!renewal) throw new ShopApiError("");
+  return renewal;
 }
 
 /**
@@ -634,110 +581,53 @@ export interface CustomerAccount {
   }[];
 }
 
-type AccountSubscription = CustomerAccount["subscriptions"][number];
-type AccountOrder = CustomerAccount["orders"][number];
-
-function parseAccountSubscription(item: unknown): AccountSubscription | null {
-  if (
-    !record(item) ||
-    !optional(item.trial, isBoolean) ||
-    !isString(item.id) ||
-    !isString(item.productName) ||
-    !isState(item.state) ||
-    !isString(item.currentPeriodEnd) ||
-    !isCount(item.periodDays) ||
-    !isCount(item.renewPriceCents) ||
-    !isCount(item.mailboxCount) ||
-    !isStrings(item.mailboxes) ||
-    !isNullableString(item.renewToken) ||
-    !optional(item.provider, isProvider) ||
-    !optional(item.autoRenew, isBoolean) ||
-    !optional(item.currency, isCurrency) ||
-    !optional(item.fiatRenewMinor, isCount)
-  )
-    return null;
-  return compact({
-    trial: item.trial,
-    id: item.id,
-    productName: item.productName,
-    state: item.state,
-    currentPeriodEnd: item.currentPeriodEnd,
-    periodDays: item.periodDays,
-    renewPriceCents: item.renewPriceCents,
-    mailboxCount: item.mailboxCount,
-    mailboxes: [...item.mailboxes],
-    renewToken: item.renewToken,
-    provider: item.provider,
-    autoRenew: item.autoRenew,
-    currency: item.currency,
-    fiatRenewMinor: item.fiatRenewMinor,
-  });
-}
-
-function parseAccountOrder(item: unknown): AccountOrder | null {
-  if (
-    !record(item) ||
-    !optional(item.trial, isBoolean) ||
-    !optional(item.trialUpgrade, isBoolean) ||
-    !isString(item.id) ||
-    !isKind(item.kind) ||
-    !isString(item.productName) ||
-    !isCount(item.priceCents) ||
-    !isCount(item.periods) ||
-    !isCount(item.periodDays) ||
-    !isOrderStatus(item.status) ||
-    !optional(item.provider, isProvider) ||
-    !optional(item.currency, isCurrency) ||
-    !isString(item.created) ||
-    !isNullableString(item.paidAt) ||
-    !isNullableString(item.code) ||
-    !isNullableCodeStatus(item.codeStatus) ||
-    !optional(item.couponCode, isString) ||
-    !optional(item.couponDiscountCents, isCount)
-  )
-    return null;
-  return compact({
-    trial: item.trial,
-    trialUpgrade: item.trialUpgrade,
-    id: item.id,
-    kind: item.kind,
-    productName: item.productName,
-    priceCents: item.priceCents,
-    periods: item.periods,
-    periodDays: item.periodDays,
-    status: item.status,
-    provider: item.provider,
-    currency: item.currency,
-    created: item.created,
-    paidAt: item.paidAt,
-    code: item.code,
-    codeStatus: item.codeStatus,
-    couponCode: item.couponCode,
-    couponDiscountCents: item.couponDiscountCents,
-  });
-}
+const accountBody = z.object({
+  email: z.string(),
+  hasPassword: z.optional(z.boolean()),
+  google: z.optional(z.nullable(z.object({ email: z.string() }))),
+  subscriptions: z.array(
+    z.object({
+      trial: z.optional(z.boolean()),
+      id: z.string(),
+      productName: z.string(),
+      state: subscriptionState,
+      currentPeriodEnd: z.string(),
+      periodDays: count,
+      renewPriceCents: count,
+      mailboxCount: count,
+      mailboxes: strings,
+      renewToken: nullableString,
+      provider: z.optional(provider),
+      autoRenew: z.optional(z.boolean()),
+      currency: z.optional(currency),
+      fiatRenewMinor: z.optional(count),
+    }),
+  ),
+  orders: z.array(
+    z.object({
+      trial: z.optional(z.boolean()),
+      trialUpgrade: z.optional(z.boolean()),
+      id: z.string(),
+      kind: orderKind,
+      productName: z.string(),
+      priceCents: count,
+      periods: count,
+      periodDays: count,
+      status: orderStatus,
+      provider: z.optional(provider),
+      currency: z.optional(currency),
+      created: z.string(),
+      paidAt: nullableString,
+      code: nullableString,
+      codeStatus: z.nullable(codeStatus),
+      couponCode: z.optional(z.string()),
+      couponDiscountCents: z.optional(count),
+    }),
+  ),
+});
 
 function parseAccount(value: unknown): CustomerAccount | null {
-  if (
-    !record(value) ||
-    !isString(value.email) ||
-    !optional(value.hasPassword, isBoolean) ||
-    !(value.google === undefined || value.google === null || (record(value.google) && isString(value.google.email))) ||
-    !Array.isArray(value.subscriptions) ||
-    !Array.isArray(value.orders)
-  )
-    return null;
-  const subscriptions = value.subscriptions.map(parseAccountSubscription);
-  const orders = value.orders.map(parseAccountOrder);
-  if (!subscriptions.every((item) => item !== null) || !orders.every((item) => item !== null)) return null;
-  return compact({
-    email: value.email,
-    hasPassword: value.hasPassword,
-    google:
-      value.google === undefined ? undefined : value.google === null ? null : { email: value.google.email as string },
-    subscriptions: subscriptions,
-    orders: orders,
-  });
+  return parsed(accountBody, value);
 }
 
 /** Reads the account; returns null when logged out (401), which makes the page show the login form. */
@@ -1189,42 +1079,26 @@ export interface AccountSeats {
 
 const SEAT_LIMIT = 1000;
 
-function isSeatCount(value: unknown): value is number {
-  return isCount(value) && value >= 1 && value <= SEAT_LIMIT;
-}
+const seatCount = z.int().check(z.gte(1), z.lte(SEAT_LIMIT));
 
-function parseAccountSeats(value: unknown): AccountSeats | null | undefined {
-  if (value === undefined || value === null) return null;
-  if (
-    !record(value) ||
-    !isSeatCount(value.seats) ||
-    !(value.seatsNext === null || isSeatCount(value.seatsNext)) ||
-    !isSeatCount(value.min) ||
-    !isSeatCount(value.max) ||
-    value.max < value.min ||
-    !isCount(value.seatPriceCents) ||
-    !isProvider(value.provider) ||
-    // A card amount without its currency (or any amount in another unit than its way of paying) cannot be shown.
-    !currencyFits(value.provider, value.currency) ||
+const accountSeats = z
+  .object({
+    seats: seatCount,
+    seatsNext: z.nullable(seatCount),
+    min: seatCount,
+    max: seatCount,
+    seatPriceCents: count,
+    provider,
+    currency: z.string(),
     // Seats are only ever those of a subscription, so a period that is there is at least a day.
-    !(value.periodDays === undefined || (isCount(value.periodDays) && value.periodDays >= 1)) ||
-    !isString(value.periodEnd) ||
-    !isStrings(value.removing)
-  )
-    return undefined;
-  return {
-    seats: value.seats,
-    seatsNext: value.seatsNext,
-    min: value.min,
-    max: value.max,
-    seatPriceCents: value.seatPriceCents,
-    provider: value.provider,
-    currency: value.currency,
-    ...(value.periodDays === undefined ? {} : { periodDays: value.periodDays }),
-    periodEnd: value.periodEnd,
-    removing: [...value.removing],
-  };
-}
+    periodDays: z.optional(atLeastOne),
+    periodEnd: z.string(),
+    removing: strings,
+  })
+  .check(
+    // A card amount without its currency (or any amount in another unit than its way of paying) cannot be shown.
+    z.refine((seats) => seats.max >= seats.min && currencyFits(seats.provider, seats.currency)),
+  );
 
 export interface AccountMailboxes {
   groups: AccountMailboxGroup[];
@@ -1232,86 +1106,46 @@ export interface AccountMailboxes {
   webmail: string | null;
 }
 
-function isSize(value: unknown): value is number | null {
-  return value === null || (typeof value === "number" && Number.isFinite(value) && value >= 0);
-}
+/** A size in MB: null when the server does not know it. */
+const size = z.nullable(z.number().check(z.nonnegative()));
 
-function parseServer(value: unknown): MailServer | null | undefined {
-  if (value === null) return null;
-  if (!record(value) || !isString(value.host) || !isCount(value.port) || !isString(value.security)) return undefined;
-  return { host: value.host, port: value.port, security: value.security };
-}
+const mailServer = z.nullable(z.object({ host: z.string(), port: count, security: z.string() }));
 
-function parseAccountMailbox(value: unknown): AccountMailbox | null {
-  if (
-    !record(value) ||
-    !isString(value.id) ||
-    !isString(value.email) ||
-    (value.status !== "active" && value.status !== "disabled") ||
-    !isSize(value.quotaMb) ||
-    !isSize(value.usageMb) ||
-    !isString(value.created)
-  )
-    return null;
-  return {
-    id: value.id,
-    email: value.email,
-    status: value.status,
-    quotaMb: value.quotaMb,
-    usageMb: value.usageMb,
-    created: value.created,
-  };
-}
-
-function parseMailboxGroup(value: unknown): AccountMailboxGroup | null {
-  if (
-    !record(value) ||
-    !isString(value.orderId) ||
-    !isString(value.productName) ||
-    !isString(value.code) ||
-    !isCodeStatus(value.codeStatus) ||
-    !isCount(value.usesLeft) ||
-    !isCount(value.mailboxLimit) ||
-    !isNullableString(value.codeExpires) ||
-    !isStrings(value.domains) ||
-    !isBoolean(value.locked) ||
-    !Array.isArray(value.mailboxes)
-  )
-    return null;
-  const mailboxes = value.mailboxes.map(parseAccountMailbox);
-  const seats = parseAccountSeats(value.seats);
-  if (!mailboxes.every((item) => item !== null) || seats === undefined) return null;
-  return {
-    orderId: value.orderId,
-    productName: value.productName,
-    code: value.code,
-    codeStatus: value.codeStatus,
-    usesLeft: value.usesLeft,
-    mailboxLimit: value.mailboxLimit,
-    codeExpires: value.codeExpires,
-    domains: [...value.domains],
-    locked: value.locked,
-    // Absent on a backend before seat plans, and then absent here too.
-    ...(value.seats === undefined ? {} : { seats }),
-    mailboxes: mailboxes,
-  };
-}
+const accountMailboxes = z.object({
+  groups: z.array(
+    z.object({
+      orderId: z.string(),
+      productName: z.string(),
+      code: z.string(),
+      codeStatus,
+      usesLeft: count,
+      mailboxLimit: count,
+      codeExpires: nullableString,
+      domains: strings,
+      locked: z.boolean(),
+      // Absent on a backend before seat plans, and then absent here too; null on an order that is not a seat plan.
+      seats: z.optional(z.nullable(accountSeats)),
+      mailboxes: z.array(
+        z.object({
+          id: z.string(),
+          email: z.string(),
+          status: z.enum(["active", "disabled"]),
+          quotaMb: size,
+          usageMb: size,
+          created: z.string(),
+        }),
+      ),
+    }),
+  ),
+  servers: z.record(z.string(), z.object({ imap: mailServer, smtp: mailServer })),
+  webmail: nullableString,
+});
 
 function parseAccountMailboxes(value: unknown): AccountMailboxes | null {
-  if (!record(value) || !Array.isArray(value.groups) || !record(value.servers) || !isNullableString(value.webmail))
-    return null;
-  const groups = value.groups.map(parseMailboxGroup);
-  if (!groups.every((item) => item !== null)) return null;
-  const servers: AccountMailboxes["servers"] = {};
-  for (const [domain, entry] of Object.entries(value.servers)) {
-    if (!record(entry)) return null;
-    const imap = parseServer(entry.imap);
-    const smtp = parseServer(entry.smtp);
-    if (imap === undefined || smtp === undefined) return null;
-    servers[domain] = { imap, smtp };
-  }
-  return { groups: groups, servers, webmail: value.webmail };
+  return parsed(accountMailboxes, value);
 }
+
+const createdMailbox = z.object({ email: z.string(), imap: mailServer, smtp: mailServer, webmail: nullableString });
 
 /** Reads mailbox management; returns null when logged out (401). */
 export async function getAccountMailboxes(signal?: AbortSignal, lang?: Lang): Promise<AccountMailboxes | null> {
@@ -1330,12 +1164,9 @@ export async function createAccountMailbox(
   input: { orderId: string; domain: string; username: string; password: string },
   lang?: Lang,
 ): Promise<{ email: string; imap: MailServer | null; smtp: MailServer | null; webmail: string | null }> {
-  const body = await request("account/mailboxes/create", input, undefined, lang);
-  if (!record(body) || !isString(body.email) || !isNullableString(body.webmail)) throw new ShopApiError("");
-  const imap = parseServer(body.imap);
-  const smtp = parseServer(body.smtp);
-  if (imap === undefined || smtp === undefined) throw new ShopApiError("");
-  return { email: body.email, imap, smtp, webmail: body.webmail };
+  const mailbox = parsed(createdMailbox, await request("account/mailboxes/create", input, undefined, lang));
+  if (!mailbox) throw new ShopApiError("");
+  return mailbox;
 }
 
 /** Sets a new password on one of the buyer's mailboxes: webmail and client logins using the old password stop working. */
@@ -1378,29 +1209,23 @@ export interface SeatQuote {
   periodEnd: string;
 }
 
+const seatQuote = z
+  .object({
+    add: z.number(),
+    seats: seatCount,
+    provider,
+    currency: z.string(),
+    priceCents: atLeastOne,
+    exact: z.boolean(),
+    periodEnd: z.string(),
+  })
+  .check(z.refine((quote) => currencyFits(quote.provider, quote.currency)));
+
 export async function quoteSeats(orderId: string, add: number, signal?: AbortSignal, lang?: Lang): Promise<SeatQuote> {
-  const body = await request("account/seats/quote", { orderId, add }, signal, lang);
-  if (
-    !record(body) ||
-    body.add !== add ||
-    !isSeatCount(body.seats) ||
-    !isProvider(body.provider) ||
-    !currencyFits(body.provider, body.currency) ||
-    !isCount(body.priceCents) ||
-    body.priceCents < 1 ||
-    !isBoolean(body.exact) ||
-    !isString(body.periodEnd)
-  )
-    throw new ShopApiError("");
-  return {
-    add,
-    seats: body.seats,
-    provider: body.provider,
-    currency: body.currency,
-    priceCents: body.priceCents,
-    exact: body.exact,
-    periodEnd: body.periodEnd,
-  };
+  const quote = parsed(seatQuote, await request("account/seats/quote", { orderId, add }, signal, lang));
+  // A quote for another number of seats than asked is not an answer to the question.
+  if (!quote || quote.add !== add) throw new ShopApiError("");
+  return quote;
 }
 
 /**
@@ -1435,9 +1260,10 @@ export async function addSeats(orderId: string, add: number, lang?: Lang): Promi
   if (!record(body)) throw new ShopApiError("");
   if (typeof body.orderId === "string" && /^[a-z0-9]{15}$/.test(body.orderId))
     return { kind: "order", orderId: body.orderId };
-  if (body.status === "applied" && isSeatCount(body.seats)) return { kind: "applied", seats: body.seats };
-  if (body.status === "payment_required" && isSeatCount(body.seats))
-    return { kind: "payment_required", seats: body.seats, invoiceUrl: invoicePage(body.invoiceUrl) };
+  const seats = parsed(seatCount, body.seats);
+  if (seats !== null && body.status === "applied") return { kind: "applied", seats };
+  if (seats !== null && body.status === "payment_required")
+    return { kind: "payment_required", seats, invoiceUrl: invoicePage(body.invoiceUrl) };
   throw new ShopApiError("");
 }
 
@@ -1450,16 +1276,17 @@ export interface SeatRemoval {
   removing: string[];
 }
 
+const seatRemoval = z.object({
+  seats: seatCount,
+  seatsNext: z.nullable(seatCount),
+  effective: z.string(),
+  removing: strings,
+});
+
 function parseSeatRemoval(body: unknown): SeatRemoval {
-  if (
-    !record(body) ||
-    !isSeatCount(body.seats) ||
-    !(body.seatsNext === null || isSeatCount(body.seatsNext)) ||
-    !isString(body.effective) ||
-    !isStrings(body.removing)
-  )
-    throw new ShopApiError("");
-  return { seats: body.seats, seatsNext: body.seatsNext, effective: body.effective, removing: [...body.removing] };
+  const removal = parsed(seatRemoval, body);
+  if (!removal) throw new ShopApiError("");
+  return removal;
 }
 
 /**

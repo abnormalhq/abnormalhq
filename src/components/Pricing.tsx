@@ -26,9 +26,9 @@ import { TrialNote } from "./TrialNote";
  * null means the catalog could not be read: the page says so and still shows everything that does not depend on it.
  */
 export function Pricing({ lang, catalog }: { lang: Lang; catalog: ShopCatalog | null }) {
-  const { t, links, path } = getCopy(lang);
+  const { t, intl, links, path } = getCopy(lang);
   const p = t.pricing;
-  const plans = catalog ? planViews(catalog, lang, p, links.shop) : [];
+  const plans = catalog ? planViews(catalog, lang, p, links.shop, intl) : [];
   const billingArticles = helpArticles(lang)
     .filter((article) => article.category === "billing")
     .map(({ slug, title, summary }) => ({ href: path(helpPath(slug)), title, summary }));
@@ -92,7 +92,9 @@ export function Pricing({ lang, catalog }: { lang: Lang; catalog: ShopCatalog | 
               </>
             )}
             {/* The trial is its own offer: the shop shows it even when no paid plan is on sale, and so does this page. */}
-            {catalog && <TrialNote className="mt-8" trial={catalog.trial} copy={p.trial} account={links.account} />}
+            {catalog && (
+              <TrialNote className="mt-8" trial={catalog.trial} copy={p.trial} account={links.account} intl={intl} />
+            )}
           </div>
 
           {plans.length > 1 && (

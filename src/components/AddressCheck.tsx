@@ -1,6 +1,8 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useDebouncer } from "@tanstack/react-pacer";
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useId, useRef, useState, type ChangeEvent } from "react";
 import { Button } from "~/components/ui/button";
 import { FieldMessage } from "~/components/ui/field-message";
@@ -10,7 +12,6 @@ import { NativeSelect } from "~/components/ui/native-select";
 import type { Lang } from "~/data/site";
 import type { Copy } from "~/i18n/types";
 import { RichText } from "~/components/RichText";
-import { fillText } from "~/lib/pricing";
 import { cn } from "~/lib/utils";
 import {
   rememberAddress,
@@ -19,9 +20,7 @@ import {
   catalogDomains,
   checkAddress,
   ShopApiError,
-  type ShopCatalog,
-  sharedCatalog,
-  subscribeCatalog,
+  shopCatalogQuery,
   normalizeUsername,
   usernameProblem,
 } from "~/storefront";
@@ -71,8 +70,8 @@ export function AddressCheck({
   className?: string;
   look?: "default" | "editorial";
 }) {
+  const intl = useTranslations("marketing");
   const id = useId();
-  const [loaded, setLoaded] = useState<readonly string[] | null>(null);
   const [hidden, setHidden] = useState(false);
   const [username, setUsername] = useState("");
   const [chosenDomain, setChosenDomain] = useState("");
@@ -81,20 +80,18 @@ export function AddressCheck({
   // Typing asks the server once it pauses; a newer keystroke replaces the wait, and unmounting cancels it.
   const checkLater = useDebouncer((name: string, on: string) => void check(name, on), { wait: CHECK_DELAY_MS });
 
-  useEffect(() => {
-    if (given) return;
-    let current = true;
-    const show = (catalog: ShopCatalog) =>
-      current && setLoaded(catalog.available && catalog.addressCheck ? catalogDomains(catalog) : []);
-    // No catalog, no domains to offer: the check stays out of the page, and the pricing section says what went wrong.
-    sharedCatalog(lang).then(show, () => current && setLoaded([]));
-    // The pricing section's "Try again" reads the catalog anew; its answer brings the check back.
-    const unsubscribe = subscribeCatalog(lang, show);
-    return () => {
-      current = false;
-      unsubscribe();
-    };
-  }, [given, lang]);
+  // The pricing section's "Try again" reads the same query anew; its answer brings the check back.
+  const catalogQuery = useQuery({ ...shopCatalogQuery(lang), enabled: !given });
+  const catalog = catalogQuery.data;
+  // No catalog, no domains to offer: the check stays out of the page, and the pricing section says what went wrong.
+  const loaded =
+    catalog !== undefined
+      ? catalog.available && catalog.addressCheck
+        ? catalogDomains(catalog)
+        : []
+      : catalogQuery.isError
+        ? []
+        : null;
 
   useEffect(() => () => request.current?.abort(), []);
 
@@ -117,7 +114,7 @@ export function AddressCheck({
           <noscript>
             <p className="j-checker-note [&_a]:underline [&_a]:decoration-current/40 [&_a]:underline-offset-4 [&_a:hover]:decoration-current">
               {/* pricing and shop are already locale paths; leave base empty so RichText does not prefix them again. */}
-              <RichText text={fillText(copy.noscript, { pricing, shop })} base="" />
+              <RichText text={intl("pricing.check.noscript", { pricing, shop })} base="" />
             </p>
           </noscript>
         )}
@@ -137,7 +134,7 @@ export function AddressCheck({
           <noscript>
             <p className="mt-2 text-sm/[1.6] text-muted-foreground [&_a]:underline [&_a]:decoration-current/40 [&_a]:underline-offset-4 [&_a:hover]:decoration-current">
               {/* pricing and shop are already locale paths; leave base empty so RichText does not prefix them again. */}
-              <RichText text={fillText(copy.noscript, { pricing, shop })} base="" />
+              <RichText text={intl("pricing.check.noscript", { pricing, shop })} base="" />
             </p>
           </noscript>
         )}
@@ -199,9 +196,9 @@ export function AddressCheck({
       : result.state === "checking"
         ? copy.checking
         : result.state === "available"
-          ? fillText(copy.available, { email: `${result.address.username}@${result.address.domain}` })
+          ? intl("pricing.check.available", { email: `${result.address.username}@${result.address.domain}` })
           : result.state === "taken"
-            ? fillText(copy.taken, { email: result.email })
+            ? intl("pricing.check.taken", { email: result.email })
             : result.state === "failed"
               ? result.text
               : "";

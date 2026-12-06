@@ -67,7 +67,7 @@ src/storefront/
                               the pricing page's server-side catalog (catalog-server.ts, catalog-live.ts), the carried address (address.ts), Markdown of the storefront pages (markdown.ts)
   mock/                       In-memory redeem and shop APIs for next dev
   worker/                     The Worker's /api proxy to mail (index.ts redeem, shop.ts shop, proxy.ts shared) and the old domain's redirects (legacy.ts)
-src/app/(en)/{redeem,guide,shop}/, src/app/(zh)/zh/{redeem,guide,shop}/   The pages
+src/app/[locale]/{redeem,guide,shop}/       The pages
 src/app/api/{onboard,shop}/…/route.dev.ts   The mock API endpoints, which exist only under next dev
 docs/storefront-api.md      API contract with mailhq; docs/onboard-contract.json is the same in data form, byte for byte the same as mail's copy
 tests/storefront/           Vitest: validation rules, API clients, mock APIs, the Worker proxy, the form state machine and the contract

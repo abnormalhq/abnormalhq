@@ -9,7 +9,6 @@ import { desktopDownloads, type Lang } from "~/data/site";
 import { getCopy } from "~/i18n";
 import { fileLabel, formatSize, linuxDownload, releaseDate, type DesktopReleases } from "~/lib/releases";
 import type { DesktopPlatform } from "~/lib/platform";
-import { fillTemplate } from "~/lib/template";
 import { downloadStructuredData } from "~/lib/structured-data";
 import { cn } from "~/lib/utils";
 import { CommandLine } from "./CommandLine";
@@ -27,7 +26,7 @@ import { JsonLd } from "~/components/ui/json-ld";
 const RECENT_RELEASES = 3;
 
 export function Download({ lang, releases }: { lang: Lang; releases?: DesktopReleases }) {
-  const { t, links, path } = getCopy(lang);
+  const { t, intl, links, path } = getCopy(lang);
   const d = t.download;
   const linux = linuxDownload(releases);
   const platforms: {
@@ -177,9 +176,7 @@ export function Download({ lang, releases }: { lang: Lang; releases?: DesktopRel
                 {releases.previous.length > RECENT_RELEASES && (
                   <details className="group/history">
                     <summary className="mt-3 inline-flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm/[1.6] text-foreground underline decoration-border underline-offset-4 hover:decoration-current [&::-webkit-details-marker]:hidden">
-                      {fillTemplate(d.historyMore, { count: String(releases.previous.length - RECENT_RELEASES) }).join(
-                        "",
-                      )}
+                      {intl("download.historyMore", { count: String(releases.previous.length - RECENT_RELEASES) })}
                       <Icon
                         name="plus"
                         className="size-3.5 transition-transform duration-150 group-open/history:rotate-45"

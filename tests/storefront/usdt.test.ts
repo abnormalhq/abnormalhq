@@ -574,14 +574,15 @@ test("order page: pay/usdt is asked every 5 seconds while visible, for up to two
   // The chain the order already has: the buyer chooses only before the first pay/usdt call.
   expect(page).toMatch(/chain=\{result\?\.usdtChain\}/);
   expect(panel).toMatch(/startUsdtPayment\(orderId, lang, controller\.signal, chosen\)/);
-  expect(panel).toMatch(/options\.length > 1 \?/);
-  expect(page).toMatch(/if \(!pending \|\| usdt\) return;/);
+  expect(panel).toMatch(/options\.length > 1\s*\?/);
+  expect(page).toMatch(/const cardPolling = pending && !usdt;/);
   // An amount still confirming counts towards the total: the buyer is never asked to send it a second time.
   expect(panel).toMatch(/const counted = received \+ confirming;/);
   expect(panel).toMatch(/usdtDecimal\(amount - counted\)/);
   // The order is read again until it shows paid (a failed or stale read is retried), since nothing else polls it.
   expect(page).toMatch(/const USDT_PAID_READS = \d+;/);
-  expect(page).toMatch(/if \(next\.order\.status === "paid" \|\| attempt >= USDT_PAID_READS\) return;/);
+  expect(page).toMatch(/if \(next\.order\.status !== "paid"\) throw new OrderStillPending\(next\);/);
+  expect(page).toMatch(/retry: USDT_PAID_READS - 1,/);
   expect(TRON_ADDRESS.test(MOCK_USDT_ADDRESS)).toBe(true);
   for (const lang of ["zh", "en"] as const) {
     const t = shopCopy[lang];

@@ -720,7 +720,7 @@ export const en: CopyMessages = {
     ],
     faq: "FAQ",
     emailAria: "Support email: {email}",
-    copyright: "© {year} Abnormal.",
+    copyright: "© <year></year> Abnormal.",
     legalLabel: "Legal",
   },
   legalPages: [
@@ -809,7 +809,8 @@ export const en: CopyMessages = {
     previewLabel: "Your message",
     copy: "Copy message",
     note: "This dialog only helps you write your request. It doesn't place an order or charge you.",
-    legal: "Requests and services are covered by the {terms} and {privacy}.",
+    legal:
+      "Requests and services are covered by the <termsLink>{terms}</termsLink> and <privacyLink>{privacy}</privacyLink>.",
     newWindow: " (opens in a new window)",
     copied: "Copied. Paste it into a message to us.",
     copyFailed: "Couldn't copy automatically. Select the text above and copy it.",

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { Button } from "~/components/ui/button";
 import { Label } from "~/components/ui/label";
@@ -9,7 +10,6 @@ import { calculatorOptions, calculatorRange } from "~/lib/calculator";
 import { cn } from "~/lib/utils";
 import type { ShopCatalog } from "~/storefront";
 import { ShopSeatStepper } from "~/storefront/components/ShopSeatStepper";
-import { fillTemplate } from "~/lib/template";
 import { Icon } from "./Icon";
 
 export type PriceCalculatorCopy = Pick<Copy["pricing"], "plan" | "compare" | "calculator">;
@@ -33,13 +33,14 @@ export function PriceCalculator({
   shop: string;
   className?: string;
 }) {
+  const intl = useTranslations("marketing");
   const id = useId();
   const c = copy.calculator;
   const range = calculatorRange(catalog);
   const [count, setCount] = useState(range?.min ?? 1);
   const [chosenId, setChosenId] = useState<string | null>(null);
   if (!range) return null;
-  const options = calculatorOptions(catalog, count, lang, copy, shop);
+  const options = calculatorOptions(catalog, count, lang, copy, shop, intl);
   // The plan picked stays picked while it still fits the count; otherwise the first plan that fits.
   const chosen = options.find((option) => option.id === chosenId) ?? options[0];
 
@@ -103,7 +104,7 @@ export function PriceCalculator({
             className="rounded-mark border border-border bg-surface/60 px-4 py-3 text-sm/prose text-muted-foreground"
             role="status"
           >
-            {fillTemplate(c.none, { count: String(count) }).join("")}
+            {intl("pricing.calculator.none", { count: String(count) })}
           </p>
         )}
 
@@ -171,7 +172,7 @@ export function PriceCalculator({
           </>
         ) : (
           <div className="my-auto text-sm/prose text-muted-foreground">
-            {fillTemplate(c.none, { count: String(count) }).join("")}
+            {intl("pricing.calculator.none", { count: String(count) })}
           </div>
         )}
       </div>

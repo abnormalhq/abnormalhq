@@ -3,12 +3,12 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { linksFor } from "~/data/site.ts";
 import { en } from "~/i18n/en.ts";
-import { defaultLang, langs, localePath, stripLocale, switchPath, toLang } from "~/i18n/index.ts";
+import { defaultLang, langs, localePath, marketingTranslator, stripLocale, switchPath, toLang } from "~/i18n/index.ts";
 import type { Copy } from "~/i18n/types.ts";
 import { zh } from "~/i18n/zh.ts";
 import { describeContact, formatInquiry } from "~/lib/inquiry.ts";
 import { pages, sessionPagePaths } from "~/lib/pages.ts";
-import { fillTemplate, type TemplateSlot } from "~/lib/template.ts";
+import type { TemplateSlot } from "~/lib/template.ts";
 
 test("English is the default at the root and Chinese lives under /zh/", () => {
   assert.equal(defaultLang, "en");
@@ -136,7 +136,10 @@ const templateSlots = {
     TemplateSlot<Copy["serviceStatus"]["uptime"]>,
     true
   >,
-  "footer.copyright": { year: true } satisfies Record<TemplateSlot<Copy["footer"]["copyright"]>, true>,
+  "footer.emailAria": { email: true } satisfies Record<TemplateSlot<Copy["footer"]["emailAria"]>, true>,
+  "services.consultAria": { name: true } satisfies Record<TemplateSlot<Copy["services"]["consultAria"]>, true>,
+  "legal.contactBody": { title: true } satisfies Record<TemplateSlot<Copy["legal"]["contactBody"]>, true>,
+  "legal.seeAlso": { label: true } satisfies Record<TemplateSlot<Copy["legal"]["seeAlso"]>, true>,
   "inquiry.legal": { terms: true, privacy: true } satisfies Record<TemplateSlot<Copy["inquiry"]["legal"]>, true>,
   "video.seekTemplate": { current: true, duration: true } satisfies Record<
     TemplateSlot<Copy["video"]["seekTemplate"]>,
@@ -217,18 +220,14 @@ const templateSlots = {
 };
 
 /** Each string in the copy that has {name} slots, by its path, with the names it uses. */
-const icuMessagePaths = new Set(["services.consultAria", "footer.emailAria", "legal.contactBody", "legal.seeAlso"]);
-
 const slotsIn = (value: unknown, path = ""): [string, string[]][] =>
-  icuMessagePaths.has(path)
-    ? []
-    : typeof value === "string"
-      ? /\{\w+\}/.test(value)
-        ? [[path, [...value.matchAll(/\{(\w+)\}/g)].map(([, name]) => name!).sort()]]
-        : []
-      : value && typeof value === "object"
-        ? Object.entries(value).flatMap(([key, item]) => slotsIn(item, path ? `${path}.${key}` : key))
-        : [];
+  typeof value === "string"
+    ? /\{\w+\}/.test(value)
+      ? [[path, [...value.matchAll(/\{(\w+)\}/g)].map(([, name]) => name!).sort()]]
+      : []
+    : value && typeof value === "object"
+      ? Object.entries(value).flatMap(([key, item]) => slotsIn(item, path ? `${path}.${key}` : key))
+      : [];
 
 test("each copy template uses exactly the slots its type declares, in both languages", () => {
   // The inquiry's legal sentence renders only once the client dialog opens: a slot misspelled in one language would
@@ -241,13 +240,17 @@ test("each copy template uses exactly the slots its type declares, in both langu
 });
 
 test("the inquiry's legal sentence keeps each language's own spacing around its links", () => {
-  const links = { terms: "<terms>", privacy: "<privacy>" };
-  assert.equal(fillTemplate(zh.inquiry.legal, links).join(""), "咨询与服务适用<terms>与<privacy>。");
+  const links = {
+    terms: "Terms",
+    privacy: "Privacy",
+    termsLink: (label: string) => `<${label}>`,
+    privacyLink: (label: string) => `<${label}>`,
+  };
+  assert.equal(marketingTranslator("zh").markup("inquiry.legal", links), "咨询与服务适用<Terms>与<Privacy>。");
   assert.equal(
-    fillTemplate(en.inquiry.legal, links).join(""),
-    "Requests and services are covered by the <terms> and <privacy>.",
+    marketingTranslator("en").markup("inquiry.legal", links),
+    "Requests and services are covered by the <Terms> and <Privacy>.",
   );
-  assert.throws(() => fillTemplate("适用{terms}与{privcy}。", links), /privcy/);
 });
 
 test("the header's entries are home page sections or pages, and the widest bar is kept for where they all fit", () => {
@@ -268,9 +271,10 @@ test("the header's entries are home page sections or pages, and the widest bar i
   }
 });
 
-test("the copyright line takes the year through a template slot", () => {
-  assert.equal(fillTemplate(zh.footer.copyright, { year: 2027 }).join(""), "© 2027 Abnormal.");
-  assert.equal(fillTemplate(en.footer.copyright, { year: 2027 }).join(""), "© 2027 Abnormal.");
+test("the copyright line marks where the year goes", () => {
+  for (const lang of langs) {
+    assert.equal(marketingTranslator(lang).markup("footer.copyright", { year: () => "2027" }), "© 2027 Abnormal.");
+  }
 });
 
 test("the old English addresses under /en/ redirect permanently to the root", async () => {

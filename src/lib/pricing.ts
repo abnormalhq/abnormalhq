@@ -17,15 +17,10 @@ import {
   type ShopProduct,
   shopHref,
 } from "~/storefront/index.ts";
-import { fillTemplate, type Template } from "./template.ts";
+import type { MarketingTranslator } from "~/i18n/translator.ts";
 
 type PlanCopy = Copy["pricing"]["plan"];
 type CompareCopy = Copy["pricing"]["compare"];
-
-/** A copy template filled with plain text. */
-export function fillText<Slot extends string>(template: Template<Slot>, slots: Record<Slot, string | number>): string {
-  return fillTemplate(template, slots).join("");
-}
 
 export type PlanRow = keyof CompareCopy["rows"];
 
@@ -41,11 +36,12 @@ export function sizeLabel(quotaMb: number): string {
 export function trialText(
   trial: ShopCatalog["trial"],
   copy: Copy["pricing"]["trial"],
+  intl: MarketingTranslator,
 ): { title: string; body: string } | undefined {
   if (!trial) return undefined;
   return {
-    title: fillText(copy.title, { days: trial.days }),
-    body: fillText(copy.body, { size: trial.quotaMb === 0 ? copy.defaultSize : sizeLabel(trial.quotaMb) }),
+    title: intl("pricing.trial.title", { days: trial.days }),
+    body: intl("pricing.trial.body", { size: trial.quotaMb === 0 ? copy.defaultSize : sizeLabel(trial.quotaMb) }),
   };
 }
 
@@ -77,11 +73,11 @@ export interface PlanView {
   customDomains: number;
 }
 
-function storage(product: ShopProduct, t: PlanCopy): string {
+function storage(product: ShopProduct, t: PlanCopy, intl: MarketingTranslator): string {
   const without = product.domains.filter((domain) => product.quotaSupportedByDomain?.[domain] === false);
   if (without.length > 0) return without.length === product.domains.length ? t.storageUnavailable : t.storageMixed;
   if (product.quotaMb === 0) return t.storageDefault;
-  return fillText(t.storage, { size: sizeLabel(product.quotaMb) });
+  return intl("pricing.plan.storage", { size: sizeLabel(product.quotaMb) });
 }
 
 /** A card amount as a plain decimal in the currency's own number of decimals (2 for USD, 0 for JPY); null for an unknown currency. */
@@ -102,10 +98,11 @@ export function planView(
   lang: Lang,
   copy: { plan: PlanCopy; compare: CompareCopy },
   shop: string,
+  intl: MarketingTranslator,
 ): PlanView {
   const { plan: t, compare } = copy;
   const days = product.periodDays ?? 0;
-  const period = days === 1 ? t.oneDay : fillText(t.days, { days });
+  const period = days === 1 ? t.oneDay : intl("pricing.plan.days", { days });
   const currency = payment.stripe?.currency;
   const fiat = currency && product.fiatPriceMinor ? formatMoney(product.fiatPriceMinor, currency, lang) : null;
   // A plan sold per mailbox: the catalog's amounts are for one mailbox, and every line says so.
@@ -113,41 +110,41 @@ export function planView(
   const cardLine =
     fiat &&
     (days > 0
-      ? fillText(seat ? t.seatCardPeriod : t.cardPeriod, { price: fiat, period })
-      : fillText(seat ? t.seatCardOnce : t.cardOnce, { price: fiat }));
+      ? intl(seat ? "pricing.plan.seatCardPeriod" : "pricing.plan.cardPeriod", { price: fiat, period })
+      : intl(seat ? "pricing.plan.seatCardOnce" : "pricing.plan.cardOnce", { price: fiat }));
   const cardRow =
     fiat &&
     (days > 0
-      ? fillText(seat ? t.seatCardRowPeriod : t.cardRowPeriod, { price: fiat, period })
+      ? intl(seat ? "pricing.plan.seatCardRowPeriod" : "pricing.plan.cardRowPeriod", { price: fiat, period })
       : seat
-        ? fillText(t.seatCardRowOnce, { price: fiat })
+        ? intl("pricing.plan.seatCardRowOnce", { price: fiat })
         : fiat);
   const cardUnit = seat
     ? days > 0
-      ? fillText(t.cardSeatUnitPeriod, { period })
+      ? intl("pricing.plan.cardSeatUnitPeriod", { period })
       : t.cardSeatUnitOnce
     : days > 0
-      ? fillText(t.cardUnitPeriod, { period })
+      ? intl("pricing.plan.cardUnitPeriod", { period })
       : t.cardUnitOnce;
   const ldcUnit = seat
     ? days > 0
-      ? fillText(t.seatUnitPeriod, { period })
+      ? intl("pricing.plan.seatUnitPeriod", { period })
       : t.seatUnitOnce
     : days > 0
-      ? fillText(t.unitPeriod, { period })
+      ? intl("pricing.plan.unitPeriod", { period })
       : t.unitOnce;
   const ldcPrice = `${formatCredits(product.priceCents)} ${ldcUnit}`;
   // USDT leads only where the shop takes neither LDC nor a card for the plan, as the calculator and the shop judge it.
   const usdtMinor = !payment.ldc && !fiat ? usdtPrice(product, payment) : null;
   const usdtUnit = seat
     ? days > 0
-      ? fillText(t.seatUsdtUnitPeriod, { period })
+      ? intl("pricing.plan.seatUsdtUnitPeriod", { period })
       : t.seatUsdtUnitOnce
     : days > 0
-      ? fillText(t.usdtUnitPeriod, { period })
+      ? intl("pricing.plan.usdtUnitPeriod", { period })
       : t.usdtUnitOnce;
   // A card subscription renews at its card price by itself; the LDC renewal price is what a manual renewal costs.
-  const renewal = fillText(seat ? t.seatRenewAt : t.renewAt, {
+  const renewal = intl(seat ? "pricing.plan.seatRenewAt" : "pricing.plan.renewAt", {
     price: formatCredits(product.renewPriceCents || product.priceCents),
     period,
   });
@@ -165,7 +162,7 @@ export function planView(
     ...(payment.ldc && product.discountPercent > 0
       ? {
           discount: {
-            label: fillText(t.discount, { percent: product.discountPercent }),
+            label: intl("pricing.plan.discount", { percent: product.discountPercent }),
             original: `${formatCredits(product.originalPriceCents)} LDC`,
           },
         }
@@ -173,33 +170,34 @@ export function planView(
     rows: {
       price: payment.ldc ? ldcPrice : usdtMinor !== null ? `${formatCredits(usdtMinor)} ${usdtUnit}` : compare.none,
       card: cardRow ?? compare.none,
-      billing: days > 0 ? fillText(t.billingPeriod, { period }) : t.billingOnce,
+      billing: days > 0 ? intl("pricing.plan.billingPeriod", { period }) : t.billingOnce,
       // USDT renewals are priced by the shop at the time, so a USDT-only plan states only its period.
       renewal:
         days > 0
           ? payment.ldc
             ? renewal
-            : (cardRow ?? (usdtMinor !== null ? fillText(t.billingPeriod, { period }) : renewal))
+            : (cardRow ?? (usdtMinor !== null ? intl("pricing.plan.billingPeriod", { period }) : renewal))
           : compare.noRenewal,
       mailboxes:
         seat && seat.maxQuantity > seat.minQuantity
-          ? fillText(t.seatMailboxes, { min: seat.minQuantity, max: seat.maxQuantity })
+          ? intl("pricing.plan.seatMailboxes", { min: seat.minQuantity, max: seat.maxQuantity })
           : product.mailboxCount === 1
             ? t.mailboxOne
-            : fillText(t.mailboxes, { count: product.mailboxCount }),
-      storage: storage(product, t),
+            : intl("pricing.plan.mailboxes", { count: product.mailboxCount }),
+      storage: storage(product, t, intl),
       domains: product.domains.map((domain) => `@${domain}`).join(", "),
       ownDomains:
         customDomains === 0
           ? t.ownDomainsNone
           : customDomains === 1
             ? t.ownDomainOne
-            : fillText(t.ownDomains, { count: customDomains }),
-      code: product.codeExpiresDays > 0 ? fillText(t.codeDays, { days: product.codeExpiresDays }) : t.codeNoExpiry,
+            : intl("pricing.plan.ownDomains", { count: customDomains }),
+      code:
+        product.codeExpiresDays > 0 ? intl("pricing.plan.codeDays", { days: product.codeExpiresDays }) : t.codeNoExpiry,
     },
     domains: product.domains,
     href: shopHref(shop, { plan: product.id }),
-    chooseLabel: fillText(t.chooseAria, { name: product.name }),
+    chooseLabel: intl("pricing.plan.chooseAria", { name: product.name }),
     ...(decimal && currency
       ? {
           offer: {
@@ -213,7 +211,7 @@ export function planView(
       ? {
           note:
             payment.ldc && product.discountPercent > 0
-              ? `${t.seatNote} ${fillText(t.seatDiscountNote, { percent: product.discountPercent })}`
+              ? `${t.seatNote} ${intl("pricing.plan.seatDiscountNote", { percent: product.discountPercent })}`
               : t.seatNote,
         }
       : {}),
@@ -239,12 +237,13 @@ export function planViews(
   lang: Lang,
   copy: { plan: PlanCopy; compare: CompareCopy },
   shop: string,
+  intl: MarketingTranslator,
 ): PlanView[] {
   if (!catalog.available) return [];
   // Fixed plans first, then the plans sold per mailbox (`seatProducts`, absent on a backend without them).
   return catalogPlans(catalog)
     .filter((product) => payable(product, catalog.payment))
-    .map((product) => planView(product, catalog.payment, lang, copy, shop));
+    .map((product) => planView(product, catalog.payment, lang, copy, shop, intl));
 }
 
 /** The order the comparison table lists its rows in. */

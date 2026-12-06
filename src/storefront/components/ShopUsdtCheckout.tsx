@@ -12,6 +12,7 @@
  * Nothing here holds a key or signs anything: the buyer pays from their own wallet.
  */
 import { CheckIcon, TriangleAlertIcon } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Alert, AlertDescription } from "~/components/ui/alert";
 import { Badge } from "~/components/ui/badge";
@@ -27,7 +28,6 @@ import { QrCode } from "~/components/ui/qr-code";
 import { Spinner } from "~/components/ui/spinner";
 import type { Lang } from "~/storefront/i18n";
 import {
-  getShopCatalog,
   ShopApiError,
   startUsdtPayment,
   usdtDecimal,
@@ -36,6 +36,8 @@ import {
   type UsdtChainOption,
   type UsdtPaymentStart,
 } from "~/storefront/lib/shop";
+import { shopCatalogQuery } from "~/storefront/lib/catalog-query";
+import { catalogSettles } from "~/storefront/lib/order-query";
 import { describeShopError } from "~/storefront/lib/shop-error";
 import { useShopCopy } from "./copy/hooks";
 import { ShopActions, ShopAlert, ShopButton, ShopTestnetBadge, shopArriveClass, shopTextClass } from "./ShopParts";
@@ -104,9 +106,30 @@ export function ShopUsdtCheckout({
   // The round that ran out of time without a payment (or stopped on an answer that asking again will not change).
   const [stopped, setStopped] = useState(-1);
   const chooseId = useId();
-  const [choice, setChoice] = useState<Choice>(() =>
-    chain === null ? { ready: false, options: [] } : { ready: true, ...(chain ? { chain } : {}) },
-  );
+  // The chain the buyer picked from the catalog's, when the order had none yet.
+  const [picked, setPicked] = useState<UsdtChain | null>(null);
+  // No address yet: the chains to choose from. With one (or a catalog that cannot be read) there is nothing to choose:
+  // mail gives the address on its first chain.
+  // Read once: the address is asked for as soon as the choice is settled, so a later read must not reopen it.
+  const catalog = useQuery({
+    ...shopCatalogQuery(lang),
+    enabled: chain === null && picked === null,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
+  const options = catalog.data?.payment.usdt?.chains ?? [];
+  const choice: Choice =
+    chain !== null
+      ? { ready: true, ...(chain ? { chain } : {}) }
+      : picked
+        ? { ready: true, chain: picked }
+        : options.length > 1
+          ? { ready: false, options }
+          : catalogSettles(catalog)
+            ? { ready: true, chain: options[0]?.chain }
+            : catalog.isError
+              ? { ready: true }
+              : { ready: false, options: [] };
   const callbacks = useRef({ onPaid, onWatching });
   useEffect(() => {
     callbacks.current = { onPaid, onWatching };
@@ -117,23 +140,6 @@ export function ShopUsdtCheckout({
   }, [polling]);
   useEffect(() => () => callbacks.current.onWatching?.(false), []);
 
-  // No address yet: the chains to choose from. With one (or a catalog that cannot be read) there is nothing to choose:
-  // mail gives the address on its first chain.
-  const choosing = !choice.ready;
-  useEffect(() => {
-    if (!choosing) return;
-    const controller = new AbortController();
-    getShopCatalog(controller.signal, lang)
-      .then((catalog) => {
-        if (controller.signal.aborted) return;
-        const options = catalog.payment.usdt?.chains ?? [];
-        setChoice(options.length > 1 ? { ready: false, options } : { ready: true, chain: options[0]?.chain });
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setChoice({ ready: true });
-      });
-    return () => controller.abort();
-  }, [choosing, lang]);
   const chosen = choice.ready ? choice.chain : undefined;
 
   useEffect(() => {
@@ -250,12 +256,7 @@ export function ShopUsdtCheckout({
         <div role="group" aria-labelledby={`${chooseId}-title`}>
           <ShopActions>
             {choice.options.map((option) => (
-              <ShopButton
-                key={option.chain}
-                variant="outline"
-                type="button"
-                onClick={() => setChoice({ ready: true, chain: option.chain })}
-              >
+              <ShopButton key={option.chain} variant="outline" type="button" onClick={() => setPicked(option.chain)}>
                 {t.usdtChainOption(option.name, option.standard)}
               </ShopButton>
             ))}

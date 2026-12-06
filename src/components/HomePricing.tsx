@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useTranslations } from "next-intl";
+import { useState, type ReactNode } from "react";
 import type { Lang } from "~/data/site";
 import type { Copy } from "~/i18n/types";
 import { planViews, trialText, type PlanView } from "~/lib/pricing";
-import { sharedCatalog, type ShopCatalog } from "~/storefront";
+import { useQuery } from "@tanstack/react-query";
+import { shopCatalogQuery } from "~/storefront";
 import { Icon } from "./Icon";
 import type { PlanCopy } from "./PlanCards";
 
@@ -45,20 +47,10 @@ export function HomePricing({
   /** The full pricing page: shown while plans load, and as the no-JavaScript path. */
   pricing: string;
 }) {
-  const [catalog, setCatalog] = useState<ShopCatalog | null>(null);
-  const [failed, setFailed] = useState(false);
-  const [attempt, setAttempt] = useState(0);
-
-  useEffect(() => {
-    let current = true;
-    sharedCatalog(lang).then(
-      (value) => current && setCatalog(value),
-      () => current && setFailed(true),
-    );
-    return () => {
-      current = false;
-    };
-  }, [attempt, lang]);
+  const intl = useTranslations("marketing");
+  const { data: catalog, isError, refetch } = useQuery(shopCatalogQuery(lang));
+  // A later read that fails keeps the plans already shown.
+  const failed = isError && !catalog;
 
   const shopLink = (
     <a className="j-pill j-pill-outline" href={shop}>
@@ -76,14 +68,7 @@ export function HomePricing({
       <Notice title={copy.errorTitle} role="alert">
         {copy.errorBody}
         <Actions>
-          <button
-            type="button"
-            className="j-pill j-pill-yellow"
-            onClick={() => {
-              setFailed(false);
-              setAttempt((value) => value + 1);
-            }}
-          >
+          <button type="button" className="j-pill j-pill-yellow" onClick={() => void refetch()}>
             {copy.retry}
           </button>
           {shopLink}
@@ -103,7 +88,7 @@ export function HomePricing({
       </Notice>
     );
   }
-  const trial = trialText(catalog.trial, copy.trial);
+  const trial = trialText(catalog.trial, copy.trial, intl);
   // The trial is its own offer: the shop shows it even when no paid plan is on sale, and so does this section.
   const trialLine = trial && (
     <div className="j-promo-line">
@@ -113,7 +98,7 @@ export function HomePricing({
       </a>
     </div>
   );
-  const plans = planViews(catalog, lang, copy, shop);
+  const plans = planViews(catalog, lang, copy, shop, intl);
   if (plans.length === 0)
     return (
       <>
