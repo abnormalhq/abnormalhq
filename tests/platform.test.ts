@@ -15,21 +15,22 @@ const ua = {
     "Mozilla/5.0 (X11; CrOS x86_64 15000.0.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36",
 };
 
-test("each desktop system is recognised from its user agent", () => {
+test("a Mac is recognised, and every other computer gets the note instead", () => {
   assert.equal(detectDevice({ userAgent: ua.mac }), "macos");
-  assert.equal(detectDevice({ userAgent: ua.windows }), "windows");
-  assert.equal(detectDevice({ userAgent: ua.linux }), "linux");
+  assert.equal(detectDevice({ userAgent: ua.windows }), "computer");
+  assert.equal(detectDevice({ userAgent: ua.linux }), "computer");
+  assert.equal(detectDevice({ userAgent: ua.chromeos }), "computer");
 });
 
 test("phones and tablets get the phone note, including an iPad that reports a Mac", () => {
-  assert.equal(detectDevice({ userAgent: ua.android }), "phone", "Android says Linux too, and must not get the .deb");
+  assert.equal(detectDevice({ userAgent: ua.android }), "phone", "Android says Linux too");
   assert.equal(detectDevice({ userAgent: ua.iphone }), "phone", "iOS says Mac OS X too");
   assert.equal(detectDevice({ userAgent: ua.mac, maxTouchPoints: 5 }), "phone");
   assert.equal(detectDevice({ userAgent: ua.windows, userAgentData: { platform: "Windows", mobile: true } }), "phone");
 });
 
-test("client hints win over the user agent, and an unknown or unsupported system recommends nothing", () => {
+test("client hints win over the user agent, and an unknown system recommends nothing", () => {
   assert.equal(detectDevice({ userAgent: "", userAgentData: { platform: "macOS" } }), "macos");
-  assert.equal(detectDevice({ userAgent: ua.chromeos }), null);
+  assert.equal(detectDevice({ userAgent: "", userAgentData: { platform: "Windows" } }), "computer");
   assert.equal(detectDevice({ userAgent: "" }), null);
 });

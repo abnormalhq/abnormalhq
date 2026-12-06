@@ -263,7 +263,7 @@ export const zh: CopyMessages = {
       {
         icon: "laptop",
         name: "桌面客户端",
-        description: "原生的 macOS、Windows 与 Linux 客户端，文件夹、已读和星标与网页邮箱同步。",
+        description: "原生的 Mac 客户端，文件夹、已读和星标与网页邮箱同步。",
         action: "下载客户端",
         path: "/download/",
       },
@@ -431,8 +431,7 @@ export const zh: CopyMessages = {
         {
           icon: "laptop",
           title: "哪里都能用",
-          description:
-            "浏览器里的网页邮箱（可安装成应用）、macOS、Windows 与 Linux 桌面客户端，以及手机自带的邮件、日历和通讯录。",
+          description: "浏览器里的网页邮箱（可安装成应用）、Mac 桌面客户端，以及手机自带的邮件、日历和通讯录。",
         },
         {
           icon: "mail",
@@ -687,33 +686,16 @@ export const zh: CopyMessages = {
   ],
   download: {
     metaTitle: "下载桌面客户端 — Abnormal",
-    metaDescription: "Abnormal 邮箱的 macOS、Windows 与 Linux 桌面客户端：收信、搜索、回复与发信，与网页邮箱同步。",
+    metaDescription: "Abnormal 邮箱的 Mac 桌面客户端：收信、搜索、回复与发信，与网页邮箱同步。",
     navLabel: "桌面客户端",
     title: "在桌面上收发邮件",
-    intro: "原生的 macOS 与 Windows 客户端，用邮箱地址和邮箱密码登录，文件夹、已读与星标和网页邮箱同步。",
-    introWithLinux:
-      "原生的 macOS、Windows 与 Linux 客户端，用邮箱地址和邮箱密码登录，文件夹、已读与星标和网页邮箱同步。",
+    intro: "原生的 Mac 客户端，用邮箱地址和邮箱密码登录，文件夹、已读与星标和网页邮箱同步。",
     macos: {
       name: "macOS",
       requirement: "macOS 11 或更新版本，Apple 芯片与 Intel 通用。",
       download: "下载 .dmg",
       brewLabel: "或用 Homebrew 安装：",
       firstLaunch: "客户端暂未签名，首次打开时请在「系统设置 › 隐私与安全性」里点「仍要打开」。",
-    },
-    windows: {
-      name: "Windows",
-      requirement: "Windows 10 或 11（64 位，x64 或 Arm），安装到当前用户，不需要管理员权限。",
-      download: "下载安装程序",
-      armDownload: "Arm 处理器的电脑（如骁龙笔记本）请下载 Arm 版",
-      firstLaunch: "安装程序暂未签名，若出现 SmartScreen 提示，请点「更多信息」，再点「仍要运行」。",
-    },
-    linux: {
-      name: "Linux",
-      requirement: "Debian、Ubuntu 及其衍生发行版（64 位，x64 或 Arm）。",
-      download: "下载 .deb",
-      armDownload: "Arm 处理器的电脑请下载 Arm 版",
-      installLabel: "在下载所在的文件夹里用 apt 安装：",
-      note: "安装包会一并装好 WebKitGTK 等所需的库；其他发行版可以从源码构建。",
     },
     signInTitle: "登录",
     signInSteps: [
@@ -737,6 +719,12 @@ export const zh: CopyMessages = {
       body: "桌面客户端只能装在电脑上。在这台设备上，可以使用浏览器版 Abnormal Mail 收发邮件，或者把邮箱添加到已有的邮件 App。",
       webmail: "打开 Abnormal Mail",
       apps: "设置邮件 App",
+    },
+    otherComputer: {
+      title: "用的不是 Mac？",
+      body: "桌面客户端只支持 Mac。在这台电脑上，可以使用浏览器版 Abnormal Mail 收发邮件，或者把邮箱添加到已有的邮件客户端。",
+      webmail: "打开 Abnormal Mail",
+      apps: "设置邮件客户端",
     },
     historyMore: "显示更早的 {count} 个版本",
     webmailNote: "不想安装？",

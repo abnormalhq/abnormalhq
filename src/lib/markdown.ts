@@ -30,14 +30,7 @@ import type { LegalFrontmatter } from "~/content/legal/types.ts";
 import { sectionsMarkdown } from "./docs.ts";
 import { contactChannels } from "./inquiry.ts";
 import { markdownResponse } from "./markdown-response.ts";
-import {
-  fetchDesktopReleases,
-  fileLabel,
-  formatSize,
-  linuxDownload,
-  releaseDate,
-  type DesktopReleases,
-} from "./releases.ts";
+import { fetchDesktopReleases, fileLabel, formatSize, releaseDate, type DesktopReleases } from "./releases.ts";
 import { pageFor, pagePaths, pages } from "./pages.ts";
 import { compareTranslator, compareView } from "./compare.ts";
 import { planRowsFor, planViews, trialText } from "./pricing.ts";
@@ -124,8 +117,6 @@ export async function downloadMarkdownResponse(lang: Lang): Promise<Response> {
 export function downloadMarkdown(lang: Lang, releases: DesktopReleases | undefined): string {
   const t = copies[lang];
   const d = t.download;
-  // Only when the current release has Linux packages, as on the page.
-  const linux = linuxDownload(releases);
   const history = releases
     ? [
         `## ${d.historyTitle}`,
@@ -147,7 +138,7 @@ export function downloadMarkdown(lang: Lang, releases: DesktopReleases | undefin
     : [];
   return `${paragraphs([
     `# ${d.title}`,
-    linux ? d.introWithLinux : d.intro,
+    d.intro,
     ...(releases
       ? [`${d.currentLabel} ${releases.current.version} · ${d.releasedLabel} ${releaseDate(releases.current)}`]
       : []),
@@ -156,21 +147,6 @@ export function downloadMarkdown(lang: Lang, releases: DesktopReleases | undefin
     `[${d.macos.download}](${desktopDownloads.macos})`,
     `${d.macos.brewLabel}\n\n\`\`\`sh\n${desktopDownloads.brew}\n\`\`\``,
     d.macos.firstLaunch,
-    `## ${d.windows.name}`,
-    d.windows.requirement,
-    `[${d.windows.download}](${desktopDownloads.windows})`,
-    `[${d.windows.armDownload}](${desktopDownloads.windowsArm})`,
-    d.windows.firstLaunch,
-    ...(linux
-      ? [
-          `## ${d.linux.name}`,
-          d.linux.requirement,
-          `[${d.linux.download}](${linux.file.url})`,
-          ...(linux.arm ? [`[${d.linux.armDownload}](${linux.arm.url})`] : []),
-          `${d.linux.installLabel}\n\n\`\`\`sh\n${linux.install}\n\`\`\``,
-          d.linux.note,
-        ]
-      : []),
     `## ${d.signInTitle}`,
     d.signInSteps.map((step, index) => `${index + 1}. ${step}`).join("\n"),
     ...history,

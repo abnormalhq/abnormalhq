@@ -18,7 +18,7 @@ import { helpSlugs } from "~/content/help/index.ts";
 import { pages } from "~/lib/pages.ts";
 import { storeMarkdown, storeMarkdownPaths } from "~/storefront/lib/markdown.ts";
 import { parseReleaseIndex } from "~/lib/releases.ts";
-import { releaseIndex, releaseIndexWithLinux } from "./support/releases.ts";
+import { releaseIndex } from "./support/releases.ts";
 import { catalog, seatCatalog, seatPlan } from "./support/catalog.ts";
 
 test("every page has a Markdown path under /md/ that mirrors its URL", () => {
@@ -83,16 +83,11 @@ for (const lang of ["zh", "en"] as const) {
     assert.ok(!markdown.includes("undefined"));
   });
 
-  test(`${lang} download Markdown carries both installers, the brew command and the checksums`, () => {
+  test(`${lang} download Markdown carries the macOS installer, the brew command and the checksums`, () => {
     const d = copies[lang].download;
     const markdown = downloadMarkdown(lang, parseReleaseIndex(releaseIndex));
     assert.ok(markdown.startsWith(`# ${d.title}\n`));
-    for (const url of [
-      desktopDownloads.macos,
-      desktopDownloads.windows,
-      desktopDownloads.windowsArm,
-      desktopDownloads.manifest,
-    ]) {
+    for (const url of [desktopDownloads.macos, desktopDownloads.manifest]) {
       assert.ok(markdown.includes(`(${url})`), url);
     }
     assert.ok(markdown.includes(desktopDownloads.brew));
@@ -123,42 +118,13 @@ for (const lang of ["zh", "en"] as const) {
     assert.ok(without.includes(`(${desktopDownloads.macos})`));
   });
 
-  test(`${lang} download Markdown offers Linux only when the current release has Linux packages`, () => {
-    const d = copies[lang].download;
+  test(`${lang} download Markdown offers only the Mac, also for releases that had Windows and Linux installers`, () => {
     for (const markdown of [
       downloadMarkdown(lang, parseReleaseIndex(releaseIndex)),
       downloadMarkdown(lang, undefined),
     ]) {
-      assert.ok(!markdown.includes(`## ${d.linux.name}`));
-      assert.ok(!markdown.includes(".deb"));
-      assert.ok(!markdown.includes("apt install"));
-      assert.ok(markdown.includes(d.intro));
+      for (const text of ["Windows", "Linux", ".exe", ".deb", "apt install"]) assert.ok(!markdown.includes(text), text);
     }
-
-    const markdown = downloadMarkdown(lang, parseReleaseIndex(releaseIndexWithLinux));
-    assert.ok(markdown.includes(d.introWithLinux));
-    const linux = markdown.indexOf(`## ${d.linux.name}`);
-    assert.ok(linux > markdown.indexOf(`## ${d.windows.name}`) && linux < markdown.indexOf(`## ${d.signInTitle}`));
-    assert.ok(markdown.includes(d.linux.requirement));
-    assert.ok(
-      markdown.includes(
-        `[${d.linux.download}](https://downloads.abnormalhq.com/desktop/0.3.0/Abnormal-Mail-0.3.0-linux-x64.deb)`,
-      ),
-    );
-    assert.ok(
-      markdown.includes(
-        `[${d.linux.armDownload}](https://downloads.abnormalhq.com/desktop/0.3.0/Abnormal-Mail-0.3.0-linux-arm64.deb)`,
-      ),
-    );
-    assert.ok(
-      markdown.includes(
-        "```sh\n# x64\nsudo apt install ./Abnormal-Mail-0.3.0-linux-x64.deb\n# Arm\nsudo apt install ./Abnormal-Mail-0.3.0-linux-arm64.deb\n```",
-      ),
-    );
-    assert.ok(markdown.includes(d.linux.note));
-    // No fixed latest/ address for Linux: those do not exist until a release has Linux packages.
-    assert.ok(!markdown.includes("/desktop/latest/Abnormal-Mail-linux"));
-    assert.ok(!markdown.includes("undefined"));
   });
 }
 

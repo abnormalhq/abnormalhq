@@ -7,20 +7,18 @@ import { sectionSpaceClassName } from "~/components/ui/section-heading";
 import { TextLink } from "~/components/ui/text-link";
 import { desktopDownloads, type Lang } from "~/data/site";
 import { getCopy } from "~/i18n";
-import { fileLabel, formatSize, linuxDownload, releaseDate, type DesktopReleases } from "~/lib/releases";
-import type { DesktopPlatform } from "~/lib/platform";
+import { fileLabel, formatSize, releaseDate, type DesktopReleases } from "~/lib/releases";
 import { downloadStructuredData } from "~/lib/structured-data";
-import { cn } from "~/lib/utils";
 import { CommandLine } from "./CommandLine";
-import { ForThisComputer, PhoneNote } from "./DownloadHint";
+import { ForThisComputer, OtherDeviceNote } from "./DownloadHint";
 import { Icon } from "./Icon";
 import { PageHeader } from "./PageHeader";
 import { JsonLd } from "~/components/ui/json-ld";
 
 /**
- * Desktop client download page: current version number, one card per platform, sign-in notes, past releases and checksums.
- * releases is read on every request (src/lib/releases.ts); when unavailable, the version number and past releases are hidden and the download buttons still work.
- * The Linux card is shown only when the current release has Linux packages, since it links those files rather than a fixed latest/ address.
+ * Desktop client download page: current version number, the macOS card, sign-in notes, past releases and checksums. The app is
+ * made for the Mac only; a visitor on another computer or a phone is pointed at WebMail and mail apps instead (OtherDeviceNote).
+ * releases is read on every request (src/lib/releases.ts); when unavailable, the version number and past releases are hidden and the download button still works.
  */
 /** Previous versions shown before the fold; the rest open from "Show N earlier versions". */
 const RECENT_RELEASES = 3;
@@ -28,43 +26,7 @@ const RECENT_RELEASES = 3;
 export function Download({ lang, releases }: { lang: Lang; releases?: DesktopReleases }) {
   const { t, intl, links, path } = getCopy(lang);
   const d = t.download;
-  const linux = linuxDownload(releases);
-  const platforms: {
-    id: DesktopPlatform;
-    name: string;
-    requirement: string;
-    download: string;
-    href: string;
-    arm?: { label: string; href: string };
-    command?: { label: string; code: string };
-    note: string;
-  }[] = [
-    {
-      id: "macos",
-      ...d.macos,
-      href: desktopDownloads.macos,
-      command: { label: d.macos.brewLabel, code: desktopDownloads.brew },
-      note: d.macos.firstLaunch,
-    },
-    {
-      id: "windows",
-      ...d.windows,
-      href: desktopDownloads.windows,
-      arm: { label: d.windows.armDownload, href: desktopDownloads.windowsArm },
-      note: d.windows.firstLaunch,
-    },
-    ...(linux
-      ? [
-          {
-            id: "linux" as const,
-            ...d.linux,
-            href: linux.file.url,
-            arm: linux.arm && { label: d.linux.armDownload, href: linux.arm.url },
-            command: { label: d.linux.installLabel, code: linux.install },
-          },
-        ]
-      : []),
-  ];
+  const mac = d.macos;
 
   const renderRelease = (release: DesktopReleases["previous"][number]) => (
     <li className="flex flex-wrap items-baseline gap-x-8 gap-y-2 border-b border-border py-4" key={release.version}>
@@ -90,7 +52,7 @@ export function Download({ lang, releases }: { lang: Lang; releases?: DesktopRel
   return (
     <section aria-labelledby="download-title">
       <JsonLd data={downloadStructuredData(lang, releases)} />
-      <PageHeader id="download-title" title={d.title} dot={t.dot} lead={linux ? d.introWithLinux : d.intro}>
+      <PageHeader id="download-title" title={d.title} dot={t.dot} lead={d.intro}>
         {releases && (
           <p className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm/[1.6] text-muted-foreground">
             <span>{d.currentLabel}</span>
@@ -104,51 +66,30 @@ export function Download({ lang, releases }: { lang: Lang; releases?: DesktopRel
           </p>
         )}
 
-        <PhoneNote copy={d.phone} webmail={links.webmail} apps={path("/help/")} />
+        <OtherDeviceNote phone={d.phone} computer={d.otherComputer} webmail={links.webmail} apps={path("/help/")} />
       </PageHeader>
       <Container className={sectionSpaceClassName}>
-        {/* Two cards side by side; with the Linux card, three on wide screens and two, then one, as the screen narrows. */}
-        <div className={cn("grid grid-cols-2 gap-4 max-md:grid-cols-1", platforms.length > 2 && "lg:grid-cols-3")}>
-          {platforms.map((platform) => (
-            // Each card spans four rows of the outer grid (title, requirement, button, the rest) and takes them as a subgrid,
-            // so a requirement that wraps to two lines in one card keeps the buttons on one line across the row.
-            <Card
-              className="row-span-4 grid grid-cols-1 grid-rows-subgrid gap-0 px-[1.4rem] pt-6 pb-[1.4rem] max-sm:p-6"
-              key={platform.name}
-            >
-              <span className="flex items-center gap-3">
-                <h2 className="text-xl/[1.4] font-medium tracking-title">{platform.name}</h2>
-                <ForThisComputer platform={platform.id} label={d.forThisComputer} />
-              </span>
-              <p className="mt-4 text-base/prose text-muted-foreground">{platform.requirement}</p>
-              <div className="mt-6">
-                <Button size="lg" render={<a href={platform.href} download />}>
-                  {platform.download}
-                  <Icon name="arrow" className="size-4 rotate-90" />
-                </Button>
-              </div>
-              <div className="flex flex-col">
-                {platform.arm && (
-                  <p className="mt-4">
-                    {/* inline, not flex: on a narrow card the arrow follows the last word when the line wraps. */}
-                    <TextLink className="inline text-sm/[1.6]" href={platform.arm.href} download>
-                      {platform.arm.label} <Icon name="arrow" className="inline size-3.5 rotate-90 align-[-2px]" />
-                    </TextLink>
-                  </p>
-                )}
-                {platform.command && (
-                  <CommandLine
-                    {...platform.command}
-                    copy={d.copyCommand}
-                    copied={d.copiedCommand}
-                    failed={d.copyFailed}
-                  />
-                )}
-                <p className="mt-5 border-t border-border pt-4 text-sm/[1.6] text-muted-foreground">{platform.note}</p>
-              </div>
-            </Card>
-          ))}
-        </div>
+        <Card className="max-w-xl gap-0 px-[1.4rem] pt-6 pb-[1.4rem] max-sm:p-6">
+          <span className="flex items-center gap-3">
+            <h2 className="text-xl/[1.4] font-medium tracking-title">{mac.name}</h2>
+            <ForThisComputer platform="macos" label={d.forThisComputer} />
+          </span>
+          <p className="mt-4 text-base/prose text-muted-foreground">{mac.requirement}</p>
+          <div className="mt-6">
+            <Button size="lg" render={<a href={desktopDownloads.macos} download />}>
+              {mac.download}
+              <Icon name="arrow" className="size-4 rotate-90" />
+            </Button>
+          </div>
+          <CommandLine
+            label={mac.brewLabel}
+            code={desktopDownloads.brew}
+            copy={d.copyCommand}
+            copied={d.copiedCommand}
+            failed={d.copyFailed}
+          />
+          <p className="mt-5 border-t border-border pt-4 text-sm/[1.6] text-muted-foreground">{mac.firstLaunch}</p>
+        </Card>
 
         <div className="mt-12 max-w-2xl">
           <h2 className="text-xl/[1.4] font-medium tracking-title">{d.signInTitle}</h2>

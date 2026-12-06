@@ -8,7 +8,7 @@
  */
 import { desktopDownloads } from "~/data/site.ts";
 
-export type DesktopPlatform = "macos" | "windows" | "linux";
+import type { DesktopPlatform } from "~/lib/platform";
 
 export interface DesktopFile {
   platform: DesktopPlatform;
@@ -35,45 +35,12 @@ export interface DesktopReleases {
   previous: DesktopRelease[];
 }
 
-const fileOrder = ["macos-universal", "windows-x64", "windows-arm64", "linux-x64", "linux-arm64"];
-
 /** The file's name on the page, the same in both languages. */
 export function fileLabel(file: Pick<DesktopFile, "platform" | "arch">): string {
-  if (file.platform === "macos") return "macOS";
-  const name = file.platform === "linux" ? "Linux" : "Windows";
-  return file.arch === "arm64" ? `${name} Arm` : `${name} x64`;
+  return file.arch === "universal" ? "macOS" : `macOS ${file.arch === "arm64" ? "Apple silicon" : "Intel"}`;
 }
 
-export interface LinuxDownload {
-  /** The main download: x64 when the release has it. */
-  file: DesktopFile;
-  /** The Arm package, offered as a second link next to x64. */
-  arm?: DesktopFile;
-  /**
-   * Installs the downloaded package with apt, which also brings in the libraries it depends on. With both packages it has one line per
-   * architecture, each under a comment naming it, so an Arm download is installed by its own file name.
-   */
-  install: string;
-}
-
-/**
- * The Linux packages of the current release. Unlike macOS and Windows there is no fixed desktop/latest/ address to fall back on:
- * those only exist once a release has Linux packages, so the page offers Linux only when the release list says it has them,
- * linking each package's versioned address.
- */
-export function linuxDownload(releases: DesktopReleases | undefined): LinuxDownload | undefined {
-  const files = releases?.current.files.filter((file) => file.platform === "linux") ?? [];
-  const x64 = files.find((file) => file.arch === "x64");
-  const arm64 = files.find((file) => file.arch === "arm64");
-  const file = x64 ?? arm64;
-  if (!file) return undefined;
-  const arm = x64 ? arm64 : undefined;
-  const command = (package_: DesktopFile) => `sudo apt install ./${package_.name}`;
-  const install = arm ? `# x64\n${command(file)}\n# Arm\n${command(arm)}` : command(file);
-  return { file, arm, install };
-}
-
-/** Decimal MB, close to how Finder and Explorer write it, with one decimal place. */
+/** Decimal MB, close to how Finder writes it, with one decimal place. */
 export function formatSize(bytes: number): string {
   return `${(bytes / 1_000_000).toFixed(1)} MB`;
 }
@@ -96,11 +63,10 @@ function parseFile(value: unknown): DesktopFile | undefined {
   if (!isObject(value)) throw new Error("desktop releases: a file is not an object");
   const platform = value.platform;
   const arch = value.arch;
-  // If other platforms, architectures or package kinds show up later, the download page does not know them yet; skip them rather than fail the whole page.
-  // On Linux the page only knows the .deb packages.
-  if (platform !== "macos" && platform !== "windows" && platform !== "linux") return undefined;
+  // The app is offered for the Mac only. Releases up to 0.14.0 also carried Windows and Linux installers; the page no longer
+  // lists those, and skips any platform or architecture it does not know rather than fail the whole page.
+  if (platform !== "macos") return undefined;
   if (arch !== "universal" && arch !== "x64" && arch !== "arm64") return undefined;
-  if (platform === "linux" && (value.kind !== "deb" || arch === "universal")) return undefined;
   if (typeof value.size !== "number") throw new Error("desktop releases: a file size is not a number");
   return {
     platform,
@@ -115,10 +81,7 @@ function parseFile(value: unknown): DesktopFile | undefined {
 function parseRelease(value: unknown): DesktopRelease {
   if (!isObject(value) || !Array.isArray(value.files)) throw new Error("desktop releases: a release has no files");
   const version = str(value.version, "a version");
-  const files = value.files
-    .map(parseFile)
-    .filter((file): file is DesktopFile => file !== undefined)
-    .sort((a, b) => fileOrder.indexOf(`${a.platform}-${a.arch}`) - fileOrder.indexOf(`${b.platform}-${b.arch}`));
+  const files = value.files.map(parseFile).filter((file): file is DesktopFile => file !== undefined);
   return {
     version,
     releasedAt: str(value.released_at, `the release date of ${version}`),

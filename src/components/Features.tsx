@@ -296,7 +296,7 @@ export function Apps({ lang }: { lang: Lang }) {
                 <span className="j-win-dot" />
                 <span className="j-win-dot" />
                 <span className="ml-2" lang="en">
-                  Abnormal Mail — macOS, Windows &amp; Linux
+                  Abnormal Mail — macOS
                 </span>
               </div>
               <Screen lang={lang} name="inbox" sizes="(min-width: 640px) 610px, 100vw" />

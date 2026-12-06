@@ -599,29 +599,7 @@ export interface Copy {
     navLabel: string;
     title: string;
     intro: string;
-    /** Used in place of intro when the current release has Linux packages (see linuxDownload in src/lib/releases.ts). */
-    introWithLinux: string;
     macos: { name: string; requirement: string; download: string; brewLabel: string; firstLaunch: string };
-    windows: {
-      name: string;
-      requirement: string;
-      download: string;
-      /** Link under the download button for Windows on Arm devices. */
-      armDownload: string;
-      firstLaunch: string;
-    };
-    /** Shown only when the current release has Linux packages; the links are that release's own .deb files. */
-    linux: {
-      name: string;
-      requirement: string;
-      download: string;
-      /** Link under the download button for Arm machines. */
-      armDownload: string;
-      /** Above the apt command that installs the downloaded package. */
-      installLabel: string;
-      /** At the foot of the card: what the package brings along, and what to do on other distributions. */
-      note: string;
-    };
     signInTitle: string;
     signInSteps: readonly string[];
     checksums: string;
@@ -638,10 +616,12 @@ export interface Copy {
     copyCommand: string;
     copiedCommand: string;
     copyFailed: string;
-    /** Badge on the card that fits the visitor's computer, which the browser works out after the page loads. */
+    /** Badge on the card when it fits the visitor's computer, which the browser works out after the page loads. */
     forThisComputer: string;
-    /** Shown instead, above the cards, to a visitor on a phone or tablet: the desktop app does not run there. */
+    /** Shown above the card to a visitor on a phone or tablet: the desktop app does not run there. */
     phone: { title: string; body: string; webmail: string; apps: string };
+    /** Shown above the card to a visitor on a computer that is not a Mac (Windows, Linux, ChromeOS): the app is made for the Mac only. */
+    otherComputer: { title: string; body: string; webmail: string; apps: string };
     /** Under the latest few previous versions: opens the rest. */
     historyMore: Template<"count">;
     webmailNote: string;

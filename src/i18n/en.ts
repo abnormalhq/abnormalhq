@@ -288,8 +288,7 @@ export const en: CopyMessages = {
       {
         icon: "laptop",
         name: "Desktop app",
-        description:
-          "Native apps for macOS, Windows and Linux, with folders, read state and stars in sync with webmail.",
+        description: "A native app for the Mac, with folders, read state and stars in sync with webmail.",
         action: "Download the app",
         path: "/download/",
       },
@@ -467,7 +466,7 @@ export const en: CopyMessages = {
           icon: "laptop",
           title: "Apps everywhere",
           description:
-            "Webmail in the browser, installable as an app; desktop apps for macOS, Windows and Linux; and the mail, calendar and contacts apps already on your phone.",
+            "Webmail in the browser, installable as an app; a desktop app for the Mac; and the mail, calendar and contacts apps already on your phone.",
         },
         {
           icon: "mail",
@@ -729,14 +728,11 @@ export const en: CopyMessages = {
   ],
   download: {
     metaTitle: "Download the desktop app — Abnormal",
-    metaDescription:
-      "The Abnormal Mail desktop app for macOS, Windows and Linux: read, search, reply and send, in sync with webmail.",
+    metaDescription: "The Abnormal Mail desktop app for the Mac: read, search, reply and send, in sync with webmail.",
     navLabel: "Desktop app",
     title: "Your mail on the desktop",
     intro:
-      "A native app for macOS and Windows. Sign in with your mailbox address and password; folders, read state and stars stay in sync with webmail.",
-    introWithLinux:
-      "A native app for macOS, Windows and Linux. Sign in with your mailbox address and password; folders, read state and stars stay in sync with webmail.",
+      "A native app for the Mac. Sign in with your mailbox address and password; folders, read state and stars stay in sync with webmail.",
     macos: {
       name: "macOS",
       requirement: "macOS 11 or later, for Apple silicon and Intel.",
@@ -744,22 +740,6 @@ export const en: CopyMessages = {
       brewLabel: "Or install with Homebrew:",
       firstLaunch:
         "The app is not signed yet. The first time you open it, go to System Settings › Privacy & Security and click Open Anyway.",
-    },
-    windows: {
-      name: "Windows",
-      requirement:
-        "Windows 10 or 11 (64-bit, x64 or Arm). Installs for the current user, no administrator rights needed.",
-      download: "Download the installer",
-      armDownload: "On an Arm PC (such as a Snapdragon laptop)? Get the Arm version",
-      firstLaunch: "The installer is not signed yet. If SmartScreen appears, click More info, then Run anyway.",
-    },
-    linux: {
-      name: "Linux",
-      requirement: "Debian, Ubuntu and their relatives (64-bit, x64 or Arm).",
-      download: "Download .deb",
-      armDownload: "On an Arm machine? Get the Arm version",
-      installLabel: "Install it with apt, from the folder you downloaded it to:",
-      note: "The package brings in WebKitGTK and the other libraries it needs. On other distributions, you can build the app from source.",
     },
     signInTitle: "Sign in",
     signInSteps: [
@@ -781,6 +761,12 @@ export const en: CopyMessages = {
     phone: {
       title: "On a phone or tablet?",
       body: "The desktop app runs on computers. On this device, read your mail in Abnormal Mail in your browser, or add the mailbox to the mail app you already have.",
+      webmail: "Open Abnormal Mail",
+      apps: "Set up a mail app",
+    },
+    otherComputer: {
+      title: "Not on a Mac?",
+      body: "The desktop app is made for the Mac. On this computer, read your mail in Abnormal Mail in your browser, or add the mailbox to the mail app you already use.",
       webmail: "Open Abnormal Mail",
       apps: "Set up a mail app",
     },
