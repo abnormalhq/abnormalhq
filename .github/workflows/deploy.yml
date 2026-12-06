@@ -4,7 +4,7 @@ name: Deploy
 # starts when CI passes on main, and deploys main's latest commit once CI has passed for it. A manual run does the same.
 #
 # The Worker must not also be connected to Workers Builds, or every push deploys twice. To stop deployments for a while, disable this
-# workflow under Actions (README, "Deployment"), and let a run already in progress finish before reconnecting Workers Builds.
+# workflow under Actions (docs/deployment.md), and let a run already in progress finish before reconnecting Workers Builds.
 on:
   workflow_run:
     workflows: [CI]
@@ -58,7 +58,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
-            echo "::error title=Deploy::The secret CLOUDFLARE_API_TOKEN is not shared with this repository (README, \"Deployment\")."
+            echo "::error title=Deploy::The secret CLOUDFLARE_API_TOKEN is not shared with this repository (docs/deployment.md)."
             exit 1
           fi
       - name: Pick main's latest commit that CI passed

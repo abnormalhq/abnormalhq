@@ -74,8 +74,8 @@ export const developersSite = "https://developers.abnormalhq.com";
 
 /**
  * The home page's promo video (the "Watch a short video" section under the hero), one per language, rendered by the video/ directory of
- * this repository (a Remotion project) into public/video/, deployed with the site and served from the same origin; see the README's
- * "Promo video" section for re-rendering. With an empty src the home page does not show the section, and the Markdown version and the
+ * this repository (a Remotion project) into public/video/, deployed with the site and served from the same origin; see the "Promo
+ * video" section of docs/home-page.md for re-rendering. With an empty src the home page does not show the section, and the Markdown version and the
  * structured data do not mention it either; once set, the poster and the upload date must be set with it.
  */
 export interface PromoVideo {
