@@ -678,7 +678,7 @@ export const zh: CopyMessages = {
     ],
     faq: "常见问题",
     emailAria: "客服邮箱：{email}",
-    copyright: "© {year} Abnormal.",
+    copyright: "© <year></year> Abnormal.",
     legalLabel: "法律信息",
   },
   legalPages: [
@@ -759,7 +759,7 @@ export const zh: CopyMessages = {
     previewLabel: "你的咨询内容",
     copy: "复制咨询内容",
     note: "此页面仅帮你整理需求，不会提交订单或扣款。",
-    legal: "咨询与服务适用{terms}与{privacy}。",
+    legal: "咨询与服务适用<termsLink>{terms}</termsLink>与<privacyLink>{privacy}</privacyLink>。",
     newWindow: "（新窗口打开）",
     copied: "已复制咨询内容，可粘贴后发送给我们。",
     copyFailed: "暂时无法自动复制，请长按或选中上方咨询内容进行复制。",

@@ -4,11 +4,10 @@ import { createElement } from "react";
 import type { ComponentType, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { NextIntlClientProvider, useTranslations } from "next-intl";
-import { copies, getCopy, langs, localePath, type Lang } from "~/i18n/index.ts";
+import { getCopy, langs, localePath, marketingTranslator, type Lang } from "~/i18n/index.ts";
 import { messagesFor } from "~/i18n/messages.ts";
 import { homeMarkdown } from "~/lib/markdown.ts";
 import { pageMetadata } from "~/lib/metadata.ts";
-import { fillTemplate } from "~/lib/template.ts";
 import { copy as redeemCopy } from "~/storefront/copy.ts";
 import { shopCopy } from "~/storefront/lib/shop-copy.ts";
 
@@ -1275,13 +1274,31 @@ const baselineCases = [
   },
 ] as const;
 
+/** The marketing copy's dynamic entries are ICU messages now, formatted by next-intl's translator with these arguments. */
+const marketingArgument: Record<string, string> = {
+  "services.consultAria": "name",
+  "footer.emailAria": "email",
+  "legal.contactBody": "title",
+  "legal.seeAlso": "label",
+};
+
 function facadeFor(group: string, locale: Lang): unknown {
-  if (group === "marketing") return copies[locale];
+  if (group === "marketing") {
+    const intl = marketingTranslator(locale);
+    return Object.fromEntries(
+      Object.entries(marketingArgument).map(([path, name]) => [
+        path,
+        (value: string) => (intl as unknown as (key: string, values: object) => string)(path, { [name]: value }),
+      ]),
+    );
+  }
   if (group === "redeem") return redeemCopy[locale];
   return shopCopy[locale];
 }
 
 function valueAt(source: unknown, path: string): unknown {
+  if (source && typeof source === "object" && Object.hasOwn(source, path))
+    return (source as Record<string, unknown>)[path];
   return path.split(".").reduce<unknown>((value, key) => (value as Record<string, unknown>)[key], source);
 }
 
@@ -1314,7 +1331,15 @@ test("structured raw messages stay enumerable, serializable and template-compati
     assert.deepEqual(JSON.parse(JSON.stringify(t.header)), source.header);
     assert.deepEqual(JSON.parse(JSON.stringify(t.services.products)), source.services.products);
     assert.deepEqual(JSON.parse(JSON.stringify(t.inquiry)), source.inquiry);
-    assert.equal(fillTemplate(t.inquiry.legal, { terms: "<terms>", privacy: "<privacy>" }).join(""), legalCopy[locale]);
+    assert.equal(
+      marketingTranslator(locale).markup("inquiry.legal", {
+        terms: "",
+        privacy: "",
+        termsLink: () => "<terms>",
+        privacyLink: () => "<privacy>",
+      }),
+      legalCopy[locale],
+    );
 
     const shopProviderMessages = { storefront: { shop: messagesFor(locale).storefront.shop } };
     const redeemProviderMessages = { storefront: { redeem: messagesFor(locale).storefront.redeem } };

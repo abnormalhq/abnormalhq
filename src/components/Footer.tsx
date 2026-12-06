@@ -1,9 +1,7 @@
 import Link from "next/link";
-import { Fragment } from "react";
 import { BrandMark, BrandName } from "~/components/ui/brand-mark";
 import { site, type Lang } from "~/data/site";
 import { getCopy } from "~/i18n";
-import { fillTemplate } from "~/lib/template";
 import { CurrentYear } from "./CurrentYear";
 import { ServiceStatus } from "./ServiceStatus";
 
@@ -13,7 +11,7 @@ import { ServiceStatus } from "./ServiceStatus";
  * place as it scrolls in (where the browser has scroll-driven animations; elsewhere it is simply there).
  */
 export function Footer({ lang }: { lang: Lang }) {
-  const { t, links, path } = getCopy(lang);
+  const { t, intl, links, path } = getCopy(lang);
   const f = t.footer;
   const productLinks = f.productLinks.map(({ link, label }) => ({ href: links[link], label }));
   const supportLinks = f.supportLinks.map(({ link, label }) => ({ href: links[link], label }));
@@ -34,17 +32,19 @@ export function Footer({ lang }: { lang: Lang }) {
               {/* Shown once the status is known; nothing while it is not (see ServiceStatus). */}
               <ServiceStatus copy={t.serviceStatus} href={links.status} />
               {supportEmail && (
-                <a className="wrap-anywhere" href={`mailto:${supportEmail}`} aria-label={f.emailAria(supportEmail)}>
+                <a
+                  className="wrap-anywhere"
+                  href={`mailto:${supportEmail}`}
+                  aria-label={intl("footer.emailAria", { email: supportEmail })}
+                >
                   {supportEmail}
                 </a>
               )}
               <span>
-                {fillTemplate(f.copyright, {
+                {intl.rich("footer.copyright", {
                   // The prerendered year is a placeholder that CurrentYear replaces in the browser.
-                  year: <CurrentYear buildYear={new Date().getFullYear()} />,
-                }).map((part, index) => (
-                  <Fragment key={index}>{part}</Fragment>
-                ))}
+                  year: () => <CurrentYear buildYear={new Date().getFullYear()} />,
+                })}
               </span>
             </div>
           </div>

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { en } from "~/i18n/en.ts";
 import { zh } from "~/i18n/zh.ts";
+import { marketingTranslator } from "~/i18n/index.ts";
 import { pagePaths } from "~/lib/pages.ts";
 import { decimalAmount, planRows, planRowsFor, planView, planViews, trialText } from "~/lib/pricing.ts";
 import { calculatorOptions, calculatorRange } from "~/lib/calculator.ts";
@@ -19,7 +20,7 @@ import { catalog, seatCatalog, seatPlan } from "./support/catalog.ts";
 const [solo, team] = catalog.products as [(typeof catalog.products)[0], (typeof catalog.products)[0]];
 
 test("a plan card shows the backend's amounts as they are: price, discount, card price and renewal", () => {
-  const [first, second] = planViews(catalog, "en", en.pricing, "/shop/");
+  const [first, second] = planViews(catalog, "en", en.pricing, "/shop/", marketingTranslator("en"));
   assert.deepEqual(
     { amount: first!.amount, unit: first!.unit, discount: first!.discount, card: first!.card },
     {
@@ -67,7 +68,7 @@ test("a plan card shows the backend's amounts as they are: price, discount, card
 });
 
 test("a plan sold per mailbox says so on every line: the amounts are for one mailbox and the buyer chooses how many", () => {
-  const views = planViews(seatCatalog, "en", en.pricing, "/shop/");
+  const views = planViews(seatCatalog, "en", en.pricing, "/shop/", marketingTranslator("en"));
   // Fixed plans first, then the seat plans, as the shop lists them.
   assert.deepEqual(
     views.map((view) => view.id),
@@ -102,13 +103,20 @@ test("a plan sold per mailbox says so on every line: the amounts are for one mai
   assert.deepEqual(seat.offer, { price: "1.99", currency: "USD", seats: { unit: "mailbox", min: 2, max: 50 } });
   assert.equal(seat.href, "/shop/?plan=planseatsabcdef");
 
-  const zhSeat = planViews(seatCatalog, "zh", zh.pricing, "/zh/shop/")[2]!;
+  const zhSeat = planViews(seatCatalog, "zh", zh.pricing, "/zh/shop/", marketingTranslator("zh"))[2]!;
   assert.equal(zhSeat.unit, "LDC / 邮箱 / 30 天");
   assert.equal(zhSeat.rows.mailboxes, "2 ～ 50 个，数量自选");
   assert.equal(zhSeat.rows.ownDomains, "可接入 2 个自有域名");
 
   // In a card-only shop the card price leads, per mailbox, and no LDC discount is quoted.
-  const cardOnly = planView(seatPlan, { ldc: false, stripe: { currency: "usd" } }, "en", en.pricing, "/shop/");
+  const cardOnly = planView(
+    seatPlan,
+    { ldc: false, stripe: { currency: "usd" } },
+    "en",
+    en.pricing,
+    "/shop/",
+    marketingTranslator("en"),
+  );
   assert.deepEqual(
     [cardOnly.amount, cardOnly.unit, cardOnly.discount],
     ["$1.99", "by card / mailbox / 30 days", undefined],
@@ -117,9 +125,11 @@ test("a plan sold per mailbox says so on every line: the amounts are for one mai
 });
 
 test("the comparison only has a row for own domains when a plan on sale includes it", () => {
-  const without = planViews(catalog, "en", en.pricing, "/shop/");
+  const without = planViews(catalog, "en", en.pricing, "/shop/", marketingTranslator("en"));
   assert.ok(!planRowsFor(without).includes("ownDomains"));
-  assert.ok(planRowsFor(planViews(seatCatalog, "en", en.pricing, "/shop/")).includes("ownDomains"));
+  assert.ok(
+    planRowsFor(planViews(seatCatalog, "en", en.pricing, "/shop/", marketingTranslator("en"))).includes("ownDomains"),
+  );
   // The address check offers the seat plans' domains too, as mail's check answers for every plan on sale.
   assert.deepEqual(catalogDomains(seatCatalog), ["abnormalhq.com", "abnormal.bid"]);
 });
@@ -139,7 +149,7 @@ test("a seat order's estimate follows mail's rounding: the discount on the whole
 });
 
 test("the Chinese cards say the same in Chinese", () => {
-  const [first, second] = planViews(catalog, "zh", zh.pricing, "/zh/shop/");
+  const [first, second] = planViews(catalog, "zh", zh.pricing, "/zh/shop/", marketingTranslator("zh"));
   assert.equal(first!.unit, "LDC / 次");
   assert.equal(first!.discount?.label, "优惠 25%");
   assert.equal(second!.rows.billing, "订阅，每 30 天续费");
@@ -148,13 +158,20 @@ test("the Chinese cards say the same in Chinese", () => {
 });
 
 test("each card links to the shop with its plan pointed out, and names the plan for screen readers", () => {
-  const view = planView(solo, catalog.payment, "en", en.pricing, "/shop/");
+  const view = planView(solo, catalog.payment, "en", en.pricing, "/shop/", marketingTranslator("en"));
   assert.equal(view.href, "/shop/?plan=planonetimeabcd");
   assert.equal(view.chooseLabel, "Choose this plan: Solo");
 });
 
 test("a card-only shop leads with the card price and quotes no LDC", () => {
-  const view = planView(team, { ldc: false, stripe: { currency: "usd" } }, "en", en.pricing, "/shop/");
+  const view = planView(
+    team,
+    { ldc: false, stripe: { currency: "usd" } },
+    "en",
+    en.pricing,
+    "/shop/",
+    marketingTranslator("en"),
+  );
   assert.deepEqual(
     [view.amount, view.unit, view.card, view.discount],
     ["$2.99", "by card / 30 days", undefined, undefined],
@@ -164,7 +181,7 @@ test("a card-only shop leads with the card price and quotes no LDC", () => {
 });
 
 test("with card payment off no card price is shown, even for a plan that has one", () => {
-  const view = planView(team, { ldc: true, stripe: null }, "en", en.pricing, "/shop/");
+  const view = planView(team, { ldc: true, stripe: null }, "en", en.pricing, "/shop/", marketingTranslator("en"));
   assert.equal(view.card, undefined);
   assert.equal(view.rows.card, "Not offered");
   assert.equal(view.offer, undefined);
@@ -172,7 +189,8 @@ test("with card payment off no card price is shown, even for a plan that has one
 
 test("storage is never read as unlimited: a default quota, a domain without quotas and a mix each say what they are", () => {
   const storage = (patch: object) =>
-    planView({ ...team, ...patch }, catalog.payment, "en", en.pricing, "/shop/").rows.storage;
+    planView({ ...team, ...patch }, catalog.payment, "en", en.pricing, "/shop/", marketingTranslator("en")).rows
+      .storage;
   assert.equal(storage({ quotaMb: 512 }), "512 MB per mailbox");
   assert.equal(storage({ quotaMb: 0 }), "Server default storage");
   assert.equal(
@@ -186,10 +204,20 @@ test("storage is never read as unlimited: a default quota, a domain without quot
 });
 
 test("a period of one day reads as a day, and a closed shop has no plans", () => {
-  const daily = planView({ ...team, periodDays: 1 }, catalog.payment, "en", en.pricing, "/shop/");
+  const daily = planView(
+    { ...team, periodDays: 1 },
+    catalog.payment,
+    "en",
+    en.pricing,
+    "/shop/",
+    marketingTranslator("en"),
+  );
   assert.equal(daily.unit, "LDC / day");
   assert.equal(daily.rows.billing, "Subscription, every day");
-  assert.deepEqual(planViews({ ...catalog, available: false }, "en", en.pricing, "/shop/"), []);
+  assert.deepEqual(
+    planViews({ ...catalog, available: false }, "en", en.pricing, "/shop/", marketingTranslator("en")),
+    [],
+  );
 });
 
 test("card amounts become decimals in the currency's own precision", () => {
@@ -248,21 +276,21 @@ test("the price calculator steps from the smallest plan to the largest and offer
   assert.equal(calculatorRange({ ...catalog, available: false }), null);
   // One mailbox: only Solo. Five: the fixed five-mailbox plan and the seat plan. Seven: only the seat plan.
   assert.deepEqual(
-    calculatorOptions(seatCatalog, 1, "en", en.pricing, "/shop/").map((option) => option.id),
+    calculatorOptions(seatCatalog, 1, "en", en.pricing, "/shop/", marketingTranslator("en")).map((option) => option.id),
     ["planonetimeabcd"],
   );
   assert.deepEqual(
-    calculatorOptions(seatCatalog, 5, "en", en.pricing, "/shop/").map((option) => option.id),
+    calculatorOptions(seatCatalog, 5, "en", en.pricing, "/shop/", marketingTranslator("en")).map((option) => option.id),
     ["planmonthlyabcd", "planseatsabcdef"],
   );
   assert.deepEqual(
-    calculatorOptions(seatCatalog, 3, "en", en.pricing, "/shop/").map((option) => option.id),
+    calculatorOptions(seatCatalog, 3, "en", en.pricing, "/shop/", marketingTranslator("en")).map((option) => option.id),
     ["planseatsabcdef"],
   );
 });
 
 test("the price calculator totals a seat plan as the shop's fallback does, and sends the count to the shop", () => {
-  const [seats] = calculatorOptions(seatCatalog, 7, "en", en.pricing, "/shop/");
+  const [seats] = calculatorOptions(seatCatalog, 7, "en", en.pricing, "/shop/", marketingTranslator("en"));
   // 7 × 3.33 = 23.31, 10% off the whole order, rounded once: 20.98, not 7 × 3.00.
   assert.equal(seatOrderPrice(seatPlan, 7)!.priceCents, 2098);
   assert.deepEqual(
@@ -278,7 +306,7 @@ test("the price calculator totals a seat plan as the shop's fallback does, and s
   assert.equal(seats!.href, "/shop/?plan=planseatsabcdef&seats=7");
   assert.ok(seats!.facts.includes("Up to 2 of your own domains"), seats!.facts.join(" | "));
   // A fixed plan keeps its card's numbers and links to the plan alone.
-  const [solo] = calculatorOptions(seatCatalog, 1, "zh", zh.pricing, "/zh/shop/");
+  const [solo] = calculatorOptions(seatCatalog, 1, "zh", zh.pricing, "/zh/shop/", marketingTranslator("zh"));
   assert.deepEqual({ amount: solo!.amount, original: solo!.original }, { amount: "7.50", original: "10.00 LDC" });
   assert.equal(solo!.href, "/zh/shop/?plan=planonetimeabcd");
 });
@@ -305,7 +333,7 @@ test("the price calculator offers a plan in whichever way the shop takes for it,
     products: [{ ...catalog.products[0]!, usdtPriceMinor: 150 }],
     seatProducts: [{ ...seatPlan, usdtPriceMinor: 60, unitUsdtPriceMinor: 60 }],
   };
-  const [solo] = calculatorOptions(usdtOnly, 1, "en", en.pricing, "/shop/");
+  const [solo] = calculatorOptions(usdtOnly, 1, "en", en.pricing, "/shop/", marketingTranslator("en"));
   assert.deepEqual(
     { amount: solo!.amount, unit: solo!.unit, original: solo!.original },
     {
@@ -314,7 +342,7 @@ test("the price calculator offers a plan in whichever way the shop takes for it,
       original: undefined,
     },
   );
-  const [seats] = calculatorOptions(usdtOnly, 5, "en", en.pricing, "/shop/");
+  const [seats] = calculatorOptions(usdtOnly, 5, "en", en.pricing, "/shop/", marketingTranslator("en"));
   assert.deepEqual(
     { amount: seats!.amount, unit: seats!.unit, renewal: seats!.renewal },
     {
@@ -325,30 +353,36 @@ test("the price calculator offers a plan in whichever way the shop takes for it,
   );
   // LDC and USDT together: LDC leads, and the USDT total for the same count sits under it.
   const mixed = { ...usdtOnly, payment: { ldc: true, stripe: null, usdt: usdtPayment } };
-  const [both] = calculatorOptions(mixed, 5, "en", en.pricing, "/shop/");
+  const [both] = calculatorOptions(mixed, 5, "en", en.pricing, "/shop/", marketingTranslator("en"));
   assert.deepEqual({ amount: both!.amount, usdt: both!.usdt }, { amount: "14.99", usdt: "or 3.00 USDT every 30 days" });
   // With no way of paying for a plan, the calculator leaves it out.
   const nothing = { ...usdtOnly, payment: { ldc: false, stripe: null } };
-  assert.deepEqual(calculatorOptions(nothing, 1, "en", en.pricing, "/shop/"), []);
+  assert.deepEqual(calculatorOptions(nothing, 1, "en", en.pricing, "/shop/", marketingTranslator("en")), []);
   // Card only: the card total leads, and the renewal says it renews by itself.
   const cardOnly = { ...seatCatalog, payment: { ldc: false, stripe: { currency: "usd" } } };
-  const [byCard] = calculatorOptions(cardOnly, 3, "en", en.pricing, "/shop/");
+  const [byCard] = calculatorOptions(cardOnly, 3, "en", en.pricing, "/shop/", marketingTranslator("en"));
   assert.equal(byCard!.amount, "$5.97");
   assert.equal(byCard!.renewal, "Then $5.97 every 30 days, renewing automatically");
 });
 
 test("the free trial is offered only while the catalog has one, with the catalog's terms", () => {
-  assert.equal(trialText(undefined, en.pricing.trial), undefined);
-  assert.deepEqual(trialText({ days: 7, quotaMb: 1024 }, en.pricing.trial), {
+  assert.equal(trialText(undefined, en.pricing.trial, marketingTranslator("en")), undefined);
+  assert.deepEqual(trialText({ days: 7, quotaMb: 1024 }, en.pricing.trial, marketingTranslator("en")), {
     title: "Try it free for 7 days",
     body: "Claim one 1 GB mailbox, once per verified account. No card needed and no automatic charge at the end. Upgrade within 30 days of the trial ending to keep the address and the mail.",
   });
-  const zhTrial = trialText({ days: 14, quotaMb: 512 }, zh.pricing.trial)!;
+  const zhTrial = trialText({ days: 14, quotaMb: 512 }, zh.pricing.trial, marketingTranslator("zh"))!;
   assert.equal(zhTrial.title, "先免费试用 14 天");
   assert.match(zhTrial.body, /^领取 1 个邮箱（512 MB）/);
   // 0 is the mail server's default size, not an empty mailbox.
-  assert.match(trialText({ days: 7, quotaMb: 0 }, en.pricing.trial)!.body, /^Claim one standard-size mailbox,/);
-  assert.match(trialText({ days: 7, quotaMb: 0 }, zh.pricing.trial)!.body, /^领取 1 个邮箱（标准容量）/);
+  assert.match(
+    trialText({ days: 7, quotaMb: 0 }, en.pricing.trial, marketingTranslator("en"))!.body,
+    /^Claim one standard-size mailbox,/,
+  );
+  assert.match(
+    trialText({ days: 7, quotaMb: 0 }, zh.pricing.trial, marketingTranslator("zh"))!.body,
+    /^领取 1 个邮箱（标准容量）/,
+  );
 });
 
 test("a plan card prices a plan in a way the shop takes for it, and leaves out a plan nothing can pay for", () => {
@@ -360,7 +394,7 @@ test("a plan card prices a plan in a way the shop takes for it, and leaves out a
     seatProducts: [{ ...seatPlan, usdtPriceMinor: 60, unitUsdtPriceMinor: 60 }],
   };
   // USDT only: the solo plan in USDT, the second plan (no USDT price) left out, the seat plan per mailbox in USDT.
-  const views = planViews(usdtOnly, "en", en.pricing, "/shop/");
+  const views = planViews(usdtOnly, "en", en.pricing, "/shop/", marketingTranslator("en"));
   assert.deepEqual(
     views.map((view) => ({ id: view.id, amount: view.amount, unit: view.unit, discount: view.discount })),
     [
@@ -370,22 +404,34 @@ test("a plan card prices a plan in a way the shop takes for it, and leaves out a
   );
   assert.equal(views[0]!.rows.price, "1.50 USDT / purchase");
   assert.equal(views[1]!.rows.renewal, "Subscription, every 30 days");
-  const [zhSolo] = planViews(usdtOnly, "zh", zh.pricing, "/zh/shop/");
+  const [zhSolo] = planViews(usdtOnly, "zh", zh.pricing, "/zh/shop/", marketingTranslator("zh"));
   assert.equal(zhSolo!.unit, "USDT / 次");
 
   // LDC alongside USDT: LDC leads as before, and every plan is on sale.
   const mixed: ShopCatalog = { ...usdtOnly, payment: { ldc: true, stripe: null, usdt: usdtPayment } };
-  const both = planViews(mixed, "en", en.pricing, "/shop/");
+  const both = planViews(mixed, "en", en.pricing, "/shop/", marketingTranslator("en"));
   assert.equal(both.length, 3);
   assert.deepEqual({ amount: both[0]!.amount, unit: both[0]!.unit }, { amount: "7.50", unit: "LDC / purchase" });
 
   // Card only: a plan with a card price shows it, one without is left out rather than shown in LDC.
   const cardOnly: ShopCatalog = { ...catalog, payment: { ldc: false, stripe: { currency: "usd" } } };
   assert.deepEqual(
-    planViews(cardOnly, "en", en.pricing, "/shop/").map((view) => ({ id: view.id, amount: view.amount })),
+    planViews(cardOnly, "en", en.pricing, "/shop/", marketingTranslator("en")).map((view) => ({
+      id: view.id,
+      amount: view.amount,
+    })),
     [{ id: team.id, amount: "$2.99" }],
   );
 
   // No way of paying at all: no cards.
-  assert.deepEqual(planViews({ ...usdtOnly, payment: { ldc: false, stripe: null } }, "en", en.pricing, "/shop/"), []);
+  assert.deepEqual(
+    planViews(
+      { ...usdtOnly, payment: { ldc: false, stripe: null } },
+      "en",
+      en.pricing,
+      "/shop/",
+      marketingTranslator("en"),
+    ),
+    [],
+  );
 });

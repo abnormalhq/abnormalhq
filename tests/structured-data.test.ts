@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { desktopAppName, desktopDownloads, site } from "~/data/site.ts";
-import { copies } from "~/i18n/index.ts";
+import { copies, marketingTranslator } from "~/i18n/index.ts";
 import { linksFor } from "~/data/site.ts";
 import { planViews } from "~/lib/pricing.ts";
 import { parseReleaseIndex } from "~/lib/releases.ts";
@@ -62,7 +62,7 @@ test("a legal page carries its dates and a breadcrumb back to its language's hom
 for (const lang of ["zh", "en"] as const) {
   test(`${lang} pricing offers only what the page shows: a card price in a real currency, never LDC`, () => {
     const p = copies[lang].pricing;
-    const plans = planViews(catalog, lang, p, linksFor(lang).shop);
+    const plans = planViews(catalog, lang, p, linksFor(lang).shop, marketingTranslator(lang));
     const graph = nodes(pricingStructuredData(lang, plans));
     const page = ofType(graph, "WebPage")!;
     assert.equal(page.url, lang === "en" ? `${site.url}/pricing/` : `${site.url}/zh/pricing/`);
@@ -89,20 +89,25 @@ for (const lang of ["zh", "en"] as const) {
 }
 
 test("pricing without a readable catalog, or with the shop closed, claims no product", () => {
-  for (const plans of [[], planViews({ ...catalog, available: false }, "en", copies.en.pricing, "/shop/")]) {
+  for (const plans of [
+    [],
+    planViews({ ...catalog, available: false }, "en", copies.en.pricing, "/shop/", marketingTranslator("en")),
+  ]) {
     const graph = nodes(pricingStructuredData("en", plans));
     assert.equal(ofType(graph, "Product"), undefined);
     assert.equal("mainEntity" in ofType(graph, "WebPage")!, false);
   }
   // Card payment off: the same plans carry no card price, so nothing can be offered in a real currency.
   const ldcOnly = { ...catalog, payment: { ldc: true, stripe: null } };
-  const graph = nodes(pricingStructuredData("en", planViews(ldcOnly, "en", copies.en.pricing, "/shop/")));
+  const graph = nodes(
+    pricingStructuredData("en", planViews(ldcOnly, "en", copies.en.pricing, "/shop/", marketingTranslator("en"))),
+  );
   assert.equal(ofType(graph, "Product"), undefined);
 });
 
 test("a plan sold per mailbox is offered as a unit price with the range that can be bought, never as the plan's whole price", () => {
   for (const lang of ["en", "zh"] as const) {
-    const plans = planViews(seatCatalog, lang, copies[lang].pricing, linksFor(lang).shop);
+    const plans = planViews(seatCatalog, lang, copies[lang].pricing, linksFor(lang).shop, marketingTranslator(lang));
     const graph = nodes(pricingStructuredData(lang, plans));
     const product = graph.find((node) => String(node["@id"]).endsWith("#plan-planseatsabcdef"))!;
     const offer = product.offers as Node;

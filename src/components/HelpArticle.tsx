@@ -5,7 +5,6 @@ import { helpArticles, helpContent, helpPath, type HelpArticle as Article } from
 import { site, type Lang } from "~/data/site";
 import { getCopy } from "~/i18n";
 import { helpArticleStructuredData } from "~/lib/structured-data";
-import { fillTemplate } from "~/lib/template";
 import { DocArticle } from "./DocArticle";
 import { HelpLinks } from "./HelpLinks";
 import { Icon } from "./Icon";
@@ -16,7 +15,7 @@ const RELATED_MAX = 3;
 
 /** One help article (/help/<slug>/): the article, then the way back to the index and on to support. */
 export function HelpArticle({ lang, article }: { lang: Lang; article: Article }) {
-  const { t, path } = getCopy(lang);
+  const { t, intl, path } = getCopy(lang);
   const h = t.help;
   const email = site.contact.email.trim();
   // The other articles of the same topic, in the index's order: where a reader who finished this one most likely goes next.
@@ -38,7 +37,7 @@ export function HelpArticle({ lang, article }: { lang: Lang; article: Article })
           <HelpLinks
             className="mt-14"
             id="help-related-title"
-            title={fillTemplate(h.related, { topic }).join("")}
+            title={intl("help.related", { topic })}
             entries={related.map((entry) => ({ ...entry, href: path(helpPath(entry.slug)) }))}
           />
         )}

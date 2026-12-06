@@ -18,7 +18,8 @@ import {
   type SeatProduct,
   shopHref,
 } from "~/storefront/index.ts";
-import { fillText, planView } from "./pricing.ts";
+import type { MarketingTranslator } from "~/i18n/translator.ts";
+import { planView } from "./pricing.ts";
 
 type PricingCopy = Pick<Copy["pricing"], "plan" | "compare" | "calculator">;
 
@@ -61,6 +62,7 @@ export function calculatorOptions(
   lang: Lang,
   copy: PricingCopy,
   shop: string,
+  intl: MarketingTranslator,
 ): CalculatorOption[] {
   if (!catalog.available) return [];
   const { plan: t, calculator: c } = copy;
@@ -68,7 +70,7 @@ export function calculatorOptions(
   for (const product of catalogPlans(catalog)) {
     const seat = isSeatProduct(product) ? product : null;
     if (seat ? count < seat.minQuantity || count > seat.maxQuantity : product.mailboxCount !== count) continue;
-    const view = planView(product, catalog.payment, lang, copy, shop);
+    const view = planView(product, catalog.payment, lang, copy, shop, intl);
     const facts = [view.rows.billing, view.rows.storage, `${copy.compare.rows.domains} ${view.rows.domains}`];
     if (view.customDomains > 0) facts.push(view.rows.ownDomains);
     const { payment } = catalog;
@@ -96,7 +98,7 @@ export function calculatorOptions(
       renewLdcCents = product.renewPriceCents || product.priceCents;
     }
     const days = product.periodDays ?? 0;
-    const length = period(product, t);
+    const length = period(product, t, intl);
     const card = cardMinor !== null && currency ? formatMoney(cardMinor, currency, lang) : null;
     const usdt = usdtCents !== null ? formatCredits(usdtCents) : null;
     // The headline is in the first way the plan can be paid: LDC, then a card, then USDT. With none, nothing can buy it.
@@ -104,13 +106,13 @@ export function calculatorOptions(
     let unit: string;
     if (ldc) {
       amount = formatCredits(ldc.priceCents);
-      unit = days > 0 ? fillText(t.unitPeriod, { period: length }) : t.unitOnce;
+      unit = days > 0 ? intl("pricing.plan.unitPeriod", { period: length }) : t.unitOnce;
     } else if (card) {
       amount = card;
-      unit = days > 0 ? fillText(t.cardUnitPeriod, { period: length }) : t.cardUnitOnce;
+      unit = days > 0 ? intl("pricing.plan.cardUnitPeriod", { period: length }) : t.cardUnitOnce;
     } else if (usdt) {
       amount = usdt;
-      unit = days > 0 ? fillText(c.usdtUnitPeriod, { period: length }) : c.usdtUnitOnce;
+      unit = days > 0 ? intl("pricing.calculator.usdtUnitPeriod", { period: length }) : c.usdtUnitOnce;
     } else {
       continue;
     }
@@ -120,9 +122,9 @@ export function calculatorOptions(
       days === 0
         ? null
         : ldc
-          ? fillText(t.renewAt, { price: formatCredits(renewLdcCents), period: length })
+          ? intl("pricing.plan.renewAt", { price: formatCredits(renewLdcCents), period: length })
           : card
-            ? fillText(t.cardRowPeriod, { price: card, period: length })
+            ? intl("pricing.plan.cardRowPeriod", { price: card, period: length })
             : null;
     options.push({
       id: product.id,
@@ -132,11 +134,20 @@ export function calculatorOptions(
       ...(ldc && ldc.originalPriceCents > ldc.priceCents
         ? { original: `${formatCredits(ldc.originalPriceCents)} LDC` }
         : {}),
-      ...(ldc && card ? { card: fillText(days > 0 ? t.cardPeriod : t.cardOnce, { price: card, period: length }) } : {}),
-      ...((ldc || card) && usdt
-        ? { usdt: fillText(days > 0 ? c.usdtPeriod : c.usdtOnce, { price: usdt, period: length }) }
+      ...(ldc && card
+        ? {
+            card: intl(days > 0 ? "pricing.plan.cardPeriod" : "pricing.plan.cardOnce", { price: card, period: length }),
+          }
         : {}),
-      ...(renewal ? { renewal: fillText(c.renewal, { price: renewal }) } : {}),
+      ...((ldc || card) && usdt
+        ? {
+            usdt: intl(days > 0 ? "pricing.calculator.usdtPeriod" : "pricing.calculator.usdtOnce", {
+              price: usdt,
+              period: length,
+            }),
+          }
+        : {}),
+      ...(renewal ? { renewal: intl("pricing.calculator.renewal", { price: renewal }) } : {}),
       facts,
       href: seat ? shopHref(shop, { plan: seat.id, seats: count }) : view.href,
     });
@@ -144,7 +155,7 @@ export function calculatorOptions(
   return options;
 }
 
-function period(product: ShopProduct, t: PricingCopy["plan"]): string {
+function period(product: ShopProduct, t: PricingCopy["plan"], intl: MarketingTranslator): string {
   const days = product.periodDays ?? 0;
-  return days === 1 ? t.oneDay : fillText(t.days, { days });
+  return days === 1 ? t.oneDay : intl("pricing.plan.days", { days });
 }

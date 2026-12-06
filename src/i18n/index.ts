@@ -1,55 +1,36 @@
 /**
- * Server-side compatibility facade backed by next-intl messages. Client components receive only selected copy through props or the locale provider.
+ * The marketing copy, read from the next-intl messages (src/i18n/en.ts and zh.ts under `marketing`). Plain strings and structured
+ * entries (lists, links, flags) are read from the message tree as is; a sentence with a value in it is an ICU message formatted
+ * with next-intl's translator (`intl`, or `useTranslations("marketing")` in a client component under SiteLayout's provider).
+ * Client components receive only selected copy through props or that provider.
  */
 import { createTranslator } from "use-intl/core";
 import { linksFor, type Lang } from "~/data/site.ts";
 import { messagesFor } from "./messages.ts";
 import { localePath, toLang } from "./paths.ts";
-import {
-  createTranslationFacade,
-  type DynamicMessageFormatters,
-  type MessageTranslator,
-} from "./translation-facade.ts";
+import type { MarketingTranslator } from "./translator.ts";
 import type { Copy } from "./types.ts";
 
 export { defaultLang, langs, localePath, stripLocale, switchPath, toLang } from "./paths.ts";
 export type { Lang };
 
-const formatters: DynamicMessageFormatters = {
-  "services.consultAria": (t, [name]) => t("services.consultAria", { name: name as string }),
-  "footer.emailAria": (t, [email]) => t("footer.emailAria", { email: email as string }),
-  "legal.contactBody": (t, [title]) => t("legal.contactBody", { title: title as string }),
-  "legal.seeAlso": (t, [label]) => t("legal.seeAlso", { label: label as string }),
-};
+export const copies: Record<Lang, Copy> = { en: messagesFor("en").marketing, zh: messagesFor("zh").marketing };
 
-const copyCache = new Map<Lang, Copy>();
-
-function copyFor(lang: Lang): Copy {
-  const cached = copyCache.get(lang);
-  if (cached) return cached;
-
-  const t = createTranslator({
-    locale: lang,
-    messages: messagesFor(lang),
-    namespace: "marketing",
-  });
-  const copy = createTranslationFacade<Copy>(
-    t as unknown as MessageTranslator,
-    messagesFor(lang).marketing,
-    formatters,
-  );
-
-  copyCache.set(lang, copy);
-  return copy;
+/** next-intl's translator for the marketing copy in a language: `intl("footer.emailAria", { email })`, `intl.rich(…)`. */
+export function marketingTranslator(lang: Lang): MarketingTranslator {
+  return createTranslator({ locale: lang, messages: messagesFor(lang), namespace: "marketing" });
 }
 
-export const copies: Record<Lang, Copy> = { en: copyFor("en"), zh: copyFor("zh") };
+export type { MarketingTranslator };
+
+const translators: Record<Lang, MarketingTranslator> = { en: marketingTranslator("en"), zh: marketingTranslator("zh") };
 
 export function getCopy(locale: string | undefined) {
   const lang = toLang(locale);
   return {
     lang,
-    t: copyFor(lang),
+    t: copies[lang],
+    intl: translators[lang],
     links: linksFor(lang),
     path: (path: string) => localePath(lang, path),
   };

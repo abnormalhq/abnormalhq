@@ -1,9 +1,11 @@
 import { useQueryClient, type QueryClient } from "@tanstack/react-query";
-import { createElement } from "react";
+import { createElement, type ComponentType, type ReactNode } from "react";
+import { NextIntlClientProvider } from "next-intl";
 import { renderToString } from "react-dom/server";
 import { expect, test, vi } from "vitest";
 import { QueryProvider } from "~/components/QueryProvider";
 import { ServiceStatus } from "~/components/ServiceStatus";
+import { clientMessages } from "~/i18n/client-messages";
 import type { Copy } from "~/i18n/types";
 
 const summary = {
@@ -27,7 +29,14 @@ test("server renders have isolated clients and do not fetch or prerender a statu
     return createElement(ServiceStatus, { copy, href: "/status/" });
   }
 
-  const render = () => renderToString(createElement(QueryProvider, null, createElement(ServerStatus)));
+  const render = () =>
+    renderToString(
+      createElement(
+        NextIntlClientProvider as ComponentType<{ locale: "en"; messages: object; children?: ReactNode }>,
+        { locale: "en", messages: clientMessages("en") },
+        createElement(QueryProvider, null, createElement(ServerStatus)),
+      ),
+    );
 
   expect(render()).toBe("");
   expect(render()).toBe("");

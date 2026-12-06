@@ -474,7 +474,7 @@ export interface Copy {
   /** The services the inquiry dialog can ask about (src/components/InquiryDialog.tsx). */
   services: {
     products: readonly Product[];
-    consultAria: (name: string) => string;
+    consultAria: Template<"name">;
   };
   faq: {
     title: string;
@@ -585,9 +585,9 @@ export interface Copy {
     productLinks: readonly LinkItem[];
     supportLinks: readonly LinkItem[];
     faq: string;
-    emailAria: (email: string) => string;
-    /** {year} is replaced with the current year. */
-    copyright: Template<"year">;
+    emailAria: Template<"email">;
+    /** <year></year> is where CurrentYear shows the year (the build's, then the visitor's in the browser). */
+    copyright: Template<never>;
     legalLabel: string;
   };
   legalPages: readonly { path: string; label: string }[];
@@ -679,12 +679,12 @@ export interface Copy {
     highlights: string;
     highlightsNote: string;
     contactTitle: string;
-    contactBody: (title: string) => string;
+    contactBody: Template<"title">;
     contactPending: string;
     contactLabels: { email: string; wechat: string; telegram: string };
     colon: string;
     relatedLabel: string;
-    seeAlso: (label: string) => string;
+    seeAlso: Template<"label">;
     backHome: string;
   };
 }

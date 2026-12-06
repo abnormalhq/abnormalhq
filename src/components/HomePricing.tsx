@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 import type { Lang } from "~/data/site";
 import type { Copy } from "~/i18n/types";
@@ -46,6 +47,7 @@ export function HomePricing({
   /** The full pricing page: shown while plans load, and as the no-JavaScript path. */
   pricing: string;
 }) {
+  const intl = useTranslations("marketing");
   const { data: catalog, isError, refetch } = useQuery(shopCatalogQuery(lang));
   // A later read that fails keeps the plans already shown.
   const failed = isError && !catalog;
@@ -86,7 +88,7 @@ export function HomePricing({
       </Notice>
     );
   }
-  const trial = trialText(catalog.trial, copy.trial);
+  const trial = trialText(catalog.trial, copy.trial, intl);
   // The trial is its own offer: the shop shows it even when no paid plan is on sale, and so does this section.
   const trialLine = trial && (
     <div className="j-promo-line">
@@ -96,7 +98,7 @@ export function HomePricing({
       </a>
     </div>
   );
-  const plans = planViews(catalog, lang, copy, shop);
+  const plans = planViews(catalog, lang, copy, shop, intl);
   if (plans.length === 0)
     return (
       <>

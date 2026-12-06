@@ -10,9 +10,8 @@ import { compareContent, compareRows, type CompareMark } from "~/content/compare
 import { site, type Lang } from "~/data/site";
 import { getCopy } from "~/i18n";
 import type { IconName } from "~/i18n/types";
-import { compareView, type CompareCell } from "~/lib/compare";
+import { compareTranslator, compareView, type CompareCell } from "~/lib/compare";
 import { compareStructuredData } from "~/lib/structured-data";
-import { fillTemplate } from "~/lib/template";
 import { cn } from "~/lib/utils";
 import type { ShopCatalog } from "~/storefront";
 import { Icon } from "./Icon";
@@ -188,11 +187,10 @@ export function Compare({ lang, catalog }: { lang: Lang; catalog: ShopCatalog | 
                   <p key={paragraph}>{paragraph}</p>
                 ))}
                 <p>
-                  {fillTemplate(content.method.report, {
-                    email: (
-                      <TextLink key="email" href={`mailto:${email}?subject=${encodeURIComponent(c.navLabel)}`}>
-                        {email}
-                      </TextLink>
+                  {compareTranslator(lang).rich("method.report", {
+                    email,
+                    link: (label) => (
+                      <TextLink href={`mailto:${email}?subject=${encodeURIComponent(c.navLabel)}`}>{label}</TextLink>
                     ),
                   })}
                 </p>

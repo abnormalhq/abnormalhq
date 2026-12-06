@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useDebouncer } from "@tanstack/react-pacer";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useId, useRef, useState, type ChangeEvent } from "react";
@@ -11,7 +12,6 @@ import { NativeSelect } from "~/components/ui/native-select";
 import type { Lang } from "~/data/site";
 import type { Copy } from "~/i18n/types";
 import { RichText } from "~/components/RichText";
-import { fillText } from "~/lib/pricing";
 import { cn } from "~/lib/utils";
 import {
   rememberAddress,
@@ -70,6 +70,7 @@ export function AddressCheck({
   className?: string;
   look?: "default" | "editorial";
 }) {
+  const intl = useTranslations("marketing");
   const id = useId();
   const [hidden, setHidden] = useState(false);
   const [username, setUsername] = useState("");
@@ -113,7 +114,7 @@ export function AddressCheck({
           <noscript>
             <p className="j-checker-note [&_a]:underline [&_a]:decoration-current/40 [&_a]:underline-offset-4 [&_a:hover]:decoration-current">
               {/* pricing and shop are already locale paths; leave base empty so RichText does not prefix them again. */}
-              <RichText text={fillText(copy.noscript, { pricing, shop })} base="" />
+              <RichText text={intl("pricing.check.noscript", { pricing, shop })} base="" />
             </p>
           </noscript>
         )}
@@ -133,7 +134,7 @@ export function AddressCheck({
           <noscript>
             <p className="mt-2 text-sm/[1.6] text-muted-foreground [&_a]:underline [&_a]:decoration-current/40 [&_a]:underline-offset-4 [&_a:hover]:decoration-current">
               {/* pricing and shop are already locale paths; leave base empty so RichText does not prefix them again. */}
-              <RichText text={fillText(copy.noscript, { pricing, shop })} base="" />
+              <RichText text={intl("pricing.check.noscript", { pricing, shop })} base="" />
             </p>
           </noscript>
         )}
@@ -195,9 +196,9 @@ export function AddressCheck({
       : result.state === "checking"
         ? copy.checking
         : result.state === "available"
-          ? fillText(copy.available, { email: `${result.address.username}@${result.address.domain}` })
+          ? intl("pricing.check.available", { email: `${result.address.username}@${result.address.domain}` })
           : result.state === "taken"
-            ? fillText(copy.taken, { email: result.email })
+            ? intl("pricing.check.taken", { email: result.email })
             : result.state === "failed"
               ? result.text
               : "";

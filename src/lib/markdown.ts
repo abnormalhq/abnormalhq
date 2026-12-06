@@ -25,7 +25,7 @@ import {
 import { claudeContent } from "~/content/claude/index.ts";
 import { compareContent, compareRows } from "~/content/compare/index.ts";
 import { securityContent } from "~/content/security/index.ts";
-import { copies, langs, localePath } from "~/i18n/index.ts";
+import { copies, langs, localePath, marketingTranslator } from "~/i18n/index.ts";
 import type { LegalFrontmatter } from "~/content/legal/types.ts";
 import { sectionsMarkdown } from "./docs.ts";
 import { contactChannels } from "./inquiry.ts";
@@ -39,8 +39,8 @@ import {
   type DesktopReleases,
 } from "./releases.ts";
 import { pageFor, pagePaths, pages } from "./pages.ts";
-import { compareView } from "./compare.ts";
-import { fillText, planRowsFor, planViews, trialText } from "./pricing.ts";
+import { compareTranslator, compareView } from "./compare.ts";
+import { planRowsFor, planViews, trialText } from "./pricing.ts";
 import type { ShopCatalog } from "~/storefront/index.ts";
 import { storeMarkdownPaths, storeTitle } from "~/storefront/content.ts";
 
@@ -188,7 +188,7 @@ export function pricingMarkdown(lang: Lang, catalog: ShopCatalog | null): string
   const t = copies[lang];
   const p = t.pricing;
   const links = absoluteLinks(lang);
-  const plans = catalog ? planViews(catalog, lang, p, linksFor(lang).shop) : [];
+  const plans = catalog ? planViews(catalog, lang, p, linksFor(lang).shop, marketingTranslator(lang)) : [];
   const rows = planRowsFor(plans);
   const cell = (text: string) => text.replace(/[\\|]/g, "\\$&").replace(/\s*\n\s*/g, " ");
   return `${paragraphs([
@@ -232,7 +232,7 @@ export function pricingMarkdown(lang: Lang, catalog: ShopCatalog | null): string
           ]),
     // The trial is its own offer: the shop shows it even when no paid plan is on sale, and so does this page.
     ...(() => {
-      const trial = catalog && trialText(catalog.trial, p.trial);
+      const trial = catalog && trialText(catalog.trial, p.trial, marketingTranslator(lang));
       return trial ? [`## ${trial.title}`, `${trial.body} [${p.trial.action}](${links.account})`] : [];
     })(),
     `## ${p.included.title}`,
@@ -336,7 +336,7 @@ export function compareMarkdown(lang: Lang, catalog: ShopCatalog | null): string
     ].join("\n"),
     `## ${content.method.title}`,
     ...content.method.body,
-    fillText(content.method.report, { email: `[${email}](mailto:${email})` }),
+    compareTranslator(lang).markup("method.report", { email, link: (label) => `[${label}](mailto:${email})` }),
     `## ${content.sourcesTitle}`,
     ...view.sources.map(
       (source) => `### ${source.name}\n\n${list(source.links.map((link) => `[${link.label}](${link.url})`))}`,
@@ -390,7 +390,7 @@ export function legalMarkdown(lang: Lang, frontmatter: LegalFrontmatter, body: s
     body,
     // In the HTML version this section is rendered by LegalDocument rather than in the MDX body, and the body tells readers to refer to it.
     `## ${l.contactTitle}`,
-    l.contactBody(frontmatter.title),
+    marketingTranslator(lang)("legal.contactBody", { title: frontmatter.title }),
     contacts.length > 0
       ? list(contacts.map(({ label, value, href }) => `${label}${l.colon}${href ? `[${value}](${href})` : value}`))
       : l.contactPending,

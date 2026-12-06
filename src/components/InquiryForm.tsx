@@ -1,10 +1,11 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 /**
  * The inquiry dialog itself: the Dialog, the form and its preview. InquiryProvider (InquiryDialog.tsx) loads this module only when the
  * dialog first opens, or when a pointer or focus reaches an inquiry button, so no page ships it up front.
  */
-import { Fragment, useState, type RefObject } from "react";
+import { useState, type ReactNode, type RefObject } from "react";
 import { TextLink } from "~/components/ui/text-link";
 import { Button } from "~/components/ui/button";
 import { CopyButton } from "~/components/ui/copy-button";
@@ -15,7 +16,6 @@ import { NativeSelect } from "~/components/ui/native-select";
 import { Textarea } from "~/components/ui/textarea";
 import { site } from "~/data/site";
 import { describeContact, formatInquiry, getContactLink } from "~/lib/inquiry";
-import { fillTemplate } from "~/lib/template";
 import type { InquiryProps } from "./InquiryDialog";
 import { Icon } from "./Icon";
 import { IconButton } from "~/components/ui/icon-button";
@@ -46,6 +46,13 @@ export function InquiryForm({
   /** The button that opened the dialog, which gets the focus back on close. */
   lastTrigger: RefObject<HTMLElement | null>;
 }) {
+  const intl = useTranslations("marketing");
+  const legalLink = (href: string, label: ReactNode) => (
+    <TextLink variant="inline" href={href} target="_blank" rel="noopener noreferrer">
+      {label}
+      <span className="sr-only">{copy.newWindow}</span>
+    </TextLink>
+  );
   const [duration, setDuration] = useState<string>(copy.durations[0]!);
   const [notes, setNotes] = useState("");
 
@@ -189,19 +196,12 @@ export function InquiryForm({
           <p className="mt-4.5 text-center text-label/prose text-muted-foreground">
             {copy.note}
             <br />
-            {fillTemplate(copy.legal, {
-              terms: termsPage,
-              privacy: privacyPage,
-            }).map((part, index) =>
-              typeof part === "string" ? (
-                <Fragment key={index}>{part}</Fragment>
-              ) : (
-                <TextLink variant="inline" href={part.href} target="_blank" rel="noopener noreferrer" key={index}>
-                  {part.label}
-                  <span className="sr-only">{copy.newWindow}</span>
-                </TextLink>
-              ),
-            )}
+            {intl.rich("inquiry.legal", {
+              terms: termsPage.label,
+              privacy: privacyPage.label,
+              termsLink: (label) => legalLink(termsPage.href, label),
+              privacyLink: (label) => legalLink(privacyPage.href, label),
+            })}
           </p>
           {/* Not a live region: the copy button announces the same sentence itself. */}
           <p className="mt-2 text-center text-label leading-relaxed text-foreground empty:mt-0">{status}</p>

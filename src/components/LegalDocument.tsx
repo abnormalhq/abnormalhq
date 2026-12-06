@@ -39,7 +39,7 @@ export function LegalDocument({
   children: ReactNode;
 }) {
   const { title, summary, effective, updated, highlights } = frontmatter;
-  const { t, path } = getCopy(lang);
+  const { t, intl, path } = getCopy(lang);
   const l = t.legal;
   const relatedPages = t.legalPages.filter(({ path: page }) => page !== currentPage);
   const sections = [...legalSections(headings), { slug: "contact", text: l.contactTitle }];
@@ -106,7 +106,7 @@ export function LegalDocument({
             <div>{children}</div>
             <section id="contact">
               <h2>{l.contactTitle}</h2>
-              <p>{l.contactBody(title)}</p>
+              <p>{intl("legal.contactBody", { title })}</p>
               {contacts.length > 0 ? (
                 <ul>
                   {contacts.map(({ label, value, href }) => (
@@ -135,7 +135,7 @@ export function LegalDocument({
           >
             {relatedPages.map(({ path: page, label }) => (
               <TextLink key={page} render={<Link href={path(page)} />}>
-                {l.seeAlso(label)} <Icon name="up-right" className="size-4" />
+                {intl("legal.seeAlso", { label })} <Icon name="up-right" className="size-4" />
               </TextLink>
             ))}
             <TextLink render={<Link href={path("/")} />}>

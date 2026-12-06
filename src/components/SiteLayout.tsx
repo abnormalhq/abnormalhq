@@ -4,10 +4,12 @@
  */
 import { SkipLink } from "~/components/ui/skip-link";
 import { ThemeScript } from "~/components/ui/theme-script";
+import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
 import { preload } from "react-dom";
 import type { Lang } from "~/data/site";
 import { getCopy } from "~/i18n";
+import { clientMessages } from "~/i18n/client-messages";
 import { BentoTile } from "~/components/ui/bento";
 import { BrandArrow } from "~/components/ui/brand-mark";
 import { linksFor } from "~/data/site";
@@ -46,61 +48,63 @@ export function SiteLayout({ lang, children }: { lang: Lang; children: ReactNode
         <meta name="text-scale" content="scale" />
       </head>
       <body>
-        <QueryProvider>
-          <SkipLink href="#main">{t.skipLink}</SkipLink>
-          <InquiryProvider
-            lang={lang}
-            copy={t.inquiry}
-            dot={t.dot}
-            products={[...t.products.items.filter(({ link }) => link === "mail"), ...t.services.products].map(
-              ({ name }) => name,
-            )}
-            termsPage={legalPage("/terms/")}
-            privacyPage={legalPage("/privacy/")}
-          >
-            <Header
+        <NextIntlClientProvider locale={lang} messages={clientMessages(lang)}>
+          <QueryProvider>
+            <SkipLink href="#main">{t.skipLink}</SkipLink>
+            <InquiryProvider
               lang={lang}
-              brand={<Brand lang={lang} />}
-              copy={t.header}
-              themeCopy={t.theme}
-              langToggle={t.langToggle}
-              mega={{
-                columns: [
-                  { title: t.footer.productLabel, links: t.footer.productLinks },
-                  { title: t.footer.supportLabel, links: t.footer.supportLinks },
-                ],
-              }}
-              megaCard={
-                // The panel's picture card: Abnormal Mail itself, the card the link to it.
-                <BentoTile className="col-span-6 p-6! pb-0! sm:p-6! lg:p-6!" render={<a href={links.webmail} />}>
-                  <span className="flex items-center justify-between gap-4 text-lead font-medium">
-                    {t.header.loginWebmail}
-                    <BrandArrow className="size-3.5 text-muted-foreground" />
-                  </span>
-                  <span className="-mb-px mt-5 block h-44 overflow-hidden rounded-t-panel border border-b-0 border-border">
-                    <ThemedImage
-                      className="block h-auto w-full"
-                      light={{ src: screenSrc(lang, inbox.key, inbox.width), srcSet: screenSrcSet(lang, inbox) }}
-                      dark={{
-                        src: screenSrc(lang, inbox.key, inbox.width, "dark"),
-                        srcSet: screenSrcSet(lang, inbox, "dark"),
-                      }}
-                      sizes="620px"
-                      width={inbox.width}
-                      height={inbox.height}
-                      alt=""
-                    />
-                  </span>
-                </BentoTile>
-              }
-            />
-            {/* The header is fixed over the page; the main column starts under it. */}
-            <main id="main" tabIndex={-1} className="pt-14 sm:pt-19.75">
-              {children}
-            </main>
-            <Footer lang={lang} />
-          </InquiryProvider>
-        </QueryProvider>
+              copy={t.inquiry}
+              dot={t.dot}
+              products={[...t.products.items.filter(({ link }) => link === "mail"), ...t.services.products].map(
+                ({ name }) => name,
+              )}
+              termsPage={legalPage("/terms/")}
+              privacyPage={legalPage("/privacy/")}
+            >
+              <Header
+                lang={lang}
+                brand={<Brand lang={lang} />}
+                copy={t.header}
+                themeCopy={t.theme}
+                langToggle={t.langToggle}
+                mega={{
+                  columns: [
+                    { title: t.footer.productLabel, links: t.footer.productLinks },
+                    { title: t.footer.supportLabel, links: t.footer.supportLinks },
+                  ],
+                }}
+                megaCard={
+                  // The panel's picture card: Abnormal Mail itself, the card the link to it.
+                  <BentoTile className="col-span-6 p-6! pb-0! sm:p-6! lg:p-6!" render={<a href={links.webmail} />}>
+                    <span className="flex items-center justify-between gap-4 text-lead font-medium">
+                      {t.header.loginWebmail}
+                      <BrandArrow className="size-3.5 text-muted-foreground" />
+                    </span>
+                    <span className="-mb-px mt-5 block h-44 overflow-hidden rounded-t-panel border border-b-0 border-border">
+                      <ThemedImage
+                        className="block h-auto w-full"
+                        light={{ src: screenSrc(lang, inbox.key, inbox.width), srcSet: screenSrcSet(lang, inbox) }}
+                        dark={{
+                          src: screenSrc(lang, inbox.key, inbox.width, "dark"),
+                          srcSet: screenSrcSet(lang, inbox, "dark"),
+                        }}
+                        sizes="620px"
+                        width={inbox.width}
+                        height={inbox.height}
+                        alt=""
+                      />
+                    </span>
+                  </BentoTile>
+                }
+              />
+              {/* The header is fixed over the page; the main column starts under it. */}
+              <main id="main" tabIndex={-1} className="pt-14 sm:pt-19.75">
+                {children}
+              </main>
+              <Footer lang={lang} />
+            </InquiryProvider>
+          </QueryProvider>
+        </NextIntlClientProvider>
       </body>
     </html>
   );
