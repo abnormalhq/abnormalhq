@@ -4,7 +4,7 @@ import type { Lang } from "~/data/site.ts";
  * The WebMail screenshots of the home page (the hero's inbox) and the help center. Each is taken in both languages and both themes from
  * the real WebMail with sample mail, and saved as WebP at its display width and twice that, as public/screens/{lang}-{key}-{width}.webp
  * (light) and public/screens/{lang}-{key}-dark-{width}.webp (dark). The page shows the one of its own theme (ThemedScreen). The mail
- * repository retakes them after every WebMail deployment and proposes them here (the README's "Screenshots" section); its
+ * repository retakes them after every WebMail deployment and proposes them here ("Screenshots" in docs/home-page.md); its
  * apps/webmail/e2e/site-screens.ts must write exactly these keys, themes and widths.
  */
 export const screens = [

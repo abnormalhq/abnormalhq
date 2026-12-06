@@ -97,13 +97,13 @@ test("contract: rules for redeem codes, usernames, passwords and notification ad
   expect({ maxLength: MAX_LOCAL_PART_LENGTH, pattern: LOCAL_PART_PATTERN.source }).toEqual(username);
   expect({ minLength: PASSWORD_MIN_LENGTH, maxLength: PASSWORD_FIELD_MAX }).toEqual(password);
   expect({ maxLength: NOTIFY_EMAIL_MAX, pattern: NOTIFY_EMAIL_PATTERN.source }).toEqual(notify);
-  // The mock API's redeem codes also respect mail's count cap: no "unlimited", and TEAM sits exactly at the cap (the README table says so too).
+  // The mock API's redeem codes also respect mail's count cap: no "unlimited", and TEAM sits exactly at the cap (the table in docs/storefront.md says so too).
   const codes = sampleCodes();
   for (const [key, { usesLeft }] of Object.entries(codes)) {
     expect(Number.isSafeInteger(usesLeft) && usesLeft >= 0 && usesLeft <= code.maxUses, key).toBe(true);
   }
   expect(codes.TEAMTEAMTEAMTEAM?.usesLeft).toBe(code.maxUses);
-  const readme = readFileSync("README.md", "utf8");
+  const readme = readFileSync("docs/storefront.md", "utf8");
   expect(readme).toMatch(new RegExp(`^\\| \`TEAM-TEAM-TEAM-TEAM\` \\| Usable ${code.maxUses} times`, "m"));
 });
 

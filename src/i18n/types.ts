@@ -187,7 +187,7 @@ export interface Copy {
   };
   /**
    * The screenshots of WebMail as it really looks (the hero's inbox, the feature wall's calendar), one picture per entry, each in
-   * the page's language. The files are in public/screens/ (see the README's "Screenshots" section).
+   * the page's language. The files are in public/screens/ (see "Screenshots" in docs/home-page.md).
    */
   screens: {
     inbox: ScreenCopy;

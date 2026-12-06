@@ -24,8 +24,8 @@ test("mock API: checks the redeem code in each of its states", () => {
   expect(s.lookup(null).status).toBe(404);
 });
 
-test("mock API: the README redeem code table lists exactly the mock API's redeem codes", () => {
-  const readme = readFileSync("README.md", "utf8");
+test("mock API: the redeem code table in docs/storefront.md lists exactly the mock API's redeem codes", () => {
+  const readme = readFileSync("docs/storefront.md", "utf8");
   const listed = [...readme.matchAll(/^\| `([A-Z0-9]{4}(?:-[A-Z0-9]{4}){3})` \|/gm)].map(([, code]) =>
     code!.replaceAll("-", ""),
   );
