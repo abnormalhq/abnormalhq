@@ -16,7 +16,7 @@ import {
   storeStructuredData,
 } from "~/lib/structured-data.ts";
 import { catalog, seatCatalog } from "./support/catalog.ts";
-import { releaseIndex, releaseIndexWithLinux } from "./support/releases.ts";
+import { releaseIndex } from "./support/releases.ts";
 
 type Node = Record<string, unknown>;
 const nodes = (data: { "@graph": Node[] }) => data["@graph"];
@@ -148,8 +148,8 @@ for (const lang of ["zh", "en"] as const) {
     assert.equal(page.name, d.metaTitle);
     const app = ofType(graph, "SoftwareApplication")!;
     assert.equal(app.name, desktopAppName);
-    assert.equal(app.operatingSystem, `${d.macos.name}, ${d.windows.name}`);
-    assert.deepEqual(app.downloadUrl, [desktopDownloads.macos, desktopDownloads.windows, desktopDownloads.windowsArm]);
+    assert.equal(app.operatingSystem, d.macos.name);
+    assert.equal(app.downloadUrl, desktopDownloads.macos);
     assert.equal(app.softwareVersion, "0.2.0");
     assert.equal(app.datePublished, "2026-12-01");
     assert.deepEqual(page.mainEntity, { "@id": app["@id"] });
@@ -158,18 +158,12 @@ for (const lang of ["zh", "en"] as const) {
     assert.equal("aggregateRating" in app, false);
   });
 
-  test(`${lang} download page lists Linux only with Linux packages, and no version without the release list`, () => {
+  test(`${lang} download page has no version without the release list`, () => {
     const d = copies[lang].download;
-    const withLinux = ofType(
-      nodes(downloadStructuredData(lang, parseReleaseIndex(releaseIndexWithLinux))),
-      "SoftwareApplication",
-    )!;
-    assert.equal(withLinux.operatingSystem, `${d.macos.name}, ${d.windows.name}, ${d.linux.name}`);
-    assert.ok((withLinux.downloadUrl as string[]).some((url) => url.endsWith(".deb")));
     const without = ofType(nodes(downloadStructuredData(lang, undefined)), "SoftwareApplication")!;
     assert.equal("softwareVersion" in without, false);
     assert.equal("datePublished" in without, false);
-    assert.equal(without.operatingSystem, `${d.macos.name}, ${d.windows.name}`);
+    assert.equal(without.operatingSystem, d.macos.name);
   });
 
   test(`${lang} storefront pages carry a breadcrumb, and the steps the redeem and shop pages walk through`, () => {

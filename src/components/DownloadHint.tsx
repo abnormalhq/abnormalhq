@@ -36,20 +36,33 @@ export function ForThisComputer({ platform, label }: { platform: DesktopPlatform
   );
 }
 
-/** Above the cards on a phone or tablet: the desktop app does not run there, so point at what does. */
-export function PhoneNote({
-  copy,
+interface NoteCopy {
+  title: string;
+  body: string;
+  webmail: string;
+  apps: string;
+}
+
+/**
+ * Above the card on a phone, a tablet or a computer that is not a Mac: the desktop app does not run there, so point at what does.
+ */
+export function OtherDeviceNote({
+  phone,
+  computer,
   webmail,
   apps,
 }: {
-  copy: { title: string; body: string; webmail: string; apps: string };
+  phone: NoteCopy;
+  computer: NoteCopy;
   webmail: string;
   apps: string;
 }) {
-  if (useVisitorDevice() !== "phone") return null;
+  const device = useVisitorDevice();
+  if (device !== "phone" && device !== "computer") return null;
+  const copy = device === "phone" ? phone : computer;
   return (
     <Alert className="mt-8 max-w-2xl">
-      <Icon name="phone" aria-hidden="true" />
+      <Icon name={device === "phone" ? "phone" : "laptop"} aria-hidden="true" />
       <AlertTitle>{copy.title}</AlertTitle>
       <AlertDescription>
         <p>{copy.body}</p>

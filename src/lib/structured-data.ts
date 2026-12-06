@@ -22,7 +22,7 @@ import { langs, localePath } from "~/i18n/paths.ts";
 import { plainText, sectionId } from "./docs.ts";
 import { socialImage } from "./metadata.ts";
 import type { PlanView } from "./pricing.ts";
-import { linuxDownload, releaseDate, type DesktopReleases } from "./releases.ts";
+import { releaseDate, type DesktopReleases } from "./releases.ts";
 import { copy as storeCopy, shopCopy, storeTitle, type StoreMarkdownPath } from "~/storefront/content.ts";
 
 type Node = Record<string, unknown>;
@@ -335,27 +335,21 @@ export function claudeStructuredData(lang: Lang) {
 /**
  * The download page: the page with a breadcrumb, and the desktop app as a SoftwareApplication with the systems and installers the
  * page offers. The version and its date come from the release list read at this render; without it they are left out, as on the
- * page. Linux is listed only when the current release has Linux packages. No price or rating is claimed.
+ * page. No price or rating is claimed.
  */
 export function downloadStructuredData(lang: Lang, releases: DesktopReleases | undefined) {
   const t = copies[lang];
   const d = t.download;
   const page = webPage(lang, "/download/", d.metaTitle, d.metaDescription);
   const url = page.url as string;
-  const linux = linuxDownload(releases);
   const app: Node = {
     "@type": "SoftwareApplication",
     "@id": `${url}#app`,
     name: desktopAppName,
     description: d.metaDescription,
     applicationCategory: "CommunicationApplication",
-    operatingSystem: [d.macos.name, d.windows.name, ...(linux ? [d.linux.name] : [])].join(", "),
-    downloadUrl: [
-      desktopDownloads.macos,
-      desktopDownloads.windows,
-      desktopDownloads.windowsArm,
-      ...(linux ? [linux.file.url, ...(linux.arm ? [linux.arm.url] : [])] : []),
-    ],
+    operatingSystem: d.macos.name,
+    downloadUrl: desktopDownloads.macos,
     ...(releases && { softwareVersion: releases.current.version, datePublished: releaseDate(releases.current) }),
     inLanguage: langs.map((lang) => copies[lang].htmlLang),
     publisher: { "@id": organizationId },

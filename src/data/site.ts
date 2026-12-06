@@ -140,8 +140,6 @@ export const desktopAppName = "Abnormal Mail";
 
 export const desktopDownloads = {
   macos: `${downloadsOrigin}/desktop/latest/Abnormal-Mail-macos-universal.dmg`,
-  windows: `${downloadsOrigin}/desktop/latest/Abnormal-Mail-windows-x64-setup.exe`,
-  windowsArm: `${downloadsOrigin}/desktop/latest/Abnormal-Mail-windows-arm64-setup.exe`,
   manifest: `${downloadsOrigin}/desktop/latest.json`,
   releases: `${downloadsOrigin}/desktop/releases.json`,
   brew: "brew install --cask abnormalhq/tap/abnormal-mail",

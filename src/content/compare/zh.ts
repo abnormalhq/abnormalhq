@@ -33,7 +33,7 @@ export const compareZh: CompareContent = {
       imap: "IMAP 与 SMTP，全程 TLS",
       sync: "CalDAV 与 CardDAV",
       phone: "暂未上架应用商店；手机自带的邮件、日历、通讯录可以直接用",
-      desktop: "macOS、Windows 和 Linux",
+      desktop: "macOS",
       attachments: "网页邮箱 3 MB；更大的文件以下载链接发送",
     },
     storage: "每个邮箱 {size}",
@@ -176,7 +176,7 @@ export const compareZh: CompareContent = {
     items: [
       "一个自己的地址，同一个邮箱里就有隐藏地址和 OpenPGP 加密，不用另买附加服务。",
       "日历和通讯录走开放标准，在你已经在用的应用里同步。",
-      "没有广告，并且有 macOS、Windows 和 Linux 桌面应用。",
+      "没有广告，并且有 Mac 桌面应用。",
       "用 Linux DO Credit 付款。",
     ],
   },
