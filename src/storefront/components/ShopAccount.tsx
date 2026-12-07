@@ -255,6 +255,8 @@ export function ShopAccount({ lang }: { lang: Lang }) {
   /** "Sign in with Google": mail sets the state cookie and returns Google's consent page; do a full-page jump there, coming back as ?code=...&state=.... */
   async function signInWithGoogle() {
     if (googleStarting || sending) return;
+    // A password press still waiting on the human check is dropped: one sign-in at a time.
+    dropPress();
     setGoogleStarting(true);
     setError("");
     try {
