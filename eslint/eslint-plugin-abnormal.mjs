@@ -815,9 +815,19 @@ const noDeprecatedColors = {
     }
     /**
      * Whether fixing a dictionary key would give it the name of another key of its object (counting objects spread into
-     * it or it into another, and the other keys' own fixed names), so one condition would replace the other.
+     * it or it into another, and the other keys' own fixed names), so one condition would replace the other. A key with
+     * parts only known at run time collides when those parts could make it equal.
      */
     function keyCollides(node) {
+      // A part only known at run time (a computed key's interpolation) may be any text.
+      const pattern = (text) =>
+        new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replaceAll("\u0000", "[\\s\\S]*")}$`);
+      const mayEqual = (one, other) => {
+        if (one.includes("\u0000") && other.includes("\u0000")) return true;
+        if (one.includes("\u0000")) return pattern(one).test(other);
+        if (other.includes("\u0000")) return pattern(other).test(one);
+        return one === other;
+      };
       if (node.parent?.type !== "Property" || node.parent.key !== node) return false;
       const fixed = (name) =>
         name.replace(/[^ \t\n\f\r]+/g, (token) => deprecatedColorClass(token)?.replacement ?? token);
@@ -833,7 +843,7 @@ const noDeprecatedColors = {
           const name = property.computed
             ? knownText(property.key)
             : (property.key.name ?? (typeof property.key.value === "string" ? property.key.value : ""));
-          return name === own || fixed(name) === own;
+          return mayEqual(name, own) || mayEqual(fixed(name), own);
         });
       return collides(object);
     }
