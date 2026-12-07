@@ -739,10 +739,13 @@ const noDeprecatedColors = {
         // Drop the literal's own quotes; offsets stay in source coordinates for the fixer.
         const raw = sourceCode.getText(node).slice(1, -1);
         if (node.parent?.type === "JSXAttribute") return check(node, raw, node.range[0] + 1, { jsx: true });
+        const joinedBefore = joined(node, "before");
         check(node, raw, node.range[0] + 1, {
-          joinedBefore: joined(node, "before"),
+          joinedBefore,
           joinedAfter: joined(node, "after"),
           whole: goes === "class",
+          // A closer with no opener here was opened by whatever this string is joined to (prefix + "'x']]:block").
+          unsure: joinedBefore && bracketBalance(node.value).stray > 0,
         });
       },
       TemplateElement(node) {
@@ -765,13 +768,15 @@ const noDeprecatedColors = {
         // the interpolation right after counts with its own text when it is written in place.
         const next = node.tail ? "" : (staticText(literal.expressions[slot]) ?? "\u0000");
         const closesLater = bracketBalance(next + quasiText(literal, slot + 1)).stray > 0;
-        // A value only known at run time before this text may open a bracket or a quote, and the template shows it did
+        // A value only known at run time before this text (an interpolation, or whatever the template is joined to) may
+        // open a bracket or a quote, and the template shows it did
         // when its known text does not balance (a closer with no opener, a quote or bracket left open): then where this
         // text's selector starts and ends is unknown, so report, but do not rewrite. Known text alone, such as markup's
         // "1)", leaves fixes on.
         const whole = bracketBalance(quasiText(literal, 0));
         const unsure =
-          literal.expressions.slice(0, slot).some((expression) => staticText(expression) === null) &&
+          (joined(literal, "before") ||
+            literal.expressions.slice(0, slot).some((expression) => staticText(expression) === null)) &&
           (whole.stray > 0 || whole.open > 0 || whole.quote !== "");
         check(node, text.slice(1, node.tail ? -1 : -2), node.range[0] + 1, {
           joinedBefore:
