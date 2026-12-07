@@ -191,7 +191,7 @@ export const en: CopyMessages = {
       },
       {
         q: "I forgot the password.",
-        a: "If the code came with your shop order, sign in to [My account](shop/account/) and choose Reset password next to the mailbox under My mailboxes. For a code someone gave you, write to us with the address and the code, and we reset it.",
+        a: "If the code came with your shop order, sign in to [My account](shop/account/) and choose Reset password next to the mailbox under My mailboxes. The order joins your account when you sign in from the browser you bought in, or with the contact email you gave. If the mailbox isn't there, or someone gave you the code, write to us with the address and the code, and we reset it.",
       },
     ],
     contact: ["Anything else, write to ", "."],
@@ -226,8 +226,8 @@ export const en: CopyMessages = {
           },
           {
             ul: [
-              "A code from your shop order: sign in to [My account](shop/account/) and choose Reset password next to the mailbox under My mailboxes.",
-              `A code someone gave you: write to [${supportEmail}](mailto:${supportEmail}) with the address and the code you used, and we reset it.`,
+              "A code from your shop order: sign in to [My account](shop/account/) and choose Reset password next to the mailbox under My mailboxes. The order joins your account when you sign in from the browser you bought in, or with the contact email you gave at checkout.",
+              `A code someone gave you, or a mailbox My account doesn't list: write to [${supportEmail}](mailto:${supportEmail}) with the address and the code you used, and we reset it.`,
             ],
           },
           {

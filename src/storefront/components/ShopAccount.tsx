@@ -268,7 +268,12 @@ export function ShopAccount({ lang }: { lang: Lang }) {
   function chooseMethod(next: "password" | "register" | "forgot" | "link") {
     setMethod(next);
     setError("");
-    // A press kept for the human check belongs to the form it was made in: another form waits for its own press.
+    dropPress();
+  }
+
+  // A press kept for the human check belongs to the form, and the email and password, it was made with: another form or
+  // an edited field waits for a press of its own, so no email goes to an address the buyer did not send it to.
+  function dropPress() {
     pendingPress.current = false;
     setQueued(false);
   }
@@ -415,7 +420,10 @@ export function ShopAccount({ lang }: { lang: Lang }) {
                     required
                     maxLength={254}
                     value={email}
-                    onChange={(event) => setEmail(event.target.value)}
+                    onChange={(event) => {
+                      dropPress();
+                      setEmail(event.target.value);
+                    }}
                     disabled={sending}
                   />
                 </ShopField>
@@ -435,7 +443,10 @@ export function ShopAccount({ lang }: { lang: Lang }) {
                       required
                       maxLength={ACCOUNT_PASSWORD_MAX * 2}
                       value={password}
-                      onChange={(event) => setPassword(event.target.value)}
+                      onChange={(event) => {
+                        dropPress();
+                        setPassword(event.target.value);
+                      }}
                       disabled={sending}
                     />
                   </ShopField>
@@ -450,7 +461,10 @@ export function ShopAccount({ lang }: { lang: Lang }) {
                       required
                       maxLength={ACCOUNT_PASSWORD_MAX * 2}
                       value={passwordAgain}
-                      onChange={(event) => setPasswordAgain(event.target.value)}
+                      onChange={(event) => {
+                        dropPress();
+                        setPasswordAgain(event.target.value);
+                      }}
                       disabled={sending}
                     />
                   </ShopField>
