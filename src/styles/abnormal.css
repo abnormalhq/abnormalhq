@@ -1311,8 +1311,9 @@
  * tap-target: where the primary pointer is touch, a control's hit area grows to at least 44px by 44px (WCAG 2.5.5, and
  * Apple's and Material's minimum) without changing what is drawn: an invisible ::after centered on the control takes the
  * taps around it. With a mouse or trackpad nothing changes, so a 32px button stays 32px on the desktop. The control must
- * be positioned (Button, Toggle and Tag's × carry `relative`, which an `absolute` or `fixed` className replaces), must
- * not use its own ::after, and must not be a stacking context of its own (no opacity, transform or z-index on it).
+ * be positioned (Button, Toggle and Tag's × carry `relative`, which an `absolute` or `fixed` className replaces) and
+ * must not use its own ::after. It should not be a stacking context of its own (opacity, transform, z-index): one that
+ * is keeps its whole grown area above the content around it, as before, instead of the guarantee below.
  *
  * The grown area only takes taps that would land on the empty ground around the control, never the face of something
  * beside it. It sits at z-index -1, and the control's parent becomes a stacking context (isolation), so the area is
@@ -1324,7 +1325,7 @@
  * popup) is left alone while it is open: as a stacking context it would hold that popup under the content after it.
  * A control placed with `absolute` over in-flow content (a sheet's close button over its header) gets no more area than
  * that content leaves free: taking a tap meant for the button beside it would be worse than a smaller target. A `fixed`
- * control is a stacking context of its own, so its area stays above what it floats over.
+ * control is always a stacking context of its own, so it is that exception: its area stays over what it floats over.
  */
 @utility tap-target {
   @media (pointer: coarse) {
