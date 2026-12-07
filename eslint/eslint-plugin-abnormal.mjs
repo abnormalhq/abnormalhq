@@ -626,6 +626,15 @@ function staticString(node) {
       const right = left === null ? null : staticString(node.right);
       return right === null ? null : left + right;
     }
+    case "CallExpression": {
+      // "a".concat("b", "c") with every piece known is the text it builds.
+      const { callee } = node;
+      if (callee.type !== "MemberExpression") return null;
+      const method = callee.computed ? staticString(callee.property) : callee.property.name;
+      if (method !== "concat") return null;
+      const pieces = [callee.object, ...node.arguments].map(staticString);
+      return pieces.every((piece) => piece !== null) ? pieces.join("") : null;
+    }
     default:
       return TS_WRAPPERS.has(node?.type) ? staticString(node.expression) : null;
   }
@@ -1078,10 +1087,18 @@ const noDeprecatedColors = {
         case "ConditionalExpression": {
           // Which option runs is unknown, but whitespace both options start (or end) with is there either way, so a
           // class beside it (" bg-x" + (on ? " a" : " b")) is known to be whole.
+          // Only the very character every option shares counts, and once: a one-character option (" ") is both its
+          // first and its last, so it cannot stand for two.
           const options = [knownText(node.consequent), knownText(node.alternate)];
-          const starts = options.every((option) => /^[ \t\n\f\r]/.test(option));
-          const ends = options.every((option) => /[ \t\n\f\r]$/.test(option));
-          return (starts ? " " : "") + "\u0000" + (ends ? " " : "");
+          const shared = (pick) => {
+            const one = pick(options[0]);
+            return one !== undefined && /[ \t\n\f\r]/.test(one) && options.every((option) => pick(option) === one)
+              ? one
+              : "";
+          };
+          const first = shared((option) => option[0]);
+          const last = options.some((option) => option.length < 2) && first ? "" : shared((option) => option.at(-1));
+          return first + "\u0000" + last;
         }
         case "TSAsExpression":
         case "TSTypeAssertion":
@@ -1290,6 +1307,14 @@ const noDeprecatedColors = {
       const own = (literal) => {
         if (!opaque) produced.add(literal);
       };
+      const ownChain = (key) => {
+        const inner = unwrapped(key);
+        if (inner.type === "Literal" || inner.type === "TemplateLiteral") own(inner);
+        else if (inner.type === "BinaryExpression" && inner.operator === "+") {
+          ownChain(inner.left);
+          ownChain(inner.right);
+        }
+      };
       let length = 0;
       const emit = (text, path) => {
         const value = text ?? "\u0000";
@@ -1372,8 +1397,14 @@ const noDeprecatedColors = {
           case "ObjectExpression":
             for (const property of node.properties) {
               if (property.type === "SpreadElement") walk(property.argument, path);
-              else if (property.computed) walk(property.key, path);
-              else {
+              else if (property.computed) {
+                // A computed key's classes all count as rivals, but only the strings of its + chain are keys the
+                // collision check reads; one inside a call (["bg-x".concat(" ")]) is not taken as a class of its own.
+                opaque++;
+                walk(property.key, path);
+                opaque--;
+                ownChain(property.key);
+              } else {
                 own(property.key);
                 emit(String(property.key.name ?? property.key.value), path);
               }
@@ -1413,8 +1444,13 @@ const noDeprecatedColors = {
                     opaque--;
                   }
                 } else {
+                  // What a slice keeps of a string, or what a concat with an unknown piece joins it to, is unknown:
+                  // its classes count as rivals, but no literal is taken as a class of its own.
+                  const unknown = method === "slice" || method === "concat";
+                  if (unknown) opaque++;
                   walk(callee.object, path);
                   if (method === "concat") for (const argument of node.arguments) walk(argument, path);
+                  if (unknown) opaque--;
                 }
               }
             }
