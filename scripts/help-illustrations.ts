@@ -1,6 +1,6 @@
 /** Generate local, script-free SVG illustrations. Run from the repository root with Node 24. */
 import { mkdirSync, writeFileSync } from "node:fs";
-import { format } from "prettier";
+import { format } from "oxfmt";
 import { illustrations, illustrationHeight, type Illustration } from "~/content/help/illustrations.ts";
 
 const escape = (text: string) =>
@@ -33,6 +33,9 @@ for (const [lang, entries] of Object.entries<Record<string, Illustration>>(illus
 ${nodes}
 </g>
 </svg>\n`;
-    writeFileSync(`public/help/images/${lang}-${key}.svg`, await format(svg, { parser: "html", printWidth: 120 }));
+    // Laid out as HTML, which the formatter reads SVG markup as.
+    const { code, errors } = await format(`${lang}-${key}.html`, svg, { printWidth: 120 });
+    if (errors.length > 0) throw new Error(`${lang}-${key}: ${errors.map((error) => error.message).join("; ")}`);
+    writeFileSync(`public/help/images/${lang}-${key}.svg`, code);
   }
 }

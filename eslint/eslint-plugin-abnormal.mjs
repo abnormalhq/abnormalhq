@@ -1,6 +1,16 @@
 /*
  * An ESLint plugin that keeps hand-picked values out of a product's UI, so a change to the theme reaches every screen.
- * Install it with `shadcn add @abnormal/eslint-plugin`, then in eslint.config.mjs:
+ * It runs under Oxlint as a JS plugin and under ESLint. Install it with `shadcn add @abnormal/eslint-plugin`, then in
+ * oxlint.config.ts:
+ *
+ *   { files: ["**\/*.{ts,tsx}"], jsPlugins: ["./eslint/eslint-plugin-abnormal.mjs"],
+ *     rules: { "abnormal/no-hardcoded-classes": "error" } },
+ *
+ * and run the CSS rule with eslint/lint-css.mjs, which ships beside it, since Oxlint reads no CSS:
+ *
+ *   node eslint/lint-css.mjs --ignore "src/styles/abnormal*.css"
+ *
+ * Under ESLint, in eslint.config.mjs:
  *
  *   import css from "@eslint/css";
  *   import { tailwind4 } from "tailwind-csstree";
@@ -13,16 +23,16 @@
  * and leave out the theme (abnormal.css), where the literal values live. The Tailwind syntax lets the CSS parser read
  * @theme, @utility, @apply with variants and nested rules, so every declaration in them is checked. A @keyframes inside
  * @theme and an @apply of an arbitrary variant (data-[orientation=vertical]:underline) are beyond that syntax for now and fail as
- * a parse error, so nothing passes unchecked; add `tolerant: true` only if your CSS holds one, knowing it also lets
- * other syntax errors (a missing brace) through. Blocks of your config
+ * a parse error, so nothing passes unchecked; add `tolerant: true` (lint-css.mjs: --tolerant) only if your CSS holds
+ * one, knowing it also lets other syntax errors (a missing brace) through. Blocks of your config
  * that set rules without `files` (eslint-config-next's, for one) also run on CSS, whose syntax their rules cannot read:
  * give them `files: ["**\/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"]`.
  *
  * A value that has to stay takes a comment on its line or the line above that contains `abnormal-allow` and says why
  * (`// abnormal-allow: a QR code is black on white in every theme`). It is a plain comment, so code that carries one
  * lints the same where the plugin is not installed; the registry's components use it for that reason. An
- * `eslint-disable-next-line abnormal/no-hardcoded-classes -- reason` comment works too, where the plugin is loaded.
- * In a project with existing values, `eslint --suppress-rule abnormal/no-hardcoded-classes` records them in
+ * `oxlint-disable-next-line abnormal/no-hardcoded-classes -- reason` comment (eslint-disable-next-line under ESLint)
+ * works too, where the plugin is loaded. In a project with existing values under ESLint, `eslint --suppress-rule abnormal/no-hardcoded-classes` records them in
  * eslint-suppressions.json, so only new ones fail; the file shrinks as they are fixed (`eslint --prune-suppressions`).
  *
  * no-hardcoded-classes reads every string in a TS or TSX file as a possible class list, and the style objects of JSX:
@@ -860,7 +870,8 @@ const noParentImports = {
       ExportNamedDeclaration: (node) => check(node.source),
       ExportAllDeclaration: (node) => check(node.source),
       ImportExpression: (node) => check(node.source),
-      TSImportType: (node) => check(node.argument),
+      // Oxlint's tree names the module `source`, typescript-eslint's `argument`.
+      TSImportType: (node) => check(node.source ?? node.argument),
       TSExternalModuleReference: (node) => check(node.expression),
       CallExpression(node) {
         if (MODULE_CALLS.has(calleeName(node.callee))) check(node.arguments[0]);
