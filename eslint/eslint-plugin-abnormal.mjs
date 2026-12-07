@@ -360,6 +360,59 @@ export function* classCandidates(text) {
   }
 }
 
+/**
+ * A string's source text between its delimiters decoded the way JavaScript reads it, with the source offset of each
+ * decoded character (and one past the last), so a class found in the value maps back to the exact text to replace.
+ */
+export function decodeString(raw) {
+  let text = "";
+  const at = [];
+  let index = 0;
+  while (index < raw.length) {
+    let length = 1;
+    let chars = raw[index];
+    if (chars === "\\") {
+      const next = raw[index + 1] ?? "";
+      const hex = (from, to) => parseInt(raw.slice(index + from, index + to), 16);
+      length = 2;
+      if (next === "\r" && raw[index + 2] === "\n") {
+        // A line continuation adds nothing to the value.
+        length = 3;
+        chars = "";
+      } else if (/[\n\r\u2028\u2029]/.test(next)) chars = "";
+      else if (next === "x") {
+        length = 4;
+        chars = String.fromCharCode(hex(2, 4));
+      } else if (next === "u" && raw[index + 2] === "{") {
+        length = raw.indexOf("}", index) - index + 1;
+        chars = String.fromCodePoint(hex(3, length - 1));
+      } else if (next === "u") {
+        length = 6;
+        chars = String.fromCharCode(hex(2, 6));
+      } else if (/[0-7]/.test(next)) {
+        const digits = raw.slice(index + 1).match(/^[0-3]?[0-7]{1,2}/)[0];
+        length = 1 + digits.length;
+        chars = String.fromCharCode(parseInt(digits, 8));
+      } else chars = { n: "\n", t: "\t", r: "\r", b: "\b", f: "\f", v: "\v" }[next] ?? next;
+    }
+    // One offset per UTF-16 unit, so indexes into the decoded text line up with it.
+    for (let unit = 0; unit < chars.length; unit++) at.push(index);
+    text += chars;
+    index += length;
+  }
+  at.push(raw.length);
+  return { text, at };
+}
+
+const MODULE_SOURCES = new Set([
+  "ImportDeclaration",
+  "ExportNamedDeclaration",
+  "ExportAllDeclaration",
+  "ImportExpression",
+  "TSExternalModuleReference",
+  "TSImportType",
+]);
+
 /** @type {import("eslint").Rule.RuleModule} */
 const noDeprecatedColors = {
   meta: {
@@ -370,31 +423,71 @@ const noDeprecatedColors = {
   },
   create(context) {
     const sourceCode = context.sourceCode;
-    function check(node, text, offset) {
+    /**
+     * Reports each deprecated class in a string's source text. A class that runs into the string's start or end where
+     * an interpolation or a + joins it to something else is not whole (bg-secondary${"-foreground"}), so it is left
+     * alone; a class whose source spells a character with an escape is reported without a fix.
+     */
+    function check(node, raw, offset, { joinedBefore = false, joinedAfter = false } = {}) {
+      const { text, at } = decodeString(raw);
       if (text.length > 4000 || !text.includes("-")) return;
       for (const [index, token] of classCandidates(text)) {
+        const end = index + token.length;
+        if ((joinedBefore && index === 0) || (joinedAfter && end === text.length)) continue;
         const problem = deprecatedColorClass(token);
         if (!problem) continue;
-        const start = offset + index;
-        const range = [start, start + token.length];
+        const range = [offset + at[index], offset + at[end]];
+        const exact = sourceCode.text.slice(...range) === token;
         context.report({
           node,
+          loc: { start: sourceCode.getLocFromIndex(range[0]), end: sourceCode.getLocFromIndex(range[1]) },
           message: `"${token}": ${problem.name} is a deprecated name for ${DEPRECATED_COLORS[problem.name]}; use "${problem.replacement}".`,
-          fix: (fixer) => fixer.replaceTextRange(range, problem.replacement),
+          fix: exact ? (fixer) => fixer.replaceTextRange(range, problem.replacement) : null,
         });
       }
+    }
+    /**
+     * Strings handed straight to a JSX attribute are only classes when the attribute is a class one (className,
+     * contentClassName, class): an id or href that happens to read bg-brand stays as written.
+     */
+    function inOtherAttribute(node) {
+      for (const ancestor of sourceCode.getAncestors(node).reverse()) {
+        if (ancestor.type === "JSXAttribute")
+          return !/class(?:name)?$/i.test(ancestor.name?.name?.name ?? ancestor.name?.name ?? "");
+        if (
+          ancestor.type === "CallExpression" ||
+          ancestor.type.startsWith("Function") ||
+          ancestor.type.startsWith("JSXElement")
+        )
+          return false;
+      }
+      return false;
+    }
+    /** Whether a + joins this string to something before or after it. */
+    function joins(node) {
+      const parent = node.parent;
+      if (parent?.type !== "BinaryExpression" || parent.operator !== "+") return {};
+      return { joinedBefore: parent.right === node, joinedAfter: parent.left === node };
     }
     return {
       Literal(node) {
         if (typeof node.value !== "string") return;
-        if (node.parent?.type === "ImportDeclaration" || node.parent?.type === "ExportNamedDeclaration") return;
+        if (MODULE_SOURCES.has(node.parent?.type)) return;
+        if (node.parent?.type === "CallExpression" && node.parent.callee.name === "require") return;
+        if (inOtherAttribute(node)) return;
         // Drop the literal's own quotes; offsets stay in source coordinates for the fixer.
-        check(node, sourceCode.getText(node).slice(1, -1), node.range[0] + 1);
+        check(node, sourceCode.getText(node).slice(1, -1), node.range[0] + 1, joins(node));
       },
       TemplateElement(node) {
+        const literal = node.parent;
+        if (inOtherAttribute(literal)) return;
         // A quasi's source text starts with ` or } and ends with ` or ${.
         const text = sourceCode.getText(node);
-        check(node, text.slice(1, text.endsWith("${") ? -2 : -1), node.range[0] + 1);
+        const outer = joins(literal);
+        check(node, text.slice(1, node.tail ? -1 : -2), node.range[0] + 1, {
+          joinedBefore: literal.quasis[0] !== node || Boolean(outer.joinedBefore),
+          joinedAfter: !node.tail || Boolean(outer.joinedAfter),
+        });
       },
     };
   },
