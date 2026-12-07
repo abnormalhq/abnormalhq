@@ -11,17 +11,14 @@ type TrialCopyMethods = {
 type ShopCopyMethods = {
   quantity: (n: number) => string;
   days: (n: number) => string;
-  discount: (percent: number) => string;
   carriedAddress: (email: string) => string;
   planWithoutDomain: (domain: string) => string;
   couponApplied: (code: string) => string;
   couponWith: (code: string, price: string) => string;
-  couponPriceLdc: (price: string) => string;
   couponPriceCard: (price: string) => string;
   orderCoupon: (code: string) => string;
   periodValue: (days: number) => string;
   renewAt: (price: string) => string;
-  perPeriod: (days: number) => string;
   renewalPeriods: (periods: number, days: number) => string;
   periodsOption: (periods: number, days: number) => string;
   loginSent: (email: string) => string;
@@ -59,25 +56,20 @@ type ShopCopyMethods = {
   usdtWarning: (amount: string, network: string) => string;
   usdtPartial: (received: string, amount: string, remaining: string) => string;
   usdtRenewAt: (price: string) => string;
-  seatsQuoteUsdt: (n: number, price: string, date: string) => string;
   rateLimitedWait: (seconds: number) => string;
-  seatUnit: (days: number) => string;
   seatCardEach: (price: string, days: number) => string;
-  seatRenewAt: (price: string) => string;
   seatRange: (min: number, max: number) => string;
-  seatTotalLdc: (price: string, days: number) => string;
   seatTotalCard: (price: string, days: number) => string;
   seatRenewsAt: (price: string, days: number) => string;
   couponSeatRange: (min: number, max: number) => string;
   couponSeatTotal: (amount: string) => string;
-  seatDiscountNote: (percent: number) => string;
   seatCountValue: (min: number, max: number) => string;
   ownDomainsValue: (n: number) => string;
   seatsUsed: (used: number, total: number) => string;
   seatsPriceValue: (price: string, days?: number) => string;
   seatsAddRoom: (n: number) => string;
   seatsAtMax: (max: number) => string;
-  seatsQuoteLdc: (n: number, price: string, date: string) => string;
+  seatsQuoteOrder: (n: number, price: string, date: string) => string;
   seatsQuoteCard: (n: number, price: string, date: string) => string;
   seatsQuoteAfter: (total: number, renew: string, days?: number) => string;
   seatsApplied: (n: number) => string;
@@ -111,17 +103,14 @@ export const shopCopyArgumentNames = {
   "trial.description": ["days", "mb"],
   quantity: ["n"],
   days: ["n"],
-  discount: ["percent"],
   carriedAddress: ["email"],
   planWithoutDomain: ["domain"],
   couponApplied: ["code"],
   couponWith: ["code", "price"],
-  couponPriceLdc: ["price"],
   couponPriceCard: ["price"],
   orderCoupon: ["code"],
   periodValue: ["days"],
   renewAt: ["price"],
-  perPeriod: ["days"],
   renewalPeriods: ["periods", "days"],
   periodsOption: ["periods", "days"],
   loginSent: ["email"],
@@ -159,25 +148,20 @@ export const shopCopyArgumentNames = {
   usdtWarning: ["amount", "network"],
   usdtPartial: ["received", "amount", "remaining"],
   usdtRenewAt: ["price"],
-  seatsQuoteUsdt: ["n", "price", "date"],
   rateLimitedWait: ["seconds"],
-  seatUnit: ["days"],
   seatCardEach: ["price", "days"],
-  seatRenewAt: ["price"],
   seatRange: ["min", "max"],
-  seatTotalLdc: ["price", "days"],
   seatTotalCard: ["price", "days"],
   seatRenewsAt: ["price", "days"],
   couponSeatRange: ["min", "max"],
   couponSeatTotal: ["amount"],
-  seatDiscountNote: ["percent"],
   seatCountValue: ["min", "max"],
   ownDomainsValue: ["n"],
   seatsUsed: ["used", "total"],
   seatsPriceValue: ["price", "days"],
   seatsAddRoom: ["n"],
   seatsAtMax: ["max"],
-  seatsQuoteLdc: ["n", "price", "date"],
+  seatsQuoteOrder: ["n", "price", "date"],
   seatsQuoteCard: ["n", "price", "date"],
   seatsQuoteAfter: ["total", "renew", "days"],
   seatsApplied: ["n"],

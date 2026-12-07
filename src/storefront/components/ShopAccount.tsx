@@ -15,7 +15,6 @@ import {
   ACCOUNT_PASSWORD_MAX,
   ACCOUNT_PASSWORD_MIN,
   formatAmount,
-  formatCredits,
   formatDateTime,
   finishGoogleLogin,
   formatMoney,
@@ -590,10 +589,14 @@ export function ShopAccount({ lang }: { lang: Lang }) {
                           {t.usdtRenewAt(formatUsdt(subscription.renewPriceCents))}
                         </>
                       ) : subscription.provider !== "stripe" ? (
-                        <>
-                          <br />
-                          {t.renewAt(formatCredits(subscription.renewPriceCents))}
-                        </>
+                        // Renewed by hand with a card, at the price in `currency`; none while it cannot be renewed online.
+                        subscription.renewPriceCents > 0 &&
+                        subscription.currency && (
+                          <>
+                            <br />
+                            {t.renewAt(formatMoney(subscription.renewPriceCents, subscription.currency, lang))}
+                          </>
+                        )
                       ) : (
                         // Without the amount or its currency there is no price to show: none rather than a guessed one.
                         subscription.fiatRenewMinor !== undefined &&

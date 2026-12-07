@@ -17,12 +17,13 @@ type ShopMethod = "GET" | "POST";
  * JSON 404 and never reaches mail (Stripe's webhook, for one, is called on mail's own host). The table is what
  * docs/onboard-contract.json lists, in six places: `shop.routes`, and the routes mail added later under `shop.seats.routes`,
  * `shop.quote.routes`, `shop.buyerDomains.routes`, `shop.trials.routes` and `shop.usdt.routes`, each route with the list of
- * its methods as here; tests/storefront/worker.test.ts checks that the table and the lists name the same routes and methods, as mail's
+ * its methods as here; tests/storefront/worker.test.ts checks that the table (less RETIRED_SHOP_ROUTES) and the lists name the same routes and methods, as mail's
  * contract test does for its own routes.
  */
 export const SHOP_ROUTES: Readonly<Record<string, readonly ShopMethod[]>> = {
   catalog: ["GET"],
   orders: ["GET"],
+  // LDC's payment callback, which contract version 4 retired: see RETIRED_SHOP_ROUTES.
   notify: ["GET"],
   account: ["GET"],
   checkout: ["POST"],
@@ -75,6 +76,17 @@ export const SHOP_ROUTES: Readonly<Record<string, readonly ShopMethod[]>> = {
   // Reading the trial offer and claiming it are one route with two methods.
   "account/trial": ["GET", "POST"],
 };
+
+/**
+ * Routes of SHOP_ROUTES the contract no longer lists, still forwarded for the cutover. `notify` is Linux DO Credit's payment
+ * callback, retired with LDC in contract version 4. This site deploys before mail, so while mail is still at version 3 a
+ * buyer can be on an LDC payment page mail opened earlier (mail holds such an order for 25 hours once its payment page is
+ * open), and Credit's confirmation of that payment must still reach mail, or the buyer pays and gets no code. mail at
+ * version 4 keeps the callback for the same reason; a mail without it answers its own 404 page, which the proxy passes on
+ * as a plain 404 so that Credit stops retrying. Remove the route together with mail's, two days after mail at version 4
+ * deploys (its last LDC order is held for 25 hours from then).
+ */
+export const RETIRED_SHOP_ROUTES: readonly string[] = ["notify"];
 /** One route under /api/shop/, with or without a trailing slash; whether it is proxied is SHOP_ROUTES' to say. */
 const SHOP_PATH = /^\/api\/shop\/(.+?)\/?$/;
 /**
@@ -104,7 +116,7 @@ export const QUOTE_ROUTE = "quote";
  * Seats of a seat subscription on the account page (POST account/seats/quote, add, remove, keep; "Seat plans" in
  * docs/storefront-api.md, `shop.seats.routes` in docs/onboard-contract.json). They are
  * proxied like account/mailboxes/create: same-origin Origin, the client IP kept, the purchase and account cookies forwarded;
- * `add` may start a purchase session like `renew` (an LDC order to pay). A mail before seat plans answers its own 404 page,
+ * `add` may start a purchase session like `renew` (an order to pay). A mail before seat plans answers its own 404 page,
  * passed on as a JSON 404 rather than as an outage.
  */
 export const SEAT_ROUTES = ["account/seats/quote", "account/seats/add", "account/seats/remove", "account/seats/keep"];
@@ -255,7 +267,7 @@ function googleCookie(headers: Headers, secure: boolean): string | null {
 }
 
 /**
- * Where a pay redirect may send the buyer: the Credit payment page, a Stripe Checkout page or this site's order page.
+ * Where a pay redirect may send the buyer: a Stripe Checkout page or this site's order page.
  * Stripe's URL comes from its API through the trusted mail backend; its pathname is not a stable API contract.
  * Stripe Checkout URLs carry the page's state in the fragment (`#fid…`) and do not load without it, so the fragment is
  * kept along with the query; anywhere else a fragment is refused like any other unexpected shape.
@@ -267,12 +279,7 @@ export function paymentLocation(location: string | null, origin: string): string
     if (target.username || target.password) return null;
     if (target.origin === "https://checkout.stripe.com") return target.href;
     if (target.hash) return null;
-    if (
-      (target.origin === "https://credit.linux.do" && target.pathname === "/paying") ||
-      (target.origin === origin && ORDER_PAGE.test(target.pathname))
-    ) {
-      return target.href;
-    }
+    if (target.origin === origin && ORDER_PAGE.test(target.pathname)) return target.href;
   } catch {
     // Invalid redirects are handled in the same way as unexpected upstream HTML.
   }
@@ -427,6 +434,11 @@ async function forward(
       await upstream.body?.cancel();
       return failure(404, localizer(request)("接口不存在。", "Endpoint not found."));
     }
+    if (notify && upstream.status === 404 && mediaType(upstream.headers) !== "text/plain") {
+      // A mail that no longer has the retired callback answers its own 404 page: the endpoint is gone, which is not an outage.
+      await upstream.body?.cancel();
+      return failure(404, unavailable, true);
+    }
     if (mediaType(upstream.headers) !== (notify ? "text/plain" : "application/json")) {
       await upstream.body?.cancel();
       console.error({ event: "mail_shop_invalid_response", route, status: upstream.status });
@@ -435,7 +447,7 @@ async function forward(
     const out = responseHeaders(upstream, SHOP_HEADERS);
     const secure = url.protocol === "https:";
     // Renewal orders hang off this browser's purchase session, like purchase orders.
-    // So does an LDC order that adds seats (account/seats/add).
+    // So does an order that adds seats to a subscription renewed by hand (account/seats/add).
     if ((route === "checkout" || route === "renew" || route === "account/seats/add") && upstream.ok) {
       const cookie = checkoutCookie(upstream.headers, secure);
       if (cookie) out.set("Set-Cookie", cookie);

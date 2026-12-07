@@ -1313,15 +1313,6 @@
     color: var(--j-muted);
   }
 
-  .j-plan-was {
-    margin-top: calc(var(--spacing) * 1.5);
-    display: flex;
-    align-items: center;
-    gap: calc(var(--spacing) * 2);
-    font-size: var(--text-sm);
-    color: var(--j-label);
-  }
-
   .j-plan-note {
     margin-top: calc(var(--spacing) * 1.5);
     font-size: var(--text-sm);

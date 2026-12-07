@@ -13,15 +13,21 @@ import {
   isFiatCurrency,
   isString,
   optional,
+  orderProviderOf,
   parseEntitlements,
+  parseOrderPrice,
+  PAYMENT_PROVIDERS,
   record,
   request,
   ShopApiError,
   isUsdtAddress,
+  LEGACY_PROVIDER,
   USDT_CHAINS,
   USDT_CURRENCY,
   USDT_NETWORKS,
   type Fields,
+  type OrderPrice,
+  type OrderProvider,
   type ShopPaymentProvider,
   type ShopProduct,
   type SubscriptionState,
@@ -35,17 +41,18 @@ export {
   clampSeats,
   currencyFits,
   formatAmount,
-  formatCredits,
+  formatLegacyAmount,
   formatMoney,
   formatUsdt,
   getShopCatalog,
   isRefusal,
   isSeatProduct,
+  LEGACY_PROVIDER,
+  PAYMENT_PROVIDERS,
   parseShopCatalog,
   PLAN_KINDS,
   REFUSAL_CODES,
   seatCardPrice,
-  seatOrderPrice,
   seatTotals,
   seatUsdtPrice,
   ShopApiError,
@@ -56,6 +63,8 @@ export {
   type RefusalCode,
   type SeatProduct,
   type ShopCatalog,
+  type OrderPrice,
+  type OrderProvider,
   type ShopPaymentProvider,
   type ShopProduct,
   type SubscriptionState,
@@ -66,30 +75,32 @@ export {
 } from "./catalog.ts";
 
 export interface PublicShopOrder {
-  order: Omit<ShopProduct, "name" | "description"> & {
-    trial?: boolean;
-    trialUpgrade?: boolean;
-    productName: string;
-    status: "pending" | "paid";
-    created: string;
-    paidAt: string | null;
-    /** purchase = buy a plan and receive a redeem code; renewal = renew an existing subscription. Old backends that omit it count as purchase. */
-    kind?: "purchase" | "renewal";
-    /** How many periods a renewal order renews. */
-    periods?: number;
-    /** Which subscription a renewal order renews. */
-    subscriptionId?: string | null;
-    provider?: ShopPaymentProvider;
-    /** Currency of a Stripe order (priceCents is in its smallest unit), or "usdt" for a USDT order (hundredths of a USDT). */
-    currency?: string;
-    /**
-     * The discount code of the order ("" without one) and what it took off, in the unit of priceCents (0 without one). mail
-     * publishes both (mail #221, `publicOrderFields` in docs/onboard-contract.json). Absent on a mail before them: only then
-     * does the order page work the discount out from what the shop page remembered at checkout (coupon.ts).
-     */
-    couponCode?: string;
-    couponDiscountCents?: number;
-  };
+  order: Omit<ShopProduct, "name" | "description"> &
+    OrderPrice & {
+      trial?: boolean;
+      trialUpgrade?: boolean;
+      productName: string;
+      status: "pending" | "paid";
+      created: string;
+      paidAt: string | null;
+      /** purchase = buy a plan and receive a redeem code; renewal = renew an existing subscription. Old backends that omit it count as purchase. */
+      kind?: "purchase" | "renewal";
+      /** How many periods a renewal order renews. */
+      periods?: number;
+      /** Which subscription a renewal order renews. */
+      subscriptionId?: string | null;
+      /** How it was paid: a legacy order (LEGACY_PROVIDER) was paid in a way the shop no longer offers, and cannot be paid now. */
+      provider?: OrderProvider;
+      /** Currency of a Stripe order (priceCents is in its smallest unit), "usdt" for a USDT order (hundredths of a USDT), "" for a legacy one. */
+      currency?: string;
+      /**
+       * The discount code of the order ("" without one) and what it took off, in the unit of priceCents (0 without one). mail
+       * publishes both (mail #221, `publicOrderFields` in docs/onboard-contract.json). Absent on a mail before them: only then
+       * does the order page work the discount out from what the shop page remembered at checkout (coupon.ts).
+       */
+      couponCode?: string;
+      couponDiscountCents?: number;
+    };
   code: string | null;
   codeStatus: CodeStatus | null;
   onboardUrl: string;
@@ -106,7 +117,7 @@ export interface PublicShopOrder {
     currentPeriodEnd: string;
     state: SubscriptionState;
     renewToken: string | null;
-    provider?: ShopPaymentProvider;
+    provider?: SubscriptionProvider;
     autoRenew?: boolean;
   } | null;
 }
@@ -121,16 +132,13 @@ export interface TrialUpgradePlan {
   quotaMb: number;
   customDomains: number;
   periodDays: number;
-  priceCents: number;
-  originalPriceCents: number;
-  discountPercent: number;
-  renewPriceCents: number;
+  /** One period by card, in the smallest unit of `upgradePayment.stripe.currency`: an upgrade is paid by card. */
   fiatPriceMinor: number;
 }
 
 export interface RenewalSummary {
   upgradePlans?: TrialUpgradePlan[];
-  upgradePayment?: { ldc: boolean; stripe: { currency: string } | null };
+  upgradePayment?: { stripe: { currency: string } | null };
   trial?: boolean;
   fiatRenewMinor?: number;
   currency?: string;
@@ -146,9 +154,11 @@ export interface RenewalSummary {
   hasContactEmail: boolean;
   /**
    * Stripe subscriptions are charged automatically each period and cannot be renewed manually on the renewal page. A USDT
-   * subscription renews with USDT only: `renewPriceCents` is then in hundredths of a USDT and `currency` is "usdt".
+   * subscription renews with USDT only: `renewPriceCents` is then in hundredths of a USDT and `currency` is "usdt". A manual
+   * one renews with a one-time card payment: `renewPriceCents` is in the smallest unit of `currency`, and 0 (with currency "")
+   * while it cannot be renewed online.
    */
-  provider?: ShopPaymentProvider;
+  provider?: SubscriptionProvider;
   autoRenew?: boolean;
 }
 
@@ -165,7 +175,7 @@ const strings = z.array(z.string());
 const nullableString = z.nullable(z.string());
 /** A card currency: a three-letter lower-case ISO 4217 code, as mail stores it (isFiatCurrency). */
 const fiatCurrency = z.string().check(z.refine(isFiatCurrency));
-/** Currency of an amount: a card currency, "usdt" for a USDT amount, or the empty string for LDC. */
+/** Currency of an amount: a card currency, "usdt" for a USDT amount, or the empty string when it has none (a legacy order's). */
 const currency = z.union([z.literal(""), z.literal(USDT_CURRENCY), fiatCurrency]);
 
 /** The value as the schema reads it, or null when it does not match. */
@@ -181,10 +191,60 @@ export const SUBSCRIPTION_STATES = [
   "expired",
 ] as const satisfies readonly SubscriptionState[];
 export const CODE_STATUSES = ["available", "used", "expired", "disabled"] as const;
-export const PAYMENT_PROVIDERS = ["ldc", "stripe", "usdt"] as const satisfies readonly ShopPaymentProvider[];
 export type CodeStatus = (typeof CODE_STATUSES)[number];
 
-const provider = z.enum(PAYMENT_PROVIDERS);
+/**
+ * How a subscription renews (`shop.subscriptionProviders`): stripe bills each period by itself; usdt and manual are renewed by
+ * hand on the renewal page, in USDT or with a one-time card payment.
+ */
+export const SUBSCRIPTION_PROVIDERS = ["manual", "stripe", "usdt"] as const;
+export type SubscriptionProvider = (typeof SUBSCRIPTION_PROVIDERS)[number];
+
+/** An order's way of paying, with the retired one (a mail before contract version 4 says `ldc`) read as LEGACY_PROVIDER. */
+const orderProvider = z.pipe(
+  z.enum([...PAYMENT_PROVIDERS, LEGACY_PROVIDER, "ldc"]),
+  z.transform((value): OrderProvider => orderProviderOf(value)!),
+);
+/**
+ * How a subscription renews. A mail before contract version 4 still says `ldc` for a subscription first paid with LDC: it is
+ * read as manual (renewed by hand, by card), which is what mail makes of it from version 4 on; its price, in a unit the shop
+ * no longer takes, is dropped by withoutRetiredPrice.
+ */
+const subscriptionProvider = z.enum([...SUBSCRIPTION_PROVIDERS, "ldc"]);
+/** The same where no price comes with it: `ldc` is simply read as manual. */
+const subscriptionProviderRead = z.pipe(
+  subscriptionProvider,
+  z.transform((value): SubscriptionProvider => (value === "ldc" ? "manual" : value)),
+);
+
+/**
+ * A subscription a mail before contract version 4 published as LDC's, read as manual: renewed by card at the card price it
+ * locked (`fiatRenewMinor` in `currency`, which that mail already took by card), and otherwise with no price (0, currency "")
+ * until mail prices it by card: the renewal and account pages then say it cannot be renewed online yet.
+ */
+function withoutRetiredPrice<
+  T extends {
+    provider?: SubscriptionProvider | "ldc";
+    renewPriceCents: number;
+    currency?: string;
+    fiatRenewMinor?: number;
+  },
+>(subscription: T): Omit<T, "provider"> & { provider?: SubscriptionProvider } {
+  type Read = Omit<T, "provider"> & { provider?: SubscriptionProvider };
+  if (subscription.provider !== "ldc") return subscription as Read;
+  const card = (subscription.fiatRenewMinor ?? 0) > 0 && isFiatCurrency(subscription.currency);
+  return {
+    ...subscription,
+    provider: "manual",
+    renewPriceCents: card ? subscription.fiatRenewMinor! : 0,
+    currency: card ? subscription.currency : "",
+  };
+}
+
+/** Whether a subscription's amount is in the unit it renews in: a card currency (or none, while it cannot be renewed by card) for a manual one. */
+function subscriptionCurrencyFits(provider: SubscriptionProvider, currency: unknown): boolean {
+  return provider === "manual" ? currency === "" || isFiatCurrency(currency) : currencyFits(provider, currency);
+}
 const subscriptionState = z.enum(SUBSCRIPTION_STATES);
 const codeStatus = z.enum(CODE_STATUSES);
 const orderKind = z.enum(["purchase", "renewal"]);
@@ -201,7 +261,7 @@ const orderFields = z.object({
   kind: z.optional(orderKind),
   periods: z.optional(count),
   subscriptionId: z.optional(nullableString),
-  provider: z.optional(provider),
+  provider: z.optional(orderProvider),
   currency: z.optional(currency),
   couponCode: z.optional(z.string()),
   couponDiscountCents: z.optional(count),
@@ -215,8 +275,9 @@ function parseOrder(value: unknown, orderId: string): PublicShopOrder["order"] |
     order.status === "paid" &&
     order.kind === "purchase" &&
     (value as Fields).mailboxCount === 1;
-  const entitlements = parseEntitlements(value as Fields, order.couponDiscountCents ?? 0, freeTrial);
-  return entitlements && compact({ ...order, ...entitlements });
+  const entitlements = parseEntitlements(value as Fields);
+  const price = parseOrderPrice(value as Fields, order.couponDiscountCents ?? 0, freeTrial);
+  return entitlements && price && compact({ ...order, ...entitlements, ...price });
 }
 
 const orderBody = z.object({
@@ -228,7 +289,7 @@ const orderBody = z.object({
         currentPeriodEnd: z.string(),
         state: subscriptionState,
         renewToken: nullableString,
-        provider: z.optional(provider),
+        provider: z.optional(subscriptionProviderRead),
         autoRenew: z.optional(z.boolean()),
       }),
     ),
@@ -244,8 +305,8 @@ export async function createShopOrder(
   lang?: Lang,
   /** Contact email for subscription expiry reminders; the field is not sent when empty. */
   email = "",
-  /** Not sent for the default ldc (compatible with old backends that only know LDC); sent for every other way of paying. */
-  provider: ShopPaymentProvider = "ldc",
+  /** Always sent: mail from contract version 4 on refuses a checkout that does not name its way of paying. */
+  provider: ShopPaymentProvider = "stripe",
   /** Discount code; the field is not sent when empty. mail prices the order with it, or refuses the checkout (400) and creates no order. */
   coupon = "",
   /** Seats of a seat plan (required for one: mail refuses the checkout without a whole number in the plan's range); not sent for a fixed plan. */
@@ -256,7 +317,7 @@ export async function createShopOrder(
     {
       productId,
       ...(email ? { email } : {}),
-      ...(provider !== "ldc" ? { provider } : {}),
+      provider,
       ...(coupon ? { coupon } : {}),
       ...(quantity > 0 ? { quantity } : {}),
     },
@@ -269,16 +330,16 @@ export async function createShopOrder(
 }
 
 /**
- * What a plan costs with a discount code, as mail's preview answers it. Amounts are hundredths of an LDC, the smallest unit of
- * `currency` for a card price, or hundredths of a USDT. mail applies a percentage code to a USDT price and never a fixed amount.
+ * What a plan costs with a discount code, as mail's preview answers it. Amounts are the smallest unit of `currency` for a card
+ * price, or hundredths of a USDT. mail applies a percentage code to a USDT price and never a fixed amount.
  */
 export interface CouponQuote {
   /** The code as mail stores it (upper-case). */
   code: string;
   provider: ShopPaymentProvider;
-  /** Currency of a card price, "usdt" for a USDT price; the empty string for LDC. */
+  /** Currency of a card price, "usdt" for a USDT price. */
   currency: string;
-  /** The price before the code: the plan's discounted LDC price, or its card or USDT price. */
+  /** The price before the code: the plan's card or USDT price. */
   basePriceCents: number;
   discountCents: number;
   priceCents: number;
@@ -305,7 +366,7 @@ export async function previewCoupon(
 ): Promise<CouponQuote | null> {
   const body = await request(
     "coupon",
-    { productId, ...(provider !== "ldc" ? { provider } : {}), coupon, ...(quantity > 0 ? { quantity } : {}) },
+    { productId, provider, coupon, ...(quantity > 0 ? { quantity } : {}) },
     signal,
     lang,
   );
@@ -359,7 +420,7 @@ export const COUPON_PREVIEW_REQUESTS = 4;
 
 /**
  * Previews a discount code for several plans in ONE request, which mail counts as one guess (mail #221): POST
- * `{ products: [{ productId, provider?, quantity? }], coupon }` with 1 to COUPON_PREVIEW_PLANS entries answers
+ * `{ products: [{ productId, provider, quantity? }], coupon }` with 1 to COUPON_PREVIEW_PLANS entries answers
  * `{ quotes: [...] }`, one per entry asked and in that order, a quote or null where the code cannot be used. A mail before
  * this form reads the body as the single form without a plan and answers 400 (ShopApiError), one before discount codes 404.
  */
@@ -374,7 +435,7 @@ export async function previewCoupons(
     {
       products: asks.map(({ productId, provider, quantity = 0 }) => ({
         productId,
-        ...(provider !== "ldc" ? { provider } : {}),
+        provider,
         ...(quantity > 0 ? { quantity } : {}),
       })),
       coupon,
@@ -465,17 +526,13 @@ const upgradePlan = z
     quotaMb: count,
     customDomains: count,
     periodDays: atLeastOne,
-    priceCents: atLeastOne,
-    originalPriceCents: count,
-    discountPercent: z.int().check(z.nonnegative(), z.lte(99)),
-    renewPriceCents: atLeastOne,
     fiatPriceMinor: count,
   })
   .check(z.refine((plan) => plan.seatMax >= plan.seatMin));
 
 const renewalBody = z.object({
   upgradePlans: z.optional(z.array(upgradePlan)),
-  upgradePayment: z.optional(z.object({ ldc: z.boolean(), stripe: z.nullable(z.object({ currency: fiatCurrency })) })),
+  upgradePayment: z.optional(z.object({ stripe: z.nullable(z.object({ currency: fiatCurrency })) })),
   trial: z.optional(z.boolean()),
   fiatRenewMinor: z.optional(count),
   currency: z.optional(currency),
@@ -489,7 +546,7 @@ const renewalBody = z.object({
   mailboxes: strings,
   maxPeriods: count,
   hasContactEmail: z.boolean(),
-  provider: z.optional(provider),
+  provider: z.optional(subscriptionProvider),
   autoRenew: z.optional(z.boolean()),
 });
 
@@ -497,20 +554,23 @@ const renewalBody = z.object({
 export async function getRenewal(token: string, signal?: AbortSignal, lang?: Lang): Promise<RenewalSummary> {
   const renewal = parsed(renewalBody, await request("renewal", { token }, signal, lang));
   if (!renewal) throw new ShopApiError("");
-  return renewal;
+  const { upgradePlans, ...rest } = renewal;
+  const summary = withoutRetiredPrice(rest);
+  // An upgrade is paid by card: a plan without a card price (a mail before contract version 4 still lists one) is not offered.
+  return upgradePlans ? { ...summary, upgradePlans: upgradePlans.filter((plan) => plan.fiatPriceMinor > 0) } : summary;
 }
 
 /**
  * Places a renewal order for a subscription and returns the order number; payment then happens on the order page as usual. A USDT
- * subscription renews with `provider: "usdt"` only (mail refuses any other way for it), an LDC one with LDC (or, for a trial's
- * upgrade, by card).
+ * subscription renews with `provider: "usdt"` only (mail refuses any other way for it), a manual one, and a trial's upgrade,
+ * by card. The way of paying is always sent.
  */
 export async function createRenewalOrder(
   token: string,
   periods: number,
   lang?: Lang,
   email = "",
-  provider: ShopPaymentProvider = "ldc",
+  provider: ShopPaymentProvider = "stripe",
   coupon = "",
   upgrade?: { productId: string; quantity: number },
 ): Promise<string> {
@@ -520,7 +580,7 @@ export async function createRenewalOrder(
       token,
       periods,
       ...(email ? { email } : {}),
-      ...(provider !== "ldc" ? { provider } : {}),
+      provider,
       ...(coupon ? { coupon } : {}),
       ...upgrade,
     },
@@ -554,7 +614,7 @@ export interface CustomerAccount {
     mailboxCount: number;
     mailboxes: string[];
     renewToken: string | null;
-    provider?: ShopPaymentProvider;
+    provider?: SubscriptionProvider;
     autoRenew?: boolean;
     currency?: string;
     fiatRenewMinor?: number;
@@ -569,7 +629,7 @@ export interface CustomerAccount {
     periods: number;
     periodDays: number;
     status: "pending" | "paid";
-    provider?: ShopPaymentProvider;
+    provider?: OrderProvider;
     currency?: string;
     created: string;
     paidAt: string | null;
@@ -597,7 +657,7 @@ const accountBody = z.object({
       mailboxCount: count,
       mailboxes: strings,
       renewToken: nullableString,
-      provider: z.optional(provider),
+      provider: z.optional(subscriptionProvider),
       autoRenew: z.optional(z.boolean()),
       currency: z.optional(currency),
       fiatRenewMinor: z.optional(count),
@@ -614,7 +674,7 @@ const accountBody = z.object({
       periods: count,
       periodDays: count,
       status: orderStatus,
-      provider: z.optional(provider),
+      provider: z.optional(orderProvider),
       currency: z.optional(currency),
       created: z.string(),
       paidAt: nullableString,
@@ -627,7 +687,19 @@ const accountBody = z.object({
 });
 
 function parseAccount(value: unknown): CustomerAccount | null {
-  return parsed(accountBody, value);
+  const account = parsed(accountBody, value);
+  if (!account) return null;
+  return {
+    ...account,
+    subscriptions: account.subscriptions.map((subscription) => {
+      const read = withoutRetiredPrice(subscription);
+      // A manual subscription without a card price has nothing to renew with (yet). A trial keeps its token: it opens the
+      // upgrade to another plan, which has card prices of its own, and the renewal page says what can be bought.
+      return !read.trial && read.provider === "manual" && read.renewPriceCents === 0
+        ? { ...read, renewToken: null }
+        : read;
+    }),
+  };
 }
 
 /** Reads the account; returns null when logged out (401), which makes the page show the login form. */
@@ -1062,10 +1134,13 @@ export interface AccountSeats {
   /** The plan's range: seats can be added up to max and removed down to min. */
   min: number;
   max: number;
-  /** One seat for one period: hundredths of an LDC, the smallest unit of `currency` for a card subscription, or hundredths of a USDT. */
+  /**
+   * One seat for one period: the smallest unit of `currency` for a card subscription (stripe, or manual renewed by card), or
+   * hundredths of a USDT; 0 with currency "" for a manual one that cannot be renewed by card now.
+   */
   seatPriceCents: number;
-  provider: ShopPaymentProvider;
-  /** Currency of a card subscription, "usdt" for a USDT one; the empty string for LDC. */
+  provider: SubscriptionProvider;
+  /** Currency of a card subscription, "usdt" for a USDT one, "" while a manual one has no card price. */
   currency: string;
   /**
    * The length of the period `seatPriceCents` is for, in days (`shop.seats.accountFields` since contract version 3). Absent
@@ -1081,14 +1156,14 @@ const SEAT_LIMIT = 1000;
 
 const seatCount = z.int().check(z.gte(1), z.lte(SEAT_LIMIT));
 
-const accountSeats = z
+const accountSeatFields = z
   .object({
     seats: seatCount,
     seatsNext: z.nullable(seatCount),
     min: seatCount,
     max: seatCount,
     seatPriceCents: count,
-    provider,
+    provider: subscriptionProvider,
     currency: z.string(),
     // Seats are only ever those of a subscription, so a period that is there is at least a day.
     periodDays: z.optional(atLeastOne),
@@ -1097,8 +1172,24 @@ const accountSeats = z
   })
   .check(
     // A card amount without its currency (or any amount in another unit than its way of paying) cannot be shown.
-    z.refine((seats) => seats.max >= seats.min && currencyFits(seats.provider, seats.currency)),
+    z.refine(
+      (seats) =>
+        seats.max >= seats.min &&
+        (seats.provider === "ldc" || subscriptionCurrencyFits(seats.provider, seats.currency)),
+    ),
   );
+/**
+ * A seat subscription a mail before contract version 4 published as LDC's is read as manual, with no seat price: its price is
+ * in a unit the shop no longer takes, and mail prices it by card from version 4 on.
+ */
+const accountSeats = z.pipe(
+  accountSeatFields,
+  z.transform(({ provider, ...seats }) =>
+    provider === "ldc"
+      ? { ...seats, provider: "manual" as const, seatPriceCents: 0, currency: "" }
+      : { ...seats, provider },
+  ),
+);
 
 export interface AccountMailboxes {
   groups: AccountMailboxGroup[];
@@ -1198,12 +1289,13 @@ export interface SeatQuote {
   add: number;
   /** The seat count after adding. */
   seats: number;
-  provider: ShopPaymentProvider;
+  provider: SubscriptionProvider;
   currency: string;
   priceCents: number;
   /**
-   * true for LDC and USDT: the price of the order if it is placed at once (it falls as the period runs down). false for a card
-   * subscription: mail's estimate by the same rule, while Stripe works out the final amount itself when the change is made.
+   * true for a subscription renewed by hand (USDT, or manual by card): the price of the order if it is placed at once (it falls
+   * as the period runs down). false for a Stripe subscription: mail's estimate by the same rule, while Stripe works out the
+   * final amount itself when the change is made.
    */
   exact: boolean;
   periodEnd: string;
@@ -1213,13 +1305,14 @@ const seatQuote = z
   .object({
     add: z.number(),
     seats: seatCount,
-    provider,
+    provider: z.enum(SUBSCRIPTION_PROVIDERS),
     currency: z.string(),
     priceCents: atLeastOne,
     exact: z.boolean(),
     periodEnd: z.string(),
   })
-  .check(z.refine((quote) => currencyFits(quote.provider, quote.currency)));
+  // A manual subscription's seats are paid by card, so its quote is a card amount.
+  .check(z.refine((quote) => quote.currency !== "" && subscriptionCurrencyFits(quote.provider, quote.currency)));
 
 export async function quoteSeats(orderId: string, add: number, signal?: AbortSignal, lang?: Lang): Promise<SeatQuote> {
   const quote = parsed(seatQuote, await request("account/seats/quote", { orderId, add }, signal, lang));
@@ -1230,7 +1323,7 @@ export async function quoteSeats(orderId: string, add: number, signal?: AbortSig
 
 /**
  * The outcome of adding seats:
- * - order: an LDC or USDT subscription got an order for the prorated amount, paid on the order page like a renewal order; the
+ * - order: a subscription renewed by hand (USDT, or manual by card) got an order for the prorated amount, paid on the order page like a renewal order; the
  *   seats rise when it is paid;
  * - applied: a card subscription's card was charged and `seats` is the new count;
  * - payment_required: the bank wants the buyer (authentication, or a declined card). Nothing changed: `seats` is still the

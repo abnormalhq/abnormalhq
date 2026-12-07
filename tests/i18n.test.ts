@@ -148,11 +148,7 @@ const templateSlots = {
   >,
   // The pricing section and the address check render in the browser, like the inquiry dialog.
   "pricing.plan.days": { days: true } satisfies Record<TemplateSlot<Plan["days"]>, true>,
-  "pricing.plan.unitPeriod": { period: true } satisfies Record<TemplateSlot<Plan["unitPeriod"]>, true>,
   "pricing.plan.cardUnitPeriod": { period: true } satisfies Record<TemplateSlot<Plan["cardUnitPeriod"]>, true>,
-  "pricing.plan.discount": { percent: true } satisfies Record<TemplateSlot<Plan["discount"]>, true>,
-  "pricing.plan.cardOnce": { price: true } satisfies Record<TemplateSlot<Plan["cardOnce"]>, true>,
-  "pricing.plan.cardPeriod": { price: true, period: true } satisfies Record<TemplateSlot<Plan["cardPeriod"]>, true>,
   "pricing.plan.cardRowPeriod": { price: true, period: true } satisfies Record<
     TemplateSlot<Plan["cardRowPeriod"]>,
     true
@@ -160,26 +156,17 @@ const templateSlots = {
   "pricing.plan.mailboxes": { count: true } satisfies Record<TemplateSlot<Plan["mailboxes"]>, true>,
   "pricing.plan.storage": { size: true } satisfies Record<TemplateSlot<Plan["storage"]>, true>,
   "pricing.plan.billingPeriod": { period: true } satisfies Record<TemplateSlot<Plan["billingPeriod"]>, true>,
-  "pricing.plan.renewAt": { price: true, period: true } satisfies Record<TemplateSlot<Plan["renewAt"]>, true>,
   "pricing.plan.codeDays": { days: true } satisfies Record<TemplateSlot<Plan["codeDays"]>, true>,
   "pricing.plan.chooseAria": { name: true } satisfies Record<TemplateSlot<Plan["chooseAria"]>, true>,
-  "pricing.plan.seatUnitPeriod": { period: true } satisfies Record<TemplateSlot<Plan["seatUnitPeriod"]>, true>,
   "pricing.plan.cardSeatUnitPeriod": { period: true } satisfies Record<TemplateSlot<Plan["cardSeatUnitPeriod"]>, true>,
   "pricing.plan.usdtUnitPeriod": { period: true } satisfies Record<TemplateSlot<Plan["usdtUnitPeriod"]>, true>,
   "pricing.plan.seatUsdtUnitPeriod": { period: true } satisfies Record<TemplateSlot<Plan["seatUsdtUnitPeriod"]>, true>,
-  "pricing.plan.seatCardOnce": { price: true } satisfies Record<TemplateSlot<Plan["seatCardOnce"]>, true>,
-  "pricing.plan.seatCardPeriod": { price: true, period: true } satisfies Record<
-    TemplateSlot<Plan["seatCardPeriod"]>,
-    true
-  >,
   "pricing.plan.seatCardRowOnce": { price: true } satisfies Record<TemplateSlot<Plan["seatCardRowOnce"]>, true>,
   "pricing.plan.seatCardRowPeriod": { price: true, period: true } satisfies Record<
     TemplateSlot<Plan["seatCardRowPeriod"]>,
     true
   >,
-  "pricing.plan.seatRenewAt": { price: true, period: true } satisfies Record<TemplateSlot<Plan["seatRenewAt"]>, true>,
   "pricing.plan.seatMailboxes": { min: true, max: true } satisfies Record<TemplateSlot<Plan["seatMailboxes"]>, true>,
-  "pricing.plan.seatDiscountNote": { percent: true } satisfies Record<TemplateSlot<Plan["seatDiscountNote"]>, true>,
   "pricing.plan.ownDomains": { count: true } satisfies Record<TemplateSlot<Plan["ownDomains"]>, true>,
   "pricing.check.noscript": { pricing: true, shop: true } satisfies Record<
     TemplateSlot<Copy["pricing"]["check"]["noscript"]>,

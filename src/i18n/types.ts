@@ -330,18 +330,9 @@ export interface Copy {
       /** A period of one day, and of several: the {period} of the templates below. */
       oneDay: string;
       days: Template<"days">;
-      /** After the amount in LDC. */
-      unitOnce: string;
-      unitPeriod: Template<"period">;
-      /** After the amount when a plan can only be bought by card. */
+      /** After the card amount, the headline of a plan with a card price. */
       cardUnitOnce: string;
       cardUnitPeriod: Template<"period">;
-      discount: Template<"percent">;
-      /** Read out before the struck-through original price. */
-      originalPrice: string;
-      /** The card price next to an LDC price. */
-      cardOnce: Template<"price">;
-      cardPeriod: Template<"price" | "period">;
       /** The card price of a subscription in the comparison table's "By card" row. */
       cardRowPeriod: Template<"price" | "period">;
       mailboxOne: string;
@@ -354,17 +345,11 @@ export interface Copy {
       storageMixed: string;
       billingOnce: string;
       billingPeriod: Template<"period">;
-      renewAt: Template<"price" | "period">;
       codeDays: Template<"days">;
       codeNoExpiry: string;
       choose: string;
       chooseAria: Template<"name">;
-      /**
-       * Plans sold per mailbox (the catalog's `seatProducts`): every amount is for one mailbox and the buyer chooses how many.
-       * After the amount, in LDC and in a card-only shop.
-       */
-      seatUnitOnce: string;
-      seatUnitPeriod: Template<"period">;
+      /** After the card amount of a plan sold per mailbox (the catalog's `seatProducts`): every amount is for one mailbox. */
       cardSeatUnitOnce: string;
       cardSeatUnitPeriod: Template<"period">;
       /** The headline's unit when USDT is the only way the shop takes for a plan: per purchase or period, and per mailbox. */
@@ -372,18 +357,13 @@ export interface Copy {
       usdtUnitPeriod: Template<"period">;
       seatUsdtUnitOnce: string;
       seatUsdtUnitPeriod: Template<"period">;
-      /** The card price per mailbox next to an LDC price, and in the comparison table's "By card" row. */
-      seatCardOnce: Template<"price">;
-      seatCardPeriod: Template<"price" | "period">;
+      /** The card price per mailbox in the comparison table's "By card" row. */
       seatCardRowOnce: Template<"price">;
       seatCardRowPeriod: Template<"price" | "period">;
-      seatRenewAt: Template<"price" | "period">;
       /** How many mailboxes a seat plan can be bought with. */
       seatMailboxes: Template<"min" | "max">;
       /** Under a seat plan's price: the amount is per mailbox and the total is set at checkout. */
       seatNote: string;
-      /** Added to it for a discounted plan: mail takes the discount off the order total and rounds once. */
-      seatDiscountNote: Template<"percent">;
       /** The unit of a per-mailbox price in the structured data (schema.org unitText). */
       seatUnitName: string;
       /** "Use my own domain": how many domains of their own a buyer of the plan may connect, and a plan without it. */
@@ -397,8 +377,10 @@ export interface Copy {
       /** Header of the first column, above the row names. */
       feature: string;
       rows: {
-        price: string;
+        /** The card price; the headline of a plan that has one. */
         card: string;
+        /** The USDT price: shown only when a plan on sale can be bought with USDT. */
+        usdt: string;
         billing: string;
         renewal: string;
         mailboxes: string;
@@ -438,12 +420,12 @@ export interface Copy {
       more: string;
       plans: string;
       total: string;
-      /** What each later period costs; {price} is the plan's renewal price ("4.00 LDC every 30 days"). */
+      /** What each later period costs; {price} is the plan's card renewal ("$4.00 every 30 days, renewing automatically"). */
       renewal: Template<"price">;
       /** The headline's unit when a plan can be bought only with USDT. */
       usdtUnitOnce: string;
       usdtUnitPeriod: Template<"period">;
-      /** The USDT total beside an LDC or card total. */
+      /** The USDT total beside a card total. */
       usdtOnce: Template<"price">;
       usdtPeriod: Template<"price" | "period">;
       estimate: string;

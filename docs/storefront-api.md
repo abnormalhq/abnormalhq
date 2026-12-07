@@ -185,17 +185,16 @@ so the browser never makes cross-origin requests to mailhq directly. The Stripe 
 | ------ | ------------------------------------------ | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
 | GET    | `/api/shop/catalog`                        | None                                                                                       | `200`, `{ available, payment, products, seatProducts?, onboardUrl, coupons }`          |
 | POST   | `/api/shop/address`                        | JSON: `{ domain, username }`, no cookie                                                    | `200`, `{ available, email }` (see "Checking an address before buying")                |
-| POST   | `/api/shop/coupon`                         | JSON: `{ productId, provider?, coupon, quantity? }`, or `{ products: [...], coupon }`      | `200`, `{ valid: true, … }` or `{ valid: false }`; `{ quotes }` (see "Discount codes") |
-| POST   | `/api/shop/quote`                          | JSON: `{ productId, providers?, provider?, quantity?, coupon? }` (see "Seat plans")        | `200`, what the order would cost, one price per way of paying asked                    |
-| POST   | `/api/shop/checkout`                       | JSON: `{ productId, email?, provider?, coupon?, quantity? }`                               | `201`, `{ orderId }`, and sets the buyer cookie                                        |
+| POST   | `/api/shop/coupon`                         | JSON: `{ productId, provider, coupon, quantity? }`, or `{ products: [...], coupon }`       | `200`, `{ valid: true, … }` or `{ valid: false }`; `{ quotes }` (see "Discount codes") |
+| POST   | `/api/shop/quote`                          | JSON: `{ productId, providers, quantity?, coupon? }` (see "Seat plans")                    | `200`, what the order would cost, one price per way of paying asked                    |
+| POST   | `/api/shop/checkout`                       | JSON: `{ productId, provider, email?, coupon?, quantity? }`                                | `201`, `{ orderId }`, and sets the buyer cookie                                        |
 | GET    | `/api/shop/orders?id=<order id>`           | Buyer cookie or account cookie                                                             | `200`, `{ order, code, codeStatus, onboardUrl, subscription }`                         |
-| POST   | `/api/shop/pay`                            | Form: `orderId=<order id>&lang=zh\|en`, `application/x-www-form-urlencoded`                | `303` to LDC payment, Stripe's hosted payment page, or back to the order page          |
+| POST   | `/api/shop/pay`                            | Form: `orderId=<order id>&lang=zh\|en`, `application/x-www-form-urlencoded`                | `303` to Stripe's hosted payment page, or back to the order page                       |
 | POST   | `/api/shop/pay/stripe`                     | JSON: `{ orderId, lang? }`                                                                 | `200`, `{ status: "open", clientSecret, publishableKey }` or `{ status }`              |
 | POST   | `/api/shop/pay/usdt`                       | JSON: `{ orderId, chain? }` (see "USDT payments")                                          | `200`, `{ status: "open", address, amount, … }` or `{ status: "paid" }`                |
 | POST   | `/api/shop/reconcile`                      | JSON: `{ orderId }`                                                                        | `200`, `{ "status": "pending" }` or `{ "status": "paid" }`                             |
-| GET    | `/api/shop/notify`                         | Credit signed notification parameters                                                      | `200`, plain text `success`; on failure `fail` with the corresponding non-2xx status   |
 | POST   | `/api/shop/renewal`                        | JSON: `{ token }` (renewal token)                                                          | `200`, the subscription's renewal info (see below)                                     |
-| POST   | `/api/shop/renew`                          | JSON: `{ token, periods, email?, provider?, coupon? }`                                     | `201`, `{ orderId }`, and sets the buyer cookie                                        |
+| POST   | `/api/shop/renew`                          | JSON: `{ token, periods, provider, email?, coupon? }`                                      | `201`, `{ orderId }`, and sets the buyer cookie                                        |
 | GET    | `/api/shop/account`                        | Account cookie                                                                             | `200`, the account (see below); `401` when not logged in                               |
 | POST   | `/api/shop/account/login`                  | JSON: `{ email, turnstileToken? }`                                                         | `200`, `{ "sent": true }`, sends a login link to that email                            |
 | POST   | `/api/shop/account/peek`                   | JSON: `{ token }` (login token)                                                            | `200`, `{ email }`; read-only, does not consume the token or set a cookie              |
@@ -211,7 +210,7 @@ so the browser never makes cross-origin requests to mailhq directly. The Stripe 
 | POST   | `/api/shop/account/mailboxes/status`       | JSON: `{ mailboxId, status }` (`active` / `disabled`)                                      | `200`, `{ status }`                                                                    |
 | POST   | `/api/shop/account/mailboxes/delete`       | JSON: `{ mailboxId, confirm }` (`confirm` repeats the email address)                       | `200`, `{ "ok": true }`                                                                |
 | POST   | `/api/shop/account/seats/quote`            | JSON: `{ orderId, add }` (see "Seat plans")                                                | `200`, `{ add, seats, provider, currency, priceCents, exact, periodEnd }`              |
-| POST   | `/api/shop/account/seats/add`              | JSON: `{ orderId, add }`                                                                   | LDC `201`, `{ orderId }` and the buyer cookie; card `200`, `{ status, seats, … }`      |
+| POST   | `/api/shop/account/seats/add`              | JSON: `{ orderId, add }`                                                                   | By hand `201`, `{ orderId }` and the buyer cookie; card `200`, `{ status, seats, … }`  |
 | POST   | `/api/shop/account/seats/remove`           | JSON: `{ orderId, remove, mailboxIds }`                                                    | `200`, `{ seats, seatsNext, effective, removing }`                                     |
 | POST   | `/api/shop/account/seats/keep`             | JSON: `{ orderId }`                                                                        | `200`, `{ seats, seatsNext: null, effective, removing: [] }`                           |
 | GET    | `/api/shop/account/domains`                | Account cookie (see "Buyer domains")                                                       | `200`, `{ limit, domains }`; `401` when not logged in                                  |
@@ -256,35 +255,36 @@ seat quantity, a discount code, a plan and a buyer's domain answer `{ error, cod
 the code: `code` is stable and is what the pages branch on, `messages` is the buyer-facing text in both languages, and the details are numbers only (`min`
 and `max` of a plan's range, `maxTotalCents`, and `index` where the refused request listed several plans: the position, from 0, of the entry of the
 preview's `products` it is about). `maxTotalCents` is one number for every way of paying (`shop.seats.maxTotalCents`), counted in the unit that way
-charges in (`shop.seats.maxTotalCentsUnit`: hundredths of an LDC, or the smallest unit of the card currency). The client (`parseRefusal` and `ShopApiError` in `src/storefront/lib/catalog.ts`) keeps all three, and
+charges in (`shop.seats.maxTotalCentsUnit`: the smallest unit of the card currency, or hundredths of a USDT). The client (`parseRefusal` and `ShopApiError` in `src/storefront/lib/catalog.ts`) keeps all three, and
 `shopError` shows `messages[<page language>]` when a `code` is there, falling back to `error` (a mail before coded refusals, a refusal without a code, a
 language mail did not send). A code this storefront does not know yet is kept and its text shown. The codes: `seat_quantity_invalid`,
 `seat_quantity_out_of_range` (`min`, `max`), `seat_total_too_large` (`maxTotalCents`), `coupon_invalid` (checkout and `pay/stripe`),
 `product_unavailable` (checkout and the quote, `409`), and for a buyer's domain `domain_not_found` (`404`), `domain_ownership_not_found`,
 `domain_ownership_expired`, `domain_dns_lookup_failed`, `domain_already_verified`, `domain_verification_refused` (`409`) and `domain_unavailable`
 (`503`). The Worker passes the body through unchanged.
-The platform notification is handled as plain text, the payment endpoint as form and redirect, and the remaining endpoints use JSON. A failed internal call does not automatically retry order creation or payment requests, nor fall back to the public backend address.
+The payment endpoint is handled as form and redirect, and the remaining endpoints use JSON. A failed internal call does not automatically retry order creation or payment requests, nor fall back to the public backend address.
 
 ### Products, orders and payment
 
 - `catalog` returns only products that are on sale and whose domains are still managed; when sales are not open, `available` is `false` and `products` is empty. A product contains `id`, `name`,
-  `description`, `originalPriceCents`, `discountPercent`, `priceCents`, `domains`, `mailboxCount`, `quotaMb`, `quotaSupportedByDomain`, `codeExpiresDays`;
-  subscription products also have `periodDays` (period length in days, 0 for a one-time purchase) and `renewPriceCents`, and those that can be bought by card have `fiatPriceMinor` (in the smallest unit of the shop currency, 0 meaning it cannot be bought by card);
-  Client ID, Client Secret and backend settings are not returned. `payment` is `{ ldc: boolean, stripe: { currency } | null, usdt: { currency, network, contract } | null }`, with the payment methods toggled separately, and
-  `stripe.currency` is a three-letter lowercase ISO 4217 code; when an old backend does not return `payment`, treat it as LDC only, and a `payment` without `usdt` (a mail before USDT) as without USDT.
-  Products that can be bought with USDT also have `usdtPriceMinor` (hundredths of a USDT; 0 or absent meaning not with USDT; see "USDT payments").
-  `originalPriceCents` is the original price and `priceCents` the price actually paid, both positive integers in cents; `discountPercent` is an integer 0-99, with 25 meaning 25% off.
-  The original price must not be lower than the price paid, and the two are equal when there is no discount (0); the frontend displays the backend amounts and does not recalculate or submit the price paid itself.
-  Prices are in integer hundredths of an LDC; `codeExpiresDays` of 0 means the redeem code never expires, and says nothing about the mailbox service period.
-- `checkout` accepts only a product ID; `provider` defaults to `ldc`, `stripe` means bank card (the product must have `fiatPriceMinor` and Stripe must be enabled in the backend),
-  and `usdt` means USDT on TRON (the product must have `usdtPriceMinor` and `payment.usdt` must be on). Every client request sends `provider` whenever it is not `ldc`, and never for LDC, so a mail that only knows LDC sees no new field;
+  `description`, `domains`, `mailboxCount`, `quotaMb`, `quotaSupportedByDomain`, `codeExpiresDays`; subscription products also have `periodDays`
+  (period length in days, 0 for a one-time purchase). Those that can be bought by card have `fiatPriceMinor` (in the smallest unit of the shop currency,
+  0 meaning it cannot be bought by card), and those that can be bought with USDT `usdtPriceMinor` (hundredths of a USDT; 0 or absent meaning not with
+  USDT; see "USDT payments"). Backend settings are not returned. `payment` is `{ stripe: { currency } | null, usdt: { currency, network, contract } | null }`,
+  with the payment methods toggled separately, and `stripe.currency` is a three-letter lowercase ISO 4217 code; a `payment` without `usdt` (a mail before
+  USDT) counts as without USDT. Only a plan with a price in a way of paying on offer is shown. A mail before contract version 4 also sends `payment.ldc` and
+  the LDC price fields (`originalPriceCents`, `discountPercent`, `priceCents`, `renewPriceCents`); the client does not read them, and a plan priced only in
+  LDC is left out. The frontend displays the backend amounts and does not recalculate or submit the price paid itself. `codeExpiresDays` of 0 means the
+  redeem code never expires, and says nothing about the mailbox service period.
+- `checkout` takes a product ID and `provider`, which every request names (contract version 4): `stripe` means bank card (the product must have
+  `fiatPriceMinor` and Stripe must be enabled in the backend), and `usdt` means USDT on TRON (the product must have `usdtPriceMinor` and `payment.usdt` must be on);
   `email` is optional, the contact address for subscription expiry reminders. The backend saves a snapshot of the original price, discount rate, price paid and entitlements; later product adjustments do not change the order snapshot.
   Prices passed in by the browser play no part in billing; products whose sales are paused, that are withdrawn or whose domain is no longer valid cannot be ordered. The request language is recorded on the order, for reminder emails and the return page after payment.
 - Order lookup only reads the single order the current browser can access: the buyer cookie is the one that placed the order, or the logged-in account owns it; there is no public order list. `order` is the order's public projection
   (mail's `PUBLIC_ORDER_FIELDS`): `id`, `productName`, the price and entitlement snapshot (`originalPriceCents`, `discountPercent`,
   `priceCents`, `domains`, `mailboxCount`, `quotaMb`, `quotaSupportedByDomain`, `codeExpiresDays`, `periodDays`, `renewPriceCents`),
   `kind` (`purchase` / `renewal`), `subscriptionId`, `periods`, `provider`, `currency` (the currency of Stripe orders, in whose smallest unit `priceCents` is expressed; `"usdt"` for USDT orders, in hundredths of a USDT),
-  `status`, `created` and `paidAt`. The merchant ID (LDC Client ID), the payment provider's transaction ID, the product id and the redeem code's row id are not returned; pages also do not read these fields when an old mail version returns them.
+  `status`, `created` and `paidAt`. `provider` is `stripe`, `usdt` or `legacy`: an order paid with the retired Linux DO Credit (a mail before contract version 4 says `ldc`, read the same), shown without a way to pay it again. The payment provider's transaction ID, the product id and the redeem code's row id are not returned; pages also do not read these fields when an old mail version returns them.
   While payment is pending, `code` and `codeStatus` are `null`; only after payment is confirmed are the formatted redeem code and its status (`available` / `used` / `expired` / `disabled`) returned.
   Paid subscription purchase orders and renewal orders carry `subscription`: `{ currentPeriodEnd, state, renewToken, provider, autoRenew }`, where `state` is `active` / `grace` / `suspended` / `expired`.
   `renewToken` is currently always a string; pages also accept `null` (the same rule as `account`: Stripe subscriptions, or a renewal price outside the payable range), in which case no renewal link is shown.
@@ -295,17 +295,16 @@ The platform notification is handled as plain text, the payment endpoint as form
   already paid and the bank debit is on its way; nothing more to pay). `lang` is the page language: a payment method that must authenticate on a bank or wallet page is sent back by Stripe to
   the order page in that language; cards are confirmed in place and the buyer never leaves the page. When an old Worker or mail does not have this endpoint (`404`), the page falls back to the
   `pay` form the same way. Errors: `404` (order not found or credential mismatch), `409` (not a card order, or Stripe is off), `429` (6 per order per minute).
-- `pay` is signed by the backend, which talks to Credit or Stripe; the browser never touches merchant secrets. The form's `lang` is the language of the page where "Pay" was clicked: success, cancellation and failure all return to the order page in that language
-  (`/shop/orders/` or `/zh/shop/orders/`; while the storefront address in mail's sales settings is still the old onboard site, mail builds that site's layout, `/shop/orders/` for Chinese and `/en/shop/orders/` for English). When an old page does not send it, the payment provider's return addresses (LDC's `return_url`, Stripe's success and cancel URLs, which send the browser straight to the page)
+- `pay` is signed by the backend, which talks to Stripe; the browser never touches merchant secrets. The form's `lang` is the language of the page where "Pay" was clicked: success, cancellation and failure all return to the order page in that language
+  (`/shop/orders/` or `/zh/shop/orders/`; while the storefront address in mail's sales settings is still the old onboard site, mail builds that site's layout, `/shop/orders/` for Chinese and `/en/shop/orders/` for English). When an old page does not send it, Stripe's return addresses (its success and cancel URLs, which send the browser straight to the page)
   use the language recorded at order time; mail's own `303`s (already paid, Checkout already completed, `&error=payment`) go through the Worker, and the old Worker only allows `/shop/orders`,
-  so they still return to the Chinese order page. LDC's per-payment return address carries the order id, and the application-level callback URI is only a fallback
-  that must not forcibly override `return_url`; when the storefront address only has room for the Chinese path (100-character limit), English buyers also return to the Chinese order page.
-- The Worker allows only three `303` destinations: `https://credit.linux.do/paying`, `https://checkout.stripe.com/c/pay/…` (keeping the `#fid…` fragment, without which Checkout does not open)
+  so they still return to the Chinese order page.
+- The Worker allows only two `303` destinations (`shop.payRedirects`): `https://checkout.stripe.com/c/pay/…` (keeping the `#fid…` fragment, without which Checkout does not open)
   and this site's `/shop/orders`, `/zh/shop/orders` or the old site's `/en/shop/orders` (without fragment; `next.config.ts` 301s the last to `/shop/orders/`); other destinations and other redirect statuses are not allowed, and the log records only the origin of the rejected destination.
   `pay` is a full-page form submission, so any failure of it (destination not allowed, a JSON error from mail, a non-JSON response, a failed internal call, a cross-site or malformed request) is turned by the Worker into a
   `303` back to `/shop/orders/?id=<order id>&error=payment` in the form language (without `id` when the order id is invalid), and the page uses this to say the payment did not open, instead of stopping on a page of JSON.
-- `notify` does not depend on browser cookies or `Origin`; mailhq verifies the signature, merchant, order, amount and transaction status and then atomically issues one CDK.
-  Duplicate or concurrent notifications do not issue a code twice. The browser return and its query parameters by themselves cannot confirm payment; when the notification is delayed, `reconcile` has the backend query Credit or Stripe to fill in the status.
+- The browser return and its query parameters by themselves cannot confirm payment; when Stripe's webhook is delayed, `reconcile` has the backend query Stripe to fill in the status.
+  Contract version 4 retired LDC and with it `notify`, its payment callback, and `https://credit.linux.do/paying` is no longer a destination `pay` may send a buyer to. The Worker still forwards `notify` for the cutover (`RETIRED_SHOP_ROUTES`): this site deploys before mail, and a payment made on an LDC page mail opened earlier must still reach mail. mail at version 4 keeps the callback for the same reason; a mail without it answers `404` (a plain-text `fail`, never `503`). Both go together, two days after mail at version 4 deploys: its last LDC order is held for 25 hours from then. Pause LDC in mail's console (Settings > Payment methods > Linux DO Credit) before this site deploys. Until mail is at version 4, a page loaded before the deploy can still ask it for an LDC payment, and the Worker now refuses the redirect to Credit, which leaves the order's code held for up to 25 hours. A paused mail at version 3 no longer opens an LDC payment for a purchase; a renewal from such a page is still refused only at the redirect. The seat manager offers no seat addition for a manual subscription without a card price, which is how an LDC subscription of a mail at version 3 is read, so it never asks such a mail for an LDC order. An order of the retired method that is still awaiting payment keeps its "Check payment" button, which asks mail to reconcile, and the order page keeps reading it at the card pace so a payment mail confirms shows up by itself.
 
 ### USDT payments
 
@@ -329,8 +328,8 @@ standard, contract }` (`shop.usdt.catalogChainFields`); `contract` is the first 
   `usdtPriceMinor` the way `unitFiatPriceMinor` falls back to `fiatPriceMinor`. The shop page shows a third button, "Pay with USDT", with its price
   (per period for a subscription); a seat plan's USDT total is quantity × `unitUsdtPriceMinor` as an estimate until the quote has mail's number.
 - **Checkout, quote, discount codes.** `checkout`, `coupon` (both forms), `renew` and the quote's `providers` take `"usdt"`. A USDT quote price has
-  `currency: "usdt"`, `discountPercent: 0` and `planDiscountCents: 0`; an entry (or a code preview) whose currency is not the one of its way of paying
-  (`""` for LDC, the card currency for Stripe, `"usdt"` for USDT) fails the answer. A percentage code applies to a USDT price; a fixed-amount code never
+  `currency: "usdt"`; an entry (or a code preview) whose currency is not the one of its way of paying
+  (the card currency for Stripe, `"usdt"` for USDT) fails the answer. A percentage code applies to a USDT price; a fixed-amount code never
   does (`{ valid: false }`), and the page says the code can't be used with USDT.
 - **`pay/usdt`** (`POST`, JSON `{ orderId, chain? }`, same origin, the buyer and account cookies as for `pay/stripe`): `chain` is the chain the buyer
   chose, which mail gives the address on at the first call (absent: the catalog's first chain) and ignores afterwards. It answers `{ status: "paid" }`
@@ -359,8 +358,8 @@ confirming }` (`shop.usdt.payFields`; a mail that offers TRON only sends no `cha
   withdrawal fee, and the status line.
 - **Renewal, account, seats.** A subscription bought with USDT has `provider: "usdt"` and `currency: "usdt"` in `renewal` and `account`; its
   `renewPriceCents` is in hundredths of a USDT and it renews with USDT only (`renew` with `provider: "usdt"`), paid on the order page like a purchase.
-  LDC subscriptions never renew with USDT, and trial upgrades (`upgradePayment`) have no USDT. A USDT seat subscription behaves like an LDC one
-  (`exact: true`; `add` creates an order paid on the order page), with its amounts in USDT. The account shows USDT amounts and the renewal link like LDC.
+  Manual subscriptions never renew with USDT, and trial upgrades (`upgradePayment`) have no USDT. A USDT seat subscription's seats are added through an
+  order (`exact: true`; `add` creates an order paid on the order page), with its amounts in USDT. The account shows USDT amounts and the renewal link.
 - **Development.** The mock shop (`MOCK_USDT`, on by default) offers USDT on `nile` with demo USDT prices, prices quotes and codes for it, and answers
   `pay/usdt` with a fixed demo address: the first two calls see nothing, the third the transfer (`confirming` = the amount), the fourth the payment.
 
@@ -492,17 +491,17 @@ buyer). mail implements all of the endpoints below, and the route and the order 
 (mail #221). The shop page uses the preview and `coupon` at checkout; the one thing not built is under "Proposed" at the end of
 this document (a code field on the order page).
 
-- **Preview**: `POST /api/shop/coupon`, JSON `{ productId, provider?, coupon }` with the storefront's `Origin`; `provider` as at
-  checkout (`ldc` by default). It answers `200` with
-  `{ valid: true, code, provider, currency, basePriceCents, discountCents, priceCents, firstPeriodOnly }` (amounts in hundredths
-  of an LDC, or in the smallest unit of `currency` for `stripe`, where `currency` is `""` for LDC; `basePriceCents` is the price
-  before the code: the plan's discounted LDC price or its card price; `firstPeriodOnly` is true for a subscription plan), or with
+- **Preview**: `POST /api/shop/coupon`, JSON `{ productId, provider, coupon }` with the storefront's `Origin`; `provider` as at
+  checkout, always named. It answers `200` with
+  `{ valid: true, code, provider, currency, basePriceCents, discountCents, priceCents, firstPeriodOnly }` (amounts in the
+  smallest unit of `currency`: the card currency for `stripe`, hundredths of a USDT for `usdt`; `basePriceCents` is the price
+  before the code: the plan's card or USDT price; `firstPeriodOnly` is true for a subscription plan), or with
   `{ valid: false }`. The second answer is the same whatever the reason (unknown, disabled, expired, used up, another plan,
   another way of paying, a plan that is not on sale), so there is no reason to show and the page shows one sentence. It reserves
   nothing, and checkout has the final say. `400` is a malformed request (no plan id, an unknown provider, no code), `403` a wrong
   origin, `429` with `Retry-After` the rate limit. The client (`previewCoupon` in `src/storefront/lib/shop.ts`) treats an answer
   whose three amounts do not agree, or that is for another way of paying than asked, as a failed request.
-- **Several plans in one request** (mail #221): the same endpoint takes `{ products: [{ productId, provider?, quantity? }], coupon }`
+- **Several plans in one request** (mail #221): the same endpoint takes `{ products: [{ productId, provider, quantity? }], coupon }`
   with 1 to 8 entries (each entry as the single form's fields; `quantity` for a seat plan) and answers `200` with
   `{ quotes: [...] }`: one entry per entry asked, in the order asked, either
   `{ productId, code, provider, currency, basePriceCents, discountCents, priceCents, firstPeriodOnly }` or `null` where the
@@ -515,9 +514,9 @@ this document (a code field on the order page).
   `mailhq_customer` cookies forwarded, so that a per-buyer limit is known to the preview. Nothing is set in the answer. A mail before
   discount codes answers its own `404` page; the Worker turns that into a JSON `404` (as for the address check), and the shop page
   then hides the field.
-- **Pricing**: the code is applied after the plan's discount, to the plan's discounted LDC price or to its card price; a percentage
+- **Pricing**: the code is applied to the plan's card or USDT price; a percentage
   is rounded half up, and a code never makes an order free. For a subscription it lowers the first period only: the order's
-  `renewPriceCents` is the price before the code. Trial upgrades may also discount one paid period; subsequent LDC and Stripe renewals are at the full price.
+  `renewPriceCents` is the price before the code. Trial upgrades may also discount one paid period; subsequent renewals are at the full price.
 - **Checkout**: optional `coupon` (a string; absent, `null` or blank means none). mail prices the order; a code that cannot be used
   fails the checkout with `400` and one message for every reason, and no order is created, so a buyer is never silently charged
   the full price. The redemption is taken when the order is created and only _held_ while it is unpaid (30 minutes, 25 hours once
@@ -543,28 +542,28 @@ What the shop page does (`src/storefront/components/Shop.tsx`):
 - **A mail before the several-plans form** answers `400` to it. The page then asks plan by plan in the single form, within the
   same 4 requests of the press (the refused one counted, so 3 plans the first time), and starts with the single form on later
   presses. A `400` to the single form as well is shown as mail's message.
-- Whatever is in the field goes with `checkout`, for Linux DO Credit and card alike, whether or not it was previewed. So a typed
+- Whatever is in the field goes with `checkout`, for a card and USDT alike, whether or not it was previewed. So a typed
   code is applied or the checkout is refused with mail's message (the form stays as it is); to buy without it the buyer removes it.
 - The catalog's `coupons` flag decides whether the field is offered. mail always sends it (mail #221): `true` while something
   is on sale and at least one code can be used right now, `false` otherwise, which hides the field without a request. Only a
   mail before the flag sends none: the field is then offered and goes away when the preview answers `404`.
-- **The order page** shows the code and what it took off under the price: "Discount code WELCOME, −1.00 LDC" and the price before
+- **The order page** shows the code and what it took off under the price: "Discount code WELCOME, −1.00 USD" and the price before
   the code struck through, plus the first-period note for a subscription. mail publishes both with the order (`couponCode`, `couponDiscountCents`)
   and the page uses them. A mail before those fields published neither, and published an order with a code but no plan discount
   with `originalPriceCents` equal to `priceCents`, so the fields alone showed no discount. For such a backend the shop page
   still remembers, for each order it creates with a code, the code and the price before it (the plan's
-  `priceCents`, or `fiatPriceMinor` for a card order) in the tab's `sessionStorage` (`abnormal-coupon`, the last 5 orders;
+  `fiatPriceMinor`, or `usdtPriceMinor` for a USDT order) in the tab's `sessionStorage` (`abnormal-coupon`, the last 5 orders;
   `src/storefront/lib/coupon.ts`), since paying leaves the site and comes back. This is kept **only as the fallback for such a
   backend**: whenever the order carries mail's fields they win and the remembered values are not read. Without the fields the
   order page takes the difference between the remembered price and the order's `priceCents` as the discount, and only when the
   order really is cheaper; opened in another browser, a new tab or from the account page, such an order shows its price without
   the breakdown. The remembered values are only shown; they are never sent to mail and play no part in billing.
-- **The account page** lists each order with its code and what it took off ("Discount code WELCOME · −1.00 LDC"), from the
+- **The account page** lists each order with its code and what it took off ("Discount code WELCOME · −1.00 USD"), from the
   `couponCode` and `couponDiscountCents` mail publishes with the account's orders (`parseAccountOrder`); an order without a code
   (`""` and `0`), and every order of a mail before the fields, shows no such row. The list never reads the tab's storage.
 
 `pnpm dev` implements both forms of the preview, `coupon` at checkout, the catalog flag and the order fields in the mock, with
-three codes: `WELCOME` (20% off every plan, either way of paying), `LDC1` (1.00 LDC off, so not for card orders) and `MONTHLY`
+three codes: `WELCOME` (20% off every plan, either way of paying), `CARD1` (1.00 USD off, card orders only) and `MONTHLY`
 (half off the monthly plan's first period only). `MOCK_COUPONS=legacy pnpm dev` behaves like a mail with discount codes before
 mail #221: no `coupons` flag, `400` to the several-plans form, and orders without `couponCode` and `couponDiscountCents` (the
 order page then shows what the tab remembered). `MOCK_COUPONS=off pnpm dev` behaves like a mail before discount codes: the
@@ -583,14 +582,14 @@ section.
 
 **Catalog.** `GET /api/shop/catalog` gains `seatProducts`, present only while a seat plan is on sale. `products` keeps listing
 fixed plans only, so a page that knows nothing of seats sells none of them wrongly. A seat product has every field of a product
-plus `kind: "seat"`, `seatMin` and `seatMax` (1 to 1000, `seatMin` ≤ `seatMax`); `originalPriceCents`, `discountPercent`,
-`priceCents`, `renewPriceCents` and `fiatPriceMinor` are **for one seat** (per period for a subscription), and `mailboxCount`
-equals `seatMin`. Since contract version 3 an entry also says what a buyer page needs outright (`shop.seats.planFields`):
+plus `kind: "seat"`, `seatMin` and `seatMax` (1 to 1000, `seatMin` ≤ `seatMax`); `fiatPriceMinor` and `usdtPriceMinor` are
+**for one seat** (per period for a subscription), as are the LDC price fields a mail before version 4 still sends, and
+`mailboxCount` equals `seatMin`. A seat order costs the quantity times one seat's price, with no discount for the plan. Since contract version 3 an entry also says what a buyer page needs outright (`shop.seats.planFields`):
 `planKind: "seats"` (one of `shop.planKinds`; the same word, `shop.planKindField`, is on every entry of `products` as
 `planKind: "fixed"` and on a quote, while the older `kind: "seat"` is mail's stored word and nothing new reads it), `minQuantity` and `maxQuantity` (the range of the quantity field),
-`unitOriginalPriceCents` and `unitPriceCents` (one seat before and after the plan's discount), `unitRenewPriceCents` (one seat
-per later period: the plan's renewal price, or its discounted price when it has none; `0` for a one-time plan) and
-`unitFiatPriceMinor` (one seat by card; `0` when the plan cannot be bought by card). The parser (`parseSeatProduct` in
+and `unitFiatPriceMinor` (one seat by card; `0` when the plan cannot be bought by card); a plan sold in USDT also carries
+`unitUsdtPriceMinor` (`shop.usdt.seatPlanFields`, see "USDT payments"). Version 4 removed the LDC fields
+`unitOriginalPriceCents`, `unitPriceCents` and `unitRenewPriceCents`, which a mail at version 3 still sends and nothing reads. The parser (`parseSeatProduct` in
 `src/storefront/lib/catalog.ts`) reads the explicit fields and falls back, field by field, to the ones a mail before version 3
 sends (`seatMin`, `seatMax`, the plan's own price fields, and `renewPriceCents || priceCents` for a subscription's renewal):
 `planKind: "seats"` or, without a `planKind`, `kind: "seat"` marks a seat plan; where both forms of a number are sent the
@@ -602,16 +601,15 @@ plan's); a malformed seat plan fails the catalog like a malformed product. An en
 
 **Pricing an order.** mail prices the order; the browser sends only the quantity, and asks mail's quote for the total it shows.
 
-- **`POST /api/shop/quote`** `{ productId, providers?, provider?, quantity?, coupon? }` (`shop.quote`). `providers` lists the
-  ways of paying to price, 1 to as many as the shop has, each once; the single `provider` (as at checkout) is a list of one,
-  `ldc` is priced when neither is sent, and `providers` wins when both are. `quantity` is for a seat plan only. It answers
+- **`POST /api/shop/quote`** `{ productId, providers, quantity?, coupon? }` (`shop.quote`). `providers` lists the
+  ways of paying to price, 1 to as many as the shop has, each once; mail also takes the single `provider` (as at checkout) as a
+  list of one, `providers` winning when both are, and refuses a request that names neither (contract version 4). `quantity` is for a seat plan only. It answers
   `200` with what is the same whichever way the order is paid, `{ productId, planKind: "seats" | "fixed", quantity,
 minQuantity, maxQuantity, periodDays, prices }` (`shop.quote.fields`), and in `prices` one entry per way asked, in the
-  order asked: `{ provider, available: true, currency, unitOriginalPriceCents, unitPriceCents, subtotalCents,
-discountPercent, planDiscountCents, basePriceCents, coupon, totalCents, renewPriceCents }` (`shop.quote.priceFields`).
-  `totalCents` is what the buyer pays now,
-  `subtotalCents` the order before the plan's discount, `planDiscountCents` what that discount takes off, `basePriceCents` the
-  price before a discount code and `renewPriceCents` each later period for this quantity (`0` for a one-time purchase). `coupon`
+  order asked: `{ provider, available: true, currency, unitPriceCents, subtotalCents, basePriceCents, coupon, totalCents,
+renewPriceCents }` (`shop.quote.priceFields`; version 4 removed the LDC fields `unitOriginalPriceCents`, `discountPercent` and
+  `planDiscountCents`). `totalCents` is what the buyer pays now, `subtotalCents` is `quantity × unitPriceCents`, `basePriceCents` the
+  price before a discount code (the same as `subtotalCents`) and `renewPriceCents` each later period for this quantity (`0` for a one-time purchase). `coupon`
   is `null` when none was sent, `{ valid: true, code, discountCents, firstPeriodOnly }` when it applies (`totalCents =
 basePriceCents − discountCents`) and `{ valid: false }` when it cannot be used, for every reason alike; the quote still answers
   `200` with the total without the code. A fixed plan can be quoted too (`planKind: "fixed"`, the three quantities all 1). It
@@ -631,8 +629,8 @@ seat_total_too_large` (`maxTotalCents`) or `409 product_unavailable`. Without on
   the client IP kept, the `mailhq_shop` and `mailhq_customer` cookies forwarded (a code's per-buyer limit), never cached.
 - The client (`quotePurchase` and `parsePurchaseQuote` in `src/storefront/lib/quote.ts`) always sends `providers`, and accepts
   a quote only for the plan and quantity it asked about, with exactly one entry per way of paying asked and in that order,
-  each priced or refused with a code, with a currency exactly when it is a card price, and with amounts that add up the way
-  the list above says (`planDiscountCents = subtotalCents − basePriceCents`, `totalCents = basePriceCents −` the code's
+  each priced or refused with a code, with the currency of its way of paying, and with amounts that add up the way
+  the list above says (`basePriceCents` equal to `subtotalCents`, `totalCents = basePriceCents −` the code's
   `discountCents`); what mail multiplies and rounds is not redone. Anything else is a failed request.
 - **The board** (`QuoteBoard` in the same file) holds the quotes of a page, one slot per plan: its ask names every way of
   paying on offer for the plan, so a settled change of quantity is **one** request per plan, and `viewOf` reads each way's
@@ -644,15 +642,12 @@ seat_total_too_large` (`maxTotalCents`) or `409 product_unavailable`. Without on
   slots are asked once more. A `404` means the backend has no quote: every slot becomes `unsupported` and nothing is asked
   again. Any other failure leaves the slot `unavailable` and is not remembered.
 - **The fallback.** Without a quote (`unsupported`, `loading`, `limited`, `unavailable`) the page shows the total it works out
-  by mail's rule, exactly as it did before the endpoint existed (`seatOrderPrice`, `seatCardPrice` and `seatTotals` in
+  by mail's rule, exactly as it did before the endpoint existed (`seatCardPrice`, `seatUsdtPrice` and `seatTotals` in
   `catalog.ts`), marked as an estimate confirmed at checkout:
-  - LDC: `quantity × unitOriginalPriceCents`, then the plan's discount on the whole order, rounded half up **once**
-    (`floor((total × (100 − discountPercent) + 50) / 100)`, mail's `seatOrderPrice`). It is not `quantity × unitPriceCents`:
-    3.33 a seat at 10% off is 20.98 for 7 seats (23.31 × 0.9 = 20.979), not 7 × 3.00.
-  - Card: `quantity × unitFiatPriceMinor`, per period for a subscription.
+  - Card: `quantity × unitFiatPriceMinor`; USDT: `quantity × unitUsdtPriceMinor`; per period for a subscription.
   - The limit on what one order can charge (`shop.seats.maxTotalCents`, or the `maxTotalCents` a refusal named) is applied per
-    way of paying: a quantity whose LDC total is above it can still be bought by card and the other way round.
-- A period renews at `seats × unitRenewPriceCents` (LDC) or `seats × unitFiatPriceMinor` (card): `renewPriceCents` of the quote.
+    way of paying: a quantity whose card total is above it can still be bought with USDT and the other way round.
+- A period renews at the same `seats × unit price`: `renewPriceCents` of the quote.
 
 **Checkout and the code preview.** `POST /api/shop/checkout` takes `quantity` (a JSON number) for a seat plan: `400` when it is
 missing, `null`, not a whole number or outside the plan's range, or when the total is above what one order can charge
@@ -669,12 +664,11 @@ uncoded `400`, and is then asked plan by plan). The order of a seat plan has the
 
 **The shop page** (`src/storefront/components/Shop.tsx`) lists the seat plans after the fixed ones: the price per mailbox, a
 quantity stepper within the plan's range (`ShopSeatStepper`), and the total for either way of paying: mail's quote
-(`totalCents`, with `subtotalCents` struck through when the plan has a discount, and "Then … every N days" when
-`renewPriceCents` is not the total), or the estimate with its note while there is no quote (`seatFigure` in `quote.ts`). A
+(`totalCents`, and "Then … every N days" when `renewPriceCents` is not the total), or the estimate with its note while there is no quote (`seatFigure` in `quote.ts`). A
 quote refused with `seat_total_too_large` closes that way of paying and says so, and one with `seat_quantity_out_of_range`
 moves the quantity into the range mail named (a quote's own `minQuantity` and `maxQuantity` are taken the same way, since the
 catalog on the page can be older); any other refusal is shown in mail's words and closes the button. A fixed plan's price is
-the catalog's `priceCents`, which is already mail's number for the whole order, so no quote is asked for it. The quotes the page
+the catalog's `fiatPriceMinor` or `usdtPriceMinor`, which is already mail's number for the whole order, so no quote is asked for it. The quotes the page
 asks by itself carry no discount code: a quote with a code is one guess against mail's limit on code guesses, which a change of
 quantity must not spend. A discount code is therefore still previewed on "Apply", for the quantity on the card; when the
 quantity changes after "Apply", the card says the code is checked when ordering until it is applied again. The pricing page, its Markdown and its structured data list seat plans with per-mailbox wording
@@ -683,8 +677,8 @@ quantity changes after "Apply", the card says the code is checked when ordering 
 **The account's seats.** Each group of `GET /api/shop/account/mailboxes` carries `seats`: `null` unless the order is a seat
 **subscription**, otherwise `{ seats, seatsNext, min, max, seatPriceCents, provider, currency, periodDays, periodEnd, removing }`
 (`shop.seats.accountFields`). `seatsNext` is the count from the next renewal on (`null` when no removal is scheduled), `removing`
-the ids of the mailboxes that go with it, `seatPriceCents` one seat per period in hundredths of an LDC or the smallest unit of
-`currency` (`""` for LDC), and `periodDays` the length of that period (since contract version 3; the page says "every 30 days"
+the ids of the mailboxes that go with it, `seatPriceCents` one seat per period in the smallest unit of
+`currency` (the card currency, or `"usdt"`; a manual subscription that cannot be priced by card yet says `0` and `""`), and `periodDays` the length of that period (since contract version 3; the page says "every 30 days"
 with it and "per period" on a mail that sends none). `mailboxLimit` and
 `usesLeft` of the group follow the seats; while a removal is scheduled `usesLeft` only offers what the new count has room for. A
 backend before seat plans sends no `seats` key. The page (`ShopSeats.tsx`, inside the group in "My mailboxes") shows seats used
@@ -696,10 +690,10 @@ IP kept, the `mailhq_shop` and `mailhq_customer` cookies forwarded, never cached
 
 - **`quote`** `{ orderId, add }` → `{ add, seats, provider, currency, priceCents, exact, periodEnd }`. `priceCents` is what the
   added seats cost for the rest of the period (`seats × seat price × time left ÷ period length`, rounded **down** to 0.01 and
-  never below it), `seats` the count after adding. `exact` is `true` for LDC (the order's price if placed at once: it falls as
-  the period runs down) and `false` for a card subscription, where it is mail's estimate and Stripe's invoice has the final
+  never below it), `seats` the count after adding. `exact` is `true` for a subscription renewed by hand (USDT, or by card for a
+  manual one: the order's price if placed at once, it falls as the period runs down) and `false` for a Stripe subscription, where it is mail's estimate and Stripe's invoice has the final
   amount. It reserves nothing. The page asks for it on "See the price" and shows it before the confirm button appears.
-- **`add`** `{ orderId, add }`. LDC: `201 { orderId }`, a new order paid on the order page with the `pay` form like a renewal
+- **`add`** `{ orderId, add }`. Renewed by hand: `201 { orderId }`, a new order paid on the order page with the `pay` form like a renewal
   order; the Worker rebuilds the buyer cookie as for `renew`; the seats and the code's allowance rise when it is paid. Card:
   `200 { status: "applied", seats, invoiceUrl: null }` when the card was charged (`seats` is the new count), or
   `{ status: "payment_required", seats, invoiceUrl }` when the bank wants the buyer: **nothing has changed**, `seats` is still the
@@ -745,8 +739,9 @@ periods itself and `renew` has the final say.
   sent for a fixed plan. The document only says a fixed plan takes none.
 - A mail before contract version 3 answered `{ valid: false }` (not `400`) from the preview when a seat order's total was above
   the payable limit; the page never asks the preview about such a total, in either case.
-- The quote's `unitPriceCents` and the catalog's are one seat's discounted price (rounded per seat), while an order's discount
-  is rounded once on the whole order: `quantity × unitPriceCents` is not the total, which is why the page shows `totalCents`.
+- A mail before contract version 4 also gave LDC seat orders the plan's discount, rounded once on the whole order, so
+  `quantity × unitPriceCents` was not an LDC order's total. Version 4 has no such discount (`subtotalCents` is
+  `quantity × unitPriceCents`), and the page still shows `totalCents`, which is the amount a discount code leaves.
 - A mail before `index` does not say which entry of the preview's `products` a seat refusal is about: with one seat plan on
   the page the range is taken for that plan, otherwise the page only shows the numbers and lets the quotes say which plan
   they are for.
@@ -756,9 +751,9 @@ periods itself and `renew` has the final say.
   that for `add` only. `remove` treats an absent `mailboxIds` as empty.
 - A count above 1000 is `400` on every seat route ("a whole number of seats"), before any plan limit is looked at.
 
-`pnpm dev` sells a demo seat plan (`demoproduct0003`: 3.33 LDC a mailbox at 10% off, or 1.99 USD by card, 2 to 50 mailboxes, every
-30 days, two own domains). Paying is simulated, so a seat subscription exists as soon as "Pay" is pressed. Adding seats to an
-LDC subscription creates an order to pay; to a card subscription it applies at once, except that adding exactly 7 answers
+`pnpm dev` sells a demo seat plan (`demoproduct0003`: 1.99 USD a mailbox by card, or 0.60 USDT, 2 to 50 mailboxes, every
+30 days, two own domains). Paying is simulated, so a seat subscription exists as soon as it is paid. Adding seats to a
+USDT subscription creates an order to pay; to a card subscription it applies at once, except that adding exactly 7 answers
 `payment_required` (the seats arrive on the second refresh of the list, as if Stripe had confirmed) and adding exactly 9 answers
 the declined-card `409`. The mock answers the quote, the explicit plan fields, `periodDays` and the coded refusals like mail
 (`src/storefront/mock/shop.ts`). `MOCK_SEATS=off pnpm dev` behaves like a mail before seat plans: no `seatProducts`, the four routes answer `404`,
@@ -950,8 +945,6 @@ paid orders in the mock, so set one up on the live domain first.
 
 The storefront address and the mailbox redeem page in the sales settings are `https://abnormalhq.com`; mail builds every storefront link in this
 site's layout, English at the root and Chinese under `/zh/` (`storefrontPath` in mail's `packages/core/src/lib/shop/types.ts`).
-The Credit application home page is `https://abnormalhq.com/shop/`, the notification URL is `https://abnormalhq.com/api/shop/notify`,
-and the callback URI is `https://abnormalhq.com/shop/orders/`. The current Yipay-compatible mode needs no Ed25519 public key.
 Old links keep working: the `onboard.abnormalhq.com` domain is bound to this Worker, which still answers its `/api` and 301s its pages here.
 
 The buyer's purchase, payment return, order lookup, renewal, account and code collection all happen on this site; mail handles sales management and the internal business API.
@@ -1014,16 +1007,16 @@ Users can view client settings and change their password with the current passwo
 
 Trial orders have `trial: true`, `status: "paid"` (the entitlement is available), and zero price; no payment was collected. Only this explicit grant shape permits a zero-price order. Trial subscriptions publish `trial: true` and skip the usual grace period. The existing account mailbox manager sets up the one mailbox and rejects changes at expiry.
 
-The renewal response may include `trial`, `fiatRenewMinor` and `currency`. A request to `POST /api/shop/renew` can select `provider: "stripe"` for a manual card payment when that amount is offered. Otherwise it uses LDC as before. This buys only the selected periods and never starts auto-renewal. The first paid upgrade keeps the trial's mailbox and starts its paid term at payment time. The account's single trial remains used after upgrading or expiry.
+The renewal response may include `trial`, `fiatRenewMinor` and `currency`. A request to `POST /api/shop/renew` names `provider: "stripe"` for a manual card payment when that amount is offered. This buys only the selected periods and never starts auto-renewal. The first paid upgrade keeps the trial's mailbox and starts its paid term at payment time. The account's single trial remains used after upgrading or expiry.
 
 ### Discount codes on trial upgrades
 
-The signed-in trial owner can enter a code such as `WELCOME10` on the upgrade form. `renew` takes optional `coupon` with either `ldc` or `stripe`. The backend checks the live trial state and owner, applies the discount to only one paid period, and keeps the subscription's regular renewal prices. A three-period upgrade therefore discounts one period and charges the other two in full. After upgrading, later renewals reject discount codes. The existing expiry, total-use and per-buyer limits apply across purchases and trial upgrades together.
+The signed-in trial owner can enter a code such as `WELCOME10` on the upgrade form. `renew` takes optional `coupon` with `stripe`. The backend checks the live trial state and owner, applies the discount to only one paid period, and keeps the subscription's regular renewal prices. A three-period upgrade therefore discounts one period and charges the other two in full. After upgrading, later renewals reject discount codes. The existing expiry, total-use and per-buyer limits apply across purchases and trial upgrades together.
 
 The upgrade form shows regular prices and explains that the order confirmation shows the final discount before payment. Renewal order pages display the server's `couponCode` and `couponDiscountCents`; they never infer a renewal discount from browser storage. Stripe upgrades remain one-time payments of the discounted total, without enabling automatic billing.
 
 ### Direct trial-to-Team upgrades
 
-For a signed-in trial owner, `renewal` also returns localized `upgradePlans` and `upgradePayment`. A plan contains `id`, `name`, `description`, `seatMin`, `seatMax`, `quotaMb`, `customDomains`, `periodDays`, `priceCents`, `originalPriceCents`, `discountPercent`, `renewPriceCents` and `fiatPriceMinor`. Payment availability has `{ ldc: boolean, stripe: { currency } | null }`. Ineligible or anonymous requests get no choices. Only enabled per-seat plans preserving the trial's quota and domains are offered.
+For a signed-in trial owner, `renewal` also returns localized `upgradePlans` and `upgradePayment`. A plan contains `id`, `name`, `description`, `seatMin`, `seatMax`, `quotaMb`, `customDomains`, `periodDays` and `fiatPriceMinor` (a mail before contract version 4 also sends the LDC price fields, which are not read, and a plan without a card price is not offered). Payment availability has `{ stripe: { currency } | null }`. Ineligible or anonymous requests get no choices. Only enabled per-seat plans preserving the trial's quota and domains are offered.
 
-`renew` accepts `{ token, productId, quantity, periods, coupon?, provider? }`; `quantity` is the total Team seat count including the existing mailbox. The server owns all prices. Public and account orders may carry `trialUpgrade: true` for the confirmation and success copy. The existing subscription, mailbox and mail stay in place, with extra slots and the paid plan's own-domain entitlement available after payment. WELCOME10 reduces the first paid period only; additional prepaid periods, renewals and later seat changes retain full rates. Both LDC and card upgrades require manual renewal. Deploy after the Console API and migration 0059.
+`renew` accepts `{ token, productId, quantity, periods, coupon?, provider? }`; `quantity` is the total Team seat count including the existing mailbox. The server owns all prices. Public and account orders may carry `trialUpgrade: true` for the confirmation and success copy. The existing subscription, mailbox and mail stay in place, with extra slots and the paid plan's own-domain entitlement available after payment. WELCOME10 reduces the first paid period only; additional prepaid periods, renewals and later seat changes retain full rates. Card upgrades require manual renewal. Deploy after the Console API and migration 0059.

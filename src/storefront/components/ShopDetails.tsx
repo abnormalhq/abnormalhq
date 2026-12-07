@@ -8,7 +8,7 @@ import {
 import type { Lang } from "~/storefront/i18n";
 import { useShopCopy } from "./copy/hooks";
 import type { ReactNode } from "react";
-import { formatCredits, formatMoney, formatUsdt, type ShopProduct } from "~/storefront/lib/shop";
+import { formatMoney, formatUsdt, type ShopProduct } from "~/storefront/lib/shop";
 
 export function ShopDetails({
   item,
@@ -25,12 +25,13 @@ export function ShopDetails({
     | "codeExpiresDays"
     | "domains"
     | "periodDays"
-    | "renewPriceCents"
-    | "priceCents"
     | "customDomains"
-  > & { trial?: boolean };
+  > & { trial?: boolean; priceCents?: number; renewPriceCents?: number };
   lang: Lang;
-  /** Stripe order: the renewal price is a fiat amount in this currency, not LDC. Empty when the backend did not say which: no renewal price is shown then. */
+  /**
+   * Stripe order: the renewal price is a fiat amount in this currency. Empty when the backend did not say which: no renewal
+   * price is shown then. A plan, and a legacy order (whose subscription renews by card at the plan's price), show none either.
+   */
   stripeCurrency?: string;
   /** USDT order: the renewal price is in hundredths of a USDT, and it renews with USDT. */
   usdt?: boolean;
@@ -49,7 +50,7 @@ export function ShopDetails({
           : item.quotaMb >= 1024
             ? `${Number((item.quotaMb / 1024).toFixed(2))} GB`
             : `${item.quotaMb} MB`;
-  const renewCents = item.renewPriceCents || item.priceCents;
+  const renewCents = item.renewPriceCents || item.priceCents || 0;
   return (
     <DescriptionList variant="spread" className="border-t border-border text-sm/body">
       <Row label={t.count}>
@@ -62,23 +63,15 @@ export function ShopDetails({
             {item.periodDays > 0 ? (
               <>
                 {t.periodValue(item.periodDays)}
-                {usdt ? (
+                {renewCents > 0 && usdt ? (
                   <>
                     <br />
                     {t.usdtPrice(formatUsdt(renewCents), item.periodDays)}
                   </>
-                ) : stripeCurrency !== undefined ? (
-                  stripeCurrency && (
-                    <>
-                      <br />
-                      {t.cardPrice(formatMoney(renewCents, stripeCurrency, lang), item.periodDays)}
-                    </>
-                  )
-                ) : renewCents !== item.priceCents ? (
-                  // The price above already reads "per period"; only spell out a renewal price that differs from it.
+                ) : renewCents > 0 && stripeCurrency ? (
                   <>
                     <br />
-                    {seatRange ? t.seatRenewAt(formatCredits(renewCents)) : t.renewAt(formatCredits(renewCents))}
+                    {t.cardPrice(formatMoney(renewCents, stripeCurrency, lang), item.periodDays)}
                   </>
                 ) : null}
               </>

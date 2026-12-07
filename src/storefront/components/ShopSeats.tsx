@@ -6,8 +6,6 @@ import { Checkbox } from "~/components/ui/checkbox";
 import { LANG_PATHS, type Lang } from "~/storefront/i18n";
 import {
   addSeats,
-  formatAmount,
-  formatCredits,
   formatDateTime,
   formatMoney,
   formatUsdt,
@@ -27,8 +25,8 @@ import { ShopSeatStepper } from "./ShopSeatStepper";
  * The seats of one seat subscription, inside its group of "My mailboxes": how many are used, adding seats for the rest of the
  * period and removing seats at the next renewal ("Seat plans" in docs/storefront-api.md). Every rule is mail's: this shows its
  * quote before anything is paid, sends the change and asks the manager to read the list again.
- * - Adding to an LDC or USDT subscription creates an order for the prorated amount, paid on the order page; the seats rise
- *   when it is paid.
+ * - Adding to a subscription renewed by hand (USDT, or manual by card) creates an order for the prorated amount, paid on the
+ *   order page; the seats rise when it is paid.
  * - Adding to a card subscription charges the card at once. When the bank wants the buyer, nothing changes until Stripe confirms
  *   the payment made on its invoice page: the notice stays up with the link and a "Refresh seats" button.
  * - Removing never happens mid-period: the buyer picks the count and which mailboxes go, and can take it back until the renewal.
@@ -77,12 +75,31 @@ export function ShopSeats({
 
   const id = `seats-${orderId}`;
   const card = seats.provider === "stripe";
-  const money = (cents: number) => formatAmount(cents, seats.provider, seats.currency, lang);
+  // A manual subscription without a card price has none to show (mail then refuses to add seats, in its own words).
+  const money = (cents: number) =>
+    seats.provider === "usdt" ? formatUsdt(cents) : seats.currency ? formatMoney(cents, seats.currency, lang) : "";
   const periodEnd = formatDateTime(seats.periodEnd);
   // Read once when the panel appears: mail decides for real when the change is sent.
   const [shownAt] = useState(() => Date.now());
   const ended = Date.parse(seats.periodEnd) <= shownAt;
   const room = seats.max - seats.seats;
+  // A manual subscription without a card price cannot take seats online: a mail at contract version 4 refuses, and one before it
+  // (whose LDC subscription is read as manual with no price) would open an order in the retired currency that no page can pay.
+  const unpriced = seats.provider === "manual" && !seats.currency;
+  // A refreshed list can show the subscription unpriced while the add form is open: the form closes with its quote, so the
+  // actions and the reason it cannot take seats show again, and a later price does not bring back the old quote.
+  const [wasUnpriced, setWasUnpriced] = useState(unpriced);
+  if (wasUnpriced !== unpriced) {
+    setWasUnpriced(unpriced);
+    if (unpriced && mode === "add") {
+      setMode(null);
+      setQuote(null);
+    }
+  }
+  // The quote that was being asked for when it became unpriced is not waited for.
+  useEffect(() => {
+    if (unpriced) quoteRequest.current?.abort();
+  }, [unpriced]);
   const removable = seats.seats - seats.min;
   const pending = seats.seatsNext !== null;
   // Once the count the bank was asked about is there, the notice has done its job.
@@ -199,10 +216,11 @@ export function ShopSeats({
         </div>
       )}
 
-      {mode === "add" && (
+      {mode === "add" && !unpriced && (
         <form
           onSubmit={(event) => {
             event.preventDefault();
+            if (unpriced) return;
             if (!quote) return void askQuote();
             void run("add", async () => {
               const result = await addSeats(orderId, quote.add, lang);
@@ -247,9 +265,13 @@ export function ShopSeats({
             <div className="rounded-control bg-highlight-muted p-4 text-sm/[1.7]" role="status">
               <p>
                 {quote.provider === "usdt"
-                  ? t.seatsQuoteUsdt(quote.add, formatUsdt(quote.priceCents), formatDateTime(quote.periodEnd))
+                  ? t.seatsQuoteOrder(quote.add, formatUsdt(quote.priceCents), formatDateTime(quote.periodEnd))
                   : quote.exact
-                    ? t.seatsQuoteLdc(quote.add, formatCredits(quote.priceCents), formatDateTime(quote.periodEnd))
+                    ? t.seatsQuoteOrder(
+                        quote.add,
+                        formatMoney(quote.priceCents, quote.currency, lang),
+                        formatDateTime(quote.periodEnd),
+                      )
                     : t.seatsQuoteCard(
                         quote.add,
                         formatMoney(quote.priceCents, quote.currency, lang),
@@ -271,7 +293,7 @@ export function ShopSeats({
                     ? t.seatsQuote
                     : card
                       ? t.seatsConfirmCard
-                      : t.seatsConfirmLdc}
+                      : t.seatsConfirmOrder}
             </ShopButton>
             <ShopButton variant="outline" type="button" disabled={busy === "add"} onClick={() => open(null)}>
               {t.passwordCancel}
@@ -372,7 +394,7 @@ export function ShopSeats({
               </ShopButton>
             ) : (
               <>
-                {!ended && room > 0 && (
+                {!ended && !unpriced && room > 0 && (
                   <ShopButton variant="outline" type="button" disabled={disabled} onClick={() => open("add")}>
                     {t.seatsAdd}
                   </ShopButton>
@@ -385,10 +407,10 @@ export function ShopSeats({
               </>
             )}
           </ShopActions>
-          {!pending && (ended || room <= 0 || removable <= 0) && (
+          {!pending && (ended || unpriced || room <= 0 || removable <= 0) && (
             <p className={shopTextClass}>
               {[
-                ended ? t.seatsEnded : room <= 0 ? t.seatsAtMax(seats.max) : "",
+                ended ? t.seatsEnded : unpriced ? t.seatsUnpriced : room <= 0 ? t.seatsAtMax(seats.max) : "",
                 removable <= 0 ? t.seatsAtMin(seats.min) : "",
               ]
                 .filter(Boolean)

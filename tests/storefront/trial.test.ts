@@ -33,9 +33,14 @@ test("a free trial order is accepted only with the explicit paid single-mailbox 
   order.trial = true;
   order.status = "pending";
   await expect(getShopOrder(order.id)).rejects.toThrow();
-  expect(() =>
-    parseShopCatalog({ available: true, products: [{ ...order, name: "Free", description: "" }] }),
-  ).toThrow();
+  // Nor is a free trial ever a plan on sale: without a price there is no way to pay for it.
+  expect(
+    parseShopCatalog({
+      available: true,
+      payment: { stripe: { currency: "usd" } },
+      products: [{ ...order, name: "Free", description: "" }],
+    }).products,
+  ).toStrictEqual([]);
 });
 
 test("trial reads and claims use the account endpoint, without collecting payment information", async () => {
@@ -116,8 +121,8 @@ test("the trial proxy forwards the account session and blocks cross-origin claim
   expect(fetcher).toHaveBeenCalledTimes(1);
 });
 
-test.each(["ldc", "stripe"] as const)(
-  "upgrade requests carry the code with %s and server-priced renewal discounts are displayed",
+test.each(["usdt", "stripe"] as const)(
+  "renewal requests carry the code with %s and server-priced renewal discounts are displayed",
   async (provider) => {
     const fetcher = vi.fn(async () => Response.json({ orderId: "trialorder00001" }));
     vi.stubGlobal("fetch", fetcher);
@@ -128,7 +133,7 @@ test.each(["ldc", "stripe"] as const)(
         body: JSON.stringify({
           token: "signed-token",
           periods: 3,
-          ...(provider === "stripe" ? { provider } : {}),
+          provider,
           coupon: "WELCOME10",
         }),
       }),
@@ -138,7 +143,6 @@ test.each(["ldc", "stripe"] as const)(
         {
           id: "trialorder00001",
           kind: "renewal",
-          provider,
           priceCents: 4350,
           originalPriceCents: 4500,
           discountPercent: 0,
@@ -160,10 +164,6 @@ const teamPlan = {
   quotaMb: 1024,
   customDomains: 1,
   periodDays: 30,
-  priceCents: 1500,
-  originalPriceCents: 1500,
-  discountPercent: 0,
-  renewPriceCents: 1500,
   fiatPriceMinor: 199,
 };
 test("trial summary offers bilingual server-priced Team plans without losing existing mailboxes", async () => {
@@ -172,37 +172,37 @@ test("trial summary offers bilingual server-priced Team plans without losing exi
     trial: true,
     mailboxes: ["existing@example.com"],
     upgradePlans: [teamPlan],
-    upgradePayment: { ldc: true, stripe: { currency: "usd" } },
+    upgradePayment: { stripe: { currency: "usd" } },
   };
   vi.stubGlobal("fetch", async () => Response.json(payload));
   expect(await getRenewal("signed-token")).toEqual(payload);
   payload.upgradePlans[0] = { ...teamPlan, seatMax: 1 };
   await expect(getRenewal("signed-token")).rejects.toThrow();
+  // An upgrade is paid by card: a plan without a card price is not offered.
+  payload.upgradePlans[0] = { ...teamPlan, fiatPriceMinor: 0 };
+  expect((await getRenewal("signed-token")).upgradePlans).toStrictEqual([]);
 });
-test.each(["ldc", "stripe"] as const)(
-  "Team upgrade sends the chosen plan, seats and coupon without client prices (%s)",
-  async (provider) => {
-    const fetcher = vi.fn(async () => Response.json({ orderId: "teamupgrade0001" }));
-    vi.stubGlobal("fetch", fetcher);
-    await createRenewalOrder("signed-token", 2, "en", "", provider, "WELCOME10", {
-      productId: teamPlan.id,
-      quantity: 3,
-    });
-    expect(fetcher).toHaveBeenCalledWith(
-      expect.stringContaining("/renew"),
-      expect.objectContaining({
-        body: JSON.stringify({
-          token: "signed-token",
-          periods: 2,
-          ...(provider === "stripe" ? { provider } : {}),
-          coupon: "WELCOME10",
-          productId: teamPlan.id,
-          quantity: 3,
-        }),
+test("Team upgrade sends the chosen plan, seats and coupon without client prices, by card", async () => {
+  const fetcher = vi.fn(async () => Response.json({ orderId: "teamupgrade0001" }));
+  vi.stubGlobal("fetch", fetcher);
+  await createRenewalOrder("signed-token", 2, "en", "", "stripe", "WELCOME10", {
+    productId: teamPlan.id,
+    quantity: 3,
+  });
+  expect(fetcher).toHaveBeenCalledWith(
+    expect.stringContaining("/renew"),
+    expect.objectContaining({
+      body: JSON.stringify({
+        token: "signed-token",
+        periods: 2,
+        provider: "stripe",
+        coupon: "WELCOME10",
+        productId: teamPlan.id,
+        quantity: 3,
       }),
-    );
-  },
-);
+    }),
+  );
+});
 
 test("each payment method has its own period cap and allows the first-period price to differ", () => {
   expect(paidPeriodLimit(100_000_001, 100_000_001)).toBe(0);

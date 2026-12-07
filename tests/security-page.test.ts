@@ -69,7 +69,7 @@ test("security page: it says plainly what is not offered", () => {
       whole("zh").includes("排查你的邮箱或系统故障、处理你本人提出的求助、处理滥用举报或安全事件、依法配合有权机关"),
   );
   // What the page says about providers and transfers is what the policy says.
-  for (const name of ["Cloudflare", "PlanetScale", "Stripe", "Linux DO Credit", "DeepSeek"]) {
+  for (const name of ["Cloudflare", "PlanetScale", "Stripe", "DeepSeek"]) {
     for (const lang of langs) {
       assert.ok(whole(lang).includes(name) && policy[lang].includes(name), `${lang}: ${name}`);
     }

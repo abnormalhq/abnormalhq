@@ -71,7 +71,6 @@ const shopPreprocessors: Record<string, Preprocessor> = {
   }),
   orderCoupon: ([code]) => ({ codeForm: code ? "withCode" : "withoutCode" }),
   periodValue: ([days]) => ({ dayForm: days === 1 ? "one" : "other" }),
-  perPeriod: ([days]) => ({ dayForm: days === 1 ? "one" : "other" }),
   renewalPeriods: ([periods, days]) => ({
     periodForm: periods === 1 ? "one" : "other",
     totalDays: (periods as number) * (days as number),
@@ -92,17 +91,14 @@ const shopPreprocessors: Record<string, Preprocessor> = {
   }),
   seatUsdtEach: ([, days]) => ({ daysForm: (days as number) > 0 ? "active" : "inactive" }),
   seatTotalUsdt: ([, days]) => ({ daysForm: (days as number) > 0 ? "active" : "inactive" }),
-  seatsQuoteUsdt: ([n]) => ({ seatForm: n === 1 ? "one" : "other" }),
   rateLimitedWait: ([seconds]) => {
     const value = seconds as number;
     const unit = value < 60 ? "seconds" : value < 3600 ? "minutes" : "hours";
     const wait = unit === "seconds" ? value : unit === "minutes" ? Math.ceil(value / 60) : Math.ceil(value / 3600);
     return { unit, unitForm: wait === 1 ? unit.slice(0, -1) : unit, wait };
   },
-  seatUnit: ([days]) => ({ daysForm: (days as number) > 0 ? "active" : "inactive" }),
   seatCardEach: ([, days]) => ({ daysForm: (days as number) > 0 ? "active" : "inactive" }),
   seatRange: ([min, max]) => ({ rangeForm: min === max ? "exact" : "range" }),
-  seatTotalLdc: ([, days]) => ({ daysForm: (days as number) > 0 ? "active" : "inactive" }),
   seatTotalCard: ([, days]) => ({ daysForm: (days as number) > 0 ? "active" : "inactive" }),
   seatRenewsAt: ([, days]) => ({ dayForm: days === 1 ? "one" : "other" }),
   couponSeatRange: ([min, max]) => ({
@@ -110,7 +106,7 @@ const shopPreprocessors: Record<string, Preprocessor> = {
     rangeForm: min === max ? "exact" : "range",
   }),
   seatsPriceValue: ([, days]) => ({ daysForm: days ? "active" : "inactive", dayForm: days === 1 ? "one" : "other" }),
-  seatsQuoteLdc: ([n]) => ({ seatForm: n === 1 ? "one" : "other" }),
+  seatsQuoteOrder: ([n]) => ({ seatForm: n === 1 ? "one" : "other" }),
   seatsQuoteCard: ([n]) => ({ seatForm: n === 1 ? "one" : "other" }),
   seatsQuoteAfter: ([, , days]) => ({ daysForm: days ? "active" : "inactive", dayForm: days === 1 ? "one" : "other" }),
   seatsAtMin: ([min]) => ({ seatForm: min === 1 ? "one" : "other" }),

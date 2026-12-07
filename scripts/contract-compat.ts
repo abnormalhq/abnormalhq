@@ -34,8 +34,96 @@ const RESPONSE_FIELD_LISTS = new Set([
   "contract.status.fields",
 ]);
 
-/** A provider must preserve everything the deployed consumer knows. Unknown enum values and input constraints need a migration. */
+/**
+ * Reviewed breaking changes, each made at a contract version. Comparing a provider at that version or later with a consumer
+ * from before it, the consumer is first read as if it already had the change: each removed path is dropped from it (or, with
+ * values, only those values from its list), and each introduced path is given the value reviewed with the change, which the
+ * provider must then publish as it is (so a provider that leaves it out or changes it still fails). Nothing else is relaxed, and
+ * a consumer at the version or later is compared as it is. Adding an entry is the explicit compatibility decision the
+ * versioning document describes: the consumers that still use what it removes must be retired or deployed first.
+ */
+interface Retirement {
+  version: number;
+  reason: string;
+  removed: { path: string; values?: unknown[] }[];
+  introduced: { path: string; value: unknown }[];
+}
+export const RETIREMENTS: readonly Retirement[] = [
+  {
+    version: 4,
+    reason: "LDC (Linux DO Credit) is no longer a way of paying; its past orders are published as legacy",
+    removed: [
+      { path: "contract.shop.routes.notify" },
+      { path: "contract.shop.payRedirects", values: ["https://credit.linux.do/paying"] },
+      { path: "contract.shop.providers", values: ["ldc"] },
+      {
+        path: "contract.shop.seats.planFields",
+        values: ["unitOriginalPriceCents", "unitPriceCents", "unitRenewPriceCents"],
+      },
+      { path: "contract.shop.seats.maxTotalCentsUnit.ldc" },
+      {
+        path: "contract.shop.quote.priceFields",
+        values: ["unitOriginalPriceCents", "discountPercent", "planDiscountCents"],
+      },
+    ],
+    introduced: [
+      { path: "contract.shop.legacyProvider", value: "legacy" },
+      { path: "contract.shop.subscriptionProviders", value: ["manual", "stripe", "usdt"] },
+    ],
+  },
+];
+
+function versionOf(contract: unknown): number {
+  const version = (contract as Document | null)?.version;
+  return Number.isInteger(version) ? Number(version) : 0;
+}
+function parentOf(document: unknown, path: string): [Document, string] | null {
+  const keys = path.split(".").slice(1);
+  const last = keys.pop()!;
+  let node = document;
+  for (const key of keys) {
+    if (!node || typeof node !== "object" || Array.isArray(node)) return null;
+    node = (node as Document)[key];
+  }
+  return node && typeof node === "object" && !Array.isArray(node) ? [node as Document, last] : null;
+}
+
+/** The consumer as it reads after the retirements made between its version and the provider's. */
+export function retiredConsumer(provider: unknown, consumer: unknown): unknown {
+  const due = RETIREMENTS.filter(
+    (retirement) => versionOf(provider) >= retirement.version && versionOf(consumer) < retirement.version,
+  );
+  if (!due.length) return consumer;
+  const read = structuredClone(consumer);
+  for (const retirement of due) {
+    for (const { path, values } of retirement.removed) {
+      const found = parentOf(read, path);
+      if (!found) continue;
+      const [parent, key] = found;
+      if (!values) delete parent[key];
+      else if (Array.isArray(parent[key])) {
+        const gone = values.map((value) => JSON.stringify(value));
+        parent[key] = (parent[key] as unknown[]).filter((value) => !gone.includes(JSON.stringify(value)));
+      }
+    }
+    for (const { path, value } of retirement.introduced) {
+      const into = parentOf(read, path);
+      if (into) into[0][into[1]] = structuredClone(value);
+    }
+  }
+  return read;
+}
+
+/**
+ * A provider must preserve everything the deployed consumer knows, apart from the reviewed RETIREMENTS. Unknown enum values
+ * and input constraints need a migration.
+ */
 export function compatibilityErrors(provider: unknown, consumer: unknown, path = "contract"): string[] {
+  if (path === "contract") return compareContracts(provider, retiredConsumer(provider, consumer), path);
+  return compareContracts(provider, consumer, path);
+}
+
+function compareContracts(provider: unknown, consumer: unknown, path: string): string[] {
   if (path.endsWith(".$comment")) return [];
   if (path === "contract.version" && Number.isInteger(provider) && Number.isInteger(consumer))
     return Number(provider) >= Number(consumer) ? [] : [`${path}: provider version is older`];
@@ -61,7 +149,7 @@ export function compatibilityErrors(provider: unknown, consumer: unknown, path =
     return [
       ...added,
       ...Object.entries(consumer).flatMap(([key, value]) =>
-        compatibilityErrors((provider as Document)[key], value, `${path}.${key}`),
+        compareContracts((provider as Document)[key], value, `${path}.${key}`),
       ),
     ];
   }

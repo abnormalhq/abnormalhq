@@ -15,6 +15,7 @@ import {
   ORDER_ID,
   ORDER_PAGE,
   paymentLocation,
+  RETIRED_SHOP_ROUTES,
   SHOP_ROUTES,
 } from "~/storefront/worker/shop";
 
@@ -342,7 +343,7 @@ function expectShopHeaders(response: Response) {
   expect(response.headers.get("Referrer-Policy")).toBe("same-origin");
 }
 
-test("shop proxy: English pages get English errors, notify always returns plain fail", async () => {
+test("shop proxy: English pages get English errors, notify (retired with LDC, forwarded for the cutover) always returns plain fail", async () => {
   vi.spyOn(console, "error").mockImplementation(() => {});
   const englishHeaders = { "Accept-Language": "en" };
   const cases = [
@@ -478,7 +479,7 @@ test("shop proxy: uses MAIL's own address, keeps the real browser Origin and bod
           origin: siteOrigin,
         });
         return route === "pay"
-          ? new Response(null, { status: 303, headers: { Location: "https://credit.linux.do/paying?trade_no=1" } })
+          ? new Response(null, { status: 303, headers: { Location: stripeCheckoutUrl } })
           : Response.json({ ok: true });
       }),
     );
@@ -631,9 +632,8 @@ const stripeCheckoutUrl =
   "https://checkout.stripe.com/c/pay/cs_test_a1B2c3D4e5F6g7H8i9J0kLmNoPqRsTuVwXyZ0123456789abcdefGHIJ" +
   "#fidkdWxOYHwnPyd1blpxYHZxWjA0T2BqVFVNfEtTbTJrMG9nRGJMQHdmdz1EQGJxVV9iYHE2aWNRYXJ%2FN0N0UzZHZnEnKSdjd2poVmB3c2B3Jz9xd3BgKSdpZHxqcHFRfHVgJz8ndmxrYmlgWmxxYGgnKSdga2RnaWBVaWRmYG1qaWFgd3YnP3F3cGB4JSUl";
 
-test("shop proxy: only a pay 303 may redirect to Credit payment, Stripe Checkout or this site's order page", async () => {
+test("shop proxy: only a pay 303 may redirect to Stripe Checkout or this site's order page", async () => {
   for (const location of [
-    "https://credit.linux.do/paying?trade_no=123",
     stripeCheckoutUrl,
     "https://checkout.stripe.com/c/pay/cs_live_a1",
     // Compatibility fixtures, not documented Stripe examples: accept API-provided paths without guessing their shape.
@@ -678,16 +678,13 @@ test("shop proxy: only a pay 303 may redirect to Credit payment, Stripe Checkout
   expect(new URL(stripe.headers.get("Location")!).hash).toBe(new URL(stripeCheckoutUrl).hash);
 });
 
-test("shop proxy: refuses payment redirects to external sites, the admin, forged Credit domains and URLs with credentials, returning to the order page", async () => {
+test("shop proxy: refuses payment redirects to external sites, the admin, LDC's retired payment page, forged Stripe domains and URLs with credentials, returning to the order page", async () => {
   const log = vi.spyOn(console, "error").mockImplementation(() => {});
   for (const location of [
     "https://attacker.example/shop/orders?id=123",
     `${mailOrigin}/shop/orders?id=123`,
-    "https://credit.linux.do.attacker.example/paying",
-    "http://credit.linux.do/paying",
-    "https://credit.linux.do/paying/evil",
-    "https://credit.linux.do@attacker.example/paying",
-    "https://user:password@credit.linux.do/paying",
+    // Contract version 4 retired LDC: its payment page is no longer a place pay may send a buyer.
+    "https://credit.linux.do/paying?trade_no=123",
     "https://checkout.stripe.com.attacker.example/c/pay/cs_test_1",
     "https://checkout.stripe.com@attacker.example/pay/cs_test_1",
     "https://checkout.stripe.com:444/pay/cs_test_1",
@@ -747,7 +744,7 @@ test("shop proxy: refuses payment redirects to external sites, the admin, forged
         async () =>
           new Response(null, {
             status,
-            headers: { Location: "https://credit.linux.do/paying?order=123" },
+            headers: { Location: "https://attacker.example/paying?order=123" },
           }),
       ),
     );
@@ -877,6 +874,25 @@ test("shop proxy: rejects HTML or wrong content types, keeps JSON business error
     expect(response.headers.get("ETag")).toBe(null);
     expectShopHeaders(response);
   }
+});
+
+test("shop proxy: a mail without the retired notify callback answers a plain 404, not an outage", async () => {
+  const log = vi.spyOn(console, "error").mockImplementation(() => {});
+  const response = await worker.fetch(
+    shopRequest("notify?sign=private"),
+    bindings(
+      async () =>
+        new Response("<html>private page</html>", {
+          status: 404,
+          headers: { "Content-Type": "text/html; charset=utf-8" },
+        }),
+    ),
+  );
+  expect(response.status).toBe(404);
+  expect(await response.text()).toBe("fail");
+  expect(response.headers.get("content-type") ?? "").toMatch(/^text\/plain/);
+  expectShopHeaders(response);
+  expect(log).not.toHaveBeenCalled();
 });
 
 test("shop proxy: notify always answers with text, and network failures neither retry nor log parameters or exception content", async () => {
@@ -1189,10 +1205,17 @@ test("contract: the redeem and shop routes and methods the Worker forwards match
   expect(new Set(listed).size).toBe(listed.length);
   const routes: Record<string, ("GET" | "POST")[]> = Object.assign({}, ...lists);
   expect(Object.keys(contract.shop.quote.routes)).toStrictEqual(["quote"]);
-  // The Worker's own table names exactly these routes and methods: a route added to either side alone fails here.
+  // The Worker's own table names exactly these routes and methods, besides the retired routes it still forwards for a
+  // cutover (each of them one the contract no longer lists): a route added to either side alone fails here.
+  for (const route of RETIRED_SHOP_ROUTES) {
+    expect(SHOP_ROUTES, route).toHaveProperty(route);
+    expect(routes, route).not.toHaveProperty(route);
+  }
+  expect(RETIRED_SHOP_ROUTES).toStrictEqual(["notify"]);
   expect(
     Object.fromEntries(
       Object.entries(SHOP_ROUTES)
+        .filter(([route]) => !RETIRED_SHOP_ROUTES.includes(route))
         .map(([route, methods]) => [route, [...methods]] as const)
         .toSorted(([a], [b]) => a.localeCompare(b)),
     ),
@@ -1266,8 +1289,8 @@ test("contract: the Worker's cookies, order number, order page and payment desti
   ]);
   expect(ORDER_ID.source).toBe(contract.shop.orderIdPattern);
   for (const page of Object.values(contract.shop.orderPages)) expect(page).toMatch(ORDER_PAGE);
-  const [credit, stripe] = contract.shop.payRedirects;
-  expect(paymentLocation(`${credit}?code=x`, siteOrigin)).toBe(`${credit}?code=x`);
+  const [stripe] = contract.shop.payRedirects;
+  expect(contract.shop.payRedirects).toHaveLength(1);
   expect(paymentLocation(`${stripe}cs_test_1#fid=x`, siteOrigin)).toBe(`${stripe}cs_test_1#fid=x`);
 });
 

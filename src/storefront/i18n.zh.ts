@@ -10,7 +10,7 @@ const usernameRuleZh = "用户名只能是小写字母、数字和 . _ -，首�
 export const zh: CopyMessages = {
   title: "兑换邮箱 · Abnormal",
   description:
-    "使用 Linux DO Credit 购买 @abnormalhq.com 邮箱套餐，或凭已有兑换码在其允许的域名下开通邮箱。自己取用户名、设密码，开通即用。",
+    "用银行卡或 USDT 购买 @abnormalhq.com 邮箱套餐，或凭已有兑换码在其允许的域名下开通邮箱。自己取用户名、设密码，开通即用。",
   eyebrow: "邮箱开通",
   titleLines: ["一个兑换码。", "一个新邮箱"],
   titleDot: "。",
@@ -146,7 +146,7 @@ export const zh: CopyMessages = {
     items: [
       {
         q: "兑换码从哪里来？",
-        a: "可以[选购邮箱套餐](shop/)，使用 Linux DO Credit 支付后领取；也可以使用管理员发放的兑换码。输入后会显示还能开通几个邮箱；用完、过期或停用的兑换码，输入时就会提示。",
+        a: "可以[选购邮箱套餐](shop/)，付款后领取；也可以使用管理员发放的兑换码。输入后会显示还能开通几个邮箱；用完、过期或停用的兑换码，输入时就会提示。",
       },
       {
         q: "一个兑换码能开通几个邮箱？",

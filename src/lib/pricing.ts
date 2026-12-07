@@ -9,8 +9,8 @@ import type { Lang } from "~/data/site.ts";
 import type { Copy } from "~/i18n/types.ts";
 import {
   catalogPlans,
-  formatCredits,
   formatMoney,
+  formatUsdt,
   isSeatProduct,
   type SeatProduct,
   type ShopCatalog,
@@ -49,13 +49,14 @@ export interface PlanView {
   id: string;
   name: string;
   description: string;
-  /** The headline amount and what it is in: "7.50" + "LDC / purchase", or "$4.99" + "by card / 30 days" in a card-only shop. */
+  /**
+   * The headline amount and what it is in: the card price ("$4.99" + "by card / 30 days"), or the USDT price ("12.34" +
+   * "USDT / 30 days") for a plan the shop sells only for USDT.
+   */
   amount: string;
   unit: string;
-  /** Only for a discounted LDC price. */
-  discount?: { label: string; original: string };
-  /** The card price beside an LDC price: "or $2.99 every 30 days by card, renewing automatically". */
-  card?: string;
+  /** The plan's USDT price with its unit, while the shop takes USDT for it; the "With USDT" row is shown only when a plan has one. */
+  usdt?: string;
   /** One value per row of the comparison table; the cards list the same values. */
   rows: Record<PlanRow, string>;
   domains: string[];
@@ -63,7 +64,7 @@ export interface PlanView {
   href: string;
   chooseLabel: string;
   /**
-   * The card price as schema.org wants it (a decimal string and an ISO 4217 code); absent for a plan sold in LDC only. For a plan
+   * The card price as schema.org wants it (a decimal string and an ISO 4217 code); absent for a plan sold for USDT only. For a plan
    * sold per mailbox the price is for one, and `seats` says so: the unit's name and how many can be bought.
    */
   offer?: { price: string; currency: string; seats?: { unit: string; min: number; max: number } };
@@ -107,11 +108,6 @@ export function planView(
   const fiat = currency && product.fiatPriceMinor ? formatMoney(product.fiatPriceMinor, currency, lang) : null;
   // A plan sold per mailbox: the catalog's amounts are for one mailbox, and every line says so.
   const seat = isSeatProduct(product) ? product : null;
-  const cardLine =
-    fiat &&
-    (days > 0
-      ? intl(seat ? "pricing.plan.seatCardPeriod" : "pricing.plan.cardPeriod", { price: fiat, period })
-      : intl(seat ? "pricing.plan.seatCardOnce" : "pricing.plan.cardOnce", { price: fiat }));
   const cardRow =
     fiat &&
     (days > 0
@@ -126,16 +122,8 @@ export function planView(
     : days > 0
       ? intl("pricing.plan.cardUnitPeriod", { period })
       : t.cardUnitOnce;
-  const ldcUnit = seat
-    ? days > 0
-      ? intl("pricing.plan.seatUnitPeriod", { period })
-      : t.seatUnitOnce
-    : days > 0
-      ? intl("pricing.plan.unitPeriod", { period })
-      : t.unitOnce;
-  const ldcPrice = `${formatCredits(product.priceCents)} ${ldcUnit}`;
-  // USDT leads only where the shop takes neither LDC nor a card for the plan, as the calculator and the shop judge it.
-  const usdtMinor = !payment.ldc && !fiat ? usdtPrice(product, payment) : null;
+  // The plan's USDT price while the shop takes USDT: the headline where there is no card price, a row of its own beside one.
+  const usdtMinor = usdtPrice(product, payment);
   const usdtUnit = seat
     ? days > 0
       ? intl("pricing.plan.seatUsdtUnitPeriod", { period })
@@ -143,41 +131,25 @@ export function planView(
     : days > 0
       ? intl("pricing.plan.usdtUnitPeriod", { period })
       : t.usdtUnitOnce;
-  // A card subscription renews at its card price by itself; the LDC renewal price is what a manual renewal costs.
-  const renewal = intl(seat ? "pricing.plan.seatRenewAt" : "pricing.plan.renewAt", {
-    price: formatCredits(product.renewPriceCents || product.priceCents),
-    period,
-  });
+  // "12.34 USDT / 30 days": formatUsdt's amount, with the unit that says what it is for.
+  const usdtRow = usdtMinor !== null ? `${formatUsdt(usdtMinor).replace(/ USDT$/, "")} ${usdtUnit}` : null;
   const decimal = currency && product.fiatPriceMinor ? decimalAmount(product.fiatPriceMinor, currency) : null;
   const customDomains = product.customDomains ?? 0;
   return {
     id: product.id,
     name: product.name,
     description: product.description,
-    ...(usdtMinor !== null
-      ? { amount: formatCredits(usdtMinor), unit: usdtUnit }
-      : payment.ldc || !fiat
-        ? { amount: formatCredits(product.priceCents), unit: ldcUnit, ...(cardLine ? { card: cardLine } : {}) }
-        : { amount: fiat, unit: cardUnit }),
-    ...(payment.ldc && product.discountPercent > 0
-      ? {
-          discount: {
-            label: intl("pricing.plan.discount", { percent: product.discountPercent }),
-            original: `${formatCredits(product.originalPriceCents)} LDC`,
-          },
-        }
-      : {}),
+    ...(fiat
+      ? { amount: fiat, unit: cardUnit }
+      : { amount: usdtMinor !== null ? formatUsdt(usdtMinor).replace(/ USDT$/, "") : compare.none, unit: usdtUnit }),
+    ...(usdtRow ? { usdt: usdtRow } : {}),
     rows: {
-      price: payment.ldc ? ldcPrice : usdtMinor !== null ? `${formatCredits(usdtMinor)} ${usdtUnit}` : compare.none,
       card: cardRow ?? compare.none,
+      usdt: usdtRow ?? compare.none,
       billing: days > 0 ? intl("pricing.plan.billingPeriod", { period }) : t.billingOnce,
-      // USDT renewals are priced by the shop at the time, so a USDT-only plan states only its period.
-      renewal:
-        days > 0
-          ? payment.ldc
-            ? renewal
-            : (cardRow ?? (usdtMinor !== null ? intl("pricing.plan.billingPeriod", { period }) : renewal))
-          : compare.noRenewal,
+      // A card subscription renews at its card price by itself. USDT renewals are priced by the shop at the time, so a
+      // USDT-only plan states only its period.
+      renewal: days > 0 ? (cardRow ?? intl("pricing.plan.billingPeriod", { period })) : compare.noRenewal,
       mailboxes:
         seat && seat.maxQuantity > seat.minQuantity
           ? intl("pricing.plan.seatMailboxes", { min: seat.minQuantity, max: seat.maxQuantity })
@@ -207,14 +179,7 @@ export function planView(
           },
         }
       : {}),
-    ...(seat
-      ? {
-          note:
-            payment.ldc && product.discountPercent > 0
-              ? `${t.seatNote} ${intl("pricing.plan.seatDiscountNote", { percent: product.discountPercent })}`
-              : t.seatNote,
-        }
-      : {}),
+    ...(seat ? { note: t.seatNote } : {}),
     customDomains,
   };
 }
@@ -224,11 +189,9 @@ function usdtPrice(product: ShopProduct | SeatProduct, payment: ShopCatalog["pay
   return payment.usdt && product.usdtPriceMinor ? product.usdtPriceMinor : null;
 }
 
-/** Whether the shop takes any way of paying for the plan: LDC, a card at the plan's own card price, or USDT at its own. */
+/** Whether the shop takes any way of paying for the plan: a card at the plan's own card price, or USDT at its own. */
 function payable(product: ShopProduct | SeatProduct, payment: ShopCatalog["payment"]): boolean {
-  return (
-    payment.ldc || Boolean(payment.stripe?.currency && product.fiatPriceMinor) || usdtPrice(product, payment) !== null
-  );
+  return Boolean(payment.stripe?.currency && product.fiatPriceMinor) || usdtPrice(product, payment) !== null;
 }
 
 /** The plans on sale as the pages show them; empty while the shop is closed. A plan nothing can pay for is left out. */
@@ -248,8 +211,8 @@ export function planViews(
 
 /** The order the comparison table lists its rows in. */
 export const planRows: readonly PlanRow[] = [
-  "price",
   "card",
+  "usdt",
   "billing",
   "renewal",
   "mailboxes",
@@ -261,8 +224,10 @@ export const planRows: readonly PlanRow[] = [
 
 /**
  * The rows a set of plans is compared by: "Your own domain" only when one of them includes it, so a shop without the feature (and a
- * backend before it) shows no row of "Not included".
+ * backend before it) shows no row of "Not included"; "With USDT" likewise only when one of them can be bought with USDT.
  */
-export function planRowsFor(plans: readonly Pick<PlanView, "customDomains">[]): readonly PlanRow[] {
-  return plans.some((plan) => plan.customDomains > 0) ? planRows : planRows.filter((row) => row !== "ownDomains");
+export function planRowsFor(plans: readonly Pick<PlanView, "customDomains" | "usdt">[]): readonly PlanRow[] {
+  const ownDomains = plans.some((plan) => plan.customDomains > 0);
+  const usdt = plans.some((plan) => plan.usdt !== undefined);
+  return planRows.filter((row) => (row !== "ownDomains" || ownDomains) && (row !== "usdt" || usdt));
 }

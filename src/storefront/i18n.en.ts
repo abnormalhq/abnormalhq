@@ -11,7 +11,7 @@ const usernameRuleEn =
 export const en: CopyMessages = {
   title: "Redeem a mailbox · Abnormal",
   description:
-    "Buy an @abnormalhq.com mailbox plan with Linux DO Credit, or redeem an existing code for a mailbox on one of its allowed domains. Pick your username and password, then start using your mail.",
+    "Buy an @abnormalhq.com mailbox plan by card or with USDT, or redeem an existing code for a mailbox on one of its allowed domains. Pick your username and password, then start using your mail.",
   eyebrow: "New mailbox",
   titleLines: ["One code.", "One new mailbox"],
   titleDot: ".",
@@ -156,7 +156,7 @@ export const en: CopyMessages = {
     items: [
       {
         q: "Where do codes come from?",
-        a: "[Choose a mailbox plan](shop/) and pay with Linux DO Credit to collect a code, or use a code from an admin. The page shows how many mailboxes remain once you enter it. A used, expired or disabled code is flagged right away.",
+        a: "[Choose a mailbox plan](shop/) and pay to collect a code, or use a code from an admin. The page shows how many mailboxes remain once you enter it. A used, expired or disabled code is flagged right away.",
       },
       {
         q: "How many mailboxes does a code create?",

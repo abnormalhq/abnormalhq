@@ -181,16 +181,7 @@ export function pricingMarkdown(lang: Lang, catalog: ShopCatalog | null): string
               ...(plan.description ? [plan.description] : []),
               // A plan sold per mailbox: the amounts below are for one mailbox.
               ...(plan.note ? [plan.note] : []),
-              list([
-                ...rows.map(
-                  (row) =>
-                    `${p.compare.rows[row]}${t.legal.colon}${plan.rows[row]}${
-                      row === "price" && plan.discount
-                        ? ` (${plan.discount.label}, ${p.plan.originalPrice} ${plan.discount.original})`
-                        : ""
-                    }`,
-                ),
-              ]),
+              list([...rows.map((row) => `${p.compare.rows[row]}${t.legal.colon}${plan.rows[row]}`)]),
               `[${plan.chooseLabel}](${absoluteUrl(plan.href)})`,
             ]),
             p.priceNote,

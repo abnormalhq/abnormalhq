@@ -10,7 +10,6 @@ import { NativeSelect } from "~/components/ui/native-select";
 import { LANG_PATHS, type Lang } from "~/storefront/i18n";
 import {
   createRenewalOrder,
-  formatCredits,
   formatMoney,
   formatUsdt,
   type ShopPaymentProvider,
@@ -18,7 +17,7 @@ import {
   getRenewal,
   type RenewalSummary,
 } from "~/storefront/lib/shop";
-import { QuoteBoard, upgradePeriodPrices, viewOf } from "~/storefront/lib/quote";
+import { QuoteBoard, upgradeCardCents, viewOf } from "~/storefront/lib/quote";
 import { describeShopError } from "~/storefront/lib/shop-error";
 import type { ShopCopy } from "~/storefront/lib/shop-copy.types";
 import { useShopCopy } from "./copy/hooks";
@@ -78,47 +77,40 @@ function ShopRenewContent({ lang, token }: { lang: Lang; token: string }) {
   const selected = summary?.trial ? summary.upgradePlans?.find((plan) => plan.id === productId) : undefined;
   const periodDays = selected?.periodDays ?? summary?.periodDays ?? 30;
   // A subscription bought with USDT renews with USDT only: its renewal price is in hundredths of a USDT, and its `currency`
-  // ("usdt") is no card currency. A trial is never one (its upgrade is paid with LDC or by card).
+  // ("usdt") is no card currency. Every other one this page renews (a manual one, a trial and its upgrade) is paid by card:
+  // the renewal price is then in the smallest unit of `currency`, and 0 while it cannot be renewed online.
   const usdtRenewal = summary?.provider === "usdt" && !summary.trial;
-  const currency = selected ? summary?.upgradePayment?.stripe?.currency : usdtRenewal ? undefined : summary?.currency;
-  // An upgrade to a seat plan is priced by mail for the seats chosen (POST /api/shop/quote, one request for every way of
-  // paying on offer; src/storefront/lib/quote.ts). The board asks again when the plan or the seats change, after a pause and
-  // cancelling what was asked before; without a quote (a mail before the endpoint, one on its way, the rate limit, a
-  // refusal) the page works the same figures out itself, as it did before. No discount code goes with the quote: `renew` applies it.
+  const currency =
+    (selected ? summary?.upgradePayment?.stripe?.currency : usdtRenewal ? undefined : summary?.currency) || undefined;
+  // An upgrade to a seat plan is priced by mail for the seats chosen (POST /api/shop/quote; src/storefront/lib/quote.ts).
+  // The board asks again when the plan or the seats change, after a pause and cancelling what was asked before; without a
+  // quote (a mail before the endpoint, one on its way, the rate limit, a refusal) the page works the figure out itself, as
+  // it did before. No discount code goes with the quote: `renew` applies it.
   const [board] = useState(() => new QuoteBoard({ lang }));
   const quotes = useSyncExternalStore(board.subscribe, board.snapshot, board.snapshot);
   useEffect(() => () => board.clear(), [board]);
   const upgradeId = selected?.id ?? "";
-  const quoteLdc = Boolean(selected && summary?.upgradePayment?.ldc);
   const quoteCard = Boolean(selected && currency && selected.fiatPriceMinor > 0);
   useEffect(() => {
-    const providers: ShopPaymentProvider[] = [
-      ...(quoteLdc ? ["ldc" as const] : []),
-      ...(quoteCard ? ["stripe" as const] : []),
-    ];
-    if (providers.length > 0) board.want("upgrade", { productId: upgradeId, providers, quantity });
+    if (quoteCard) board.want("upgrade", { productId: upgradeId, providers: ["stripe"], quantity });
     else board.drop("upgrade");
-  }, [board, upgradeId, quantity, quoteLdc, quoteCard]);
-  const upgrade = selected
-    ? upgradePeriodPrices(
+  }, [board, upgradeId, quantity, quoteCard]);
+  const cardPeriod = selected
+    ? upgradeCardCents(
         selected,
         quantity,
-        quoteLdc ? viewOf(quotes, "upgrade", selected.id, quantity, "ldc") : undefined,
         quoteCard ? viewOf(quotes, "upgrade", selected.id, quantity, "stripe") : undefined,
       )
-    : null;
-  const baseLdc = upgrade ? upgrade.firstLdcCents : (summary?.renewPriceCents ?? 0);
-  const ldcRenewal = upgrade ? upgrade.renewLdcCents : (summary?.renewPriceCents ?? 0);
-  const cardPeriod = upgrade ? upgrade.cardCents : (summary?.fiatRenewMinor ?? 0);
-  const ldcTotal = baseLdc + ldcRenewal * (periods - 1);
+    : usdtRenewal
+      ? 0
+      : (summary?.renewPriceCents ?? 0);
+  const usdtPeriod = usdtRenewal ? summary.renewPriceCents : 0;
   const cardTotal = cardPeriod * periods;
-  const ldcMaxPeriods = selected
-    ? summary?.upgradePayment?.ldc
-      ? paidPeriodLimit(baseLdc, ldcRenewal)
-      : 0
-    : (summary?.maxPeriods ?? 0);
-  const cardMaxPeriods = currency ? paidPeriodLimit(cardPeriod, cardPeriod) : 0;
-  const maxPeriods = Math.max(ldcMaxPeriods, cardMaxPeriods);
+  const cardMaxPeriods = currency && cardPeriod > 0 ? paidPeriodLimit(cardPeriod, cardPeriod) : 0;
+  const maxPeriods = usdtRenewal ? summary.maxPeriods : cardMaxPeriods;
+  // Nothing to pay with: a manual subscription while the shop takes no cards (or, on a mail before contract version 4,
+  // one first paid with LDC that has no card price yet).
+  const renewable = usdtRenewal ? usdtPeriod > 0 && maxPeriods > 0 : cardMaxPeriods > 0;
   const expired = Boolean(summary?.trial && summary.state === "expired");
   const [creating, setCreating] = useState(false);
   const lock = useRef(false);
@@ -134,7 +126,7 @@ function ShopRenewContent({ lang, token }: { lang: Lang; token: string }) {
     return () => controller.abort();
   }, [token, lang, t]);
 
-  async function submit(provider: ShopPaymentProvider = "ldc") {
+  async function submit(provider: ShopPaymentProvider) {
     if (lock.current) return;
     lock.current = true;
     setCreating(true);
@@ -194,7 +186,9 @@ function ShopRenewContent({ lang, token }: { lang: Lang; token: string }) {
                 <br />
                 {usdtRenewal
                   ? t.usdtRenewAt(formatUsdt(summary.renewPriceCents))
-                  : t.renewAt(formatCredits(summary.renewPriceCents))}
+                  : !summary.trial && summary.renewPriceCents > 0 && currency
+                    ? t.renewAt(formatMoney(summary.renewPriceCents, currency, lang))
+                    : null}
               </ShopMetaRow>
               <ShopMetaRow label={t.renewMailboxes}>
                 {summary.mailboxes.length > 0 ? <ShopMailboxes mailboxes={summary.mailboxes} /> : t.noMailboxes}
@@ -213,19 +207,14 @@ function ShopRenewContent({ lang, token }: { lang: Lang; token: string }) {
                 </ShopButton>
               </ShopActions>
             </ShopPanel>
+          ) : !renewable && !(summary.trial && (summary.upgradePlans?.length ?? 0) > 0) ? (
+            <ShopAlert>{t.renewUnavailable}</ShopAlert>
           ) : (
             <ShopPanel>
               <form
                 onSubmit={(event) => {
                   event.preventDefault();
-                  const button = event.nativeEvent.submitter;
-                  void submit(
-                    usdtRenewal
-                      ? "usdt"
-                      : button instanceof HTMLButtonElement && button.value === "stripe"
-                        ? "stripe"
-                        : "ldc",
-                  );
+                  void submit(usdtRenewal ? "usdt" : "stripe");
                 }}
               >
                 {summary.trial && (summary.upgradePlans?.length ?? 0) > 0 && (
@@ -339,56 +328,25 @@ function ShopRenewContent({ lang, token }: { lang: Lang; token: string }) {
                   </ShopField>
                 )}
                 {usdtRenewal && <p className={shopTextClass}>{t.renewalUsdtNote}</p>}
-                <p className={shopPriceLineClass}>
-                  <span className={shopPriceUnitClass}>{summary.trial ? trial.estimate : t.total}</span>
-                  {/* A USDT subscription's renewal price is in hundredths of a USDT: the same two decimals, its own unit. */}
-                  <strong className={shopPriceAmountClass}>{formatCredits(ldcTotal)}</strong>
-                  <span className={shopPriceUnitClass}>{usdtRenewal ? "USDT" : "LDC"}</span>
-                </p>
-                {Boolean(cardPeriod && currency) && (
-                  <p className={shopTextClass}>
-                    {trial.card}: {formatMoney(cardTotal, currency ?? "usd", lang)}
+                {(usdtRenewal ? usdtPeriod > 0 : Boolean(cardPeriod && currency)) && (
+                  <p className={shopPriceLineClass}>
+                    <span className={shopPriceUnitClass}>{summary.trial ? trial.estimate : t.total}</span>
+                    <strong className={shopPriceAmountClass}>
+                      {usdtRenewal ? formatUsdt(usdtPeriod * periods) : formatMoney(cardTotal, currency!, lang)}
+                    </strong>
                   </p>
                 )}
-                {selected && (
+                {selected && currency && cardPeriod > 0 && (
                   <p className={shopTextClass}>
-                    {trial.regularRenewal} {t.renewAt(formatCredits(ldcRenewal))}
-                    {currency && cardPeriod ? ` / ${formatMoney(cardPeriod, currency, lang)}` : ""}
+                    {trial.regularRenewal} {t.renewAt(formatMoney(cardPeriod, currency, lang))}
                   </p>
                 )}
                 {error && <ShopAlert>{error}</ShopAlert>}
                 <ShopActions>
-                  {usdtRenewal ? (
-                    <ShopButton
-                      type="submit"
-                      name="provider"
-                      value="usdt"
-                      disabled={creating || periods > ldcMaxPeriods}
-                    >
-                      {creating ? t.renewing : t.renewUsdtButton}
-                      <span aria-hidden="true">↗</span>
-                    </ShopButton>
-                  ) : (
-                    <ShopButton
-                      type="submit"
-                      name="provider"
-                      value="ldc"
-                      disabled={creating || periods > ldcMaxPeriods}
-                    >
-                      {creating ? t.renewing : summary.trial || summary.fiatRenewMinor ? trial.credits : t.renewButton}
-                      <span aria-hidden="true">↗</span>
-                    </ShopButton>
-                  )}
-                  {Boolean(cardPeriod && currency) && (
-                    <ShopButton
-                      type="submit"
-                      name="provider"
-                      value="stripe"
-                      disabled={creating || periods > cardMaxPeriods}
-                    >
-                      {creating ? t.renewing : trial.card}
-                    </ShopButton>
-                  )}
+                  <ShopButton type="submit" disabled={creating || !renewable || periods > maxPeriods}>
+                    {creating ? t.renewing : usdtRenewal ? t.renewUsdtButton : trial.card}
+                    <span aria-hidden="true">↗</span>
+                  </ShopButton>
                 </ShopActions>
               </form>
             </ShopPanel>

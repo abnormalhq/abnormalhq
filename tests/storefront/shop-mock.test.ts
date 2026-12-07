@@ -11,7 +11,7 @@ import {
   requestLogin,
   verifyLogin,
 } from "~/storefront/lib/shop";
-import { MockShopStore } from "~/storefront/mock/shop";
+import { MOCK_USDT_SEEN_AT, MockShopStore } from "~/storefront/mock/shop";
 
 const ORIGIN = "http://localhost:4321";
 const NOW = Date.parse("2026-09-22T00:00:00Z");
@@ -31,6 +31,7 @@ function request(
     "checkout",
     "pay",
     "pay/stripe",
+    "pay/usdt",
     "reconcile",
     "renewal",
     "renew",
@@ -79,7 +80,7 @@ async function checkout(store: MockShopStore, cookie?: string, base?: string) {
     request("checkout", {
       cookie,
       base,
-      body: { productId: catalog.products[0].id },
+      body: { productId: catalog.products[0].id, provider: "stripe" },
     }),
   );
   expect(response.status).toBe(201);
@@ -103,11 +104,9 @@ test("dev shop: demo plans expose no private config, checkout leaks no buyer cre
   expect(catalog.onboardUrl).toBe(`${ORIGIN}/`);
   expect(catalog.products.length).toBe(2);
   expect(catalog.products[1].periodDays).toBe(30);
-  expect(catalog.products[0].originalPriceCents).toBe(1000);
-  expect(catalog.products[0].discountPercent).toBe(25);
-  expect(catalog.products[0].priceCents).toBe(750);
+  expect(catalog.products[0].fiatPriceMinor).toBe(499);
   expect(catalog.products[0].name).toMatch(/演示套餐/);
-  expect(catalog.products[0].description).toMatch(/不会扣除真实 Credit/);
+  expect(catalog.products[0].description).toMatch(/不会产生真实扣款/);
   expect(Object.keys(catalog).sort()).toStrictEqual([
     "addressCheck",
     "available",
@@ -124,9 +123,9 @@ test("dev shop: demo plans expose no private config, checkout leaks no buyer cre
   const orderResponse = await getOrder(store, orderId, cookie);
   const order = await orderResponse.json();
   expect(order.order.status).toBe("pending");
-  expect(order.order.originalPriceCents).toBe(1000);
-  expect(order.order.discountPercent).toBe(25);
-  expect(order.order.priceCents).toBe(750);
+  expect(order.order.originalPriceCents).toBe(499);
+  expect(order.order.discountPercent).toBe(0);
+  expect(order.order.priceCents).toBe(499);
   expect(order.code).toBe(null);
   expect(order.codeStatus).toBe(null);
   expect(order.order.created).toBe(new Date(NOW).toISOString());
@@ -150,9 +149,9 @@ test("dev shop: demo payment goes nowhere near the network, the same browser col
   expect(pay.headers.get("Location")!).not.toMatch(/mailhq_shop|ABCD|token|credit\.linux\.do/);
   const paid = await (await getOrder(store, orderId, cookie)).json();
   expect(paid.order.status).toBe("paid");
-  expect(paid.order.originalPriceCents).toBe(1000);
-  expect(paid.order.discountPercent).toBe(25);
-  expect(paid.order.priceCents).toBe(750);
+  expect(paid.order.originalPriceCents).toBe(499);
+  expect(paid.order.discountPercent).toBe(0);
+  expect(paid.order.priceCents).toBe(499);
   expect(paid.code).toBe("ABCD-EFGH-JKLM-NPQR");
   expect(paid.codeStatus).toBe("available");
   expect(paid.order.paidAt).toBe(new Date(NOW).toISOString());
@@ -172,6 +171,7 @@ test("dev shop: an amount sent by the client cannot override the backend's disco
     request("checkout", {
       body: {
         productId: "demoproduct0001",
+        provider: "stripe",
         originalPriceCents: 100,
         discountPercent: 99,
         priceCents: 1,
@@ -182,9 +182,9 @@ test("dev shop: an amount sent by the client cannot override the backend's disco
   const { orderId } = await response.json();
   const cookie = response.headers.get("Set-Cookie")!.split(";")[0]!;
   const { order } = await (await getOrder(store, orderId, cookie)).json();
-  expect(order.originalPriceCents).toBe(1000);
-  expect(order.discountPercent).toBe(25);
-  expect(order.priceCents).toBe(750);
+  expect(order.originalPriceCents).toBe(499);
+  expect(order.discountPercent).toBe(0);
+  expect(order.priceCents).toBe(499);
 });
 
 test("dev shop: an unknown or missing session cannot read, pay or refresh an order; the order number is not a credential", async () => {
@@ -254,7 +254,9 @@ test("dev shop: bad request format, method and unknown plan are rejected properl
     expect(response.status).toBe(405);
     expect(response.headers.get("Allow")).toBe("POST");
   }
-  expect((await store.fetch("checkout", request("checkout", { body: { productId: "unknown" } }))).status).toBe(409);
+  expect(
+    (await store.fetch("checkout", request("checkout", { body: { productId: "unknown", provider: "stripe" } }))).status,
+  ).toBe(409);
   for (const [contentType, body, expected] of [
     ["text/plain", "{}", 415],
     ["application/jsonp", "{}", 415],
@@ -287,7 +289,7 @@ test("dev shop: local 127.0.0.1 Host, HTTPS cookies and subpaths are handled cor
     new Request(`${ORIGIN}/api/shop/checkout`, {
       method: "POST",
       headers,
-      body: JSON.stringify({ productId: "demoproduct0001" }),
+      body: JSON.stringify({ productId: "demoproduct0001", provider: "stripe" }),
     }),
   );
   expect(localhost.status).toBe(201);
@@ -299,7 +301,7 @@ test("dev shop: local 127.0.0.1 Host, HTTPS cookies and subpaths are handled cor
         Origin: "https://localhost",
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ productId: "demoproduct0001" }),
+      body: JSON.stringify({ productId: "demoproduct0001", provider: "stripe" }),
     }),
   );
   expect(secure.status).toBe(201);
@@ -309,13 +311,23 @@ test("dev shop: local 127.0.0.1 Host, HTTPS cookies and subpaths are handled cor
   expect(pay.headers.get("Location")).toBe(`/demo/zh/shop/orders/?id=${orderId}`);
 });
 
+/** Pays a demo USDT order: the demo sees the transfer on look MOCK_USDT_SEEN_AT and confirms it on the next. */
+async function payUsdt(store: MockShopStore, orderId: string, cookie: string) {
+  for (let look = 0; look <= MOCK_USDT_SEEN_AT; look += 1)
+    await store.fetch("pay/usdt", request("pay/usdt", { cookie, body: { orderId } }));
+}
+
 test("dev shop: after paying for a subscription plan the order carries a renewal token, renewal orders issue no code and extend the expiry", async () => {
   let now = NOW;
   const store = new MockShopStore(() => now);
-  const bought = await store.fetch("checkout", request("checkout", { body: { productId: "demoproduct0002" } }));
+  // A USDT subscription, which is renewed by hand.
+  const bought = await store.fetch(
+    "checkout",
+    request("checkout", { body: { productId: "demoproduct0002", provider: "usdt" } }),
+  );
   const { orderId } = await bought.json();
   const cookie = bought.headers.get("set-cookie")!.split(";")[0]!;
-  await store.fetch("pay", request("pay", { cookie, body: { orderId } }));
+  await payUsdt(store, orderId, cookie);
   const paid = await (await getOrder(store, orderId, cookie)).json();
   expect(paid.code).toBe("ABCD-EFGH-JKLM-NPQR");
   expect(paid.subscription.state).toBe("active");
@@ -323,17 +335,22 @@ test("dev shop: after paying for a subscription plan the order carries a renewal
   const token = paid.subscription.renewToken;
 
   const summary = await (await store.fetch("renewal", request("renewal", { body: { token } }))).json();
-  expect(summary.renewPriceCents).toBe(400);
+  expect(summary).toMatchObject({ provider: "usdt", currency: "usdt", renewPriceCents: 80 });
   expect((await store.fetch("renewal", request("renewal", { body: { token: "demo-unknown" } }))).status).toBe(404);
 
   now += 86_400_000;
-  const renewed = await store.fetch("renew", request("renew", { cookie, body: { token, periods: 2 } }));
+  // Like mail: a USDT subscription renews with USDT only, and the renewal names it.
+  expect((await store.fetch("renew", request("renew", { cookie, body: { token, periods: 2 } }))).status).toBe(409);
+  const renewed = await store.fetch(
+    "renew",
+    request("renew", { cookie, body: { token, periods: 2, provider: "usdt" } }),
+  );
   expect(renewed.status).toBe(201);
   const renewalId = (await renewed.json()).orderId;
   const pending = await (await getOrder(store, renewalId, cookie)).json();
   expect(pending.order.kind).toBe("renewal");
-  expect(pending.order.priceCents).toBe(800);
-  await store.fetch("pay", request("pay", { cookie, body: { orderId: renewalId } }));
+  expect(pending.order.priceCents).toBe(160);
+  await payUsdt(store, renewalId, cookie);
   const done = await (await getOrder(store, renewalId, cookie)).json();
   expect(done.code).toBe(null);
   expect(done.subscription.currentPeriodEnd).toBe(new Date(NOW + 90 * 86_400_000).toISOString());
@@ -342,7 +359,10 @@ test("dev shop: after paying for a subscription plan the order carries a renewal
 test("dev shop: after login the account lists this browser's orders and subscriptions, logout returns to logged out", async () => {
   const info = vi.spyOn(console, "info").mockImplementation(() => {});
   const store = new MockShopStore(() => NOW);
-  const bought = await store.fetch("checkout", request("checkout", { body: { productId: "demoproduct0002" } }));
+  const bought = await store.fetch(
+    "checkout",
+    request("checkout", { body: { productId: "demoproduct0002", provider: "stripe" } }),
+  );
   const { orderId } = await bought.json();
   const buyer = bought.headers.get("set-cookie")!.split(";")[0]!;
   await store.fetch("pay", request("pay", { cookie: buyer, body: { orderId } }));
@@ -371,7 +391,8 @@ test("dev shop: after login the account lists this browser's orders and subscrip
   expect(account.email).toBe("buyer@example.test");
   expect(account.orders).toHaveLength(1);
   expect(account.orders[0].code).toBe("ABCD-EFGH-JKLM-NPQR");
-  expect(account.subscriptions[0].renewToken).toBe(`demo-${orderId}`);
+  // A card subscription renews by itself, so it has no renewal link.
+  expect(account.subscriptions[0]).toMatchObject({ id: orderId, provider: "stripe", renewToken: null });
 
   const out = await store.fetch("account/logout", request("account/logout", { cookie: session }));
   expect(out.headers.get("set-cookie")).toMatch(/^mailhq_customer=; Path=\/; Max-Age=0/);
@@ -416,7 +437,10 @@ test("dev shop: like mail, a password can be set within 10 minutes of a login li
   );
   expect((await login("first password")).status).toBe(401);
 
-  const bought = await store.fetch("checkout", request("checkout", { body: { productId: "demoproduct0002" } }));
+  const bought = await store.fetch(
+    "checkout",
+    request("checkout", { body: { productId: "demoproduct0002", provider: "stripe" } }),
+  );
   const buyer = bought.headers.get("set-cookie")!.split(";")[0]!;
   const signedIn = await login("second password", buyer);
   expect(await signedIn.json()).toStrictEqual({ email: "buyer@example.test", claimed: 1 });
@@ -433,7 +457,6 @@ test("dev shop: card orders are recorded as Stripe orders at the fiat price, the
   const catalog = await (await store.fetch("catalog", request("catalog"))).json();
   // USDT on TRON's testnet is offered next to them (MOCK_USDT, on by default); a card order is still a Stripe order.
   expect(catalog.payment).toStrictEqual({
-    ldc: true,
     stripe: { currency: "usd" },
     usdt: {
       currency: "usdt",
@@ -501,7 +524,7 @@ test("dev shop: like mail, a login link requested by another browser does not ta
   const victim = await checkout(store);
   const own = await store.fetch(
     "checkout",
-    request("checkout", { body: { productId: "demoproduct0002", email: "attacker@example.test" } }),
+    request("checkout", { body: { productId: "demoproduct0002", provider: "stripe", email: "attacker@example.test" } }),
   );
   const ownId = ((await own.json()) as { orderId: string }).orderId;
   // The link was requested by another browser (no purchase session) but opened in the victim's browser.
@@ -518,7 +541,7 @@ test("dev shop: an order is visible through the purchase session or the account,
   const { session } = await signIn(store, "buyer@example.test");
   const bought = await store.fetch(
     "checkout",
-    request("checkout", { cookie: session, body: { productId: "demoproduct0001" } }),
+    request("checkout", { cookie: session, body: { productId: "demoproduct0001", provider: "stripe" } }),
   );
   const { orderId } = (await bought.json()) as { orderId: string };
   // Another browser (account session only, no purchase session for this order) can also view and pay.
@@ -540,7 +563,10 @@ test("dev shop: payment returns to the order page in the form's language (the or
   // An old page's form sends no lang: like mail's payment return address, go back to the order-time language rather than this request's language.
   const bought = await store.fetch(
     "checkout",
-    request("checkout", { headers: { "Accept-Language": "en" }, body: { productId: "demoproduct0001" } }),
+    request("checkout", {
+      headers: { "Accept-Language": "en" },
+      body: { productId: "demoproduct0001", provider: "stripe" },
+    }),
   );
   const englishOrder = ((await bought.json()) as { orderId: string }).orderId;
   const englishCookie = bought.headers.get("set-cookie")!.split(";")[0]!;
@@ -587,14 +613,12 @@ test("dev shop: every mock API response passes the client parser the pages use (
   const paid = await getShopOrder(orderId);
   expect(paid.subscription?.provider).toBe("stripe");
 
-  const ldcId = await createShopOrder(product.id, "zh");
-  await store.fetch(
-    "pay",
-    request("pay", { cookie: `mailhq_shop=${jar.get("mailhq_shop")}`, body: { orderId: ldcId } }),
-  );
-  const renewToken = (await getShopOrder(ldcId)).subscription!.renewToken!;
-  expect((await getRenewal(renewToken)).subscriptionId).toBe(ldcId);
-  expect(await createRenewalOrder(renewToken, 2)).toMatch(/^[a-z0-9]{15}$/);
+  // A USDT subscription is renewed by hand, with USDT.
+  const usdtId = await createShopOrder(product.id, "zh", "", "usdt");
+  await payUsdt(store, usdtId, `mailhq_shop=${jar.get("mailhq_shop")}`);
+  const renewToken = (await getShopOrder(usdtId)).subscription!.renewToken!;
+  expect((await getRenewal(renewToken)).subscriptionId).toBe(usdtId);
+  expect(await createRenewalOrder(renewToken, 2, undefined, "", "usdt")).toMatch(/^[a-z0-9]{15}$/);
 
   await requestLogin("buyer@example.test");
   const token = /login=([A-Za-z0-9_-]{43})/.exec(String(info.mock.calls.at(-1)?.[0]))![1]!;
@@ -602,7 +626,7 @@ test("dev shop: every mock API response passes the client parser the pages use (
   expect(await verifyLogin(token)).toStrictEqual({ email: "buyer@example.test", claimed: 3 });
   const account = await getAccount();
   expect(account!.orders).toHaveLength(3);
-  expect(account!.subscriptions.map((item) => item.provider).sort()).toStrictEqual(["ldc", "stripe"]);
+  expect(account!.subscriptions.map((item) => item.provider).sort()).toStrictEqual(["stripe", "usdt"]);
   info.mockRestore();
 });
 

@@ -135,16 +135,11 @@ function Plans({ plans, copy }: { plans: readonly PlanView[]; copy: HomePricingC
                 {plan.amount}
                 <sup>{plan.unit}</sup>
               </div>
-              {plan.discount && (
-                <p className="j-plan-was">
-                  <span>{plan.discount.label}</span>
-                  <s>
-                    <span className="sr-only">{copy.plan.originalPrice} </span>
-                    {plan.discount.original}
-                  </s>
+              {plan.usdt && plan.rows.card !== copy.compare.none && (
+                <p className="j-plan-note">
+                  {copy.compare.rows.usdt}: {plan.usdt}
                 </p>
               )}
-              {plan.card && <p className="j-plan-note">{plan.card}</p>}
               {plan.note && <p className="j-plan-note">{plan.note}</p>}
             </div>
           </div>

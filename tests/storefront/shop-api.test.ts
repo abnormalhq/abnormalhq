@@ -17,14 +17,14 @@ const PRODUCT: ShopProduct = {
   id: "demoproduct0001",
   name: "邮箱套餐",
   description: "",
-  originalPriceCents: 1000,
-  discountPercent: 25,
-  priceCents: 750,
   mailboxCount: 1,
   quotaMb: 1024,
   codeExpiresDays: 30,
   domains: ["abnormal.bid"],
+  fiatPriceMinor: 750,
 };
+/** What an order was bought for: its price fields, which may carry a discount a plan no longer lists. */
+const ORDER_PRICE = { originalPriceCents: 1000, discountPercent: 25, priceCents: 750 };
 const ORDER_ID = "demoorder000001";
 
 test("shop errors: the backend's explanation is used when present, otherwise generic copy by status in the page language, with the 404 wording from the caller", () => {
@@ -44,13 +44,16 @@ test("shop errors: the backend's explanation is used when present, otherwise gen
 });
 
 function catalog(product: unknown) {
-  return { available: true, products: [product], onboardUrl: "/" };
+  return { available: true, payment: { stripe: { currency: "usd" } }, products: [product], onboardUrl: "/" };
 }
 
-function order(price: Partial<ShopProduct> = {}) {
+function order(price: Partial<typeof ORDER_PRICE> = {}) {
+  const { fiatPriceMinor: _price, ...entitlements } = PRODUCT;
+  void _price;
   return {
     order: {
-      ...PRODUCT,
+      ...entitlements,
+      ...ORDER_PRICE,
       ...price,
       id: ORDER_ID,
       productName: PRODUCT.name,
@@ -64,13 +67,8 @@ function order(price: Partial<ShopProduct> = {}) {
   };
 }
 
-test("shop client: accepts the backend's discounted amount and order snapshot without recomputing the order from new plan prices", async () => {
-  const changedProduct = {
-    ...PRODUCT,
-    originalPriceCents: 2000,
-    discountPercent: 10,
-    priceCents: 1800,
-  };
+test("shop client: accepts the backend's order snapshot without recomputing the order from new plan prices", async () => {
+  const changedProduct = { ...PRODUCT, fiatPriceMinor: 1800 };
   vi.stubGlobal("fetch", async (url: string) =>
     Response.json(url.includes("catalog") ? catalog(changedProduct) : order()),
   );
@@ -82,20 +80,27 @@ test("shop client: accepts the backend's discounted amount and order snapshot wi
   expect(original.order.priceCents).toBe(750);
 });
 
-test("shop client: reads prices without a discount and prices exact to the cent", async () => {
-  let product = { ...PRODUCT, discountPercent: 0, priceCents: 1000 };
-  vi.stubGlobal("fetch", async () => Response.json(catalog(product)));
-  expect((await getShopCatalog()).products[0]).toStrictEqual(product);
-  product = {
-    ...PRODUCT,
-    originalPriceCents: 1,
-    discountPercent: 25,
-    priceCents: 1,
-  };
-  expect((await getShopCatalog()).products[0]).toStrictEqual(product);
+test("shop client: reads an order's price without a discount, and one exact to the cent", async () => {
+  let price = { originalPriceCents: 1000, discountPercent: 0, priceCents: 1000 };
+  vi.stubGlobal("fetch", async () => Response.json(order(price)));
+  expect((await getShopOrder(ORDER_ID)).order).toMatchObject(price);
+  price = { originalPriceCents: 1, discountPercent: 25, priceCents: 1 };
+  expect((await getShopOrder(ORDER_ID)).order).toMatchObject(price);
 });
 
-test("shop client: rejects missing, invalid or self-contradictory discount amounts", async () => {
+test("shop client: a plan's card price must be a whole amount, and an old mail's retired price fields are dropped", async () => {
+  let body: unknown;
+  vi.stubGlobal("fetch", async () => Response.json(body));
+  for (const fiatPriceMinor of [-1, 7.5, "750", Number.MAX_SAFE_INTEGER + 1]) {
+    body = catalog({ ...PRODUCT, fiatPriceMinor });
+    await expect(getShopCatalog()).rejects.toThrow(ShopApiError);
+  }
+  // A mail before contract version 4 still lists a plan's LDC price; the shop no longer reads it.
+  body = catalog({ ...PRODUCT, ...ORDER_PRICE, renewPriceCents: 0 });
+  expect((await getShopCatalog()).products[0]).toStrictEqual(PRODUCT);
+});
+
+test("shop client: rejects an order's missing, invalid or self-contradictory discount amounts", async () => {
   let body: unknown;
   vi.stubGlobal("fetch", async () => Response.json(body));
   const invalidPrices = [
@@ -117,8 +122,6 @@ test("shop client: rejects missing, invalid or self-contradictory discount amoun
     { discountPercent: 0 },
   ];
   for (const invalid of invalidPrices) {
-    body = catalog({ ...PRODUCT, ...invalid });
-    await expect(getShopCatalog()).rejects.toThrow(ShopApiError);
     body = {
       ...order(),
       order: { ...order().order, ...invalid },
@@ -127,14 +130,14 @@ test("shop client: rejects missing, invalid or self-contradictory discount amoun
   }
 });
 
-test("shop client: ordering sends only the plan ID, the price is always decided by the backend", async () => {
+test("shop client: ordering sends only the plan ID and the way of paying, the price is always decided by the backend", async () => {
   vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
     expect(url).toBe("/api/shop/checkout");
     expect(init.method).toBe("POST");
     expect(init.credentials).toBe("same-origin");
     expect(init.cache).toBe("no-store");
     expect(new Headers(init.headers).get("Accept-Language")).toBe(null);
-    expect(JSON.parse(String(init.body))).toStrictEqual({ productId: PRODUCT.id });
+    expect(JSON.parse(String(init.body))).toStrictEqual({ productId: PRODUCT.id, provider: "stripe" });
     return Response.json({ orderId: ORDER_ID }, { status: 201 });
   });
   expect(await createShopOrder(PRODUCT.id)).toBe(ORDER_ID);
@@ -172,6 +175,7 @@ test("shop client: the page language is used for catalog, orders, ordering and r
     expect(calls[2]!.init.signal?.aborted).toBe(false);
     expect(JSON.parse(String(calls[2]!.init.body))).toStrictEqual({
       productId: PRODUCT.id,
+      provider: "stripe",
     });
     expect(JSON.parse(String(calls[3]!.init.body))).toStrictEqual({
       orderId: ORDER_ID,
@@ -312,20 +316,17 @@ test("shop client: keeps the domain quota capability and rejects non-boolean cap
   await expect(getShopCatalog()).rejects.toThrow(ShopApiError);
 });
 
-test("shop client: provider is sent in the order request whenever it is not LDC (card or USDT), never for LDC", async () => {
+test("shop client: the way of paying is always sent in the order request, a card unless told otherwise", async () => {
   const bodies: unknown[] = [];
   vi.spyOn(globalThis, "fetch").mockImplementation(async (_url, init) => {
     bodies.push(JSON.parse(String((init as RequestInit).body)));
     return Response.json({ orderId: ORDER_ID }, { status: 201 });
   });
   await createShopOrder(PRODUCT.id);
-  await createShopOrder(PRODUCT.id, "zh", "", "ldc");
   await createShopOrder(PRODUCT.id, "zh", "buyer@example.test", "stripe");
   await createShopOrder(PRODUCT.id, "en", "", "usdt");
   expect(bodies).toStrictEqual([
-    { productId: PRODUCT.id },
-    // A mail that only knows LDC never sees the field.
-    { productId: PRODUCT.id },
+    { productId: PRODUCT.id, provider: "stripe" },
     { productId: PRODUCT.id, email: "buyer@example.test", provider: "stripe" },
     { productId: PRODUCT.id, provider: "usdt" },
   ]);

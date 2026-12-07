@@ -198,7 +198,7 @@ async function liveDomain(name = "example.org") {
   await client.send("account/login", { body: { email: "owner@example.com" } });
   const link = vi.mocked(console.info).mock.calls.at(-1)![0] as string;
   await client.send("account/verify", { body: { token: new URL(link.split("：")[1]!).searchParams.get("login") } });
-  const orderId = await createShopOrder(SEAT_PRODUCT.id, "en", "", "ldc", "", 3);
+  const orderId = await createShopOrder(SEAT_PRODUCT.id, "en", "", "stripe", "", 3);
   await client.send("pay", { body: { orderId, lang: "en" } });
   const domain = await addAccountDomain(name, "en");
   const status = (await verifyAccountDomain(domain.id, "en")).domain.status;

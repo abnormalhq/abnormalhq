@@ -12,9 +12,6 @@ export interface ShopProduct {
   id: string;
   name: string;
   description: string;
-  originalPriceCents: number;
-  discountPercent: number;
-  priceCents: number;
   mailboxCount: number;
   quotaMb: number;
   quotaSupportedByDomain?: Record<string, boolean>;
@@ -22,13 +19,11 @@ export interface ShopProduct {
   domains: string[];
   /** Subscription period in days; 0 or absent means a one-off purchase and the mailbox never expires. */
   periodDays?: number;
-  /** Renewal price per period; 0 means renew at the sale price. */
-  renewPriceCents?: number;
-  /** Card (Stripe) price in the smallest unit of the shop currency; 0 or absent means it cannot be bought by card. */
+  /** Card (Stripe) price in the smallest unit of the shop currency, per period for a subscription; 0 or absent means it cannot be bought by card. */
   fiatPriceMinor?: number;
   /**
-   * USDT (TRC-20) price in hundredths of a USDT; 0 or absent (every mail before USDT) means it cannot be bought with USDT. Like a
-   * card price it carries no plan discount. Absent from the parsed plan when mail did not send it.
+   * USDT price in hundredths of a USDT, per period for a subscription; 0 or absent (every mail before USDT) means it cannot be
+   * bought with USDT. Absent from the parsed plan when mail did not send it.
    */
   usdtPriceMinor?: number;
   /**
@@ -52,11 +47,6 @@ export interface SeatProduct extends ShopProduct {
   /** The range of the quantity field. */
   minQuantity: number;
   maxQuantity: number;
-  /** One seat before and after the plan's discount, in hundredths of an LDC. */
-  unitOriginalPriceCents: number;
-  unitPriceCents: number;
-  /** One seat per later period: the plan's renewal price, or its discounted price when it has none; 0 for a one-time plan. */
-  unitRenewPriceCents: number;
   /** One seat with a card, in the smallest unit of the shop currency; 0 when the plan cannot be bought with a card. */
   unitFiatPriceMinor: number;
   /**
@@ -74,15 +64,29 @@ export type PlanKind = (typeof PLAN_KINDS)[number];
 export const SEAT_MAX = 1000;
 /**
  * The most one order can charge (mail's SHOP_PRICE_MAX_CENTS, `shop.seats.maxTotalCents`): one number for every way of
- * paying, counted in the unit that way charges in (hundredths of an LDC, or the smallest unit of the card currency).
+ * paying, counted in the unit that way charges in (the smallest unit of the card currency, or hundredths of a USDT).
  */
 export const SHOP_PRICE_MAX_CENTS = 100_000_000;
 
 /**
- * ldc = Linux DO Credit; stripe = card (Stripe Checkout); usdt = USDT on TRON, BNB Smart Chain or Ethereum, sent to an address
- * of the order's own.
+ * The ways the shop takes payment (`shop.providers`): stripe = card (Stripe Checkout); usdt = USDT on TRON, BNB Smart Chain,
+ * Ethereum or Solana, sent to an address of the order's own.
  */
-export type ShopPaymentProvider = "ldc" | "stripe" | "usdt";
+export type ShopPaymentProvider = "stripe" | "usdt";
+export const PAYMENT_PROVIDERS = ["stripe", "usdt"] as const satisfies readonly ShopPaymentProvider[];
+
+/**
+ * How mail publishes an order paid with a way of paying the shop no longer offers, and a free trial's order
+ * (`shop.legacyProvider`, contract version 4). A mail before version 4 still calls such an order `ldc`; the parsers read
+ * both as this. Such an order is shown as it was, never offered for payment.
+ */
+export const LEGACY_PROVIDER = "legacy";
+export type OrderProvider = ShopPaymentProvider | typeof LEGACY_PROVIDER;
+/** The provider of an order as mail published it, read with the retired name folded into `legacy`; null for anything else. */
+export function orderProviderOf(value: unknown): OrderProvider | null {
+  if (value === LEGACY_PROVIDER || value === "ldc") return LEGACY_PROVIDER;
+  return (PAYMENT_PROVIDERS as readonly unknown[]).includes(value) ? (value as ShopPaymentProvider) : null;
+}
 
 /** The currency string of every USDT amount (`shop.usdt.currency`): amounts are hundredths of a USDT. */
 export const USDT_CURRENCY = "usdt";
@@ -143,10 +147,10 @@ export interface ShopCatalog {
   trial?: { days: number; quotaMb: number };
   available: boolean;
   /**
-   * Whether each payment method is available; old backends that omit it count as LDC only. `usdt` is absent while USDT is not
-   * offered (and on every mail before it).
+   * The ways of paying on offer: `stripe` is null while cards are off, `usdt` absent while USDT is (and on every mail before
+   * it). A way the shop no longer offers (LDC, which a mail before contract version 4 may still announce) is not read.
    */
-  payment: { ldc: boolean; stripe: { currency: string } | null; usdt?: UsdtPayment };
+  payment: { stripe: { currency: string } | null; usdt?: UsdtPayment };
   products: ShopProduct[];
   /**
    * Plans sold per mailbox, present only while one is on sale. mail lists them apart from `products` because their prices are
@@ -309,22 +313,18 @@ export function isFiatCurrency(value: unknown): value is string {
 
 /**
  * Currency of an amount: a card currency (isFiatCurrency), "usdt" for a USDT amount (hundredths of a USDT; not ISO 4217, hence
- * four letters), or the empty string for LDC.
+ * four letters), or the empty string for a legacy order's (LEGACY_PROVIDER), whose unit the shop no longer names.
  */
 export function isCurrency(value: unknown): value is string {
   return value === "" || value === USDT_CURRENCY || isFiatCurrency(value);
 }
 
 /**
- * Whether an amount's currency is the one its way of paying counts in: none for LDC, a card currency for Stripe, "usdt" for USDT.
- * An amount whose currency says otherwise cannot be shown, so an answer carrying one is not used.
+ * Whether an amount's currency is the one its way of paying counts in: a card currency for Stripe, "usdt" for USDT. An
+ * amount whose currency says otherwise cannot be shown, so an answer carrying one is not used.
  */
 export function currencyFits(provider: ShopPaymentProvider, currency: unknown): currency is string {
-  return provider === "ldc"
-    ? currency === ""
-    : provider === "usdt"
-      ? currency === USDT_CURRENCY
-      : isFiatCurrency(currency);
+  return provider === "usdt" ? currency === USDT_CURRENCY : isFiatCurrency(currency);
 }
 
 /** A field an old backend may omit: absent, or of the right shape. */
@@ -358,11 +358,17 @@ export function validPrice(value: Fields, couponDiscountCents = 0): boolean {
   );
 }
 
-export type Entitlements = Omit<ShopProduct, "id" | "name" | "description">;
+/** What an order cost, in the unit of its way of paying (`shop.publicOrderFields`). */
+export interface OrderPrice {
+  originalPriceCents: number;
+  discountPercent: number;
+  priceCents: number;
+  /** Renewal price per period of a subscription order. */
+  renewPriceCents?: number;
+}
 
-/** Price and entitlement fields shared by plans and orders. */
-export function parseEntitlements(value: Fields, couponDiscountCents = 0, freeTrial = false): Entitlements | null {
-  const { quotaSupportedByDomain } = value;
+/** An order's price fields, when they agree (validPrice); a free trial's order costs nothing. */
+export function parseOrderPrice(value: Fields, couponDiscountCents = 0, freeTrial = false): OrderPrice | null {
   if (
     !(
       validPrice(value, couponDiscountCents) ||
@@ -372,12 +378,31 @@ export function parseEntitlements(value: Fields, couponDiscountCents = 0, freeTr
         value.discountPercent === 0 &&
         couponDiscountCents === 0)
     ) ||
+    !optional(value.renewPriceCents, isCount)
+  )
+    return null;
+  return {
+    originalPriceCents: value.originalPriceCents as number,
+    discountPercent: value.discountPercent as number,
+    priceCents: value.priceCents as number,
+    ...(value.renewPriceCents === undefined ? {} : { renewPriceCents: value.renewPriceCents }),
+  };
+}
+
+export type Entitlements = Omit<ShopProduct, "id" | "name" | "description">;
+
+/**
+ * The entitlement and price fields shared by plans and orders. A plan's price is its card and USDT prices; the price fields a
+ * mail before contract version 4 still sends with them (for a way of paying the shop no longer offers) are not read.
+ */
+export function parseEntitlements(value: Fields): Entitlements | null {
+  const { quotaSupportedByDomain } = value;
+  if (
     !isCount(value.mailboxCount) ||
     !isCount(value.quotaMb) ||
     !isCount(value.codeExpiresDays) ||
     !isStrings(value.domains) ||
     !optional(value.periodDays, isCount) ||
-    !optional(value.renewPriceCents, isCount) ||
     !optional(value.fiatPriceMinor, isCount) ||
     !optional(value.usdtPriceMinor, isCount) ||
     !optional(value.customDomains, isCount) ||
@@ -388,16 +413,12 @@ export function parseEntitlements(value: Fields, couponDiscountCents = 0, freeTr
   )
     return null;
   return {
-    originalPriceCents: value.originalPriceCents as number,
-    discountPercent: value.discountPercent as number,
-    priceCents: value.priceCents as number,
     mailboxCount: value.mailboxCount,
     quotaMb: value.quotaMb,
     quotaSupportedByDomain: quotaSupportedByDomain as Record<string, boolean> | undefined,
     codeExpiresDays: value.codeExpiresDays,
     domains: [...value.domains],
     periodDays: value.periodDays,
-    renewPriceCents: value.renewPriceCents,
     fiatPriceMinor: value.fiatPriceMinor,
     usdtPriceMinor: value.usdtPriceMinor,
     // 0 says the same as absent: the pages only ever ask "does this plan include own domains".
@@ -417,7 +438,7 @@ export function parseProduct(value: unknown): ShopProduct | null {
  * anything else does not. The range and the prices of one seat are read from the explicit fields (`minQuantity`,
  * `maxQuantity`, `unit…`) and, where a mail before them sends none, from the fields that have always carried the same
  * numbers (`seatMin`, `seatMax` and the plan's own price fields). A field that is present must be usable: a range mail
- * itself would accept (1 to SEAT_MAX, min not above max) and prices that agree like any plan's.
+ * itself would accept (1 to SEAT_MAX, min not above max) and whole prices.
  */
 export function parseSeatProduct(value: unknown): SeatProduct | null {
   const product = parseProduct(value);
@@ -434,72 +455,31 @@ export function parseSeatProduct(value: unknown): SeatProduct | null {
   )
     return null;
   const {
-    unitOriginalPriceCents = product.originalPriceCents,
-    unitPriceCents = product.priceCents,
-    // A mail before the field: the plan's renewal price, or its discounted price when it has none; a one-time plan renews at nothing.
-    unitRenewPriceCents = product.periodDays ? product.renewPriceCents || product.priceCents : 0,
     unitFiatPriceMinor = product.fiatPriceMinor ?? 0,
     // Absent with `usdtPriceMinor` on a mail before USDT: the plan then has no USDT price at all.
     unitUsdtPriceMinor = product.usdtPriceMinor,
   } = value;
-  if (
-    !validPrice({
-      originalPriceCents: unitOriginalPriceCents,
-      discountPercent: product.discountPercent,
-      priceCents: unitPriceCents,
-    }) ||
-    !isCount(unitRenewPriceCents) ||
-    !isCount(unitFiatPriceMinor) ||
-    !optional(unitUsdtPriceMinor, isCount)
-  )
-    return null;
+  if (!isCount(unitFiatPriceMinor) || !optional(unitUsdtPriceMinor, isCount)) return null;
   return {
     ...product,
     // The plan's own price fields are for one seat too, and say what the explicit fields say: where the two disagree the
     // explicit ones win, so whatever reads a seat plan as a plan (the price line, the details, the pricing page) shows them.
-    originalPriceCents: unitOriginalPriceCents as number,
-    priceCents: unitPriceCents as number,
-    renewPriceCents: unitRenewPriceCents,
     fiatPriceMinor: unitFiatPriceMinor,
     minQuantity,
     maxQuantity,
-    unitOriginalPriceCents: unitOriginalPriceCents as number,
-    unitPriceCents: unitPriceCents as number,
-    unitRenewPriceCents,
     unitFiatPriceMinor,
     ...(unitUsdtPriceMinor === undefined ? {} : { usdtPriceMinor: unitUsdtPriceMinor, unitUsdtPriceMinor }),
   };
 }
 
-/** One seat's prices, as the estimates below read them: a catalog seat plan, or the fixed-plan names an upgrade plan of the renewal page carries. */
-type SeatPrices =
-  | Pick<SeatProduct, "unitOriginalPriceCents" | "discountPercent">
-  | Pick<ShopProduct, "originalPriceCents" | "discountPercent">;
-
 /**
- * What `quantity` seats of a seat plan cost in LDC at purchase, by mail's rule (seatOrderPrice in its pricing.ts): quantity ×
- * the seat's ORIGINAL price, then the plan's discount on the whole order, rounded half up once. Not quantity × the seat's
- * discounted price: 3.33 a seat at 10% off is 20.98 for 7 seats (23.31 × 0.9 = 20.979), not 7 × 3.00.
+ * What `quantity` seats cost by card: quantity × the seat's card price, per period for a subscription. null above the payable
+ * limit or without a card price.
  *
  * This is the FALLBACK, for a mail before POST /api/shop/quote and for the moments a quote is not there (still loading, the
  * rate limit, a failed request): with a quote the pages show mail's own total and work out no money (quote.ts). What is
  * shown from here is marked as an estimate, and mail prices the order at checkout either way.
- * null when the total is above what one order can charge (`maxTotalCents`: mail refuses that checkout).
  */
-export function seatOrderPrice(
-  product: SeatPrices,
-  quantity: number,
-  maxTotalCents: number = SHOP_PRICE_MAX_CENTS,
-): { originalPriceCents: number; priceCents: number } | null {
-  if (!Number.isSafeInteger(quantity) || quantity < 1) return null;
-  const unit = "unitOriginalPriceCents" in product ? product.unitOriginalPriceCents : product.originalPriceCents;
-  const originalPriceCents = unit * quantity;
-  if (!Number.isSafeInteger(originalPriceCents) || originalPriceCents > maxTotalCents) return null;
-  const priceCents = Math.floor((originalPriceCents * (100 - product.discountPercent) + 50) / 100);
-  return priceCents < 1 ? null : { originalPriceCents, priceCents };
-}
-
-/** What `quantity` seats cost by card: quantity × the seat's card price, per period for a subscription. null above the payable limit or without a card price. The fallback, like seatOrderPrice. */
 export function seatCardPrice(
   product: Pick<SeatProduct, "unitFiatPriceMinor"> | Pick<ShopProduct, "fiatPriceMinor">,
   quantity: number,
@@ -512,7 +492,7 @@ export function seatCardPrice(
 
 /**
  * What `quantity` seats cost with USDT: quantity × the seat's USDT price (hundredths of a USDT, per period for a subscription; no
- * plan discount, like a card). null above the payable limit or without a USDT price. The fallback, like seatOrderPrice.
+ * plan discount, like a card). null above the payable limit or without a USDT price. The fallback, like seatCardPrice.
  */
 export function seatUsdtPrice(
   product: Pick<SeatProduct, "unitUsdtPriceMinor"> | Pick<ShopProduct, "usdtPriceMinor">,
@@ -529,33 +509,28 @@ export function seatUsdtPrice(
 
 /**
  * What `quantity` seats cost by each way of paying the shop offers, each judged on its own: mail refuses an order above what one
- * order can charge per way of paying (the LDC, card and USDT totals are different amounts in different units), so a quantity
- * that is too many for one can still be bought with another. `ldcTooMany` / `cardTooMany` / `usdtTooMany` are true only for a
- * way that is offered and cannot take the quantity; `tooMany` when no offered way can. The fallback, like seatOrderPrice.
+ * order can charge per way of paying (the card and USDT totals are different amounts in different units), so a quantity that
+ * is too many for one can still be bought with the other. `cardTooMany` / `usdtTooMany` are true only for a way that is
+ * offered and cannot take the quantity; `tooMany` when no offered way can. The fallback, like seatCardPrice.
  */
 export function seatTotals(
-  product: SeatPrices &
-    (Pick<SeatProduct, "unitFiatPriceMinor"> | Pick<ShopProduct, "fiatPriceMinor">) &
+  product: (Pick<SeatProduct, "unitFiatPriceMinor"> | Pick<ShopProduct, "fiatPriceMinor">) &
     Partial<Pick<SeatProduct, "unitUsdtPriceMinor" | "usdtPriceMinor">>,
   quantity: number,
-  offered: { ldc: boolean; card: boolean; usdt?: boolean },
+  offered: { card: boolean; usdt?: boolean },
   maxTotalCents: number = SHOP_PRICE_MAX_CENTS,
 ): {
-  ldc: { originalPriceCents: number; priceCents: number } | null;
   card: number | null;
   usdt: number | null;
-  ldcTooMany: boolean;
   cardTooMany: boolean;
   usdtTooMany: boolean;
   tooMany: boolean;
 } {
-  const ldc = offered.ldc ? seatOrderPrice(product, quantity, maxTotalCents) : null;
   const card = offered.card ? seatCardPrice(product, quantity, maxTotalCents) : null;
   const usdt = offered.usdt ? seatUsdtPrice(product, quantity, maxTotalCents) : null;
-  const ldcTooMany = offered.ldc && !ldc;
   const cardTooMany = offered.card && !card;
   const usdtTooMany = Boolean(offered.usdt) && !usdt;
-  return { ldc, card, usdt, ldcTooMany, cardTooMany, usdtTooMany, tooMany: !ldc && !card && !usdt };
+  return { card, usdt, cardTooMany, usdtTooMany, tooMany: !card && !usdt };
 }
 
 /** The range of a quantity field: a catalog seat plan's, or the old names an upgrade plan of the renewal page carries. */
@@ -670,15 +645,15 @@ export function parseShopCatalog(body: unknown): ShopCatalog {
   if (!record(body) || !isBoolean(body.available) || !Array.isArray(body.products)) throw new ShopApiError("");
   // A fixed plan says how it is sold since contract version 3 (`planKind: "fixed"`; a mail before it sends none). An entry
   // that says anything else is not one this list can show: its prices would be read as a whole plan's.
-  const products = body.products.map((product: unknown) =>
+  const parsedProducts = body.products.map((product: unknown) =>
     record(product) && product.planKind !== undefined && product.planKind !== "fixed" ? null : parseProduct(product),
   );
-  if (!products.every((product): product is ShopProduct => product !== null)) throw new ShopApiError("");
+  if (!parsedProducts.every((product): product is ShopProduct => product !== null)) throw new ShopApiError("");
   // Seat plans: absent on a backend without them. Present, they are checked like the fixed plans.
   const seatProducts = body.seatProducts === undefined ? [] : body.seatProducts;
   if (!Array.isArray(seatProducts)) throw new ShopApiError("");
-  const seats = seatProducts.map(parseSeatProduct);
-  if (!seats.every((product): product is SeatProduct => product !== null)) throw new ShopApiError("");
+  const parsedSeats = seatProducts.map(parseSeatProduct);
+  if (!parsedSeats.every((product): product is SeatProduct => product !== null)) throw new ShopApiError("");
   const payment = record(body.payment) ? body.payment : null;
   // Card payment with a bad currency cannot show a price, so it counts as off.
   const stripe =
@@ -686,10 +661,15 @@ export function parseShopCatalog(body: unknown): ShopCatalog {
       ? { currency: payment.stripe.currency }
       : null;
   const usdt = payment ? parseUsdtPayment(payment.usdt) : null;
+  // Only a plan with a price in a way on offer can be bought here. A mail before contract version 4 may list a plan priced
+  // only in LDC, which the shop no longer takes: it is left out, and with no way of paying on offer nothing is on sale.
+  const sellable = (product: ShopProduct) =>
+    Boolean((stripe && (product.fiatPriceMinor ?? 0) > 0) || (usdt && (product.usdtPriceMinor ?? 0) > 0));
+  const products = parsedProducts.filter(sellable);
+  const seats = parsedSeats.filter(sellable);
   return {
-    available: body.available,
+    available: body.available && Boolean(stripe || usdt),
     payment: {
-      ldc: payment ? payment.ldc === true : body.available,
       stripe,
       ...(usdt ? { usdt } : {}),
     },
@@ -840,7 +820,8 @@ export function formatMoney(minor: number, currency: string, lang?: Lang): strin
   }
 }
 
-export function formatCredits(cents: number): string {
+/** An amount in hundredths with two decimals and no unit: what a legacy order (LEGACY_PROVIDER) cost, whose unit the shop no longer names. */
+export function formatLegacyAmount(cents: number): string {
   return (cents / 100).toFixed(2);
 }
 
@@ -850,16 +831,17 @@ export function formatUsdt(cents: number): string {
 }
 
 /**
- * An amount in the unit its way of paying counts in: "7.50 LDC", the card currency as Intl writes it, or "12.34 USDT". A card
- * amount without its currency cannot be read and gives "" (the pages then show none rather than a guessed one).
+ * An amount in the unit its way of paying counts in: the card currency as Intl writes it, "12.34 USDT", or a legacy order's
+ * bare number (also for an order without a provider, which only a mail from before card payments sends). A card amount
+ * without its currency cannot be read and gives "" (the pages then show none rather than a guessed one).
  */
 export function formatAmount(
   cents: number,
-  provider: ShopPaymentProvider | undefined,
+  provider: OrderProvider | undefined,
   currency: string | undefined,
   lang?: Lang,
 ): string {
   if (provider === "usdt") return formatUsdt(cents);
   if (provider === "stripe") return currency ? formatMoney(cents, currency, lang) : "";
-  return `${formatCredits(cents)} LDC`;
+  return formatLegacyAmount(cents);
 }

@@ -20,7 +20,8 @@ import {
   shopApiRoot,
   type PublicShopOrder,
   formatAmount,
-  formatCredits,
+  formatLegacyAmount,
+  LEGACY_PROVIDER,
   formatDateTime,
   formatMoney,
 } from "~/storefront/lib/shop";
@@ -63,7 +64,6 @@ import {
   shopOrderPageClass,
   shopTextClass,
 } from "./ShopParts";
-import { ShopPrice } from "./ShopPrice";
 import { ShopSession } from "./ShopSession";
 import { ShopStripeCheckout } from "./ShopStripeCheckout";
 import { ShopUsdtCheckout } from "./ShopUsdtCheckout";
@@ -102,6 +102,8 @@ function cardPollInterval(
   start: { at: number; reads: number },
 ): number | false {
   const order = query.state.data?.order;
+  // A USDT order's panel asks by itself. A legacy order cannot be paid any more, but one paid just before the retirement
+  // is still confirmed by mail, so the page keeps looking for that too.
   if (order?.status !== "pending" || order.provider === "usdt") return false;
   const reads = query.state.dataUpdateCount + query.state.errorUpdateCount;
   // The first read that finds the order pending starts the first round; the page starts the later ones.
@@ -127,7 +129,8 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
     // The order can hold a redeem code and may be the account's alone: once the page is left it is not kept, so coming
     // back (through the browser's history after signing out, say) reads it again instead of showing the copy.
     gcTime: 0,
-    // A card or Linux DO Credit payment is confirmed by mail's webhook a little after the bank's page: look again at the pace
+    // A card payment (or a legacy one made just before its retirement) is confirmed by mail's webhook a little after the
+    // payment page: look again at the pace
     // of cardPollDelay while the tab is visible, until the round runs out. The USDT panel asks pay/usdt instead, which also
     // has mail look at the chain.
     refetchInterval: (query) => cardPollInterval(query, pollStart.current),
@@ -159,6 +162,8 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
   const embeddedCard = order?.provider === "stripe" && !hostedCard;
   // A USDT order is paid to its own address on this page: its panel asks mail (pay/usdt) by itself, and says when it does.
   const usdt = order?.provider === "usdt";
+  // An order paid in a way the shop no longer offers (or one from before providers were published): shown, never paid.
+  const legacy = Boolean(order && (order.provider === LEGACY_PROVIDER || order.provider === undefined));
   const [usdtWatching, setUsdtWatching] = useState(false);
   const watching = pending && (usdt ? usdtWatching : pollEnded !== pollRound);
   const status = order?.status;
@@ -316,7 +321,7 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
                     : t.orderDescriptionStripe
                   : order?.provider === "usdt"
                     ? t.orderDescriptionUsdt
-                    : t.orderDescription}
+                    : t.orderDescriptionLegacy}
       </ShopHero>
       {!validId ? (
         <ShopPanel>
@@ -431,11 +436,16 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
               // Hundredths of a USDT, written with two decimals and the token's name (USDT is not an ISO 4217 currency).
               <PricingPrice
                 className={cn("mt-6.5", couponUsed ? "mb-0" : "mb-6.5")}
-                price={formatCredits(order.priceCents)}
+                price={formatLegacyAmount(order.priceCents)}
                 period="USDT"
               />
             ) : (
-              <ShopPrice item={order} className={couponUsed ? "mb-0" : undefined} />
+              // A legacy order: the amount as it was paid, in a unit the shop no longer names.
+              <PricingPrice
+                className={cn("mt-6.5", couponUsed ? "mb-0" : "mb-6.5")}
+                price={formatLegacyAmount(order.priceCents)}
+                period={t.legacyPayment}
+              />
             )}
             {couponUsed && (order.provider !== "stripe" || order.currency) && (
               // What the code took off, and the price before it: without this an order with a code looks like a plain
@@ -530,6 +540,24 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
                 </p>
               )}
             </ShopPanel>
+          ) : legacy ? (
+            <ShopPanel key="legacy">
+              <p className={shopTextClass}>{t.legacyOrderNote}</p>
+              <ShopActions>
+                {/* A payment made just before the retirement can still be confirmed: mail asks the provider on reconcile. */}
+                <ShopButton variant="outline" type="button" loading={checking} onClick={() => void reconcile()}>
+                  {checking ? t.refreshing : t.refresh}
+                </ShopButton>
+                <ShopButton render={<Link href={`/${LANG_PATHS[lang]}shop/`} />}>
+                  {t.backToShop}
+                  <span aria-hidden="true">→</span>
+                </ShopButton>
+              </ShopActions>
+              {error && <ShopAlert className={shopArriveClass}>{error}</ShopAlert>}
+              <p className={shopTextClass} role="status">
+                {notice}
+              </p>
+            </ShopPanel>
           ) : usdt ? (
             <ShopPanel key="usdt">
               <h2 className={shopHeadingClass}>{t.usdtTitle}</h2>
@@ -582,21 +610,15 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
             </ShopPanel>
           ) : (
             <ShopPanel key="pay">
-              <h2 className={shopHeadingClass}>{order.provider === "stripe" ? t.payStripe : t.pay}</h2>
-              <p className={shopTextClass}>
-                {order.trialUpgrade
-                  ? t.trial.paymentNote
-                  : order.provider === "stripe"
-                    ? t.stripePaymentNote
-                    : t.paymentNote}
-              </p>
+              <h2 className={shopHeadingClass}>{t.payStripe}</h2>
+              <p className={shopTextClass}>{order.trialUpgrade ? t.trial.paymentNote : t.stripePaymentNote}</p>
               <ShopActions>
                 <form method="post" action={`${shopApiRoot}/pay`}>
                   <input type="hidden" name="orderId" value={order.id} />
                   {/* Page language: mail uses it to send payment, cancellation and failure back to the order page in this language, and the Worker uses it when turning a failure into a redirect. */}
                   <input type="hidden" name="lang" value={lang} />
                   <ShopButton type="submit" disabled={checking}>
-                    {order.provider === "stripe" ? t.payStripe : t.pay}
+                    {t.payStripe}
                     <span aria-hidden="true">↗</span>
                   </ShopButton>
                 </form>
