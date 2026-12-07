@@ -187,20 +187,25 @@ function withoutLineHeight(value) {
   return value;
 }
 
+/** The index of the unescaped quote that closes a quoted run, searching from an index, or -1. */
+function closingQuote(text, from, quote) {
+  for (let close = from; close < text.length; close++) {
+    if (text[close] === "\\") close++;
+    else if (text[close] === quote) return close;
+  }
+  return -1;
+}
+
 /**
- * Inside an arbitrary value or variant a quoted string is data (content-['('], [data-x='a b']): when the character at
- * index opens one, the index of its closing quote, so brackets and spaces in it count for nothing. A quote with no
- * partner before the bracket closes (the end of a selector an interpolation cut, ']:block) is not an opening one.
+ * Inside an arbitrary value or variant a quoted string is data (content-['('], [title$=']'], [data-x='a b']): when the
+ * character at index opens one, the index of its closing quote, so brackets, spaces and colons in it count for
+ * nothing. A quote with no partner in the text is left as it is; a template carries it into the next quasi instead.
  */
 function skipQuoted(text, index) {
   const quote = text[index];
   if (quote !== "'" && quote !== '"') return index;
-  for (let close = index + 1; close < text.length; close++) {
-    if (text[close] === "\\") close++;
-    else if (text[close] === quote) return close;
-    else if (text[close] === "]") return index;
-  }
-  return index;
+  const close = closingQuote(text, index + 1, quote);
+  return close < 0 ? index : close;
 }
 
 /** The utility a class names, without its variants (hover:, md:, dark:, group-data-[x]/name:) or the ! marker. */
@@ -358,11 +363,16 @@ export function deprecatedColorClass(token) {
  * parentheses, so an arbitrary variant such as [&[data-token='bg-brand']]:block stays one class and the quoted value in
  * its selector is never read as a class of its own.
  */
-export function* classCandidates(text, depth = 0, separators = /[ \t\n\f\r"'`]/) {
+export function* classCandidates(text, depth = 0, separators = /[ \t\n\f\r"'`]/, quote = "") {
   // A string that starts inside an arbitrary variant's brackets (the rest of a selector an interpolation cut) starts
-  // mid-class.
+  // mid-class, and inside that selector's quoted value when the cut fell there.
   let start = depth > 0 ? 0 : -1;
-  for (let index = 0; index <= text.length; index++) {
+  let index = 0;
+  if (depth > 0 && quote) {
+    const close = closingQuote(text, 0, quote);
+    index = close < 0 ? text.length : close + 1;
+  }
+  for (; index <= text.length; index++) {
     const char = text[index];
     const separates = char === undefined || (depth === 0 && separators.test(char));
     if (separates) {
@@ -455,7 +465,10 @@ export function decodeJsxText(raw) {
   return { text, at };
 }
 
-/** Brackets a piece of class text leaves open at its end, and closes without having opened. */
+/**
+ * Brackets a piece of class text leaves open at its end, brackets it closes without having opened, and the quote of a
+ * quoted value inside those brackets that is still open at its end ("" if none).
+ */
 function bracketBalance(text) {
   let open = 0;
   let stray = 0;
@@ -466,9 +479,13 @@ function bracketBalance(text) {
     else if (char === "]" || char === ")") {
       if (open > 0) open--;
       else stray++;
-    } else if (open > 0) index = skipQuoted(text, index);
+    } else if (open > 0 && (char === "'" || char === '"')) {
+      const close = closingQuote(text, index + 1, char);
+      if (close < 0) return { open, stray, quote: char };
+      index = close;
+    }
   }
-  return { open, stray };
+  return { open, stray, quote: "" };
 }
 
 /**
@@ -518,11 +535,16 @@ const noDeprecatedColors = {
      * alone; a class whose source spells a character with an escape is reported without a fix. JSX attribute text
      * reads backslashes as written and decodes character references instead.
      */
-    function check(node, raw, offset, { joinedBefore = false, joinedAfter = false, depth = 0, jsx = false } = {}) {
+    function check(
+      node,
+      raw,
+      offset,
+      { joinedBefore = false, joinedAfter = false, depth = 0, quote = "", jsx = false } = {},
+    ) {
       const { text, at } = jsx ? decodeJsxText(raw) : decodeString(raw);
       if (text.length > 4000 || !text.includes("-")) return;
       // JSX attribute text splits classes at whitespace only: a quote there (&apos;s) is part of the class.
-      for (const [index, token] of classCandidates(text, depth, jsx ? /[ \t\n\f\r]/ : undefined)) {
+      for (const [index, token] of classCandidates(text, depth, jsx ? /[ \t\n\f\r]/ : undefined, quote)) {
         const end = index + token.length;
         if ((joinedBefore && index === 0) || (joinedAfter && end === text.length)) continue;
         const problem = deprecatedColorClass(token);
@@ -691,8 +713,9 @@ const noDeprecatedColors = {
         const slot = literal.quasis.indexOf(node);
         // A quasi's source text starts with ` or } and ends with ` or ${.
         const text = sourceCode.getText(node);
-        // Brackets the earlier quasis leave open put this one inside an arbitrary variant's selector.
-        const depth = bracketBalance(quasiText(literal, 0, slot)).open;
+        // Brackets the earlier quasis leave open put this one inside an arbitrary variant's selector, and a quote they
+        // leave open inside it puts this one inside the selector's quoted value.
+        const { open: depth, quote } = bracketBalance(quasiText(literal, 0, slot));
         const closesLater = bracketBalance(quasiText(literal, slot + 1)).stray > 0;
         check(node, text.slice(1, node.tail ? -1 : -2), node.range[0] + 1, {
           joinedBefore:
@@ -701,6 +724,7 @@ const noDeprecatedColors = {
             ? joined(literal, "after")
             : closesLater || spaced(literal.expressions[slot], "start") !== true,
           depth,
+          quote,
         });
       },
     };
