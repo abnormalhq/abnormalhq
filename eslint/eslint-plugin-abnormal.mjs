@@ -189,13 +189,18 @@ function withoutLineHeight(value) {
 
 /**
  * Inside an arbitrary value or variant a quoted string is data (content-['('], [data-x='a b']): when the character at
- * index opens one, the index of its closing quote, so brackets and spaces in it count for nothing. Otherwise index.
+ * index opens one, the index of its closing quote, so brackets and spaces in it count for nothing. A quote with no
+ * partner before the bracket closes (the end of a selector an interpolation cut, ']:block) is not an opening one.
  */
 function skipQuoted(text, index) {
   const quote = text[index];
   if (quote !== "'" && quote !== '"') return index;
-  const close = text.indexOf(quote, index + 1);
-  return close < 0 ? index : close;
+  for (let close = index + 1; close < text.length; close++) {
+    if (text[close] === "\\") close++;
+    else if (text[close] === quote) return close;
+    else if (text[close] === "]") return index;
+  }
+  return index;
 }
 
 /** The utility a class names, without its variants (hover:, md:, dark:, group-data-[x]/name:) or the ! marker. */
