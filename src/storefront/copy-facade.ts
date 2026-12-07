@@ -52,6 +52,12 @@ export function createOnboardCopyFacade(
         expiry: expires ? "with" : "without",
         left: left as number,
       }),
+    "problem.username.characters": (t, [chars]) =>
+      t("problem.username.characters", {
+        chars: (chars as readonly string[])
+          .map((char) => (/\s/u.test(char) ? (locale === "en" ? "spaces" : "空格") : `“${char}”`))
+          .join(locale === "en" ? ", " : "、"),
+      }),
     "msg.passwordMissing": (t, [labels]) =>
       t("msg.passwordMissing", { labels: (labels as readonly string[]).join(locale === "en" ? ", " : "、") }),
   };

@@ -1,121 +1,16 @@
 import type { ReactNode } from "react";
-import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
-import { Card } from "~/components/ui/card";
-import {
-  DescriptionDetails,
-  DescriptionItem,
-  DescriptionList,
-  DescriptionTerm,
-} from "~/components/ui/description-list";
 import { EmptyState, EmptyStateActions, EmptyStateDescription, EmptyStateTitle } from "~/components/ui/empty-state";
 import { PricingPrice } from "~/components/ui/pricing-card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/components/ui/table";
 import type { Copy } from "~/i18n/types";
-import { planRows, planRowsFor, type PlanRow, type PlanView } from "~/lib/pricing";
+import { planRowsFor, type PlanView } from "~/lib/pricing";
 import { cn } from "~/lib/utils";
+import { planName } from "~/storefront";
 import { Icon } from "./Icon";
 
-/** What the cards and the table need from the copy; the home page's client section passes exactly this through props. */
+/** What the table needs from the copy; the home page's client section passes exactly this through props. */
 export type PlanCopy = Pick<Copy["pricing"], "plan" | "compare">;
-
-/** The card and USDT prices sit in the card's price block; the rest are listed below it. */
-const cardRows: readonly PlanRow[] = planRows.filter((row) => row !== "card" && row !== "usdt" && row !== "domains");
-
-/**
- * The plans on sale, one card each, with what the catalog says about them (src/lib/pricing.ts). It has no state of its own, so the
- * pricing page renders it on the server and the home page's section in the browser.
- * Each card spans five rows of the shared grid (heading, price, details, domains, action) through subgrid, so prices, details and
- * buttons line up across a row of cards whatever the length of a description.
- */
-export function PlanCards({
-  plans,
-  copy,
-  heading = "h3",
-  className,
-}: {
-  plans: readonly PlanView[];
-  copy: PlanCopy;
-  /** The cards' heading level: h3 under an h2 such as the pricing page's "Every plan". */
-  heading?: "h2" | "h3";
-  className?: string;
-}) {
-  const Heading = heading;
-  return (
-    <div className={cn("grid grid-cols-[repeat(auto-fit,minmax(min(100%,290px),1fr))] gap-4", className)}>
-      {plans.map((plan, index) => (
-        <Card
-          variant={index === 0 ? "featured" : "interactive"}
-          className="row-span-5 grid grid-rows-subgrid gap-y-0 px-[1.4rem] pt-6 pb-[1.4rem] max-sm:p-6"
-          key={plan.id}
-          render={<article />}
-        >
-          <div>
-            <Heading className="text-xl/[1.4] wrap-anywhere">{plan.name}</Heading>
-            {plan.description && (
-              <p className="mt-[0.6rem] text-base/prose whitespace-pre-line wrap-anywhere text-muted-foreground">
-                {plan.description}
-              </p>
-            )}
-          </div>
-          <div className="flex flex-col pt-6">
-            <PricingPrice price={plan.amount} period={plan.unit} />
-            {/* The USDT price beside a card price; a plan sold for USDT only has it as its headline. */}
-            {plan.usdt && plan.rows.card !== copy.compare.none && (
-              <p className="mt-auto pt-3 text-sm/body text-muted-foreground">
-                {copy.compare.rows.usdt}: {plan.usdt}
-              </p>
-            )}
-            {plan.note && <p className="pt-3 text-label/[1.7] text-muted-foreground">{plan.note}</p>}
-          </div>
-          <DescriptionList variant="spread" className="mt-6 border-t border-border text-sm/body">
-            {cardRows
-              // "Your own domain" is listed on the plans that include it; the table says which do not.
-              .filter((row) => row !== "ownDomains" || plan.customDomains > 0)
-              .map((row) => (
-                <Fact label={copy.compare.rows[row]} key={row}>
-                  {plan.rows[row]}
-                </Fact>
-              ))}
-          </DescriptionList>
-          <div className="text-sm/body">
-            <p className="text-muted-foreground">{copy.compare.rows.domains}</p>
-            <ul className="mt-2.5 flex flex-wrap gap-2 wrap-anywhere">
-              {plan.domains.map((domain) => (
-                <li key={domain}>
-                  <Badge className="h-auto w-auto shrink border-0 py-1 text-label/body font-normal whitespace-normal text-foreground">
-                    @{domain}
-                  </Badge>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="pt-6">
-            <Button
-              variant={index === 0 ? "default" : "outline"}
-              size="lg"
-              className="w-full justify-between"
-              render={<a href={plan.href} aria-label={plan.chooseLabel} />}
-            >
-              {copy.plan.choose}
-              <Icon name="arrow" className="size-4" />
-            </Button>
-          </div>
-        </Card>
-      ))}
-    </div>
-  );
-}
-
-/** A fact of the plan: a receipt row whose value, when it wraps under its name, still keeps to the right. */
-function Fact({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <DescriptionItem>
-      <DescriptionTerm>{label}</DescriptionTerm>
-      <DescriptionDetails className="ml-auto text-right">{children}</DescriptionDetails>
-    </DescriptionItem>
-  );
-}
 
 /**
  * The same values side by side: one column per plan, one row per fact. The registry's Table scrolls sideways inside its own
@@ -157,7 +52,12 @@ export function PlanComparison({
                 className={cn(cell, "text-base font-medium wrap-anywhere text-foreground")}
                 key={plan.id}
               >
-                {plan.name}
+                {planName(plan.name)}
+                {plan.description && (
+                  <span className="mt-1.5 block text-sm/[1.6] font-normal whitespace-pre-line text-muted-foreground">
+                    {plan.description}
+                  </span>
+                )}
               </TableHead>
             ))}
           </TableRow>
@@ -180,6 +80,18 @@ export function PlanComparison({
               ))}
             </TableRow>
           ))}
+          {/* Each column ends with the way into the shop for that plan. */}
+          <TableRow className="hover:bg-transparent">
+            <TableCell className={cn(cell, labelCell)} />
+            {plans.map((plan) => (
+              <TableCell className={cell} key={plan.id}>
+                <Button variant="outline" render={<a href={plan.href} aria-label={plan.chooseLabel} />}>
+                  {copy.plan.choose}
+                  <Icon name="arrow" className="size-4" />
+                </Button>
+              </TableCell>
+            ))}
+          </TableRow>
         </TableBody>
       </Table>
     </div>

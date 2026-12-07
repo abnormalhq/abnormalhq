@@ -51,6 +51,7 @@ import { COUPON_MAX_LENGTH, normalizeCoupon } from "~/storefront/lib/coupon";
 import { paidPeriodLimit } from "~/storefront/lib/trial";
 import { ShopSeatStepper } from "./ShopSeatStepper";
 import { ShopSession } from "./ShopSession";
+import { planName, sizeLabel } from "~/storefront/lib/plan-text";
 
 export function ShopRenew({ lang }: { lang: Lang }) {
   const token = useSearchParams().get("t") ?? "";
@@ -175,7 +176,7 @@ function ShopRenewContent({ lang, token }: { lang: Lang; token: string }) {
         <>
           <ShopPanel>
             <div className={shopHeadingRowClass}>
-              <h2 className={shopHeadingClass}>{summary.productName}</h2>
+              <h2 className={shopHeadingClass}>{planName(summary.productName)}</h2>
               <ShopStatus active={summary.state === "active"}>{t.subscriptionStates[summary.state]}</ShopStatus>
             </div>
             {summary.trial && <p className={shopTextClass}>{trial.manual}</p>}
@@ -203,7 +204,7 @@ function ShopRenewContent({ lang, token }: { lang: Lang; token: string }) {
               <ShopActions>
                 <ShopButton render={<Link href={`/${LANG_PATHS[lang]}shop/account/`} />}>
                   {t.manageInAccount}
-                  <span aria-hidden="true">↗</span>
+                  <span aria-hidden="true">→</span>
                 </ShopButton>
               </ShopActions>
             </ShopPanel>
@@ -249,7 +250,9 @@ function ShopRenewContent({ lang, token }: { lang: Lang; token: string }) {
                     </ShopField>
                     {selected && (
                       <>
-                        <p className={shopTextClass}>{trial.planSummary(selected.quotaMb, selected.customDomains)}</p>
+                        <p className={shopTextClass}>
+                          {trial.planSummary(sizeLabel(selected.quotaMb), selected.customDomains)}
+                        </p>
                         <ShopField htmlFor="shop-upgrade-seats" label={trial.seats}>
                           {/* The stepper keeps what is typed until the field loses focus: bringing each keystroke into the range turned
                               "15" into "25" when the plan starts at two mailboxes. A change of plan starts the field again. */}
@@ -345,7 +348,7 @@ function ShopRenewContent({ lang, token }: { lang: Lang; token: string }) {
                 <ShopActions>
                   <ShopButton type="submit" disabled={creating || !renewable || periods > maxPeriods}>
                     {creating ? t.renewing : usdtRenewal ? t.renewUsdtButton : trial.card}
-                    <span aria-hidden="true">↗</span>
+                    <span aria-hidden="true">→</span>
                   </ShopButton>
                 </ShopActions>
               </form>

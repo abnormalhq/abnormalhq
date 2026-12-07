@@ -67,6 +67,7 @@ import { ShopTrial } from "./ShopTrial";
 import { ShopDomains } from "./ShopDomains";
 import { ShopMailboxManager } from "./ShopMailboxManager";
 import { useTurnstile } from "./Turnstile";
+import { planName } from "~/storefront/lib/plan-text";
 
 /** What stops a new password typed twice from being sent: its length (counted in characters), then the two entries differing; the empty string when nothing does. */
 function newPasswordProblem(password: string, again: string, t: ShopCopy): string {
@@ -133,6 +134,30 @@ export function ShopAccount({ lang }: { lang: Lang }) {
   const turnstileSiteKey =
     useQuery({ ...shopCatalogQuery(lang), enabled: showsLoginForm }).data?.turnstileSiteKey ?? null;
   const check = useTurnstile(showsLoginForm ? turnstileSiteKey : null, LOGIN_TURNSTILE_ACTION, lang);
+  // A press while the human check still runs is kept and goes through once the check is done, rather than greying the
+  // button out without saying why. The press itself is a ref, used up when it is replayed or when another form is
+  // chosen; the state only says on the button that a press is waiting, and only while the check runs.
+  const [queued, setQueued] = useState(false);
+  const pendingPress = useRef(false);
+  const loginForm = useRef<HTMLFormElement>(null);
+  // When the check stops running the held press is used up (sent or dropped), so the button stops saying it waits; a
+  // later check (an expired token) holds nothing until the buyer presses again.
+  const [checkWasWaiting, setCheckWasWaiting] = useState(check.waiting);
+  if (checkWasWaiting !== check.waiting) {
+    setCheckWasWaiting(check.waiting);
+    if (!check.waiting) setQueued(false);
+  }
+  const holding = queued && check.waiting;
+  const checkToken = check.token;
+  useEffect(() => {
+    if (check.waiting || !pendingPress.current) return;
+    // Used up before the replay: when the browser's own validation stops the submit (a field emptied meanwhile), the
+    // next press is a new one.
+    pendingPress.current = false;
+    // Only a passed check sends the held press. When the check failed or its script did not load, the button still
+    // works, but sending without a token is the buyer's own second press, not something the page does for them.
+    if (checkToken()) loginForm.current?.requestSubmit();
+  }, [check.waiting, checkToken]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -240,6 +265,8 @@ export function ShopAccount({ lang }: { lang: Lang }) {
   /** "Sign in with Google": mail sets the state cookie and returns Google's consent page; do a full-page jump there, coming back as ?code=...&state=.... */
   async function signInWithGoogle() {
     if (googleStarting || sending) return;
+    // A password press still waiting on the human check is dropped: one sign-in at a time.
+    dropPress();
     setGoogleStarting(true);
     setError("");
     try {
@@ -253,6 +280,14 @@ export function ShopAccount({ lang }: { lang: Lang }) {
   function chooseMethod(next: "password" | "register" | "forgot" | "link") {
     setMethod(next);
     setError("");
+    dropPress();
+  }
+
+  // A press kept for the human check belongs to the form, and the email and password, it was made with: another form or
+  // an edited field waits for a press of its own, so no email goes to an address the buyer did not send it to.
+  function dropPress() {
+    pendingPress.current = false;
+    setQueued(false);
   }
 
   const [opening, setOpening] = useState<string | null>(null);
@@ -365,8 +400,16 @@ export function ShopAccount({ lang }: { lang: Lang }) {
           </p>
           {/* The form and the Turnstile widget stay mounted: switching modes or sending an email never re-renders the widget. */}
           <form
+            ref={loginForm}
             onSubmit={(event) => {
               event.preventDefault();
+              // Google sign-in is leaving the page: a password press now would race it.
+              if (googleStarting) return;
+              if (check.waiting) {
+                pendingPress.current = true;
+                return setQueued(true);
+              }
+              setQueued(false);
               void (method === "link"
                 ? sendLink()
                 : method === "register"
@@ -391,7 +434,10 @@ export function ShopAccount({ lang }: { lang: Lang }) {
                     required
                     maxLength={254}
                     value={email}
-                    onChange={(event) => setEmail(event.target.value)}
+                    onChange={(event) => {
+                      dropPress();
+                      setEmail(event.target.value);
+                    }}
                     disabled={sending}
                   />
                 </ShopField>
@@ -411,7 +457,10 @@ export function ShopAccount({ lang }: { lang: Lang }) {
                       required
                       maxLength={ACCOUNT_PASSWORD_MAX * 2}
                       value={password}
-                      onChange={(event) => setPassword(event.target.value)}
+                      onChange={(event) => {
+                        dropPress();
+                        setPassword(event.target.value);
+                      }}
                       disabled={sending}
                     />
                   </ShopField>
@@ -426,7 +475,10 @@ export function ShopAccount({ lang }: { lang: Lang }) {
                       required
                       maxLength={ACCOUNT_PASSWORD_MAX * 2}
                       value={passwordAgain}
-                      onChange={(event) => setPasswordAgain(event.target.value)}
+                      onChange={(event) => {
+                        dropPress();
+                        setPasswordAgain(event.target.value);
+                      }}
                       disabled={sending}
                     />
                   </ShopField>
@@ -436,22 +488,24 @@ export function ShopAccount({ lang }: { lang: Lang }) {
             {check.widget}
             {!sentMessage && (
               <ShopActions>
-                <ShopButton type="submit" disabled={sending || check.waiting}>
-                  {method === "link"
-                    ? sending
-                      ? t.loginSending
-                      : t.loginButton
-                    : method === "forgot"
+                <ShopButton type="submit" disabled={sending} loading={holding}>
+                  {holding
+                    ? t.humanCheck
+                    : method === "link"
                       ? sending
-                        ? t.forgotSending
-                        : t.forgotButton
-                      : method === "register"
+                        ? t.loginSending
+                        : t.loginButton
+                      : method === "forgot"
                         ? sending
-                          ? t.registering
-                          : t.registerButton
-                        : sending
-                          ? t.verifying
-                          : t.passwordLoginButton}
+                          ? t.forgotSending
+                          : t.forgotButton
+                        : method === "register"
+                          ? sending
+                            ? t.registering
+                            : t.registerButton
+                          : sending
+                            ? t.verifying
+                            : t.passwordLoginButton}
                 </ShopButton>
               </ShopActions>
             )}
@@ -570,7 +624,7 @@ export function ShopAccount({ lang }: { lang: Lang }) {
               account.subscriptions.map((subscription) => (
                 <div key={subscription.id} className={shopAccountItemClass}>
                   <div className={shopHeadingRowClass}>
-                    <h3 className="text-md/[1.2]">{subscription.productName}</h3>
+                    <h3 className="text-md/[1.2]">{planName(subscription.productName)}</h3>
                     <ShopStatus active={subscription.state === "active"}>
                       {subscription.trial ? `${t.trial.title} · ` : ""}
                       {t.subscriptionStates[subscription.state]}
@@ -643,7 +697,7 @@ export function ShopAccount({ lang }: { lang: Lang }) {
                         }
                       >
                         {subscription.trial ? t.trial.teamUpgrade : t.renewLink}
-                        <span aria-hidden="true">↗</span>
+                        <span aria-hidden="true">→</span>
                       </ShopButton>
                     </ShopActions>
                   )}
@@ -710,7 +764,7 @@ export function ShopAccount({ lang }: { lang: Lang }) {
                       render={<Link href={`/${LANG_PATHS[lang]}shop/orders/?id=${encodeURIComponent(order.id)}`} />}
                     >
                       {order.status === "pending" ? t.payOrder : t.viewOrder}
-                      <span aria-hidden="true">↗</span>
+                      <span aria-hidden="true">→</span>
                     </ShopButton>
                   </ShopActions>
                 </div>

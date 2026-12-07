@@ -17,7 +17,7 @@ import {
   passwordProblem,
   usernameProblem,
 } from "~/storefront/lib/onboard";
-import { currentDomain, duplicateOf, type Action, type State, type SubmittedRow } from "./reducer";
+import { currentDomain, duplicateOf, usernameProblemText, type Action, type State, type SubmittedRow } from "./reducer";
 
 export interface SubmitDeps {
   t: Copy;
@@ -55,7 +55,7 @@ export async function submitRedeem(deps: SubmitDeps): Promise<void> {
     const fail = (field: "username" | "password", text: string) =>
       dispatch({ type: "field/error", field, index, submitted, text });
     const usernameIssue = usernameProblem(row.username);
-    if (usernameIssue) return fail("username", t.problem.username[usernameIssue]);
+    if (usernameIssue) return fail("username", usernameProblemText(t, row.username, usernameIssue));
     const duplicate = duplicateOf(rows, row);
     if (duplicate) return fail("username", t.msg.duplicateUsername(duplicate));
     const passwordIssue = passwordProblem(row.password);

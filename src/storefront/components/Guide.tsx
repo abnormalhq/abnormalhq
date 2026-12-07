@@ -2,11 +2,12 @@
  * Guide page: the table of contents and the reading column share section anchors; the body reuses guide from i18n.ts.
  */
 import Link from "next/link";
+import { CopyButton } from "~/components/ui/copy-button";
 import { Prose } from "~/components/ui/prose";
 import { Eyebrow, PageLead, PageTitle } from "~/components/ui/section-heading";
 import { TextLink } from "~/components/ui/text-link";
 import { copy } from "~/storefront/copy";
-import { LANG_PATHS, storePath, type GuideBlock, type Lang } from "~/storefront/i18n";
+import { LANG_PATHS, storePath, type GuideBlock, type GuideCopy, type Lang } from "~/storefront/i18n";
 import { withBase } from "~/storefront/site";
 import { Toc } from "~/components/ui/toc";
 import { RichText } from "~/components/RichText";
@@ -69,9 +70,9 @@ export function Guide({ lang }: { lang: Lang }) {
                   {section.title}
                 </h2>
               </div>
-              <Prose className="text-md/prose [&_a]:decoration-border [&_a]:decoration-1 [&_a:hover]:decoration-foreground [&_li]:pl-1.25 [&_li]:marker:text-sm [&_li]:marker:text-foreground [&_li+li]:mt-3.5 [&_ol]:my-0 [&_ol]:block [&_ol]:pl-6 [&_ol+p]:mt-4.5 [&_p+ol]:mt-4.5 [&_p+p]:mt-4.5 [&_p+ul]:mt-4.5 [&_ul]:my-0 [&_ul]:block [&_ul]:pl-6 [&_ul+p]:mt-4.5">
+              <Prose className="text-md/prose [&_a]:decoration-border [&_a]:decoration-1 [&_a:hover]:decoration-foreground [&_li]:pl-1.25 [&_li]:marker:text-sm [&_li]:marker:text-foreground [&_li+li]:mt-3.5 [&_ol]:my-0 [&_ol]:block [&_ol]:pl-6 [&_ol+p]:mt-4.5 [&_p+ol]:mt-4.5 [&_p+p]:mt-4.5 [&_p+ul]:mt-4.5 [&_ul]:my-0 [&_ul]:block [&_ul]:pl-6 [&_ul+p]:mt-4.5 [&_dl+ol]:mt-4.5 [&_dl+p]:mt-4.5 [&_p+dl]:mt-4.5">
                 {section.blocks.map((block, blockIndex) => (
-                  <Block key={blockIndex} block={block} base={base} />
+                  <Block key={blockIndex} block={block} base={base} copy={t.copy} />
                 ))}
               </Prose>
             </section>
@@ -89,7 +90,34 @@ export function Guide({ lang }: { lang: Lang }) {
   );
 }
 
-function Block({ block, base }: { block: GuideBlock; base: string }) {
+function Block({ block, base, copy }: { block: GuideBlock; base: string; copy: GuideCopy["copy"] }) {
+  if ("settings" in block) {
+    // The settings a mail app asks for, one per row: the host names carry a copy button, since they are typed letter by letter otherwise.
+    return (
+      <dl className="my-0 grid grid-cols-[minmax(0,auto)_minmax(0,1fr)] rounded-mark border border-border text-base/[1.6] max-guide:grid-cols-[minmax(0,1fr)]">
+        {block.settings.map((row) => (
+          <div
+            className="col-span-full grid grid-cols-subgrid items-center gap-x-6 border-t border-border px-4.5 py-2.5 first:border-t-0 max-guide:gap-y-0.5 max-guide:px-4"
+            key={row.label}
+          >
+            <dt className="text-muted-foreground">{row.label}</dt>
+            <dd className="m-0 flex min-h-8 min-w-0 items-center justify-between gap-3">
+              {row.copy ? <code className="wrap-anywhere">{row.value}</code> : <span>{row.value}</span>}
+              {row.copy && (
+                <CopyButton
+                  className="shrink-0"
+                  text={row.value}
+                  label={`${copy.label} ${row.value}`}
+                  copiedLabel={copy.copied}
+                  failedLabel={copy.failed}
+                />
+              )}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    );
+  }
   if ("p" in block) {
     return (
       <p>

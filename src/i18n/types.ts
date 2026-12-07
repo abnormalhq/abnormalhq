@@ -401,8 +401,6 @@ export interface Copy {
       intro: string;
       items: readonly { icon: IconName; title: string; description: string }[];
     };
-    /** The heading over the plan cards on the pricing page. */
-    plansTitle: string;
     /** The free trial strip (src/components/TrialNote.tsx), shown only while the shop's catalog offers a trial. */
     trial: {
       title: Template<"days">;

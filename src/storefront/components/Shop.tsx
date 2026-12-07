@@ -66,6 +66,7 @@ import {
 } from "./ShopParts";
 import { ShopSeatStepper } from "./ShopSeatStepper";
 import { ShopSession } from "./ShopSession";
+import { planName, sizeLabel } from "~/storefront/lib/plan-text";
 
 /** The page is prerendered without a query string; it is read once the page runs in the browser. */
 function readSearch(): string {
@@ -378,8 +379,8 @@ export function Shop({ lang }: { lang: Lang }) {
       <div className={shopHeadingRowClass}>
         <ShopTextLink href={storePath(lang)}>← {t.back}</ShopTextLink>
         <span className="flex flex-wrap gap-4">
-          <ShopTextLink href={`/${LANG_PATHS[lang]}shop/orders/`}>{t.orderLink} ↗</ShopTextLink>
-          <ShopTextLink href={`/${LANG_PATHS[lang]}shop/account/`}>{t.accountNav} ↗</ShopTextLink>
+          <ShopTextLink href={`/${LANG_PATHS[lang]}shop/orders/`}>{t.orderLink}</ShopTextLink>
+          <ShopTextLink href={`/${LANG_PATHS[lang]}shop/account/`}>{t.accountNav}</ShopTextLink>
         </span>
       </div>
       <ShopSession lang={lang} />
@@ -391,7 +392,7 @@ export function Shop({ lang }: { lang: Lang }) {
         <Card className="mb-12 flex-row flex-wrap items-center justify-between gap-x-8 gap-y-5 p-7 max-narrow:mb-10 max-narrow:px-5 max-narrow:py-5.5">
           <div className="max-w-160 min-w-0 flex-[1_1_320px]">
             <h2 className={shopHeadingClass}>{t.trial.title}</h2>
-            <p className={shopTextClass}>{t.trial.description(catalog.trial.days, catalog.trial.quotaMb)}</p>
+            <p className={shopTextClass}>{t.trial.description(catalog.trial.days, sizeLabel(catalog.trial.quotaMb))}</p>
           </div>
           <ShopButton
             className="shrink-0 max-narrow:w-full"
@@ -465,31 +466,45 @@ export function Shop({ lang }: { lang: Lang }) {
               </div>
             </Alert>
           )}
-          {/* The order's options, side by side above the tablet width: the contact email, then the discount code. */}
-          <div className="flex flex-wrap items-start gap-x-12 max-tablet:block">
+          {/* The order's two options, both optional and folded so the plans come first: where renewal reminders go (the new
+              mailbox when left empty), then a discount code. Side by side above the tablet width. */}
+          <div className="mb-6 flex flex-wrap items-start gap-x-12 gap-y-1 max-tablet:block">
             {plans.some((product) => product.periodDays) && (
-              <div className="max-w-105 min-w-0 flex-[1_1_320px]">
-                <ShopField
-                  htmlFor="shop-contact-email"
-                  label={t.emailLabel}
-                  hint={t.emailHint}
-                  hintId="shop-contact-email-hint"
-                >
-                  <Input
-                    className={cn(shopInputClass, "max-w-105")}
-                    id="shop-contact-email"
-                    type="email"
-                    autoComplete="email"
-                    maxLength={254}
-                    value={email}
-                    onChange={(event) => setEmail(event.target.value)}
-                    aria-describedby="shop-contact-email-hint"
-                  />
-                </ShopField>
-              </div>
+              <Collapsible className="group/email min-w-0 max-w-105 flex-[1_1_320px]" defaultOpen={email !== ""}>
+                <CollapsibleTrigger className="inline-flex min-h-9 cursor-pointer items-center gap-2 text-sm/body text-foreground underline decoration-border underline-offset-4 hover:decoration-current">
+                  {t.emailToggle}
+                  <span
+                    className="text-muted-foreground no-underline transition-transform duration-150 group-data-open/email:rotate-45"
+                    aria-hidden="true"
+                  >
+                    +
+                  </span>
+                </CollapsibleTrigger>
+                <CollapsibleContent>
+                  <div className="mt-1">
+                    <ShopField
+                      htmlFor="shop-contact-email"
+                      label={t.emailLabel}
+                      hint={t.emailHint}
+                      hintId="shop-contact-email-hint"
+                    >
+                      <Input
+                        className={cn(shopInputClass, "max-w-105")}
+                        id="shop-contact-email"
+                        type="email"
+                        autoComplete="email"
+                        maxLength={254}
+                        value={email}
+                        onChange={(event) => setEmail(event.target.value)}
+                        aria-describedby="shop-contact-email-hint"
+                      />
+                    </ShopField>
+                  </div>
+                </CollapsibleContent>
+              </Collapsible>
             )}
             {couponsOffered && (
-              <Collapsible className="group/coupon mt-11 mb-6 min-w-0 max-w-130 flex-[1_1_320px] max-tablet:mt-0">
+              <Collapsible className="group/coupon min-w-0 max-w-130 flex-[1_1_320px]">
                 <CollapsibleTrigger className="inline-flex min-h-9 cursor-pointer items-center gap-2 text-sm/body text-foreground underline decoration-border underline-offset-4 hover:decoration-current">
                   {t.couponToggle}
                   <span
@@ -620,7 +635,8 @@ export function Shop({ lang }: { lang: Lang }) {
                   ];
               return (
                 <Card
-                  variant={selected || (!hasSelected && planIndex === 0) ? "featured" : "default"}
+                  // Only the plan the visitor picked stands out, with its "Your pick" badge: an unlabeled default would read as a recommendation.
+                  variant={selected ? "featured" : "default"}
                   className={cn(
                     "row-span-4 grid scroll-mt-24 grid-rows-subgrid gap-y-0 bg-popover p-7 max-narrow:px-5 max-narrow:py-5.5",
                     shopArriveClass,
@@ -640,7 +656,7 @@ export function Shop({ lang }: { lang: Lang }) {
                       </span>
                       {selected && <Badge variant="brand">{t.planSelected}</Badge>}
                     </div>
-                    <h3 className="text-xl wrap-anywhere">{product.name}</h3>
+                    <h3 className="text-xl wrap-anywhere">{planName(product.name)}</h3>
                     {product.description && (
                       <p className="mt-3 text-sm/[1.7] whitespace-pre-line wrap-anywhere text-muted-foreground">
                         {product.description}

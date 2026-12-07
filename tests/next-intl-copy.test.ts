@@ -1114,21 +1114,21 @@ const baselineCases = [
   {
     group: "shop",
     path: "trial.planSummary",
-    args: [50, 0],
+    args: ["50 MB", 0],
     en: "50 MB per mailbox · 0 own domains",
     zh: "每个邮箱 50 MB · 可接入 0 个自有域名",
   },
   {
     group: "shop",
     path: "trial.planSummary",
-    args: [50, 1],
+    args: ["50 MB", 1],
     en: "50 MB per mailbox · 1 own domain",
     zh: "每个邮箱 50 MB · 可接入 1 个自有域名",
   },
   {
     group: "shop",
     path: "trial.planSummary",
-    args: [50, 2],
+    args: ["50 MB", 2],
     en: "50 MB per mailbox · 2 own domains",
     zh: "每个邮箱 50 MB · 可接入 2 个自有域名",
   },
@@ -1156,16 +1156,16 @@ const baselineCases = [
   {
     group: "shop",
     path: "trial.description",
-    args: [1, 25],
-    en: "Try 1 mailbox with 25 MB for 1 days, starting when you claim. One trial per verified account. No card required and no automatic charge.",
+    args: [1, "25 MB"],
+    en: "Try 1 mailbox with 25 MB of storage for 1 days, starting when you claim. One trial per verified account. No card required and no automatic charge.",
     zh: "免费试用 1 个 25 MB 邮箱，共 1 天，自领取时起算。每个已验证账户限领一次，无需绑卡，不会自动扣款。",
   },
   {
     group: "shop",
     path: "trial.description",
-    args: [30, 100],
-    en: "Try 1 mailbox with 100 MB for 30 days, starting when you claim. One trial per verified account. No card required and no automatic charge.",
-    zh: "免费试用 1 个 100 MB 邮箱，共 30 天，自领取时起算。每个已验证账户限领一次，无需绑卡，不会自动扣款。",
+    args: [30, "1 GB"],
+    en: "Try 1 mailbox with 1 GB of storage for 30 days, starting when you claim. One trial per verified account. No card required and no automatic charge.",
+    zh: "免费试用 1 个 1 GB 邮箱，共 30 天，自领取时起算。每个已验证账户限领一次，无需绑卡，不会自动扣款。",
   },
 ] as const;
 

@@ -17,7 +17,9 @@ import {
   notifyProblem,
   passwordMissing,
   passwordProblem,
+  usernameCharacters,
   usernameProblem,
+  type UsernameProblem,
 } from "~/storefront/lib/onboard";
 
 export type MsgState = "" | "ok" | "error" | "busy";
@@ -224,13 +226,20 @@ export function rowEmail(state: State, row: Row): string {
   return username ? emailAddress(username, currentDomain(state)) : "";
 }
 
+/** The sentence for a broken username rule: the characters that cannot be used are named, the rest say the one rule broken. */
+export function usernameProblemText(t: Copy, username: string, problem: UsernameProblem): string {
+  return problem === "characters"
+    ? t.problem.username.characters(usernameCharacters(username))
+    : t.problem.username[problem];
+}
+
 export function createReducer(t: Copy) {
   /** Once the local rules pass, the full address goes below the field first; one confirmed available says "available". */
   function usernameNoteFor(rows: readonly Row[], row: Row, domain: string): Note {
     const username = normalizeUsername(row.username);
     if (!username) return NO_NOTE;
     const problem = usernameProblem(username);
-    if (problem) return note(t.problem.username[problem], "error");
+    if (problem) return note(usernameProblemText(t, username, problem), "error");
     const duplicate = duplicateOf(rows, row);
     if (duplicate) return note(t.msg.duplicateUsername(duplicate), "error");
     const email = emailAddress(username, domain);

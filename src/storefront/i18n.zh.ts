@@ -14,7 +14,7 @@ export const zh: CopyMessages = {
   eyebrow: "邮箱开通",
   titleLines: ["一个兑换码。", "一个新邮箱"],
   titleDot: "。",
-  tagline: "输入兑换码，取一个用户名，设一个密码。还没有兑换码？可以先选购邮箱套餐。",
+  tagline: "输入兑换码，取一个用户名，设一个密码。",
   ui: {
     formTitle: "开启你的新邮箱",
     formDescription: "从一个兑换码开始，接下来交给我们。",
@@ -24,6 +24,7 @@ export const zh: CopyMessages = {
     password: "密码",
     passwordPlaceholder: "设置你的邮箱密码",
     features: ["自定义邮箱名", "支持邮件客户端", "开通即可使用"],
+    artwork: ["新的开始", "专属于你。"],
     guideTitle: "新邮箱，下一步。",
     guideDescription: "从第一封邮件开始。了解如何登录、配置客户端，以及接收登录验证码。",
     guideLink: "阅读使用教程",
@@ -35,7 +36,7 @@ export const zh: CopyMessages = {
   steps: {
     code: {
       label: "兑换码",
-      hint: "由 Abnormal 管理员发放，16 位字母和数字，不分大小写。",
+      hint: "随商店订单附带，或由发给你的人提供。16 位字母和数字，不分大小写。",
       placeholder: "XXXX-XXXX-XXXX-XXXX",
     },
     options: {
@@ -46,7 +47,7 @@ export const zh: CopyMessages = {
     },
     accounts: {
       label: "账号",
-      hint: "每个邮箱一行。用户名是小写字母、数字和 . _ -，首尾必须是字母或数字，最多 64 位；密码为 8–128 个字符，不能包含空白，也可以随机生成。",
+      hint: "每个邮箱一行。用户名是小写字母、数字和 . _ -，首尾必须是字母或数字，最多 64 位，输入的大写字母会自动转成小写；密码为 8–128 个字符，不能包含空白，也可以随机生成。",
       placeholder: "zhangsan",
       ordinal: "第 {n} 个邮箱",
       usernameLabel: "第 {n} 个邮箱的用户名",
@@ -97,7 +98,13 @@ export const zh: CopyMessages = {
     unknownError: "出了点问题，请稍后再试。",
   },
   problem: {
-    username: { required: "请输入用户名。", invalid: usernameRuleZh },
+    username: {
+      required: "请输入用户名。",
+      too_long: "用户名最多 64 位。",
+      characters: "用户名里不能有{chars}，只能用小写字母、数字和 . _ -。",
+      edge: "用户名的第一位和最后一位必须是字母或数字。",
+      dots: "不能有连续的两个点。",
+    },
     password: {
       required: "请设置密码。",
       too_long: "密码最多 128 个字符。",
@@ -162,7 +169,7 @@ export const zh: CopyMessages = {
       },
       {
         q: "开通后怎么收发邮件？",
-        a: `可以登录 ${webmailLinkZh}，也可以使用支持 IMAP / SMTP 的邮件客户端。登录名是完整的邮箱地址，服务器地址、端口与加密方式以开通结果为准。详细步骤在[教程](guide/)。`,
+        a: `可以登录 ${webmailLinkZh}，也可以使用支持 IMAP / SMTP 的邮件客户端。登录名是完整的邮箱地址，服务器设置和分步说明在[教程](guide/#guide-section-3)。`,
       },
       {
         q: "能用它注册 Claude 或 ChatGPT 吗？",
@@ -174,7 +181,7 @@ export const zh: CopyMessages = {
       },
       {
         q: "忘记密码怎么办？",
-        a: "密码只在开通时显示一次。忘记了请写信告知邮箱地址与兑换码，由管理员重置。",
+        a: "兑换码来自你自己的商店订单的，登录[我的账户](shop/account/)，在「我的邮箱」里对应邮箱旁点「重设密码」。在下单的浏览器里登录，或用下单时填的联系邮箱登录，订单就会归入账户。「我的邮箱」里没有这个邮箱，或兑换码是别人给你的，请写信告知邮箱地址与兑换码，由我们重置。",
       },
     ],
     contact: ["其他问题，写信到 ", "。"],
@@ -194,6 +201,7 @@ export const zh: CopyMessages = {
     heading: "开通之后。",
     contents: "本页目录",
     backToTop: "回到顶部",
+    copy: { label: "复制", copied: "已复制", failed: "复制失败" },
     lede: "邮箱已经在手里了。这一页说三件事：怎么登录邮箱，怎么在常用的邮件客户端里收发，怎么用它注册并登录其他服务（以 Claude 与 ChatGPT 为例）。",
     sections: [
       {
@@ -203,13 +211,16 @@ export const zh: CopyMessages = {
             p: "在任何地方登录这个邮箱，**登录名都是完整的邮箱地址**（例如 yourname@abnormalhq.com），密码是开通时设的那一个。既有 @abnormal.bid 邮箱继续使用原地址登录。",
           },
           {
-            p: `密码只在开通时显示一次。忘了就写信到 [${supportEmail}](mailto:${supportEmail})，告知邮箱地址与当时用的兑换码，由管理员重置。`,
+            p: "密码只在开通时显示一次。忘了的话，按兑换码的来源找回：",
+          },
+          {
+            ul: [
+              "兑换码来自你自己的商店订单：登录[我的账户](shop/account/)，在「我的邮箱」里对应邮箱旁点「重设密码」。在下单的浏览器里登录，或用下单时填的联系邮箱登录，订单就会归入账户。",
+              `兑换码是别人给你的，或「我的邮箱」里没有这个邮箱：写信到 [${supportEmail}](mailto:${supportEmail})，告知邮箱地址与当时用的兑换码，由我们重置。`,
+            ],
           },
           {
             p: "记得当前密码时，可在网页邮箱右上角的「设置」中修改密码。修改成功后需要重新登录，并更新邮件客户端里保存的密码。",
-          },
-          {
-            p: "IMAP 与 SMTP 服务器地址在开通成功的页面上列着；开通时填过接收邮箱的话，账号信息邮件里也有同一份。",
           },
         ],
       },
@@ -228,13 +239,22 @@ export const zh: CopyMessages = {
         title: "邮件客户端",
         blocks: [
           {
-            p: "iPhone 与 Mac 自带的「邮件」、Gmail、Outlook、Thunderbird 都可以，走的是同一套 IMAP / SMTP 设置。各家的入口叫法不同，都在「添加账户」里选「其他」或「手动设置」，然后照开通页列出的地址填：",
+            p: "iPhone 与 Mac 自带的「邮件」、Gmail、Outlook、Thunderbird 都可以，走的是同一套 IMAP / SMTP 设置。各家的入口叫法不同，都在「添加账户」里选「其他」或「手动设置」。下面是 @abnormalhq.com 邮箱的设置；开通页和「接收邮箱」收到的账号信息邮件里，也列着你这个邮箱的设置：",
+          },
+          {
+            settings: [
+              { label: "收信服务器（IMAP）", value: "mail.abnormalhq.com", copy: true },
+              { label: "IMAP 端口", value: "993，SSL/TLS" },
+              { label: "发信服务器（SMTP）", value: "mail.abnormalhq.com", copy: true },
+              { label: "SMTP 端口", value: "465，SSL/TLS，需要认证" },
+              { label: "用户名", value: "完整的邮箱地址" },
+              { label: "密码", value: "开通时设的邮箱密码" },
+            ],
           },
           {
             ol: [
-              "邮箱地址与密码：完整地址，开通时设的密码。",
-              "收信服务器（IMAP）：按开通结果填写主机名、端口和加密方式；用户名同样是完整地址。",
-              "发信服务器（SMTP）：按开通结果填写主机名、端口和加密方式；勾上「需要认证」，用户名与密码与收信相同。",
+              "填完整的邮箱地址和开通时设的密码。",
+              "选 IMAP，再按上表填收信和发信服务器。",
               "保存后发一封信给自己，收到即配好。",
             ],
           },

@@ -15,7 +15,7 @@ export const en: CopyMessages = {
   eyebrow: "New mailbox",
   titleLines: ["One code.", "One new mailbox"],
   titleDot: ".",
-  tagline: "Enter your code, pick a username, set a password. Need a code? Choose a mailbox plan first.",
+  tagline: "Enter your code, pick a username, set a password.",
   ui: {
     formTitle: "Make room for your new mail",
     formDescription: "Start with your code. We’ll take it from here.",
@@ -25,6 +25,7 @@ export const en: CopyMessages = {
     password: "Password",
     passwordPlaceholder: "Create your mailbox password",
     features: ["Your own username", "Works with mail apps", "Ready right away"],
+    artwork: ["YOUR NEXT CHAPTER", "MADE FOR YOU."],
     guideTitle: "New mailbox. What’s next?",
     guideDescription:
       "Start with your first email. Learn to sign in, set up a mail app, and receive verification codes.",
@@ -38,7 +39,7 @@ export const en: CopyMessages = {
   steps: {
     code: {
       label: "Code",
-      hint: "Issued by an Abnormal admin. 16 letters and digits, case does not matter.",
+      hint: "It comes with your shop order, or from whoever gave it to you. 16 letters and digits; case does not matter.",
       placeholder: "XXXX-XXXX-XXXX-XXXX",
     },
     options: {
@@ -49,7 +50,7 @@ export const en: CopyMessages = {
     },
     accounts: {
       label: "Accounts",
-      hint: "One line per mailbox. Usernames use lowercase letters, digits and . _ -, start and end with a letter or digit, at most 64 characters. Passwords need 8–128 characters with no whitespace, or let us generate one.",
+      hint: "One line per mailbox. Usernames use lowercase letters, digits and . _ -, start and end with a letter or digit, at most 64 characters; capitals become lowercase as you type. Passwords need 8–128 characters with no whitespace, or let us generate one.",
       placeholder: "yourname",
       ordinal: "Mailbox {n}",
       usernameLabel: "Username for mailbox {n}",
@@ -102,7 +103,13 @@ export const en: CopyMessages = {
     unknownError: "Something went wrong. Try again in a moment.",
   },
   problem: {
-    username: { required: "Enter a username.", invalid: usernameRuleEn },
+    username: {
+      required: "Enter a username.",
+      too_long: "Usernames are at most 64 characters.",
+      characters: "This username has {chars}, which can't be used. Use lowercase letters, digits and . _ - only.",
+      edge: "Start and end the username with a letter or digit.",
+      dots: "Use one dot at a time: no two dots in a row.",
+    },
     password: {
       required: "Set a password.",
       too_long: "Passwords are at most 128 characters.",
@@ -172,7 +179,7 @@ export const en: CopyMessages = {
       },
       {
         q: "How do I read and send mail?",
-        a: `Sign in to ${webmailLinkEn}, or use a mail app that supports IMAP and SMTP. The login is your full email address. Use the server addresses, ports and security settings shown after creation. Step by step in the [guide](guide/).`,
+        a: `Sign in to ${webmailLinkEn}, or use a mail app that supports IMAP and SMTP. The login is your full email address. The server settings, step by step, are in the [guide](guide/#guide-section-3).`,
       },
       {
         q: "Can I use it to sign up for Claude or ChatGPT?",
@@ -184,7 +191,7 @@ export const en: CopyMessages = {
       },
       {
         q: "I forgot the password.",
-        a: "It is shown only once, at creation. Write to us with the address and the code you used, and an admin resets it.",
+        a: "If the code came with your shop order, sign in to [My account](shop/account/) and choose Reset password next to the mailbox under My mailboxes. The order joins your account when you sign in from the browser you bought in, or with the contact email you gave. If the mailbox isn't there, or someone gave you the code, write to us with the address and the code, and we reset it.",
       },
     ],
     contact: ["Anything else, write to ", "."],
@@ -205,6 +212,7 @@ export const en: CopyMessages = {
     heading: "After you redeem.",
     contents: "On this page",
     backToTop: "Back to top",
+    copy: { label: "Copy", copied: "Copied", failed: "Copy failed" },
     lede: "The mailbox is yours. This page covers three things: how to log in to it, how to read and send from the usual mail apps, and how to use it to sign up for and log in to other services, with Claude and ChatGPT as examples.",
     sections: [
       {
@@ -214,13 +222,16 @@ export const en: CopyMessages = {
             p: "Wherever you log in to this mailbox, **the login is the full address** (yourname@abnormalhq.com, for example) and the password is the one you set when redeeming. Existing @abnormal.bid mailboxes continue to use their original address to sign in.",
           },
           {
-            p: `The password is shown only once, at creation. If you lose it, write to [${supportEmail}](mailto:${supportEmail}) with the address and the code you used, and an admin resets it.`,
+            p: "The password is shown only once, at creation. If you lose it, how you get a new one depends on where the code came from:",
+          },
+          {
+            ul: [
+              "A code from your shop order: sign in to [My account](shop/account/) and choose Reset password next to the mailbox under My mailboxes. The order joins your account when you sign in from the browser you bought in, or with the contact email you gave at checkout.",
+              `A code someone gave you, or a mailbox My account doesn't list: write to [${supportEmail}](mailto:${supportEmail}) with the address and the code you used, and we reset it.`,
+            ],
           },
           {
             p: "If you know your current password, change it in Settings at the top right of webmail. After a successful change, sign in again and update the saved password in your mail apps.",
-          },
-          {
-            p: "The IMAP and SMTP servers are listed on the page right after creation; if you filled in Email a copy, the account email has the same details.",
           },
         ],
       },
@@ -239,13 +250,22 @@ export const en: CopyMessages = {
         title: "Mail apps",
         blocks: [
           {
-            p: "Apple Mail on iPhone and Mac, Gmail, Outlook and Thunderbird all work, with the same IMAP and SMTP settings. The entry point differs by app, but it is always Add account, then Other or Manual setup. Then fill in what the page after creation listed:",
+            p: "Apple Mail on iPhone and Mac, Gmail, Outlook and Thunderbird all work, with the same IMAP and SMTP settings. The entry point differs by app, but it is always Add account, then Other or Manual setup. These are the settings for an @abnormalhq.com mailbox; the page after creation, and the Email a copy message, list them for yours:",
+          },
+          {
+            settings: [
+              { label: "Incoming server (IMAP)", value: "mail.abnormalhq.com", copy: true },
+              { label: "IMAP port", value: "993, SSL/TLS" },
+              { label: "Outgoing server (SMTP)", value: "mail.abnormalhq.com", copy: true },
+              { label: "SMTP port", value: "465, SSL/TLS, with authentication" },
+              { label: "Username", value: "Your full address" },
+              { label: "Password", value: "The mailbox password you set" },
+            ],
           },
           {
             ol: [
-              "Address and password: the full address, and the password you set.",
-              "Incoming server (IMAP): use the host, port and security settings shown after creation; the username is the full address again.",
-              "Outgoing server (SMTP): use the host, port and security settings shown after creation; turn on authentication, same username and password as incoming.",
+              "Enter the full address and the password you set.",
+              "Choose IMAP, then fill in the incoming and outgoing servers from the table.",
               "Save, then send yourself a message. When it arrives, you are done.",
             ],
           },
