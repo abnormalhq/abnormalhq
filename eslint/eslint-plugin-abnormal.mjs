@@ -510,8 +510,12 @@ function isModuleCall(callee) {
   return callee.object.name === "require" || callee.object.type === "MetaProperty";
 }
 
+/** Nodes whose strings name modules or the bindings they export, never classes. */
 const MODULE_SOURCES = new Set([
   "ImportDeclaration",
+  "ImportSpecifier",
+  "ExportSpecifier",
+  "ImportAttribute",
   "ExportNamedDeclaration",
   "ExportAllDeclaration",
   "ImportExpression",
@@ -539,12 +543,14 @@ const noDeprecatedColors = {
       node,
       raw,
       offset,
-      { joinedBefore = false, joinedAfter = false, depth = 0, quote = "", jsx = false } = {},
+      { joinedBefore = false, joinedAfter = false, depth = 0, quote = "", jsx = false, whole = jsx } = {},
     ) {
       const { text, at } = jsx ? decodeJsxText(raw) : decodeString(raw);
       if (text.length > 4000 || !text.includes("-")) return;
-      // JSX attribute text splits classes at whitespace only: a quote there (&apos;s) is part of the class.
-      for (const [index, token] of classCandidates(text, depth, jsx ? /[ \t\n\f\r]/ : undefined, quote)) {
+      // A known class value (JSX attribute text, a class attribute's expression, a class helper's argument) splits
+      // classes at whitespace only: a quote there (&apos;s, bg-brand'x) is part of the class. Other strings may hold
+      // markup, so a quote ends a class there too.
+      for (const [index, token] of classCandidates(text, depth, whole ? /[ \t\n\f\r]/ : undefined, quote)) {
         const end = index + token.length;
         if ((joinedBefore && index === 0) || (joinedAfter && end === text.length)) continue;
         const problem = deprecatedColorClass(token);
@@ -562,27 +568,28 @@ const noDeprecatedColors = {
       }
     }
     /**
-     * Whether a string sits in a JSX attribute that is not a class one (an id or href that happens to read bg-brand).
-     * The search stops where the value stops being the attribute's own: inside a function, a child element, a class
-     * helper's call (cn, clsx, cva) or an object key that names classes (toastOptions={{ classNames: … }}).
+     * Where a string's value goes: "class" in a class attribute, a class helper's call (cn, clsx, cva) or under an
+     * object key that names classes (toastOptions={{ classNames: … }}); "other" in a JSX attribute that is not a class
+     * one (an id or href that happens to read bg-brand); null when unknown. The search stops where the value stops
+     * being the attribute's own: inside a function or a child element.
      */
-    function inOtherAttribute(node) {
+    function destination(node) {
       for (const ancestor of sourceCode.getAncestors(node).reverse()) {
         const { type } = ancestor;
         if (type === "JSXAttribute")
-          return !/class(?:name)?$/i.test(ancestor.name?.name?.name ?? ancestor.name?.name ?? "");
-        if (type.includes("Function") || type === "JSXElement" || type === "JSXFragment") return false;
+          return /class(?:name)?$/i.test(ancestor.name?.name?.name ?? ancestor.name?.name ?? "") ? "class" : "other";
+        if (type.includes("Function") || type === "JSXElement" || type === "JSXFragment") return null;
         if (
           type === "CallExpression" &&
           ancestor.callee.type === "Identifier" &&
           CLASS_HELPERS.test(ancestor.callee.name)
         )
-          return false;
+          return "class";
         // A computed key ([name]) is a class key only when it is written out ("className"), not when a variable holds it.
         const key = ancestor.computed ? ancestor.key?.value : (ancestor.key?.name ?? ancestor.key?.value);
-        if (type === "Property" && typeof key === "string" && CLASS_KEY.test(key)) return false;
+        if (type === "Property" && typeof key === "string" && CLASS_KEY.test(key)) return "class";
       }
-      return false;
+      return null;
     }
     /** Whether an expression's value is known to start (or end) with whitespace: true, false, or null when unknown. */
     function spaced(node, side) {
@@ -685,6 +692,7 @@ const noDeprecatedColors = {
           (parent.type === "TemplateLiteral" && parent.parent?.type !== "TaggedTemplateExpression") ||
           [
             "LogicalExpression",
+            "TSLiteralType",
             "TSAsExpression",
             "TSTypeAssertion",
             "TSSatisfiesExpression",
@@ -696,13 +704,16 @@ const noDeprecatedColors = {
     }
     return {
       Literal(node) {
-        if (typeof node.value !== "string" || isModuleSource(node) || inOtherAttribute(node)) return;
+        if (typeof node.value !== "string" || isModuleSource(node)) return;
+        const goes = destination(node);
+        if (goes === "other") return;
         // Drop the literal's own quotes; offsets stay in source coordinates for the fixer.
         const raw = sourceCode.getText(node).slice(1, -1);
         if (node.parent?.type === "JSXAttribute") return check(node, raw, node.range[0] + 1, { jsx: true });
         check(node, raw, node.range[0] + 1, {
           joinedBefore: joined(node, "before"),
           joinedAfter: joined(node, "after"),
+          whole: goes === "class",
         });
       },
       TemplateElement(node) {
@@ -712,7 +723,9 @@ const noDeprecatedColors = {
         // read as classes at all.
         if (literal.type !== "TemplateLiteral" || literal.parent?.type === "TaggedTemplateExpression") return;
         if (node.value.cooked == null) return;
-        if (isModuleSource(literal) || inOtherAttribute(literal)) return;
+        if (isModuleSource(literal)) return;
+        const goes = destination(literal);
+        if (goes === "other") return;
         const slot = literal.quasis.indexOf(node);
         // A quasi's source text starts with ` or } and ends with ` or ${.
         const text = sourceCode.getText(node);
@@ -728,6 +741,7 @@ const noDeprecatedColors = {
             : closesLater || spaced(literal.expressions[slot], "start") !== true,
           depth,
           quote,
+          whole: goes === "class",
         });
       },
     };
