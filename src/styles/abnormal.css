@@ -1311,9 +1311,14 @@
  * tap-target: where the primary pointer is touch, a control's hit area grows to at least 44px by 44px (WCAG 2.5.5, and
  * Apple's and Material's minimum) without changing what is drawn: an invisible ::after centered on the control takes the
  * taps around it. With a mouse or trackpad nothing changes, so a 32px button stays 32px on the desktop. The control must
- * be positioned (Button, Toggle and Tag's × carry `relative`, which an `absolute` or `fixed` className replaces), and
- * it must not use its own ::after. Two small controls side by side share the overlap, and the later one takes it; in a
- * row of joined or tight controls (below) the area grows only across the row, so it never covers a neighbour's face.
+ * be positioned (Button, Toggle and Tag's × carry `relative`, which an `absolute` or `fixed` className replaces), must
+ * not use its own ::after, and must not be a stacking context of its own (no opacity, transform or z-index on it).
+ *
+ * The grown area only takes taps that would land on the empty ground around the control, never the face of something
+ * beside it. It sits at z-index -1, and the control's parent becomes a stacking context (isolation), so the area is
+ * painted over the parent's background and under every other child: a field, a slider or another button next to a small
+ * button keeps its own taps right up to its visible edge, wherever the two stand and however close. In the gap between
+ * two small controls the later one takes the tap.
  */
 @utility tap-target {
   @media (pointer: coarse) {
@@ -1327,7 +1332,14 @@
       min-width: calc(var(--spacing) * 11);
       min-height: calc(var(--spacing) * 11);
       translate: -50% -50%;
+      z-index: -1;
     }
+  }
+}
+
+@media (pointer: coarse) {
+  :where(:has(> .tap-target)) {
+    isolation: isolate;
   }
 }
 
