@@ -413,6 +413,9 @@ export function decodeString(raw) {
 /** Calls whose string arguments are classes, wherever the call sits. */
 const CLASS_HELPERS = /^(?:cn|cx|clsx|classnames|classNames|cva|tv|twMerge|twJoin)$/;
 
+/** Object keys whose values are classes: class, className, classNames, contentClassName. Not classification. */
+const CLASS_KEY = /^class(?:Names?)?$|.ClassNames?$/;
+
 const MODULE_SOURCES = new Set([
   "ImportDeclaration",
   "ExportNamedDeclaration",
@@ -474,7 +477,7 @@ const noDeprecatedColors = {
           CLASS_HELPERS.test(ancestor.callee.name ?? ancestor.callee.property?.name ?? "")
         )
           return false;
-        if (type === "Property" && /class/i.test(ancestor.key?.name ?? ancestor.key?.value ?? "")) return false;
+        if (type === "Property" && CLASS_KEY.test(ancestor.key?.name ?? ancestor.key?.value ?? "")) return false;
       }
       return false;
     }
