@@ -631,6 +631,17 @@ function staticString(node) {
   }
 }
 
+/** A number written out in the source (2, -1), or null. */
+function staticNumber(node) {
+  const inner = unwrapped(node);
+  if (inner?.type === "Literal" && typeof inner.value === "number") return inner.value;
+  if (inner?.type === "UnaryExpression" && inner.operator === "-") {
+    const value = staticNumber(inner.argument);
+    return value === null ? null : -value;
+  }
+  return null;
+}
+
 /** A property's name where it is known: its identifier or string key, or a computed key written out as a string. */
 function propertyName(property) {
   const key = property?.key;
@@ -669,9 +680,12 @@ function classAttributeValues(text) {
   const values = [];
   const space = /[\t\n\f\r ]/;
   for (let at = text.indexOf("<"); at >= 0; at = text.indexOf("<", at + 1)) {
-    if (!/[A-Za-z]/.test(text[at + 1] ?? "")) continue;
+    // A tag name is a letter, or run-time text (<${tag} class="…">) that whitespace ends before the attributes.
+    if (!/[A-Za-z\u0000]/.test(text[at + 1] ?? "")) continue;
     let index = at + 1;
     while (index < text.length && !space.test(text[index]) && text[index] !== "/" && text[index] !== ">") index++;
+    const tagName = text.slice(at + 1, index);
+    if (tagName.includes("\u0000") && (!/^\u0000+$/.test(tagName) || !space.test(text[index] ?? ""))) continue;
     while (index < text.length && text[index] !== ">") {
       if (space.test(text[index]) || text[index] === "/") {
         index++;
@@ -1335,8 +1349,22 @@ const noDeprecatedColors = {
             if (callee.type === "MemberExpression") {
               const method = callee.computed ? staticString(callee.property) : callee.property.name;
               if (CLASS_PRESERVING_METHODS.has(method)) {
-                walk(callee.object, path);
-                if (method === "concat") for (const argument of node.arguments) walk(argument, path);
+                const receiver = unwrapped(callee.object);
+                const pieces = [receiver, ...node.arguments].map(staticString);
+                const literalArray =
+                  receiver.type === "ArrayExpression" &&
+                  receiver.elements.every((element) => element && element.type !== "SpreadElement");
+                const bounds = node.arguments.map(staticNumber);
+                // "hover:".concat("bg-x") is one class, hover:bg-x: a string's concat is read as the text it builds.
+                if (method === "concat" && pieces.every((piece) => piece !== null))
+                  emit(around(node, pieces.join("")), path);
+                // ["a", "b", "c"].slice(1) puts out only the entries it keeps, when the array and the bounds are known.
+                else if (method === "slice" && literalArray && bounds.every((bound) => bound !== null))
+                  for (const element of receiver.elements.slice(...bounds)) walk(element, path);
+                else {
+                  walk(callee.object, path);
+                  if (method === "concat") for (const argument of node.arguments) walk(argument, path);
+                }
               }
             }
             return;
