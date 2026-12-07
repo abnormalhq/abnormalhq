@@ -5,6 +5,7 @@ import {
   CalendarDaysIcon,
   CheckIcon,
   CopyIcon,
+  DownloadIcon,
   GlobeIcon,
   ImportIcon,
   InboxIcon,
@@ -40,6 +41,7 @@ import { cn } from "~/lib/utils";
 const icons: Record<IconName, LucideIcon> = {
   arrow: ArrowRightIcon,
   "up-right": ArrowUpRightIcon,
+  download: DownloadIcon,
   check: CheckIcon,
   plus: PlusIcon,
   close: XIcon,
