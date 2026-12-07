@@ -541,7 +541,9 @@ const noDeprecatedColors = {
           CLASS_HELPERS.test(ancestor.callee.name)
         )
           return false;
-        if (type === "Property" && CLASS_KEY.test(ancestor.key?.name ?? ancestor.key?.value ?? "")) return false;
+        // A computed key ([name]) is a class key only when it is written out ("className"), not when a variable holds it.
+        const key = ancestor.computed ? ancestor.key?.value : (ancestor.key?.name ?? ancestor.key?.value);
+        if (type === "Property" && typeof key === "string" && CLASS_KEY.test(key)) return false;
       }
       return false;
     }
