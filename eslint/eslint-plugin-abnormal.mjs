@@ -636,6 +636,9 @@ const noDeprecatedColors = {
           if (parent.parent?.type === "TaggedTemplateExpression") return true;
           const slot = parent.expressions.indexOf(node);
           if (slot < 0) return false;
+          // A value interpolated inside an arbitrary variant's brackets (or its quoted value) is part of that class on
+          // both sides, whatever text follows it.
+          if (bracketBalance(quasiText(parent, 0, slot + 1)).open > 0) return true;
           const quasi = parent.quasis[before ? slot : slot + 1].value.cooked ?? "";
           if (quasi !== "")
             return !endsClass(
