@@ -1284,6 +1284,12 @@ const noDeprecatedColors = {
       // argument) is known not to be one.
       const produced = new Set();
       outputs.produced = produced;
+      // Inside text whose pieces are joined in ways the rule does not read (["[&[x='", "bg-brand", "']]:a"].join("")),
+      // classes still count as rivals, but no literal is taken as a class of its own.
+      let opaque = 0;
+      const own = (literal) => {
+        if (!opaque) produced.add(literal);
+      };
       let length = 0;
       const emit = (text, path) => {
         const value = text ?? "\u0000";
@@ -1299,17 +1305,42 @@ const noDeprecatedColors = {
         return before === null || after === null ? null : before + text + after;
       };
       const branch = (path, node, first) => new Map(path).set(node, first);
+      /**
+       * Known pieces joined into one text (a string's concat, a join of known entries): the text is one output, and a
+       * piece whose edges fall on whitespace there holds whole classes, so it can be fixed as it stands; one joined to
+       * its neighbour ("hover:".concat("bg-brand")) cannot.
+       */
+      const fold = (node, operands, pieces, separator, path) => {
+        const before = chainText(node, "before");
+        const after = chainText(node, "after");
+        if (before === null || after === null) return emit(null, path);
+        const folded = pieces.join(separator);
+        emit(before + folded + after, path);
+        const space = /[ \t\n\f\r]/;
+        let offset = 0;
+        operands.forEach((operand, index) => {
+          const piece = pieces[index];
+          const previous = (before + folded.slice(0, offset)).at(-1);
+          const next = (folded.slice(offset + piece.length) + after)[0];
+          const whole =
+            (previous === undefined || space.test(previous) || space.test(piece[0] ?? "")) &&
+            (next === undefined || space.test(next) || space.test(piece.at(-1) ?? ""));
+          const literal = unwrapped(operand);
+          if (whole && (literal.type === "Literal" || literal.type === "TemplateLiteral")) own(literal);
+          offset += piece.length + separator.length;
+        });
+      };
       const walk = (node, path) => {
         if (!node || length > 20000) return;
         switch (node.type) {
           case "Literal":
             if (typeof node.value === "string") {
-              produced.add(node);
+              own(node);
               emit(around(node, node.value), path);
             }
             return;
           case "TemplateLiteral":
-            produced.add(node);
+            own(node);
             emit(around(node, quasiText(node, 0)), path);
             for (const expression of node.expressions) walk(expression, path);
             return;
@@ -1343,7 +1374,7 @@ const noDeprecatedColors = {
               if (property.type === "SpreadElement") walk(property.argument, path);
               else if (property.computed) walk(property.key, path);
               else {
-                produced.add(property.key);
+                own(property.key);
                 emit(String(property.key.name ?? property.key.value), path);
               }
             }
@@ -1363,34 +1394,25 @@ const noDeprecatedColors = {
                   receiver.type === "ArrayExpression" &&
                   receiver.elements.every((element) => element && element.type !== "SpreadElement");
                 const bounds = node.arguments.map(staticNumber);
+                const separator = node.arguments.length > 0 ? pieces[1] : ",";
                 // "hover:".concat("bg-x") is one class, hover:bg-x: a string's concat is read as the text it builds.
-                if (method === "concat" && pieces.every((piece) => piece !== null)) {
-                  const before = chainText(node, "before");
-                  const after = chainText(node, "after");
-                  if (before === null || after === null) return emit(null, path);
-                  const folded = pieces.join("");
-                  emit(before + folded + after, path);
-                  // A piece whose edges fall on whitespace holds whole classes of the text ("bg-brand ".concat("x")),
-                  // so it can be fixed as it stands; one joined to its neighbour ("hover:".concat("bg-brand")) cannot.
-                  const space = /[ \t\n\f\r]/;
-                  let offset = 0;
-                  [receiver, ...node.arguments].forEach((operand, index) => {
-                    const piece = pieces[index];
-                    const previous = (before + folded.slice(0, offset)).at(-1);
-                    const next = (folded.slice(offset + piece.length) + after)[0];
-                    const whole =
-                      (previous === undefined || space.test(previous) || space.test(piece[0] ?? "")) &&
-                      (next === undefined || space.test(next) || space.test(piece.at(-1) ?? ""));
-                    const literal = unwrapped(operand);
-                    if (whole && (literal.type === "Literal" || literal.type === "TemplateLiteral"))
-                      produced.add(literal);
-                    offset += piece.length;
-                  });
-                }
+                if (method === "concat" && pieces.every((piece) => piece !== null))
+                  fold(node, [receiver, ...node.arguments], pieces, "", path);
                 // ["a", "b", "c"].slice(1) puts out only the entries it keeps, when the array and the bounds are known.
                 else if (method === "slice" && literalArray && bounds.every((bound) => bound !== null))
                   for (const element of receiver.elements.slice(...bounds)) walk(element, path);
-                else {
+                // Entries joined by whitespace are whole classes; joined by anything else they are read as the text the
+                // join builds when every entry is known, and otherwise count only as rivals.
+                else if (method === "join" && !(separator !== null && /^[ \t\n\f\r]+$/.test(separator))) {
+                  const entries = literalArray ? receiver.elements.map(staticString) : [];
+                  if (literalArray && separator !== null && entries.every((entry) => entry !== null))
+                    fold(node, receiver.elements, entries, separator, path);
+                  else {
+                    opaque++;
+                    walk(callee.object, path);
+                    opaque--;
+                  }
+                } else {
                   walk(callee.object, path);
                   if (method === "concat") for (const argument of node.arguments) walk(argument, path);
                 }
@@ -1410,32 +1432,41 @@ const noDeprecatedColors = {
      * is part of, except those on the other side of a ?:, || or ?? it sits on one side of.
      */
     function emittedWith(node) {
-      let root = null;
+      // The outermost list inside the innermost property value holding the string, and the outermost list around that
+      // property.
+      let inner = null;
+      let outer = null;
       let slot = null;
       let child = node;
       for (const ancestor of sourceCode.getAncestors(node).reverse()) {
         const { type } = ancestor;
         if (!slot && type === "Property" && ancestor.value === child && !ancestor.shorthand) slot = ancestor;
         child = ancestor;
+        let list = null;
         if (type === "JSXAttribute") {
-          if (CLASS_ATTRIBUTE.test(ancestor.name?.name?.name ?? ancestor.name?.name ?? "")) root = ancestor.value;
-          break;
+          if (CLASS_ATTRIBUTE.test(ancestor.name?.name?.name ?? ancestor.name?.name ?? "")) list = ancestor.value;
+          else break;
         }
         if (type.includes("Function") || type === "JSXElement" || type === "JSXFragment") break;
         if (type === "CallExpression" && ancestor.callee.type === "Identifier") {
-          if (LIST_HELPERS.test(ancestor.callee.name)) root = ancestor;
+          if (LIST_HELPERS.test(ancestor.callee.name)) list = ancestor;
           // A clsx() inside cva()'s config is one of cva's pieces, not a list cva puts out whole.
           else if (CLASS_HELPERS.test(ancestor.callee.name)) break;
         }
+        if (list && slot) outer = list;
+        else if (list) inner = list;
+        if (type === "JSXAttribute") break;
       }
-      // A property's value is a list of its own where nothing around it reads the object as a dictionary: a slot of a
-      // classNames map ({ day: "…" }), a cva variant, an object's className. In a cn() dictionary the value is only the
-      // key's condition, so the list stays the call, which does not put the value out.
-      if (
-        slot &&
-        (!root || (root.type === "JSXExpressionContainer" && unwrapped(root.expression) === enclosing(slot.parent)))
-      )
-        root = slot.value;
+      // A property's value is a list of its own, holding any list inside it ([cn("bg-x"), "bg-y"]), where nothing around
+      // it reads the object as a dictionary: a slot of a classNames map ({ day: "…" }, also picked by ?:), a cva variant,
+      // an object's className. In a cn() dictionary the value is only the key's condition, so the list stays the call,
+      // which does not put the value out.
+      let root = inner;
+      if (slot)
+        root =
+          outer && !(outer.type === "JSXExpressionContainer" && outside(enclosing(slot.parent)) === outer)
+            ? outer
+            : slot.value;
       if (!root) return [];
       if (!emittedLists.has(root)) emittedLists.set(root, classOutputs(root));
       const outputs = emittedLists.get(root);
