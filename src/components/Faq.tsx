@@ -23,7 +23,7 @@ export function Faq({ lang }: { lang: Lang }) {
           </div>
           <div className="j-start-links">
             <InquiryButton className="j-start-link">
-              {t.faq.contact} <Icon name="up-right" className="size-3.5" />
+              {t.faq.contact} <Icon name="chat" className="size-3.5" />
             </InquiryButton>
             <a className="j-start-link" href={links.help}>
               {t.faq.help} <Icon name="arrow" className="size-3.5" />

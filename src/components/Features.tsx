@@ -68,13 +68,6 @@ function vignette(icon: IconName, s: Samples): ReactNode {
           <span className="j-vig-muted font-sans">{s.searchHits}</span>
         </div>
       );
-    case "alert":
-      return (
-        <div className="j-vig-card flex items-start gap-2.5">
-          <Icon name="shield" className="size-3.5 shrink-0 text-(--j-taken)" />
-          <span>{s.suspicious}</span>
-        </div>
-      );
     case "key":
       return (
         <div className="j-vig-card flex max-w-[240px] items-center justify-between">
@@ -101,35 +94,6 @@ function vignette(icon: IconName, s: Samples): ReactNode {
           <span className="j-vig-toggle" />
         </div>
       );
-    case "install":
-      return (
-        <div className="j-vig-card">
-          <div>{s.install}</div>
-          <div className="j-vig-muted mt-1" lang="en">
-            webmail.abnormalhq.com
-          </div>
-          <div className="mt-3 flex justify-end">
-            <span className="j-vig-button j-vig-button-ink">{s.install}</span>
-          </div>
-        </div>
-      );
-    case "lock":
-      return (
-        <div className="j-vig-card">
-          <div lang="en">{s.encryptionSpec}</div>
-          <div className="j-vig-button mt-2 bg-(--j-surface)">{s.encrypted}</div>
-        </div>
-      );
-    case "mask":
-      return (
-        <div className="j-vig-card">
-          <div className="j-vig-mono j-vig-small mb-2 wrap-anywhere">{s.masked[0]}</div>
-          <div className="flex items-center justify-between">
-            <span>{s.masked[1]}</span>
-            <span className="j-vig-toggle" />
-          </div>
-        </div>
-      );
     case "spark":
       return (
         <div className="j-vig-chips">
@@ -146,12 +110,22 @@ function vignette(icon: IconName, s: Samples): ReactNode {
 }
 
 /**
- * "Everything a mailbox should do": every feature as a card, its title and description over its small picture, two to
+ * Features the home page does not draw as a card of their own: the three the "Private and protected" chapter right
+ * below already promises (lookalike warnings, end-to-end encryption, masked addresses), and installing the app, which
+ * "Use it anywhere" shows. Installing joins the ruled list by its title; the page's Markdown keeps every description.
+ */
+const shownInPrivacy: ReadonlySet<IconName> = new Set(["alert", "lock", "mask"]);
+const listedOnly: ReadonlySet<IconName> = new Set(["install"]);
+
+/**
+ * "Everything a mailbox should do": the features as cards, each title and description over its small picture, two to
  * a row; then the smaller things every mailbox does, as a ruled list; then the way on to the comparison page.
  */
 export function Features({ lang }: { lang: Lang }) {
   const { t, path } = getCopy(lang);
   const f = t.features;
+  const cards = f.items.filter(({ icon }) => !shownInPrivacy.has(icon) && !listedOnly.has(icon));
+  const also = [...f.items.filter(({ icon }) => listedOnly.has(icon)).map(({ title }) => title), ...f.more.items];
 
   return (
     // "mail" is where the header's "Mail" points; "features" and "more" keep older links landing here.
@@ -166,7 +140,7 @@ export function Features({ lang }: { lang: Lang }) {
           {f.intro[1]}
         </p>
         <div className="j-feature-grid">
-          {f.items.map((item) => (
+          {cards.map((item) => (
             <article className="j-feature-card" key={item.title}>
               <div className="j-feature-card-text">
                 <h3 className="j-feature-title">{item.title}</h3>
@@ -180,7 +154,7 @@ export function Features({ lang }: { lang: Lang }) {
         </div>
         <h3 className="sr-only">{f.more.title}</h3>
         <ul className="j-also-grid" id="more" role="list">
-          {f.more.items.map((item) => (
+          {also.map((item) => (
             <li className="j-also-item" key={item}>
               <span className="j-also-title">{item}</span>
             </li>
@@ -207,7 +181,7 @@ export function Privacy({ lang }: { lang: Lang }) {
         <svg className="j-privacy-mark" width="24" height="24" viewBox="7 7 34 34" aria-hidden="true">
           <path
             d="M9 12h7v7h-7ZM19 12h7v7h-7ZM32 9h7v7h-7ZM9 22h7v7h-7ZM19 22h7v7h-7ZM29 22h7v7h-7ZM9 32h7v7h-7ZM19 32h7v7h-7ZM29 32h7v7h-7Z"
-            fill="#f4d939"
+            className="fill-highlight"
           />
         </svg>
         <h2 className="j-chapter-heading" id="privacy-title">
@@ -226,13 +200,28 @@ export function Privacy({ lang }: { lang: Lang }) {
   );
 }
 
-/** One WebMail screenshot, in its dark version on either theme: the design draws the devices dark on the paper. */
-function Screen({ lang, name, sizes }: { lang: Lang; name: ScreenKey; sizes: string }) {
+/**
+ * One WebMail screenshot. The browser window is drawn in the page's colors, so it shows the screenshot of the page's theme
+ * (`themed`); the desktop window and the phone are dark hardware on either theme and show the dark one.
+ */
+function Screen({
+  lang,
+  name,
+  sizes,
+  themed = false,
+}: {
+  lang: Lang;
+  name: ScreenKey;
+  sizes: string;
+  themed?: boolean;
+}) {
   const screen = screens.find(({ key }) => key === name)!;
+  const dark = { src: screenSrc(lang, screen.key, screen.width, "dark"), srcSet: screenSrcSet(lang, screen, "dark") };
   return (
     <ThemedImage
       className="j-device-screen"
-      light={{ src: screenSrc(lang, screen.key, screen.width, "dark"), srcSet: screenSrcSet(lang, screen, "dark") }}
+      light={themed ? { src: screenSrc(lang, screen.key, screen.width), srcSet: screenSrcSet(lang, screen) } : dark}
+      dark={themed ? dark : undefined}
       sizes={sizes}
       width={screen.width}
       height={screen.height}
@@ -285,7 +274,7 @@ export function Apps({ lang }: { lang: Lang }) {
                 <strong className="tracking-[-0.4px]">abnormal.</strong>
                 <span lang="en">webmail.abnormalhq.com</span>
               </div>
-              <Screen lang={lang} name="calendar" sizes="(min-width: 640px) 610px, 100vw" />
+              <Screen lang={lang} name="calendar" sizes="(min-width: 640px) 610px, 100vw" themed />
             </div>
             {caption(web)}
           </div>

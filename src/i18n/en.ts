@@ -32,6 +32,9 @@ export const en: CopyMessages = {
     buy: "Buy a mailbox",
     haveCode: "I have a code",
     loginWebmail: "Log in to Abnormal Mail",
+    accountsLabel: "Sign in",
+    accountNote: "Set up and manage the mailboxes you bought.",
+    webmailNote: "Read and send your mail.",
   },
   theme: {
     ariaTemplate: "Change theme, currently {label}",
@@ -48,7 +51,8 @@ export const en: CopyMessages = {
         "An @abnormalhq.com address with a calendar, contacts and end-to-end encryption when you want it. Use it on the web, on your desktop and in the mail apps you already have.",
       buy: "Buy a mailbox",
       explore: "Try the demo",
-      fact: "Try a 1 GB mailbox free for 7 days. No card needed.",
+      fact: "Try a {size} mailbox free for {days} days. No card needed.",
+      trialAction: "Start your free trial",
     },
     loginPrompt: "Have an account?",
     loginLink: "Manage your mailboxes",
@@ -495,7 +499,7 @@ export const en: CopyMessages = {
       hint: "See whether the name you want is free before you buy.",
       usernameLabel: "Username",
       domainLabel: "Domain",
-      placeholder: "yourname",
+      placeholder: "e.g. yourname",
       invalid:
         "Use lowercase letters, digits and . _ - only, starting and ending with a letter or digit, with no two dots in a row and at most 64 characters.",
       checking: "Checking…",

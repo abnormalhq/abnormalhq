@@ -64,9 +64,11 @@ test("a picture with a dark version shows one per theme, both lazy, so only the 
   const source = readFileSync("src/components/ThemedImage.tsx", "utf8");
   assert.match(source, /"dark:hidden"\)\}\s+loading="lazy"/);
   assert.match(source, /"hidden dark:block"\)\}\s+loading="lazy"/);
-  // The home page's devices show the dark screenshot on either theme, as the design draws them dark on the paper.
-  assert.match(
-    readFileSync("src/components/Features.tsx", "utf8"),
-    /light=\{\{ src: screenSrc\(lang, screen\.key, screen\.width, "dark"\)/,
-  );
+  // The home page's desktop window and phone are dark hardware and show the dark screenshot on either theme; the browser
+  // window is drawn in the page's colors, so it shows the screenshot of the page's theme.
+  const features = readFileSync("src/components/Features.tsx", "utf8");
+  assert.match(features, /const dark = \{ src: screenSrc\(lang, screen\.key, screen\.width, "dark"\)/);
+  assert.match(features, /light=\{themed \? \{ src: screenSrc\(lang, screen\.key, screen\.width\),.* : dark\}/);
+  assert.match(features, /<Screen lang=\{lang\} name="calendar" [^>]*themed \/>/);
+  assert.match(features, /<Screen lang=\{lang\} name="inbox" [^>]*sizes="[^"]*" \/>/);
 });

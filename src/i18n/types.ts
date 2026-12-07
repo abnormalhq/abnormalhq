@@ -6,6 +6,7 @@ import type { MessageTree } from "./message-types.ts";
 export type IconName =
   | "arrow"
   | "up-right"
+  | "download"
   | "check"
   | "plus"
   | "close"
@@ -120,6 +121,10 @@ export interface Copy {
     buy: string;
     haveCode: string;
     loginWebmail: string;
+    /** The "Mail" panel's third column: the two places a person signs in to, each with a line on what it is for. */
+    accountsLabel: string;
+    accountNote: string;
+    webmailNote: string;
   };
   theme: {
     /** {label} is replaced with the current option. */
@@ -141,7 +146,10 @@ export interface Copy {
       description: string;
       buy: string;
       explore: string;
-      fact: string;
+      /** The free trial's terms, filled from the shop's catalog (HeroTrial). */
+      fact: Template<"size" | "days">;
+      /** The link at the end of the trial line, to the sign-up form where the free trial is claimed. */
+      trialAction: string;
     };
     loginPrompt: string;
     /** Sign in to the buyer account (manage mailboxes and orders). */

@@ -7,15 +7,17 @@
  *
  * Every class starts with j- so none of them meets a Tailwind utility of the same name (container, hero, pill), and the
  * whole sheet sits in the components layer, so a utility on the same element still wins.
- * Colors are custom properties declared here once for light and once for dark: the dark theme keeps the idea (paper
- * pages with ink chapters) by laying the paper chapters on the dark page and the ink chapters a step deeper.
+ * Colors are the theme's tokens under the design's names (the second :root below), so the home page, the header and the
+ * footer are the same paper, ink and yellow as every other page and switch theme with them: the dark theme keeps the idea
+ * (paper pages with ink chapters) by laying the paper chapters on the dark page and the ink chapters a step deeper.
+ * Readable text is at least the theme's 14px step and meta text its 12px one; the pills are the registry Button's cta size.
  */
 
 @layer components {
   /*
-   * The design's own scale, named once: its type sizes and radii, and the few fixed colors that stay the same in both
-   * themes (the ink drawn on the highlighter, the desktop window's chrome). Handwritten CSS below uses only these, the
-   * custom properties above and the theme's spacing steps.
+   * The design's own scale, named once: its type sizes and radii, and the few fixed colors of the drawings that stay the
+   * same in both themes (the phone, the desktop window's chrome). Handwritten CSS below uses only these, the color names
+   * that follow and the theme's own steps.
    */
   :root {
     --j-text-8: 8px;
@@ -50,7 +52,6 @@
     --j-phone-dark-screen: #0a0a0a;
     /* The phone's body and its camera island. */
     --j-phone-body: #161616;
-    --j-on-yellow: #111111;
     --j-window-bar: #1a1a1a;
     --j-window-dot: #3a3a3a;
     --j-on-ink: #f9f8f5;
@@ -58,93 +59,61 @@
     --j-phone-shadow: rgba(17, 17, 17, 0.16);
   }
 
+  /*
+   * The colors are the theme's own (abnormal.css, from the registry's @abnormal/theme), named here once under the
+   * design's names so the classes below read as before. They switch with the theme by themselves, so this sheet
+   * declares no dark copy of them. The few left as values are the ink chapters' stage (the same in both themes, as
+   * the theme's .ink shell is) and the drawings of devices, which picture hardware rather than the page.
+   */
   :root {
-    --j-paper: #f9f8f5;
-    --j-ink: #111111;
-    --j-band: #111111;
-    --j-band-ink: #f9f8f5;
-    --j-band-raised: #1c1c1c;
-    --j-photo-bg: #e7e5e2;
+    --j-paper: var(--bg);
+    --j-ink: var(--text);
+    --j-card: var(--card);
+    --j-surface: var(--surface);
+    --j-surface-hover: color-mix(in oklab, var(--surface), var(--text) 5%);
+    --j-photo-bg: var(--surface);
+    --j-field-bg: var(--hover);
+    --j-line: var(--border);
+    --j-ring: var(--border);
+    --j-shell-ring: var(--border-strong);
+    /* Secondary text, captions and labels are one color, the theme's gray, 5.4:1 on the paper and 7.5:1 on the dark page. */
+    --j-muted: var(--text-secondary);
+    --j-secondary: var(--text-secondary);
+    --j-label: var(--text-secondary);
+    --j-placeholder: var(--text-secondary);
+    --j-yellow: var(--highlight);
+    /* The registry Button's highlight hover: the same yellow a step thinner. */
+    --j-yellow-hover: color-mix(in oklab, var(--highlight) 88%, transparent);
+    --j-on-yellow: var(--highlight-foreground);
+    --j-free: var(--success);
+    --j-taken: var(--destructive);
+    --j-focus: var(--focus);
+    --j-font-sans: var(--font-sans);
+    --j-font-mono: var(--font-mono);
+    /* The ink chapters: the theme's ink with the .ink shell's text on it, in both themes. */
+    --j-band: var(--ink);
+    --j-band-ink: #f0f0ea; /* abnormal-allow: the .ink shell's --text, fixed because a chapter is ink in both themes. */
+    --j-band-muted: #a6a69c; /* abnormal-allow: the .ink shell's --text-secondary (7.8:1 on the ink). */
+    --j-band-raised: #1c1c19; /* abnormal-allow: the .ink shell's --hover. */
+    --j-line-dark: #2e2e29; /* abnormal-allow: the .ink shell's --border. */
+    --j-dark-raised: #2e2e29; /* abnormal-allow: the dark toast of the undo sample, the same in both themes. */
     /* WebMail's own background at the phone screenshots' top and bottom edges, light and dark. */
     --j-phone-screen: #e8e9e2;
-    --j-surface: #eae8e5;
-    --j-surface-hover: #e2e0dc;
-    --j-field-bg: #f0efed;
-    --j-line: #dddddd;
-    --j-line-dark: #333333;
-    --j-ring: #dddddd;
-    --j-shell-ring: #dddddd;
-    --j-muted: #666666;
-    --j-band-muted: #9a9a9a;
-    --j-secondary: #777777;
-    --j-label: #888888;
-    --j-placeholder: #999999;
-    --j-card: #f9f8f5;
-    --j-yellow: #f4d939;
-    --j-yellow-hover: #e9ce2e;
-    --j-dark-raised: #222222;
-    --j-free: #5c8a72;
-    --j-taken: #c25869;
     --j-phone-frame: #555555;
     --j-shadow: rgba(17, 17, 17, 0.13);
-    --j-font-sans:
-      "Manrope Variable", "PingFang SC", "Noto Sans SC Variable", -apple-system, BlinkMacSystemFont, sans-serif;
-    --j-font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
     /* The design's column: 950px of content between 24px gutters. */
     --j-col: 950px;
   }
 
   :root[data-theme="dark"] {
-    --j-paper: #141412;
-    --j-ink: #f0f0ea;
-    --j-band: #0b0b0a;
-    --j-band-ink: #f0f0ea;
-    --j-band-raised: #1c1c19;
-    --j-photo-bg: #252520;
     --j-phone-screen: #0a0a0a;
-    --j-surface: #1e1e1b;
-    --j-surface-hover: #262622;
-    --j-field-bg: #1e1e1b;
-    --j-line: #2e2e29;
-    --j-ring: #2e2e29;
-    --j-shell-ring: #3a3a35;
-    --j-muted: #a6a69c;
-    --j-band-muted: #8f8f85;
-    --j-secondary: #a6a69c;
-    --j-label: #8f8f85;
-    --j-placeholder: #77776d;
-    --j-card: #141412;
-    --j-dark-raised: #2a2a26;
-    --j-free: #8ebf9e;
-    --j-taken: #ff8a96;
     --j-shadow: rgba(0, 0, 0, 0.5);
   }
 
   /* The same dark values, for the moment before a script has written data-theme. */
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --j-paper: #141412;
-      --j-ink: #f0f0ea;
-      --j-band: #0b0b0a;
-      --j-band-ink: #f0f0ea;
-      --j-band-raised: #1c1c19;
-      --j-photo-bg: #252520;
       --j-phone-screen: #0a0a0a;
-      --j-surface: #1e1e1b;
-      --j-surface-hover: #262622;
-      --j-field-bg: #1e1e1b;
-      --j-line: #2e2e29;
-      --j-ring: #2e2e29;
-      --j-shell-ring: #3a3a35;
-      --j-muted: #a6a69c;
-      --j-band-muted: #8f8f85;
-      --j-secondary: #a6a69c;
-      --j-label: #8f8f85;
-      --j-placeholder: #77776d;
-      --j-card: #141412;
-      --j-dark-raised: #2a2a26;
-      --j-free: #8ebf9e;
-      --j-taken: #ff8a96;
       --j-shadow: rgba(0, 0, 0, 0.5);
     }
   }
@@ -305,42 +274,78 @@
     color: var(--j-ink);
   }
 
+  /*
+   * On a touch screen the language link keeps its look but takes a 44px square to tap, centered on the word; the two
+   * words move apart so the squares do not overlap.
+   */
+  @media (pointer: coarse) {
+    .j-lang-toggle {
+      gap: calc(var(--spacing) * 3);
+    }
+
+    a.j-lang-opt {
+      position: relative;
+    }
+
+    a.j-lang-opt::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, 44px);
+      height: 44px;
+      translate: -50% -50%;
+    }
+  }
+
   /* Buttons */
+  /*
+   * The pills are the registry Button at its landing-page size (button.tsx, size cta): 44px tall, a 16px label at
+   * weight 500, the theme's pill radius, and the same three fills: ink (default), the highlighter (highlight, weight
+   * 600, one per screen) and the raised outline. Where markup can use <Button> itself it does (the header and the
+   * hero); these classes are for the few places drawn in this sheet.
+   */
   .j-pill {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: calc(var(--spacing) * 2);
-    height: 40px;
-    padding: 0 calc(var(--spacing) * 5);
-    border-radius: var(--j-radius-30);
-    font-size: var(--j-text-13);
-    font-weight: 400;
+    height: 44px;
+    padding: 0 calc(var(--spacing) * 6);
+    border: 1px solid transparent;
+    border-radius: var(--radius-button);
+    font-size: var(--text-md);
+    font-weight: 500;
     transition:
-      filter 150ms ease,
-      background-color 150ms ease,
-      transform 120ms ease;
+      background-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      translate 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      scale 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
     white-space: nowrap;
     cursor: pointer;
   }
 
-  .j-pill:active {
-    transform: scale(0.98);
+  @media (prefers-reduced-motion: no-preference) {
+    .j-pill:active {
+      translate: 0 1px;
+      scale: 0.985;
+    }
   }
 
   .j-pill-dark {
-    background: var(--j-ink);
-    color: var(--j-paper);
-    padding: calc(var(--spacing) * 3) calc(var(--spacing) * 5);
+    background: var(--brand);
+    color: var(--brand-foreground);
+    font-weight: 600;
   }
 
   .j-pill-dark:hover {
-    background: color-mix(in oklab, var(--j-ink) 88%, var(--j-paper));
+    background: color-mix(in oklab, var(--brand) 88%, transparent);
   }
 
   .j-pill-yellow {
     background: var(--j-yellow);
     color: var(--j-on-yellow);
+    font-weight: 600;
   }
 
   .j-pill-yellow:hover {
@@ -348,13 +353,18 @@
   }
 
   .j-pill-outline {
-    background: transparent;
+    background: var(--popover);
     color: var(--j-ink);
-    border: 1px solid var(--j-line);
+    border-color: var(--input);
+    box-shadow: var(--control-shadow);
   }
 
   .j-pill-outline:hover {
-    background: var(--j-surface);
+    background: var(--accent);
+  }
+
+  .j-pill-outline:active {
+    box-shadow: none;
   }
 
   /* Hero */
@@ -437,8 +447,22 @@
 
   .j-hero-trial {
     margin-top: calc(var(--spacing) * 4);
-    font-size: var(--j-text-12);
+    font-size: var(--text-sm);
     color: var(--j-label);
+  }
+
+  .j-hero-trial-link {
+    color: var(--j-ink);
+    font-weight: 500;
+    white-space: nowrap;
+    text-decoration: underline;
+    text-decoration-color: var(--j-line);
+    text-underline-offset: 4px;
+    transition: text-decoration-color 150ms ease;
+  }
+
+  .j-hero-trial-link:hover {
+    text-decoration-color: currentColor;
   }
 
   /* Address check */
@@ -474,8 +498,10 @@
     transition: border-color 150ms ease;
   }
 
+  /* The theme's keyboard focus: a 2px indigo ring (6.6:1 on the field), drawn on the field the input sits in. */
   .j-checker-field:focus-within {
-    border-color: var(--j-yellow);
+    outline: 2px solid var(--j-focus);
+    outline-offset: -1px;
   }
 
   .j-checker-field[data-invalid] {
@@ -493,15 +519,17 @@
     min-width: 80px;
   }
 
+  /* An example, not a value: the secondary gray, and the copy starts it with "e.g.". */
   .j-checker-input::placeholder {
-    color: var(--j-ink);
-    opacity: 0.7;
+    color: var(--j-placeholder);
+    opacity: 1;
   }
 
+  /* The fixed half of the address, in ink like a typed name, so the gray example beside it reads as the only placeholder. */
   .j-checker-domain {
     font-family: var(--j-font-mono);
     font-size: var(--j-text-15);
-    color: var(--j-placeholder);
+    color: var(--j-ink);
     flex: 1;
     min-width: 0;
     user-select: none;
@@ -553,14 +581,14 @@
 
   .j-checker-note {
     margin-top: calc(var(--spacing) * 3.5);
-    font-size: var(--j-text-12);
+    font-size: var(--text-sm);
     color: var(--j-label);
   }
 
   .j-checker-message {
     margin-top: calc(var(--spacing) * 2);
-    font-size: var(--j-text-12);
-    line-height: 18px;
+    font-size: var(--text-sm);
+    line-height: 1.5;
     color: var(--j-muted);
   }
 
@@ -766,13 +794,13 @@
 
   .j-feature-desc {
     margin-top: calc(var(--spacing) * 2);
-    font-size: var(--j-text-12);
-    line-height: 18px;
+    font-size: var(--text-sm);
+    line-height: 1.5;
     color: var(--j-muted);
   }
 
   .j-vignette-band {
-    height: 225px;
+    height: 180px;
     background: var(--j-surface);
     display: flex;
     align-items: center;
@@ -788,7 +816,7 @@
     padding: calc(var(--spacing) * 3) calc(var(--spacing) * 3.5);
     width: 100%;
     max-width: 310px;
-    font-size: var(--j-text-11);
+    font-size: var(--text-xs);
     box-shadow: 0 2px 8px var(--j-card-shadow);
   }
 
@@ -819,11 +847,11 @@
 
   .j-vig-muted {
     color: var(--j-label);
-    font-size: var(--j-text-10);
+    font-size: var(--text-xs);
   }
 
   .j-vig-small {
-    font-size: var(--j-text-10);
+    font-size: var(--text-xs);
   }
 
   .j-vig-mono {
@@ -864,7 +892,7 @@
     gap: calc(var(--spacing) * 1);
     text-align: center;
     margin-top: calc(var(--spacing) * 2);
-    font-size: var(--j-text-10);
+    font-size: var(--text-xs);
   }
 
   .j-vig-cal-day {
@@ -883,7 +911,7 @@
     display: inline-block;
     padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2.5);
     border-radius: var(--j-radius-6);
-    font-size: var(--j-text-10);
+    font-size: var(--text-xs);
   }
 
   .j-vig-button-line {
@@ -958,8 +986,8 @@
   }
 
   .j-privacy-desc {
-    font-size: var(--j-text-12);
-    line-height: 18px;
+    font-size: var(--text-sm);
+    line-height: 1.5;
     color: var(--j-band-muted);
   }
 
@@ -1144,8 +1172,8 @@
 
   .j-device-desc {
     margin-top: calc(var(--spacing) * 1.5);
-    font-size: var(--j-text-12);
-    line-height: 18px;
+    font-size: var(--text-sm);
+    line-height: 1.5;
     color: var(--j-muted);
   }
 
@@ -1213,7 +1241,7 @@
     border-top: 1px solid var(--j-line);
     border-bottom: 1px solid var(--j-line);
     font-family: var(--j-font-mono);
-    font-size: var(--j-text-11);
+    font-size: var(--text-sm);
     letter-spacing: 0.4px;
     color: var(--j-muted);
     display: flex;
@@ -1226,7 +1254,7 @@
   .j-promo-line a {
     color: var(--j-ink);
     font-family: var(--j-font-sans);
-    font-size: var(--j-text-12);
+    font-size: var(--text-sm);
   }
 
   .j-plans-grid {
@@ -1248,21 +1276,12 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    cursor: pointer;
     border: 1px solid transparent;
-    transition: border-color 150ms ease;
     text-align: left;
   }
 
-  .j-plan-card[data-marked] {
+  .j-plan-card[data-featured] {
     border-color: var(--j-ink);
-  }
-
-  .j-plan-top {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: calc(var(--spacing) * 3);
   }
 
   .j-plan-name {
@@ -1271,27 +1290,9 @@
     overflow-wrap: anywhere;
   }
 
-  .j-radio-ring {
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    border: 2px solid var(--j-placeholder);
-    flex-shrink: 0;
-    margin-top: calc(var(--spacing) * 0.75);
-    transition:
-      border-color 150ms,
-      background 150ms;
-  }
-
-  .j-plan-card[data-marked] .j-radio-ring {
-    border-color: var(--j-yellow);
-    background: var(--j-yellow);
-    box-shadow: inset 0 0 0 3px var(--j-surface);
-  }
-
   .j-plan-desc {
     margin-top: calc(var(--spacing) * 2);
-    font-size: var(--j-text-12);
+    font-size: var(--text-sm);
     color: var(--j-muted);
   }
 
@@ -1307,14 +1308,14 @@
   }
 
   .j-plan-price sup {
-    font-size: var(--j-text-11);
+    font-size: var(--text-sm);
     margin-left: calc(var(--spacing) * 1);
     color: var(--j-muted);
   }
 
   .j-plan-note {
     margin-top: calc(var(--spacing) * 1.5);
-    font-size: var(--j-text-11);
+    font-size: var(--text-sm);
     color: var(--j-label);
   }
 
@@ -1347,15 +1348,12 @@
   .j-price-note {
     margin-top: calc(var(--spacing) * 5.5);
     max-width: 720px;
-    font-size: var(--j-text-12);
-    line-height: 18px;
+    font-size: var(--text-sm);
+    line-height: 1.5;
     color: var(--j-label);
   }
 
-  /* Start here */
-  .j-start-chapter {
-    padding: calc(var(--spacing) * 20) 0 calc(var(--spacing) * 30);
-  }
+  /* Section heads with links at their right (plans, questions) */
 
   .j-start-head {
     display: flex;
@@ -1385,48 +1383,9 @@
     text-underline-offset: 4px;
   }
 
-  .j-start-grid {
-    margin-top: calc(var(--spacing) * 10);
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: calc(var(--spacing) * 5.5);
-  }
-
-  .j-start-card {
-    background: var(--j-surface);
-    border-radius: var(--j-radius-16);
-    padding: calc(var(--spacing) * 6.5);
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    min-height: 160px;
-    transition: background 150ms ease;
-  }
-
-  .j-start-card:hover {
-    background: var(--j-surface-hover);
-  }
-
-  .j-start-title {
-    font-size: var(--j-text-18);
-    font-weight: 400;
-  }
-
-  .j-start-desc {
-    margin-top: calc(var(--spacing) * 2);
-    font-size: var(--j-text-13);
-    line-height: 20px;
-    color: var(--j-muted);
-  }
-
-  .j-start-action {
-    margin-top: calc(var(--spacing) * 5.5);
-    font-size: var(--j-text-13);
-  }
-
   /* Questions */
   .j-faq-chapter {
-    padding: 0 0 calc(var(--spacing) * 30);
+    padding: calc(var(--spacing) * 30) 0;
   }
 
   .j-faq-list {
@@ -1628,8 +1587,7 @@
     }
     .j-feature-grid,
     .j-also-grid,
-    .j-privacy-grid,
-    .j-start-grid {
+    .j-privacy-grid {
       grid-template-columns: minmax(0, 1fr);
     }
     .j-also-item,

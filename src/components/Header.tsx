@@ -14,6 +14,7 @@ import {
   type SyntheticEvent,
 } from "react";
 import { BrandArrow } from "~/components/ui/brand-mark";
+import { Button } from "~/components/ui/button";
 import { Container } from "~/components/ui/container";
 import {
   DropdownMenu,
@@ -22,7 +23,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
-import { linksFor, type Lang, type LinkKey } from "~/data/site";
+import { linksFor, type Lang } from "~/data/site";
 import { isCurrentSection, localePath, publicPath, switchHref } from "~/i18n/paths";
 import type { Copy } from "~/i18n/types";
 import { cn } from "~/lib/utils";
@@ -59,8 +60,11 @@ export function Header({
   copy: Copy["header"];
   themeCopy: Copy["theme"];
   langToggle: Copy["langToggle"];
-  /** The columns of links in the "Mail" word's panel, by link key. */
-  mega: { columns: readonly { title: string; links: readonly { link: LinkKey; label: string }[] }[] };
+  /**
+   * The columns of links in the "Mail" word's panel, five links at most to a column; `note` says in a few words what a
+   * link is for where two look alike (the buyer account beside Abnormal Mail).
+   */
+  mega: { columns: readonly { title: string; links: readonly { href: string; label: string; note?: string }[] }[] };
   /** The picture card at the end of the panel, rendered on the server (a screenshot of WebMail). */
   megaCard: ReactNode;
 }) {
@@ -78,14 +82,12 @@ export function Header({
   // An entry is a section of the home page (anchor) or a page of its own (path), such as the pricing page.
   const normalizedPath = pathname.endsWith("/") ? pathname : `${pathname}/`;
   // Only the entries that are pages of their own can be current: the home page's sections are anchors on one long page.
+  // Read before the nav's own `mega` flag shadows the prop below.
+  const megaColumns = mega.columns;
   const nav = copy.nav.map(({ anchor, path, label, mega }) => {
     const href = localePath(lang, path ?? `/#${anchor}`);
     return { href, label, mega, current: path !== undefined && isCurrentSection(normalizedPath, href) };
   });
-  const megaColumns = mega.columns.map(({ title, links: items }) => ({
-    title,
-    links: items.map(({ link, label }) => ({ href: links[link], label })),
-  }));
   // "My account" is a link of its own rather than a nav entry, and is marked the same way on the account page.
   const onAccount = isCurrentSection(normalizedPath, localePath(lang, "/shop/account/"));
   const other = lang === "zh" ? "en" : "zh";
@@ -138,8 +140,9 @@ export function Header({
   }, [menuOpen]);
 
   // The mega panel of the one word that has it ("Mail"): it opens 150ms after the pointer rests on the word, so a pointer
-  // crossing the bar does not flash it, and closes 120ms after the pointer leaves the word and the panel. Keyboard focus
-  // inside the item keeps it open, so its links are reachable with Tab.
+  // crossing the bar does not flash it, and closes 120ms after the pointer leaves the word and the panel. From the keyboard
+  // the word is a disclosure button: Tab passes it by, Enter or Space opens the panel, and the panel's links follow it in
+  // the Tab order. Focus leaving the item, a click outside it or Escape closes it.
   const [megaOpen, setMegaOpen] = useState(false);
   const megaTimer = useRef<number | undefined>(undefined);
   const openMegaSoon = () => {
@@ -151,23 +154,26 @@ export function Header({
     megaTimer.current = window.setTimeout(() => setMegaOpen(false), 120);
   };
   useEffect(() => () => window.clearTimeout(megaTimer.current), []);
-  // Escape closes the panel too, giving the focus back to "Mail" when it was inside; that focus does not reopen it.
+  // Escape closes the panel too, giving the focus back to "Mail" when it was inside.
   const megaItem = useRef<HTMLDivElement>(null);
-  const megaTrigger = useRef<HTMLAnchorElement>(null);
-  const megaRefocus = useRef(false);
+  const megaTrigger = useRef<HTMLButtonElement>(null);
   useHotkey(
     "Escape",
     () => {
       window.clearTimeout(megaTimer.current);
       setMegaOpen(false);
-      const focused = document.activeElement;
-      if (focused !== megaTrigger.current && megaItem.current?.contains(focused)) {
-        megaRefocus.current = true;
-        megaTrigger.current?.focus();
-      }
+      if (megaItem.current?.contains(document.activeElement)) megaTrigger.current?.focus();
     },
     { enabled: megaOpen, ignoreInputs: false, preventDefault: false, stopPropagation: false },
   );
+  useEffect(() => {
+    if (!megaOpen) return;
+    const onClick = (event: MouseEvent) => {
+      if (event.target instanceof Node && !megaItem.current?.contains(event.target)) setMegaOpen(false);
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, [megaOpen]);
   // A new page closes the panel: compared during render, the React way to reset state when a value changes.
   const [megaPath, setMegaPath] = useState(pathname);
   if (megaPath !== pathname) {
@@ -193,22 +199,31 @@ export function Header({
                   key={href}
                   onPointerEnter={(event) => event.pointerType === "mouse" && openMegaSoon()}
                   onPointerLeave={(event) => event.pointerType === "mouse" && closeMegaSoon()}
-                  onFocus={() => {
-                    window.clearTimeout(megaTimer.current);
-                    if (megaRefocus.current) megaRefocus.current = false;
-                    else setMegaOpen(true);
-                  }}
+                  // Tab into the open panel cancels a close the pointer leaving scheduled, without opening a closed one.
+                  onFocus={() => window.clearTimeout(megaTimer.current)}
                   onBlur={(event) => {
                     if (!event.currentTarget.contains(event.relatedTarget)) setMegaOpen(false);
                   }}
                 >
-                  <Link
+                  {/* Without script the disclosure cannot open: the plain link to the Mail section takes its place. */}
+                  <noscript>
+                    <a href={href} className={navLinkClassName}>
+                      {label}
+                    </a>
+                  </noscript>
+                  <button
                     ref={megaTrigger}
-                    className={navLinkClassName}
-                    href={href}
-                    aria-current={current ? "page" : undefined}
+                    type="button"
+                    className={cn(navLinkClassName, "[@media(scripting:none)]:hidden")}
                     aria-expanded={megaOpen}
                     aria-controls="nav-mega"
+                    onClick={(event) => {
+                      window.clearTimeout(megaTimer.current);
+                      // A mouse has usually opened it already by resting on it, so its click keeps it open; a key or a
+                      // tap toggles it.
+                      const mouse = (event.nativeEvent as PointerEvent).pointerType === "mouse";
+                      setMegaOpen((open) => mouse || !open);
+                    }}
                   >
                     {label}
                     <ChevronDownIcon
@@ -218,7 +233,7 @@ export function Header({
                       )}
                       aria-hidden="true"
                     />
-                  </Link>
+                  </button>
                   {/* The panel: one flat surface under the bar, its columns on the page's lines, and one picture card. */}
                   <div
                     id="nav-mega"
@@ -231,7 +246,7 @@ export function Header({
                   >
                     <div className="j-col grid grid-cols-12 gap-6 py-10">
                       {megaColumns.map((column) => (
-                        <div className="col-span-3" key={column.title}>
+                        <div className="col-span-2" key={column.title}>
                           <p className="text-label font-medium text-muted-foreground">{column.title}</p>
                           <ul className="mt-4 grid gap-1">
                             {column.links.map((link) => (
@@ -243,6 +258,7 @@ export function Header({
                                 >
                                   {link.label}
                                 </a>
+                                {link.note && <p className="pb-1.5 text-sm text-muted-foreground">{link.note}</p>}
                               </li>
                             ))}
                           </ul>
@@ -292,7 +308,7 @@ export function Header({
               </Fragment>
             ))}
           </span>
-          <ThemePicker copy={themeCopy} onOpen={closeMenu} />
+          <ThemePicker copy={themeCopy} onOpen={closeMenu} className="pointer-coarse:size-11" />
           {/* Account, WebMail and redeem share one plain word: the second action an app with accounts has. */}
           <DropdownMenu onOpenChange={(open) => open && closeMenu()}>
             <DropdownMenuTrigger
@@ -323,10 +339,11 @@ export function Header({
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-          {/* The one filled button of the bar: the main action, the same size as every other action on the page. */}
-          <a className="j-pill j-pill-dark max-sm:hidden" href={links.shop}>
+          {/* The one filled button of the bar: the registry's ink primary. The highlighter is kept for the hero's own action, so a
+              first screen never shows two yellow buttons. */}
+          <Button size="lg" className="max-sm:hidden" render={<a href={links.shop} />}>
             {copy.buy}
-          </a>
+          </Button>
           <IconButton
             variant="ghost"
             className="hidden size-11 max-nav:inline-flex"
@@ -382,9 +399,9 @@ export function Header({
           >
             {copy.haveCode}
           </a>
-          <a className="j-pill j-pill-dark mt-8 w-full" href={links.shop} onClick={closeMenu}>
+          <Button size="cta" className="mt-8 w-full" render={<a href={links.shop} onClick={closeMenu} />}>
             {copy.buy}
-          </a>
+          </Button>
         </Container>
       </nav>
     </header>

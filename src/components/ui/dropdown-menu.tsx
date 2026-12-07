@@ -20,7 +20,7 @@ function DropdownMenuTrigger({ ...props }: React.ComponentProps<typeof MenuPrimi
 }
 
 const contentClassName =
-  "max-h-(--available-height) min-w-40 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-mark border border-border bg-popover p-1 text-popover-foreground shadow-popover data-open:animate-arrive data-closed:animate-leave data-closed:overflow-hidden";
+  "max-h-(--available-height) min-w-40 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-mark border border-border bg-popover p-1 text-start font-normal whitespace-normal text-popover-foreground shadow-popover data-open:animate-arrive data-closed:animate-leave data-closed:overflow-hidden";
 
 function DropdownMenuContent({
   className,

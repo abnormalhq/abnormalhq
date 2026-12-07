@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import type { Lang } from "~/data/site";
 import type { Copy } from "~/i18n/types";
 import { planViews, trialText, type PlanView } from "~/lib/pricing";
@@ -116,27 +116,17 @@ export function HomePricing({
 }
 
 /**
- * The cards, one per plan. One card is marked at a time, outlined in ink with its ring filled with the highlighter: the first
- * at first, then the one last clicked or tabbed into. The mark is only a pointer to the card being read; each card's own
- * button is what chooses the plan, so the cards carry no selection semantics of their own.
+ * The cards, one per plan, in the catalog's order. The first is the featured one, as on the pricing page (PlanCards):
+ * outlined in ink, with the section's one highlighter button; the others choose their plan with the outline button. The
+ * cards are not choices themselves, so they draw no selection.
  */
 function Plans({ plans, copy }: { plans: readonly PlanView[]; copy: HomePricingCopy }) {
-  const [marked, setMarked] = useState(plans[0]?.id);
   return (
     <div className="j-plans-grid" data-count={plans.length}>
-      {plans.map((plan) => (
-        <article
-          className="j-plan-card"
-          data-marked={plan.id === marked || undefined}
-          key={plan.id}
-          onClick={() => setMarked(plan.id)}
-          onFocus={() => setMarked(plan.id)}
-        >
+      {plans.map((plan, index) => (
+        <article className="j-plan-card" data-featured={index === 0 || undefined} key={plan.id}>
           <div>
-            <div className="j-plan-top">
-              <h3 className="j-plan-name">{plan.name}</h3>
-              <span className="j-radio-ring" aria-hidden="true" />
-            </div>
+            <h3 className="j-plan-name">{plan.name}</h3>
             <p className="j-plan-desc">
               {plan.rows.mailboxes} · {plan.rows.storage}
             </p>
@@ -153,7 +143,11 @@ function Plans({ plans, copy }: { plans: readonly PlanView[]; copy: HomePricingC
               {plan.note && <p className="j-plan-note">{plan.note}</p>}
             </div>
           </div>
-          <a className="j-pill j-pill-yellow w-full" href={plan.href} aria-label={plan.chooseLabel}>
+          <a
+            className={index === 0 ? "j-pill j-pill-yellow w-full" : "j-pill j-pill-outline w-full"}
+            href={plan.href}
+            aria-label={plan.chooseLabel}
+          >
             {copy.plan.choose}
           </a>
         </article>

@@ -81,7 +81,7 @@ export const developersSite = "https://developers.abnormalhq.com";
 export interface PromoVideo {
   /** Address of an MP4 (H.264 + AAC) or WebM file: a site path (starting with /) or a full URL. */
   src: string;
-  /** Poster image: 16:9, the same frame as the video (remotion still). */
+  /** Poster image: 16:9, the film's title card (the poster-* compositions in video/, rendered with remotion still). */
   poster: string;
   /** Upload date, YYYY-MM-DD, written into the structured data (uploadDate of the schema.org VideoObject); update it after re-rendering. */
   uploadDate: string;

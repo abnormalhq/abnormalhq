@@ -26,6 +26,7 @@ function ToggleGroup({
 } & VariantProps<typeof toggleVariants>) {
   return (
     <ToggleGroupPrimitive
+      data-slot="toggle-group"
       data-variant={variant}
       data-size={size}
       className={cn(

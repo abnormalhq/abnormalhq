@@ -137,6 +137,7 @@ const templateSlots = {
     true
   >,
   "footer.emailAria": { email: true } satisfies Record<TemplateSlot<Copy["footer"]["emailAria"]>, true>,
+  "hero.mail.fact": { days: true, size: true } satisfies Record<TemplateSlot<Copy["hero"]["mail"]["fact"]>, true>,
   "services.consultAria": { name: true } satisfies Record<TemplateSlot<Copy["services"]["consultAria"]>, true>,
   "legal.contactBody": { title: true } satisfies Record<TemplateSlot<Copy["legal"]["contactBody"]>, true>,
   "legal.seeAlso": { label: true } satisfies Record<TemplateSlot<Copy["legal"]["seeAlso"]>, true>,
