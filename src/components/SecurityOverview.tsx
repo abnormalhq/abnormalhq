@@ -40,7 +40,7 @@ export function SecurityOverview({ lang }: { lang: Lang }) {
           aria-label={t.legal.relatedLabel}
         >
           <TextLink render={<Link href={path("/privacy/")} />}>
-            {s.policyLink} <Icon name="up-right" className="size-4" />
+            {s.policyLink} <Icon name="arrow" className="size-4" />
           </TextLink>
           <TextLink render={<Link href={path("/help/")} />}>
             {s.helpLink} <Icon name="arrow" className="size-4" />

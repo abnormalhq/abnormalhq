@@ -34,7 +34,7 @@ export function Pricing({ lang, catalog }: { lang: Lang; catalog: ShopCatalog | 
     .map(({ slug, title, summary }) => ({ href: path(helpPath(slug)), title, summary }));
   const shopButton = (
     <Button variant="outline" size="lg" render={<a href={links.shop} />}>
-      {p.shopLink} <Icon name="up-right" className="size-4" />
+      {p.shopLink} <Icon name="arrow" className="size-4" />
     </Button>
   );
 

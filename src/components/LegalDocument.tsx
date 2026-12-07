@@ -135,7 +135,7 @@ export function LegalDocument({
           >
             {relatedPages.map(({ path: page, label }) => (
               <TextLink key={page} render={<Link href={path(page)} />}>
-                {intl("legal.seeAlso", { label })} <Icon name="up-right" className="size-4" />
+                {intl("legal.seeAlso", { label })} <Icon name="arrow" className="size-4" />
               </TextLink>
             ))}
             <TextLink render={<Link href={path("/")} />}>
