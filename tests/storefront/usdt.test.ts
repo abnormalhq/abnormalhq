@@ -570,7 +570,7 @@ test("order page: pay/usdt is asked every 5 seconds while visible, for up to two
   expect(page).toMatch(/chain=\{result\?\.usdtChain\}/);
   expect(panel).toMatch(/startUsdtPayment\(orderId, lang, controller\.signal, chosen\)/);
   expect(panel).toMatch(/options\.length > 1\s*\?/);
-  expect(page).toMatch(/const cardPolling = pending && order\?\.provider === "stripe";/);
+  expect(page).toMatch(/const cardPolling = pending && !usdt;/);
   // An amount still confirming counts towards the total: the buyer is never asked to send it a second time.
   expect(panel).toMatch(/const counted = received \+ confirming;/);
   expect(panel).toMatch(/usdtDecimal\(amount - counted\)/);
