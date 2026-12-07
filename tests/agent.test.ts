@@ -134,8 +134,8 @@ for (const lang of ["zh", "en"] as const) {
     const markdown = pricingMarkdown(lang, catalog);
     assert.ok(markdown.startsWith(`# ${p.title}\n`));
     for (const product of catalog.products) assert.ok(markdown.includes(`## ${product.name}`), product.name);
-    // 750 and 500 hundredths of an LDC, the renewal price and the card price, as the backend gave them.
-    for (const amount of ["7.50 LDC", "10.00 LDC", "5.00 LDC", "4.00 LDC", "2.99"]) {
+    // The card prices, 750 and 299 cents, as the backend gave them.
+    for (const amount of ["7.50", "2.99"]) {
       assert.ok(markdown.includes(amount), amount);
     }
     assert.ok(markdown.includes(`(${site.url}${linksFor(lang).shop}?plan=${catalog.products[0]!.id})`));
@@ -152,7 +152,7 @@ for (const lang of ["zh", "en"] as const) {
     assert.ok(markdown.includes(`## ${seatPlan.name}`));
     // The amounts are for one mailbox, and the text says so before listing them.
     assert.ok(markdown.includes(p.plan.seatNote));
-    assert.ok(markdown.includes(lang === "en" ? "3.00 LDC / mailbox / 30 days" : "3.00 LDC / 邮箱 / 30 天"));
+    assert.ok(markdown.includes(lang === "en" ? "$1.99 per mailbox every 30 days" : "每个邮箱 US$1.99 / 30 天"));
     assert.ok(markdown.includes(lang === "en" ? "2 to 50, you choose" : "2 ～ 50 个，数量自选"));
     // "Your own domain" is a row once a plan includes it, and absent from a catalog where none does.
     assert.ok(markdown.includes(`| ${p.compare.rows.ownDomains} |`));
@@ -181,7 +181,7 @@ for (const lang of ["zh", "en"] as const) {
     const unread = pricingMarkdown(lang, null);
     assert.ok(unread.includes(p.errorBody));
     for (const markdown of [closed, unread]) {
-      assert.ok(!markdown.includes("LDC /"), "no price line");
+      assert.ok(!markdown.includes(`## ${catalog.products[0]!.name}`), "no plan");
       assert.ok(!markdown.includes(`## ${p.compare.title}`));
       // What does not depend on the catalog is still there.
       assert.ok(markdown.includes(`## ${p.included.title}`));
@@ -195,7 +195,7 @@ for (const lang of ["zh", "en"] as const) {
     assert.ok(markdown.includes(`## ${p.calculator.title}`));
     assert.ok(markdown.includes(`[${p.compareLink}](${site.url}${linksFor(lang).pricing})`));
     for (const item of p.included.items) assert.ok(markdown.includes(item.description));
-    assert.doesNotMatch(markdown, /\d+\.\d{2} LDC/);
+    assert.doesNotMatch(markdown, /\$\d+\.\d{2}/);
   });
 }
 

@@ -308,13 +308,6 @@ const baselineCases = [
   },
   {
     group: "shop",
-    path: "couponPriceLdc",
-    args: ["$12"],
-    en: "$12 LDC",
-    zh: "$12 LDC",
-  },
-  {
-    group: "shop",
     path: "couponPriceUsdt",
     args: ["$12"],
     en: "$12",
@@ -361,13 +354,6 @@ const baselineCases = [
     args: [2],
     en: "2 days after payment",
     zh: "付款后 2 天内",
-  },
-  {
-    group: "shop",
-    path: "discount",
-    args: [20],
-    en: "20% off",
-    zh: "优惠 20%",
   },
   {
     group: "shop",
@@ -616,20 +602,6 @@ const baselineCases = [
   },
   {
     group: "shop",
-    path: "perPeriod",
-    args: [1],
-    en: "LDC / 1 day",
-    zh: "LDC / 1 天",
-  },
-  {
-    group: "shop",
-    path: "perPeriod",
-    args: [7],
-    en: "LDC / 7 days",
-    zh: "LDC / 7 天",
-  },
-  {
-    group: "shop",
     path: "planWithoutDomain",
     args: ["alpha.test"],
     en: "This plan doesn't include @alpha.test",
@@ -702,8 +674,8 @@ const baselineCases = [
     group: "shop",
     path: "renewAt",
     args: ["$12"],
-    en: "Renews at $12 LDC per period",
-    zh: "续费 $12 LDC / 周期",
+    en: "Renews at $12 per period",
+    zh: "续费 $12 / 周期",
   },
   {
     group: "shop",
@@ -742,13 +714,6 @@ const baselineCases = [
   },
   {
     group: "shop",
-    path: "seatDiscountNote",
-    args: [20],
-    en: "The 20% discount is taken off the whole order and rounded once.",
-    zh: "20% 的优惠按整笔订单计算，只取整一次。",
-  },
-  {
-    group: "shop",
     path: "seatRange",
     args: [1, 1],
     en: "1 exactly",
@@ -767,13 +732,6 @@ const baselineCases = [
     args: [2, 2],
     en: "2 exactly",
     zh: "固定 2 个",
-  },
-  {
-    group: "shop",
-    path: "seatRenewAt",
-    args: ["$12"],
-    en: "Renews at $12 LDC per mailbox per period",
-    zh: "续费每个邮箱 $12 LDC / 周期",
   },
   {
     group: "shop",
@@ -924,42 +882,21 @@ const baselineCases = [
   },
   {
     group: "shop",
-    path: "seatsQuoteLdc",
-    args: [0, "$12", "2030-01-02"],
-    en: "0 more seats for the rest of this period (until 2030-01-02): $12 LDC. That is the price if you order now; it falls as the period runs down.",
-    zh: "增加 0 个席位，按本期剩余时间（到 2030-01-02）计费：$12 LDC。现在下单就是这个价格，时间越晚越少。",
-  },
-  {
-    group: "shop",
-    path: "seatsQuoteLdc",
-    args: [1, "$12", "2030-01-02"],
-    en: "1 more seat for the rest of this period (until 2030-01-02): $12 LDC. That is the price if you order now; it falls as the period runs down.",
-    zh: "增加 1 个席位，按本期剩余时间（到 2030-01-02）计费：$12 LDC。现在下单就是这个价格，时间越晚越少。",
-  },
-  {
-    group: "shop",
-    path: "seatsQuoteLdc",
-    args: [3, "$12", "2030-01-02"],
-    en: "3 more seats for the rest of this period (until 2030-01-02): $12 LDC. That is the price if you order now; it falls as the period runs down.",
-    zh: "增加 3 个席位，按本期剩余时间（到 2030-01-02）计费：$12 LDC。现在下单就是这个价格，时间越晚越少。",
-  },
-  {
-    group: "shop",
-    path: "seatsQuoteUsdt",
+    path: "seatsQuoteOrder",
     args: [0, "$12", "2030-01-02"],
     en: "0 more seats for the rest of this period (until 2030-01-02): $12. That is the price if you order now; it falls as the period runs down.",
     zh: "增加 0 个席位，按本期剩余时间（到 2030-01-02）计费：$12。现在下单就是这个价格，时间越晚越少。",
   },
   {
     group: "shop",
-    path: "seatsQuoteUsdt",
+    path: "seatsQuoteOrder",
     args: [1, "$12", "2030-01-02"],
     en: "1 more seat for the rest of this period (until 2030-01-02): $12. That is the price if you order now; it falls as the period runs down.",
     zh: "增加 1 个席位，按本期剩余时间（到 2030-01-02）计费：$12。现在下单就是这个价格，时间越晚越少。",
   },
   {
     group: "shop",
-    path: "seatsQuoteUsdt",
+    path: "seatsQuoteOrder",
     args: [3, "$12", "2030-01-02"],
     en: "3 more seats for the rest of this period (until 2030-01-02): $12. That is the price if you order now; it falls as the period runs down.",
     zh: "增加 3 个席位，按本期剩余时间（到 2030-01-02）计费：$12。现在下单就是这个价格，时间越晚越少。",
@@ -1064,27 +1001,6 @@ const baselineCases = [
   },
   {
     group: "shop",
-    path: "seatTotalLdc",
-    args: ["12 LDC", 0],
-    en: "12 LDC LDC",
-    zh: "12 LDC LDC",
-  },
-  {
-    group: "shop",
-    path: "seatTotalLdc",
-    args: ["12 LDC", 1],
-    en: "12 LDC LDC every 1 days",
-    zh: "12 LDC LDC / 1 天",
-  },
-  {
-    group: "shop",
-    path: "seatTotalLdc",
-    args: ["12 LDC", 30],
-    en: "12 LDC LDC every 30 days",
-    zh: "12 LDC LDC / 30 天",
-  },
-  {
-    group: "shop",
     path: "seatTotalUsdt",
     args: ["12 USDT", 0],
     en: "12 USDT",
@@ -1103,27 +1019,6 @@ const baselineCases = [
     args: ["12 USDT", 30],
     en: "12 USDT every 30 days",
     zh: "12 USDT / 30 天",
-  },
-  {
-    group: "shop",
-    path: "seatUnit",
-    args: [0],
-    en: "LDC / mailbox",
-    zh: "LDC / 邮箱",
-  },
-  {
-    group: "shop",
-    path: "seatUnit",
-    args: [1],
-    en: "LDC / mailbox / 1 days",
-    zh: "LDC / 邮箱 / 1 天",
-  },
-  {
-    group: "shop",
-    path: "seatUnit",
-    args: [30],
-    en: "LDC / mailbox / 30 days",
-    zh: "LDC / 邮箱 / 30 天",
   },
   {
     group: "shop",
@@ -1303,7 +1198,7 @@ function valueAt(source: unknown, path: string): unknown {
 }
 
 test("ICU adapters preserve the pre-migration outputs of every dynamic copy entry", () => {
-  assert.equal(new Set(baselineCases.map(({ group, path }) => group + ":" + path)).size, 108);
+  assert.equal(new Set(baselineCases.map(({ group, path }) => group + ":" + path)).size, 100);
   for (const row of baselineCases) {
     for (const locale of langs) {
       const value = valueAt(facadeFor(row.group, locale), row.path);

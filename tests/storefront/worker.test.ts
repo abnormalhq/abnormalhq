@@ -342,7 +342,7 @@ function expectShopHeaders(response: Response) {
   expect(response.headers.get("Referrer-Policy")).toBe("same-origin");
 }
 
-test("shop proxy: English pages get English errors, notify always returns plain fail", async () => {
+test("shop proxy: English pages get English errors, and LDC's retired notify route is not forwarded", async () => {
   vi.spyOn(console, "error").mockImplementation(() => {});
   const englishHeaders = { "Accept-Language": "en" };
   const cases = [
@@ -381,10 +381,10 @@ test("shop proxy: English pages get English errors, notify always returns plain 
     expect(await response.json()).toStrictEqual({ error });
     expectShopHeaders(response);
   }
-  const notify = await worker.fetch(shopRequest("notify", { method: "POST", headers: englishHeaders }), bindings());
-  expect(notify.status).toBe(405);
-  expect(await notify.text()).toBe("fail");
-  expect(notify.headers.get("content-type") ?? "").toMatch(/^text\/plain/);
+  // Contract version 4 retired LDC, and with it the payment callback: it is a 404 like any other unknown route.
+  const notify = await worker.fetch(shopRequest("notify", { headers: englishHeaders }), bindings());
+  expect(notify.status).toBe(404);
+  expect(await notify.json()).toStrictEqual({ error: "Endpoint not found." });
 });
 
 test("shop proxy: allowlisted routes, methods and request formats; browser writes with cross-site or missing Origin are refused", async () => {
@@ -417,7 +417,7 @@ test("shop proxy: allowlisted routes, methods and request formats; browser write
     expect(response.status).toBe(405);
     expect(response.headers.get("Allow")).toBe("POST");
   }
-  for (const route of ["catalog", "orders", "notify"]) {
+  for (const route of ["catalog", "orders"]) {
     for (const method of ["POST", "PUT", "OPTIONS", "HEAD"]) {
       const response = await worker.fetch(shopRequest(route, { method }), bindings());
       expect(response.status).toBe(405);
@@ -478,7 +478,7 @@ test("shop proxy: uses MAIL's own address, keeps the real browser Origin and bod
           origin: siteOrigin,
         });
         return route === "pay"
-          ? new Response(null, { status: 303, headers: { Location: "https://credit.linux.do/paying?trade_no=1" } })
+          ? new Response(null, { status: 303, headers: { Location: stripeCheckoutUrl } })
           : Response.json({ ok: true });
       }),
     );
@@ -510,12 +510,10 @@ test("shop proxy: forwards only a single valid lower-case hex buyer cookie", asy
   }
 });
 
-test("shop proxy: public catalog requests drop arbitrary parameters, orders carry only id, the notify signature query keeps its original order and encoding", async () => {
-  const notificationQuery = "?name=hello%20world&sign=a%2Fb%2Bc&money=20.00&empty=&name=second+value";
+test("shop proxy: public catalog requests drop arbitrary parameters, and orders carry only id", async () => {
   for (const [route, expectedQuery] of [
     ["catalog/?admin=1&secret=private", ""],
     ["orders/?id=order123&secret=private&admin=1", "?id=order123"],
-    [`notify/${notificationQuery}`, notificationQuery],
   ] as const) {
     const response = await worker.fetch(
       shopRequest(route, {
@@ -531,13 +529,6 @@ test("shop proxy: public catalog requests drop arbitrary parameters, orders carr
         expect(upstreamUrl.pathname.endsWith("/")).toBe(false);
         expect(upstream.method).toBe("GET");
         expect(upstream.headers.get("accept-language")).toBe("zh-CN,zh;q=0.9,en;q=0.8");
-        if (route.startsWith("notify")) {
-          expect(upstream.headers.get("origin")).toBe(null);
-          expect(upstream.headers.get("cookie")).toBe(null);
-          return new Response("success", {
-            headers: { "Content-Type": "text/plain; charset=utf-8" },
-          });
-        }
         return Response.json({ ok: true });
       }),
     );
@@ -604,18 +595,17 @@ test("shop proxy: checkout rejects invalid or duplicate upstream cookies; a fail
     ["orders", 200],
     ["reconcile", 200],
     ["pay", 303],
-    ["notify", 200],
     ["checkout", 400],
   ] as const) {
     const response = await worker.fetch(
       shopRequest(route),
       bindings(
         async () =>
-          new Response(route === "notify" ? "success" : "{}", {
+          new Response("{}", {
             // A JSON business error (400) from pay is turned by the proxy into a 303 back to the order page.
             status: route === "pay" ? 400 : status,
             headers: {
-              "Content-Type": route === "notify" ? "text/plain" : "application/json",
+              "Content-Type": "application/json",
               "Set-Cookie": `mailhq_shop=${buyerToken}; Path=/`,
             },
           }),
@@ -631,9 +621,8 @@ const stripeCheckoutUrl =
   "https://checkout.stripe.com/c/pay/cs_test_a1B2c3D4e5F6g7H8i9J0kLmNoPqRsTuVwXyZ0123456789abcdefGHIJ" +
   "#fidkdWxOYHwnPyd1blpxYHZxWjA0T2BqVFVNfEtTbTJrMG9nRGJMQHdmdz1EQGJxVV9iYHE2aWNRYXJ%2FN0N0UzZHZnEnKSdjd2poVmB3c2B3Jz9xd3BgKSdpZHxqcHFRfHVgJz8ndmxrYmlgWmxxYGgnKSdga2RnaWBVaWRmYG1qaWFgd3YnP3F3cGB4JSUl";
 
-test("shop proxy: only a pay 303 may redirect to Credit payment, Stripe Checkout or this site's order page", async () => {
+test("shop proxy: only a pay 303 may redirect to Stripe Checkout or this site's order page", async () => {
   for (const location of [
-    "https://credit.linux.do/paying?trade_no=123",
     stripeCheckoutUrl,
     "https://checkout.stripe.com/c/pay/cs_live_a1",
     // Compatibility fixtures, not documented Stripe examples: accept API-provided paths without guessing their shape.
@@ -678,16 +667,13 @@ test("shop proxy: only a pay 303 may redirect to Credit payment, Stripe Checkout
   expect(new URL(stripe.headers.get("Location")!).hash).toBe(new URL(stripeCheckoutUrl).hash);
 });
 
-test("shop proxy: refuses payment redirects to external sites, the admin, forged Credit domains and URLs with credentials, returning to the order page", async () => {
+test("shop proxy: refuses payment redirects to external sites, the admin, LDC's retired payment page, forged Stripe domains and URLs with credentials, returning to the order page", async () => {
   const log = vi.spyOn(console, "error").mockImplementation(() => {});
   for (const location of [
     "https://attacker.example/shop/orders?id=123",
     `${mailOrigin}/shop/orders?id=123`,
-    "https://credit.linux.do.attacker.example/paying",
-    "http://credit.linux.do/paying",
-    "https://credit.linux.do/paying/evil",
-    "https://credit.linux.do@attacker.example/paying",
-    "https://user:password@credit.linux.do/paying",
+    // Contract version 4 retired LDC: its payment page is no longer a place pay may send a buyer.
+    "https://credit.linux.do/paying?trade_no=123",
     "https://checkout.stripe.com.attacker.example/c/pay/cs_test_1",
     "https://checkout.stripe.com@attacker.example/pay/cs_test_1",
     "https://checkout.stripe.com:444/pay/cs_test_1",
@@ -736,7 +722,6 @@ test("shop proxy: refuses payment redirects to external sites, the admin, forged
     ["checkout", 303],
     ["catalog", 303],
     ["orders", 303],
-    ["notify", 303],
     ["pay", 302],
     ["pay", 307],
     ["pay", 308],
@@ -747,7 +732,7 @@ test("shop proxy: refuses payment redirects to external sites, the admin, forged
         async () =>
           new Response(null, {
             status,
-            headers: { Location: "https://credit.linux.do/paying?order=123" },
+            headers: { Location: "https://attacker.example/paying?order=123" },
           }),
       ),
     );
@@ -821,7 +806,6 @@ test("shop proxy: rejects HTML or wrong content types, keeps JSON business error
     ["catalog", "text/html"],
     ["checkout", "application/jsonp"],
     ["pay", "text/html; charset=utf-8"],
-    ["notify", "application/json"],
   ] as const) {
     let calls = 0;
     const response = await worker.fetch(
@@ -846,7 +830,7 @@ test("shop proxy: rejects HTML or wrong content types, keeps JSON business error
     expectShopHeaders(response);
   }
   expect(log.mock.calls.map(([entry]) => entry)).toStrictEqual(
-    ["catalog", "checkout", "pay", "notify"].map((route) => ({
+    ["catalog", "checkout", "pay"].map((route) => ({
       event: "mail_shop_invalid_response",
       route,
       status: 500,
@@ -879,9 +863,9 @@ test("shop proxy: rejects HTML or wrong content types, keeps JSON business error
   }
 });
 
-test("shop proxy: notify always answers with text, and network failures neither retry nor log parameters or exception content", async () => {
+test("shop proxy: network failures neither retry nor log parameters or exception content", async () => {
   const log = vi.spyOn(console, "error").mockImplementation(() => {});
-  for (const route of ["checkout?secret=private", "notify?sign=private&trade_no=private"]) {
+  for (const route of ["checkout?secret=private", "orders?id=private&trade_no=private"]) {
     let calls = 0;
     const response = await worker.fetch(
       shopRequest(route),
@@ -893,17 +877,12 @@ test("shop proxy: notify always answers with text, and network failures neither 
     expect(calls).toBe(1);
     expect(response.status).toBe(503);
     expectShopHeaders(response);
-    if (route.startsWith("notify")) {
-      expect(await response.text()).toBe("fail");
-      expect(response.headers.get("content-type") ?? "").toMatch(/^text\/plain/);
-    } else {
-      expect(await response.text()).not.toMatch(/private|internal/);
-    }
+    expect(await response.text()).not.toMatch(/private|internal/);
   }
   expect(log).toHaveBeenCalledTimes(2);
   expect(log.mock.calls).toStrictEqual([
     [{ event: "mail_shop_unavailable", route: "checkout" }],
-    [{ event: "mail_shop_unavailable", route: "notify" }],
+    [{ event: "mail_shop_unavailable", route: "orders" }],
   ]);
 });
 
@@ -1215,9 +1194,7 @@ test("contract: the redeem and shop routes and methods the Worker forwards match
         expect([new URL(forwarded.url).pathname, forwarded.method], route).toEqual([`/api/shop/${route}`, method]);
         return form
           ? new Response(null, { status: 303, headers: { Location: `${siteOrigin}/shop/orders/?id=abcdefghijklmno` } })
-          : route === "notify"
-            ? new Response("success", { headers: { "Content-Type": "text/plain" } })
-            : Response.json({});
+          : Response.json({});
       });
       const response = await worker.fetch(request(method), bindings(mail));
       expect(mail, route).toHaveBeenCalledOnce();
@@ -1266,8 +1243,8 @@ test("contract: the Worker's cookies, order number, order page and payment desti
   ]);
   expect(ORDER_ID.source).toBe(contract.shop.orderIdPattern);
   for (const page of Object.values(contract.shop.orderPages)) expect(page).toMatch(ORDER_PAGE);
-  const [credit, stripe] = contract.shop.payRedirects;
-  expect(paymentLocation(`${credit}?code=x`, siteOrigin)).toBe(`${credit}?code=x`);
+  const [stripe] = contract.shop.payRedirects;
+  expect(contract.shop.payRedirects).toHaveLength(1);
   expect(paymentLocation(`${stripe}cs_test_1#fid=x`, siteOrigin)).toBe(`${stripe}cs_test_1#fid=x`);
 });
 

@@ -133,16 +133,9 @@ export function PriceCalculator({
                       {chosen.amount}
                     </span>
                     <span className="text-sm/body text-foreground/70">{chosen.unit}</span>
-                    {chosen.original && (
-                      <span className="font-mono text-label text-foreground/70">
-                        <span className="sr-only">{copy.plan.originalPrice} </span>
-                        <s>{chosen.original}</s>
-                      </span>
-                    )}
                   </span>
                 </p>
-                {chosen.card && <p className="mt-2.5 text-label/prose text-foreground/70">{chosen.card}</p>}
-                {chosen.usdt && <p className="mt-1 text-label/prose text-foreground/70">{chosen.usdt}</p>}
+                {chosen.usdt && <p className="mt-2.5 text-label/prose text-foreground/70">{chosen.usdt}</p>}
                 {chosen.renewal && <p className="mt-1 text-label/prose text-foreground/70">{chosen.renewal}</p>}
               </div>
 

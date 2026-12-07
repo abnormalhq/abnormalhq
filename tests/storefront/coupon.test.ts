@@ -50,8 +50,8 @@ function respond(body: unknown, status = 200) {
 const quote = {
   valid: true,
   code: "WELCOME",
-  provider: "ldc",
-  currency: "",
+  provider: "usdt",
+  currency: "usdt",
   basePriceCents: 750,
   discountCents: 150,
   priceCents: 600,
@@ -60,10 +60,10 @@ const quote = {
 
 test("coupon client: one POST with the plan, the way of paying and the code, with the buyer's cookies", async () => {
   const calls = respond(quote);
-  expect(await previewCoupon(PRODUCT_ID, "ldc", "welcome", undefined, "en")).toStrictEqual({
+  expect(await previewCoupon(PRODUCT_ID, "usdt", "welcome", undefined, "en")).toStrictEqual({
     code: "WELCOME",
-    provider: "ldc",
-    currency: "",
+    provider: "usdt",
+    currency: "usdt",
     basePriceCents: 750,
     discountCents: 150,
     priceCents: 600,
@@ -71,8 +71,8 @@ test("coupon client: one POST with the plan, the way of paying and the code, wit
   });
   expect(calls).toHaveLength(1);
   expect(calls[0]!.url).toMatch(/\/api\/shop\/coupon$/);
-  // Like checkout: LDC is the default and is not sent; a per-buyer limit needs the purchase and account cookies.
-  expect(calls[0]!.body).toStrictEqual({ productId: PRODUCT_ID, coupon: "welcome" });
+  // Like checkout: the way of paying is always sent; a per-buyer limit needs the purchase and account cookies.
+  expect(calls[0]!.body).toStrictEqual({ productId: PRODUCT_ID, provider: "usdt", coupon: "welcome" });
   expect(calls[0]!.init).toMatchObject({ method: "POST", credentials: "same-origin" });
   expect(new Headers(calls[0]!.init.headers).get("Accept-Language")).toBe("en");
 
@@ -83,7 +83,7 @@ test("coupon client: one POST with the plan, the way of paying and the code, wit
 
 test("coupon client: a code that cannot be used is an answer without a reason, not an error", async () => {
   respond({ valid: false });
-  expect(await previewCoupon(PRODUCT_ID, "ldc", "NOPE")).toBeNull();
+  expect(await previewCoupon(PRODUCT_ID, "usdt", "NOPE")).toBeNull();
 });
 
 test("coupon client: half-right answers never reach the page, and a backend without the endpoint keeps its status", async () => {
@@ -96,19 +96,21 @@ test("coupon client: half-right answers never reach the page, and a backend with
     { ...quote, priceCents: 700 },
     { ...quote, discountCents: 0, priceCents: 750 },
     { ...quote, priceCents: 0, discountCents: 750 },
-    // An answer for the other way of paying, or an LDC answer in a currency, is not the one that was asked for.
+    // An answer for the other way of paying, or a USDT answer in a card currency, is not the one that was asked for.
     { ...quote, provider: "stripe", currency: "usd" },
     { ...quote, currency: "usd" },
+    // Nor is one for the way of paying contract version 4 retired.
+    { ...quote, provider: "ldc", currency: "" },
     { ...quote, firstPeriodOnly: undefined },
   ]) {
     respond(body);
-    await expect(previewCoupon(PRODUCT_ID, "ldc", "WELCOME"), JSON.stringify(body)).rejects.toBeInstanceOf(
+    await expect(previewCoupon(PRODUCT_ID, "usdt", "WELCOME"), JSON.stringify(body)).rejects.toBeInstanceOf(
       ShopApiError,
     );
   }
   for (const status of [404, 429, 400]) {
     respond({ error: "x" }, status);
-    await expect(previewCoupon(PRODUCT_ID, "ldc", "WELCOME")).rejects.toMatchObject({ status });
+    await expect(previewCoupon(PRODUCT_ID, "usdt", "WELCOME")).rejects.toMatchObject({ status });
   }
 });
 
@@ -126,9 +128,9 @@ const cardEntry = (productId: string) =>
 
 test("coupon client: several plans go in one request and come back in the order asked", async () => {
   const asks: CouponAsk[] = [
-    { productId: PRODUCT_ID, provider: "ldc" },
+    { productId: PRODUCT_ID, provider: "usdt" },
     { productId: PRODUCT_ID, provider: "stripe" },
-    { productId: SEAT_ID, provider: "ldc", quantity: 7 },
+    { productId: SEAT_ID, provider: "usdt", quantity: 7 },
   ];
   const calls = respond({ quotes: [entry(PRODUCT_ID), null, entry(SEAT_ID, { firstPeriodOnly: false })] });
   const quotes = await previewCoupons(asks, "welcome", undefined, "en");
@@ -137,21 +139,21 @@ test("coupon client: several plans go in one request and come back in the order 
   // The plan id is the page's own key: the quote carries what the single form's does.
   expect(quotes[0]).toStrictEqual({
     code: "WELCOME",
-    provider: "ldc",
-    currency: "",
+    provider: "usdt",
+    currency: "usdt",
     basePriceCents: 750,
     discountCents: 150,
     priceCents: 600,
     firstPeriodOnly: true,
   });
-  // ONE request: LDC is the default and is not sent, and a quantity goes with a seat plan only.
+  // ONE request: every entry names its way of paying, and a quantity goes with a seat plan only.
   expect(calls).toHaveLength(1);
   expect(calls[0]!.url).toMatch(/\/api\/shop\/coupon$/);
   expect(calls[0]!.body).toStrictEqual({
     products: [
-      { productId: PRODUCT_ID },
+      { productId: PRODUCT_ID, provider: "usdt" },
       { productId: PRODUCT_ID, provider: "stripe" },
-      { productId: SEAT_ID, quantity: 7 },
+      { productId: SEAT_ID, provider: "usdt", quantity: 7 },
     ],
     coupon: "welcome",
   });
@@ -195,10 +197,10 @@ function couponBackend(options: { legacy?: boolean; failAt?: number; status?: nu
   return calls;
 }
 
-/** `count` plans, each by LDC and by card: 2 × count things to ask about. */
+/** `count` plans, each with USDT and by card: 2 × count things to ask about. */
 const catalogAsks = (count: number): CouponAsk[] =>
   Array.from({ length: count }, (_, index) => `plan${String(index).padStart(11, "0")}`).flatMap((productId) => [
-    { productId, provider: "ldc" as const },
+    { productId, provider: "usdt" as const },
     { productId, provider: "stripe" as const },
   ]);
 
@@ -251,20 +253,20 @@ test("apply: the plans of the page are asked about in one request, and a larger 
 test("apply: a mail before the several-plans form answers 400 to it, and is then asked plan by plan in the single form", async () => {
   const calls = couponBackend({ legacy: true });
   const asks: CouponAsk[] = [
-    { productId: PRODUCT_ID, provider: "ldc" },
+    { productId: PRODUCT_ID, provider: "usdt" },
     { productId: PRODUCT_ID, provider: "stripe" },
-    { productId: SEAT_ID, provider: "ldc", quantity: 7 },
+    { productId: SEAT_ID, provider: "usdt", quantity: 7 },
     { productId: SEAT_ID, provider: "stripe", quantity: 7 },
-    { productId: "anotherplan0001", provider: "ldc" },
+    { productId: "anotherplan0001", provider: "usdt" },
   ];
   const first = await previewCouponPlans(asks, "WELCOME", { lang: "en" });
   // The refused request counts as a guess too: three single previews follow, four requests in all.
   expect(calls).toHaveLength(COUPON_PREVIEW_REQUESTS);
   expect(calls[0]).toHaveProperty("products");
   expect(calls.slice(1)).toStrictEqual([
-    { productId: PRODUCT_ID, coupon: "WELCOME" },
+    { productId: PRODUCT_ID, provider: "usdt", coupon: "WELCOME" },
     { productId: PRODUCT_ID, provider: "stripe", coupon: "WELCOME" },
-    { productId: SEAT_ID, coupon: "WELCOME", quantity: 7 },
+    { productId: SEAT_ID, provider: "usdt", coupon: "WELCOME", quantity: 7 },
   ]);
   expect(first.legacy).toBe(true);
   expect(first.error).toBeUndefined();
@@ -292,11 +294,11 @@ test("apply: a mail before the several-plans form answers 400 to it, and is then
 test("checkout client: the code is sent only when there is one, next to the other optional fields", async () => {
   const calls = respond({ orderId: "abcdefghijklmno" }, 201);
   await createShopOrder(PRODUCT_ID, "en");
-  await createShopOrder(PRODUCT_ID, "en", "", "ldc", "WELCOME");
+  await createShopOrder(PRODUCT_ID, "en", "", "usdt", "WELCOME");
   await createShopOrder(PRODUCT_ID, "en", "me@example.com", "stripe", "welcome");
   expect(calls.map((call) => call.body)).toStrictEqual([
-    { productId: PRODUCT_ID },
-    { productId: PRODUCT_ID, coupon: "WELCOME" },
+    { productId: PRODUCT_ID, provider: "stripe" },
+    { productId: PRODUCT_ID, provider: "usdt", coupon: "WELCOME" },
     { productId: PRODUCT_ID, email: "me@example.com", provider: "stripe", coupon: "welcome" },
   ]);
 });
@@ -316,7 +318,8 @@ test("order client: an order with a code is accepted as mail publishes it, and a
   // A mail before the two code fields publishes neither.
   const { couponCode: _code, couponDiscountCents: _discount, ...before } = orderResponse.order;
   void [_code, _discount];
-  const order = { ...before, provider: "ldc", currency: "", status: "pending", paidAt: null };
+  // An order paid in a way the shop no longer takes keeps the price fields it was bought with, plan discount included.
+  const order = { ...before, provider: "legacy", currency: "", status: "pending", paidAt: null };
   const read = async (fields: object) => {
     vi.stubGlobal("fetch", async () => Response.json({ ...pending, order: { ...order, ...fields } }));
     return (await getShopOrder(order.id)).order;
@@ -380,8 +383,8 @@ test("coupon: the shop remembers the code and the price before it per order, in 
   expect(recallCoupon("zzzzzzzzzzzzzzz")).toBeNull();
   expect(JSON.parse(sessionStorage.getItem(COUPON_STORAGE_KEY)!)).toHaveLength(1);
   // The same order again replaces its entry; only the last few orders are kept.
-  rememberCoupon({ orderId: ORDER, code: "LDC1", baseCents: 750 });
-  expect(recallCoupon(ORDER)?.code).toBe("LDC1");
+  rememberCoupon({ orderId: ORDER, code: "CARD1", baseCents: 750 });
+  expect(recallCoupon(ORDER)?.code).toBe("CARD1");
   for (let index = 0; index < 6; index += 1)
     rememberCoupon({ orderId: `order${String(index).padStart(10, "0")}`, code: "WELCOME", baseCents: 500 });
   expect(JSON.parse(sessionStorage.getItem(COUPON_STORAGE_KEY)!)).toHaveLength(5);
@@ -419,7 +422,7 @@ test("order page: the discount of an order with a code is visible although mail 
   const order = {
     id: ORDER,
     kind: "purchase" as const,
-    provider: "ldc" as const,
+    provider: "legacy" as const,
     originalPriceCents: 400,
     discountPercent: 0,
     priceCents: 400,
@@ -435,10 +438,7 @@ test("order page: the discount of an order with a code is visible although mail 
   });
   // A card order is priced in the currency's smallest unit; the same arithmetic applies.
   expect(
-    orderCoupon(
-      { ...order, provider: "stripe", originalPriceCents: 239, priceCents: 239 },
-      { ...hint, baseCents: 299 },
-    ),
+    orderCoupon({ ...order, originalPriceCents: 239, priceCents: 239 }, { ...hint, baseCents: 299 }),
   ).toStrictEqual({ code: "WELCOME", discountCents: 60, baseCents: 299 });
 
   // Nothing remembered (another browser, a new tab): the page shows the price as mail gives it.
@@ -489,7 +489,7 @@ test("copy: both languages say that a code cannot be used without giving a reaso
     expect(t.couponUnchecked).not.toBe(t.couponInvalid);
     expect(t.orderCoupon("WELCOME")).toContain("WELCOME");
     expect(t.orderCoupon("")).not.toMatch(/\s$/);
-    expect(t.couponWith("WELCOME", t.couponPriceLdc("6.00"))).toContain("6.00 LDC");
+    expect(t.couponWith("WELCOME", t.couponPriceUsdt("6.00 USDT"))).toContain("6.00 USDT");
   }
 });
 
@@ -512,14 +512,14 @@ test("shop page: a typed code always goes with checkout, and the page never prev
 
 test("shop page: a code is only called unusable once every plan and way of paying on offer was asked about", () => {
   const quote = { code: "WELCOME", priceCents: 400 };
-  expect(couponVerdict({ "a:ldc": null, "a:stripe": quote }, 2)).toBe("applied");
-  expect(couponVerdict({ "a:ldc": null, "a:stripe": null }, 2)).toBe("refused");
+  expect(couponVerdict({ "a:usdt": null, "a:stripe": quote }, 2)).toBe("applied");
+  expect(couponVerdict({ "a:usdt": null, "a:stripe": null }, 2)).toBe("refused");
   // Six on offer, four previewed and refused: one of the other two may take the code, so checkout decides.
-  const four = { "a:ldc": null, "a:stripe": null, "b:ldc": null, "b:stripe": null };
+  const four = { "a:usdt": null, "a:stripe": null, "b:usdt": null, "b:stripe": null };
   expect(couponVerdict(four, 6)).toBe("unchecked");
   expect(couponVerdict(four, 4)).toBe("refused");
   // A preview that failed part-way leaves plans unasked too.
-  expect(couponVerdict({ "a:ldc": null }, 2)).toBe("unchecked");
+  expect(couponVerdict({ "a:usdt": null }, 2)).toBe("unchecked");
   const source = readFileSync("src/storefront/components/Shop.tsx", "utf8");
   // What is on offer is counted whatever was asked; a plan that was not asked about gets no entry.
   expect(source).toMatch(/if \(quote === undefined\) return;/);
@@ -547,18 +547,18 @@ test("dev shop: the preview prices a code like mail, with one answer for every r
     const response = await store.fetch("coupon", mockPost("coupon", body, headers));
     return [response.status, await response.json()] as const;
   };
-  expect(Object.keys(MOCK_COUPONS)).toStrictEqual(["WELCOME", "LDC1", "MONTHLY"]);
-  // 20% off the plan's discounted price, in any case as typed.
-  expect(await ask({ productId: ONE_TIME, coupon: " welcome " })).toStrictEqual([
+  expect(Object.keys(MOCK_COUPONS)).toStrictEqual(["WELCOME", "CARD1", "MONTHLY"]);
+  // 20% off the plan's price, in any case as typed.
+  expect(await ask({ productId: ONE_TIME, provider: "usdt", coupon: " welcome " })).toStrictEqual([
     200,
     {
       valid: true,
       code: "WELCOME",
-      provider: "ldc",
-      currency: "",
-      basePriceCents: 750,
-      discountCents: 150,
-      priceCents: 600,
+      provider: "usdt",
+      currency: "usdt",
+      basePriceCents: 150,
+      discountCents: 30,
+      priceCents: 120,
       firstPeriodOnly: false,
     },
   ]);
@@ -577,30 +577,34 @@ test("dev shop: the preview prices a code like mail, with one answer for every r
     },
   ]);
   const unusable = [200, { valid: false }];
-  // Unknown code, a code for another plan, a code with no card amount, a plan without a card price, an unknown plan: all the same.
-  expect(await ask({ productId: ONE_TIME, coupon: "NOPE" })).toStrictEqual(unusable);
-  expect(await ask({ productId: ONE_TIME, coupon: "MONTHLY" })).toStrictEqual(unusable);
-  expect(await ask({ productId: MONTHLY, provider: "stripe", coupon: "LDC1" })).toStrictEqual(unusable);
-  expect(await ask({ productId: ONE_TIME, provider: "stripe", coupon: "WELCOME" })).toStrictEqual(unusable);
-  expect(await ask({ productId: "unknownproduct1", coupon: "WELCOME" })).toStrictEqual(unusable);
-  expect(await ask({ productId: ONE_TIME, coupon: "constructor" })).toStrictEqual(unusable);
-  // A malformed request is a 400, in the request's language.
-  expect((await ask({ coupon: "WELCOME" }))[0]).toBe(400);
-  expect((await ask({ productId: ONE_TIME, provider: "paypal", coupon: "WELCOME" }))[0]).toBe(400);
-  expect(await ask({ productId: ONE_TIME, coupon: "  " }, { "Accept-Language": "en" })).toStrictEqual([
-    400,
-    { error: "Enter a discount code." },
-  ]);
+  // Unknown code, a code for another plan, a fixed amount with USDT, an unknown plan: all the same.
+  expect(await ask({ productId: ONE_TIME, provider: "stripe", coupon: "NOPE" })).toStrictEqual(unusable);
+  expect(await ask({ productId: ONE_TIME, provider: "stripe", coupon: "MONTHLY" })).toStrictEqual(unusable);
+  expect(await ask({ productId: MONTHLY, provider: "usdt", coupon: "CARD1" })).toStrictEqual(unusable);
+  expect(await ask({ productId: "unknownproduct1", provider: "stripe", coupon: "WELCOME" })).toStrictEqual(unusable);
+  expect(await ask({ productId: ONE_TIME, provider: "stripe", coupon: "constructor" })).toStrictEqual(unusable);
+  // A malformed request is a 400, in the request's language: no plan, no way of paying, or one the shop does not take.
+  expect((await ask({ provider: "stripe", coupon: "WELCOME" }))[0]).toBe(400);
+  expect((await ask({ productId: ONE_TIME, coupon: "WELCOME" }))[0]).toBe(400);
+  for (const provider of ["paypal", "ldc"])
+    expect((await ask({ productId: ONE_TIME, provider, coupon: "WELCOME" }))[0], provider).toBe(400);
+  expect(
+    await ask({ productId: ONE_TIME, provider: "stripe", coupon: "  " }, { "Accept-Language": "en" }),
+  ).toStrictEqual([400, { error: "Enter a discount code." }]);
   const crossSite = await store.fetch(
     "coupon",
-    mockPost("coupon", { productId: ONE_TIME, coupon: "WELCOME" }, { Origin: "https://attacker.example" }),
+    mockPost(
+      "coupon",
+      { productId: ONE_TIME, provider: "stripe", coupon: "WELCOME" },
+      { Origin: "https://attacker.example" },
+    ),
   );
   expect(crossSite.status).toBe(403);
   const get = await store.fetch("coupon", new Request("http://localhost:4320/api/shop/coupon"));
   expect([get.status, get.headers.get("Allow")]).toStrictEqual([405, "POST"]);
 
   // Every valid answer passes the client parser the page uses.
-  const viaClient = async (productId: string, provider: "ldc" | "stripe", code: string) => {
+  const viaClient = async (productId: string, provider: "usdt" | "stripe", code: string) => {
     vi.stubGlobal("fetch", (_url: string, init: RequestInit) =>
       store.fetch(
         "coupon",
@@ -612,8 +616,9 @@ test("dev shop: the preview prices a code like mail, with one answer for every r
     );
     return previewCoupon(productId, provider, code);
   };
-  expect((await viaClient(MONTHLY, "ldc", "monthly"))?.priceCents).toBe(250);
-  expect(await viaClient(ONE_TIME, "ldc", "MONTHLY")).toBeNull();
+  expect((await viaClient(MONTHLY, "stripe", "monthly"))?.priceCents).toBe(150);
+  expect((await viaClient(ONE_TIME, "stripe", "card1"))?.priceCents).toBe(399);
+  expect(await viaClient(ONE_TIME, "stripe", "MONTHLY")).toBeNull();
 });
 
 test("dev shop: checkout prices the order with the code or creates none, and publishes the order with its code as mail does", async () => {
@@ -630,46 +635,47 @@ test("dev shop: checkout prices the order with the code or creates none, and pub
     return ((await read.json()) as { order: Record<string, unknown> }).order;
   };
 
-  // No plan discount (the monthly plan): the stored original price, the code and what it took off; renewals stay at the full price.
-  const monthly = await order(await checkout({ productId: MONTHLY, coupon: "monthly" }));
+  // The stored original price, the code and what it took off; renewals stay at the full price.
+  const monthly = await order(await checkout({ productId: MONTHLY, provider: "stripe", coupon: "monthly" }));
   expect(monthly).toMatchObject({
-    originalPriceCents: 500,
-    discountPercent: 0,
-    priceCents: 250,
-    renewPriceCents: 400,
-    couponCode: "MONTHLY",
-    couponDiscountCents: 250,
-  });
-  // A plan discount stays as stored, with the lower price actually paid.
-  const oneTime = await order(await checkout({ productId: ONE_TIME, coupon: "LDC1" }));
-  expect(oneTime).toMatchObject({
-    originalPriceCents: 1000,
-    discountPercent: 25,
-    priceCents: 650,
-    couponCode: "LDC1",
-    couponDiscountCents: 100,
-  });
-  // A card order: the fiat price with the code, and the full price for every later period.
-  const card = await order(await checkout({ productId: MONTHLY, provider: "stripe", coupon: "WELCOME" }));
-  expect(card).toMatchObject({
     originalPriceCents: 299,
-    priceCents: 239,
+    discountPercent: 0,
+    priceCents: 150,
     renewPriceCents: 299,
     currency: "usd",
+    couponCode: "MONTHLY",
+    couponDiscountCents: 149,
+  });
+  // A fixed amount off a card order.
+  const oneTime = await order(await checkout({ productId: ONE_TIME, provider: "stripe", coupon: "CARD1" }));
+  expect(oneTime).toMatchObject({
+    originalPriceCents: 499,
+    discountPercent: 0,
+    priceCents: 399,
+    couponCode: "CARD1",
+    couponDiscountCents: 100,
+  });
+  // A USDT order: the USDT price with the code, and the full price for every later period.
+  const usdt = await order(await checkout({ productId: MONTHLY, provider: "usdt", coupon: "WELCOME" }));
+  expect(usdt).toMatchObject({
+    originalPriceCents: 80,
+    priceCents: 64,
+    renewPriceCents: 80,
+    currency: "usdt",
     couponCode: "WELCOME",
-    couponDiscountCents: 60,
+    couponDiscountCents: 16,
   });
   // Published with the order since mail's contract took the two fields; an order without a code carries "" and 0.
-  const plain = await order(await checkout({ productId: MONTHLY }));
-  expect(plain).toMatchObject({ couponCode: "", couponDiscountCents: 0, originalPriceCents: 500, priceCents: 500 });
-  for (const published of [monthly, oneTime, card, plain]) expect(published).not.toHaveProperty("coupon");
+  const plain = await order(await checkout({ productId: MONTHLY, provider: "stripe" }));
+  expect(plain).toMatchObject({ couponCode: "", couponDiscountCents: 0, originalPriceCents: 299, priceCents: 299 });
+  for (const published of [monthly, oneTime, usdt, plain]) expect(published).not.toHaveProperty("coupon");
 
   // A code that cannot be used fails the checkout with one message and sets no purchase cookie: the buyer is never charged the full price silently.
   for (const body of [
-    { productId: ONE_TIME, coupon: "NOPE" },
-    { productId: ONE_TIME, coupon: "MONTHLY" },
-    { productId: MONTHLY, provider: "stripe", coupon: "LDC1" },
-    { productId: ONE_TIME, coupon: 7 },
+    { productId: ONE_TIME, provider: "stripe", coupon: "NOPE" },
+    { productId: ONE_TIME, provider: "stripe", coupon: "MONTHLY" },
+    { productId: MONTHLY, provider: "usdt", coupon: "CARD1" },
+    { productId: ONE_TIME, provider: "stripe", coupon: 7 },
   ]) {
     const refused = await checkout(body, { "Accept-Language": "en" });
     // Since contract version 3 the refusal carries its code and the text in both languages next to `error`.
@@ -685,7 +691,7 @@ test("dev shop: checkout prices the order with the code or creates none, and pub
   }
   // No code, null or blank is an ordinary order.
   for (const coupon of [undefined, null, "  "]) {
-    expect((await order(await checkout({ productId: ONE_TIME, coupon }))).priceCents).toBe(750);
+    expect((await order(await checkout({ productId: ONE_TIME, provider: "stripe", coupon }))).priceCents).toBe(499);
   }
 });
 
@@ -713,10 +719,10 @@ test("dev shop: several plans are previewed in one request, like mail, and the c
   expect(
     await ask({
       products: [
-        { productId: ONE_TIME },
+        { productId: ONE_TIME, provider: "usdt" },
         { productId: ONE_TIME, provider: "stripe" },
         { productId: MONTHLY, provider: "stripe" },
-        { productId: "unknownproduct1" },
+        { productId: "unknownproduct1", provider: "stripe" },
       ],
       coupon: "welcome",
     }),
@@ -727,14 +733,23 @@ test("dev shop: several plans are previewed in one request, like mail, and the c
         {
           productId: ONE_TIME,
           code: "WELCOME",
-          provider: "ldc",
-          currency: "",
-          basePriceCents: 750,
-          discountCents: 150,
-          priceCents: 600,
+          provider: "usdt",
+          currency: "usdt",
+          basePriceCents: 150,
+          discountCents: 30,
+          priceCents: 120,
           firstPeriodOnly: false,
         },
-        null,
+        {
+          productId: ONE_TIME,
+          code: "WELCOME",
+          provider: "stripe",
+          currency: "usd",
+          basePriceCents: 499,
+          discountCents: 100,
+          priceCents: 399,
+          firstPeriodOnly: false,
+        },
         {
           productId: MONTHLY,
           code: "WELCOME",
@@ -750,20 +765,27 @@ test("dev shop: several plans are previewed in one request, like mail, and the c
     },
   ]);
   // `products` wins when both forms are sent; a seat plan's entry needs its quantity.
-  const both = await ask({ productId: MONTHLY, products: [{ productId: ONE_TIME }], coupon: "WELCOME" });
+  const both = await ask({
+    productId: MONTHLY,
+    provider: "stripe",
+    products: [{ productId: ONE_TIME, provider: "stripe" }],
+    coupon: "WELCOME",
+  });
   expect(both[1]).toMatchObject({ quotes: [{ productId: ONE_TIME }] });
   // An empty list, more than eight entries or one malformed entry is a 400 for the whole request, with no partial answer.
-  const nine = Array.from({ length: 9 }, () => ({ productId: ONE_TIME }));
+  const nine = Array.from({ length: 9 }, () => ({ productId: ONE_TIME, provider: "stripe" }));
   for (const products of [
     [],
     nine,
     {},
-    [{ productId: ONE_TIME }, {}],
+    [{ productId: ONE_TIME, provider: "stripe" }, {}],
     [{ productId: ONE_TIME, provider: "paypal" }],
+    // Every entry names its way of paying, since contract version 4.
+    [{ productId: ONE_TIME }],
     [7],
   ])
     expect((await ask({ products, coupon: "WELCOME" }))[0], JSON.stringify(products)).toBe(400);
-  expect((await ask({ products: [{ productId: ONE_TIME }], coupon: " " }))[0]).toBe(400);
+  expect((await ask({ products: [{ productId: ONE_TIME, provider: "stripe" }], coupon: " " }))[0]).toBe(400);
   expect((await ask({ products: nine.slice(0, 8), coupon: "WELCOME" }))[0]).toBe(200);
 
   // Through the page's clients: the catalog offers the field, and one request answers for every plan and way of paying.
@@ -773,8 +795,8 @@ test("dev shop: several plans are previewed in one request, like mail, and the c
   const asks = catalogPlans(catalog).flatMap((product) => {
     const quantity = isSeatProduct(product) ? product.minQuantity : 0;
     return [
-      { productId: product.id, provider: "ldc" as const, quantity },
       ...(product.fiatPriceMinor ? [{ productId: product.id, provider: "stripe" as const, quantity }] : []),
+      ...(product.usdtPriceMinor ? [{ productId: product.id, provider: "usdt" as const, quantity }] : []),
     ];
   });
   const fetched = vi.spyOn(store, "fetch");
@@ -795,25 +817,28 @@ test("dev shop: MOCK_COUPONS=legacy behaves like a mail with discount codes befo
   // The several-plans form is read as the single form without a plan: 400, and the page asks plan by plan.
   const refused = await store.fetch(
     "coupon",
-    mockPost("coupon", { products: [{ productId: ONE_TIME }], coupon: "WELCOME" }),
+    mockPost("coupon", { products: [{ productId: ONE_TIME, provider: "stripe" }], coupon: "WELCOME" }),
   );
   expect(refused.status).toBe(400);
   const fetched = vi.spyOn(store, "fetch");
   const result = await previewCouponPlans(
     [
-      { productId: ONE_TIME, provider: "ldc" },
-      { productId: MONTHLY, provider: "ldc" },
+      { productId: ONE_TIME, provider: "stripe" },
+      { productId: MONTHLY, provider: "usdt" },
       { productId: MONTHLY, provider: "stripe" },
     ],
     "WELCOME",
   );
   expect(fetched).toHaveBeenCalledTimes(4);
   expect(result.legacy).toBe(true);
-  expect(result.quotes.map((item) => item?.priceCents)).toStrictEqual([600, 400, 239]);
+  expect(result.quotes.map((item) => item?.priceCents)).toStrictEqual([399, 64, 239]);
 
   // An order with a code is published without the two fields, and without a plan discount at the price paid: the order page
   // then has only what the tab remembered. The account's order list carries no code either.
-  const response = await store.fetch("checkout", mockPost("checkout", { productId: MONTHLY, coupon: "MONTHLY" }));
+  const response = await store.fetch(
+    "checkout",
+    mockPost("checkout", { productId: MONTHLY, provider: "stripe", coupon: "MONTHLY" }),
+  );
   const { orderId } = (await response.json()) as { orderId: string };
   const cookie = response.headers.get("Set-Cookie")!.split(";")[0]!;
   vi.stubGlobal("fetch", (url: string, init: RequestInit = {}) =>
@@ -823,13 +848,13 @@ test("dev shop: MOCK_COUPONS=legacy behaves like a mail with discount codes befo
     ),
   );
   const { order } = await getShopOrder(orderId);
-  expect(order).toMatchObject({ originalPriceCents: 250, discountPercent: 0, priceCents: 250 });
+  expect(order).toMatchObject({ originalPriceCents: 150, discountPercent: 0, priceCents: 150 });
   expect(order).not.toHaveProperty("couponCode");
   expect(order).not.toHaveProperty("couponDiscountCents");
-  expect(orderCoupon(order, { orderId, code: "MONTHLY", baseCents: 500 })).toStrictEqual({
+  expect(orderCoupon(order, { orderId, code: "MONTHLY", baseCents: 299 })).toStrictEqual({
     code: "MONTHLY",
-    discountCents: 250,
-    baseCents: 500,
+    discountCents: 149,
+    baseCents: 299,
   });
 });
 
@@ -837,8 +862,11 @@ test("dev shop: the account's order list carries each order's code and what it t
   const info = vi.spyOn(console, "info").mockImplementation(() => {});
   const listed = async (store: MockShopStore) => {
     const email = "buyer@example.test";
-    await store.fetch("checkout", mockPost("checkout", { productId: MONTHLY, coupon: "monthly", email }));
-    await store.fetch("checkout", mockPost("checkout", { productId: ONE_TIME, email }));
+    await store.fetch(
+      "checkout",
+      mockPost("checkout", { productId: MONTHLY, provider: "stripe", coupon: "monthly", email }),
+    );
+    await store.fetch("checkout", mockPost("checkout", { productId: ONE_TIME, provider: "stripe", email }));
     await store.fetch("account/login", mockPost("account/login", { email }));
     const token = /login=([A-Za-z0-9_-]{43})/.exec(String(info.mock.calls.at(-1)?.[0]))![1];
     const verified = await store.fetch("account/verify", mockPost("account/verify", { token }));
@@ -850,8 +878,8 @@ test("dev shop: the account's order list carries each order's code and what it t
     return (await getAccount())!.orders.toSorted((a, b) => a.priceCents - b.priceCents);
   };
   const [withCode, plain] = await listed(new MockShopStore(() => NOW));
-  expect(withCode).toMatchObject({ priceCents: 250, couponCode: "MONTHLY", couponDiscountCents: 250 });
-  expect(plain).toMatchObject({ priceCents: 750, couponCode: "", couponDiscountCents: 0 });
+  expect(withCode).toMatchObject({ priceCents: 150, couponCode: "MONTHLY", couponDiscountCents: 149 });
+  expect(plain).toMatchObject({ priceCents: 499, couponCode: "", couponDiscountCents: 0 });
   // A mail before the fields lists the same orders without them, and the page shows no code.
   for (const order of await listed(new MockShopStore(() => NOW, true, "legacy"))) {
     expect(order).not.toHaveProperty("couponCode");
@@ -868,9 +896,15 @@ test("dev shop: the account's order list carries each order's code and what it t
 
 test("dev shop: with discount codes off it behaves like a mail before them: a 404 preview, and checkout ignores the field", async () => {
   const store = new MockShopStore(() => NOW, true, false);
-  const preview = await store.fetch("coupon", mockPost("coupon", { productId: ONE_TIME, coupon: "WELCOME" }));
+  const preview = await store.fetch(
+    "coupon",
+    mockPost("coupon", { productId: ONE_TIME, provider: "stripe", coupon: "WELCOME" }),
+  );
   expect(preview.status).toBe(404);
-  const response = await store.fetch("checkout", mockPost("checkout", { productId: ONE_TIME, coupon: "NOPE" }));
+  const response = await store.fetch(
+    "checkout",
+    mockPost("checkout", { productId: ONE_TIME, provider: "stripe", coupon: "NOPE" }),
+  );
   expect(response.status).toBe(201);
 });
 
@@ -978,7 +1012,7 @@ test("contract: the code preview and the order's code fields are in the contract
   // (What is still open between the two repositories, seat plans and buyer domains, has its own tests.)
   const docs = readFileSync("docs/storefront-api.md", "utf8");
   expect(docs).not.toMatch(/Not used by the storefront yet/);
-  expect(docs).toMatch(/\{ products: \[\{ productId, provider\?, quantity\? \}\], coupon \}/);
+  expect(docs).toMatch(/\{ products: \[\{ productId, provider, quantity\? \}\], coupon \}/);
   for (const source of ["src/storefront/lib/catalog.ts", "src/storefront/lib/coupon.ts", "src/storefront/lib/shop.ts"])
     expect(readFileSync(source, "utf8"), source).not.toMatch(/does not (send|publish)[^.]*yet/);
 });

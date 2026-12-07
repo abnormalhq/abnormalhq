@@ -6,14 +6,14 @@
  * notes an order it showed as pending (sessionStorage, so it survives the trip to the payment provider and back in the
  * same tab) and celebrates once when that order turns up paid.
  *
- * It also sets the pace at which the order page looks at an order paid by card or Linux DO Credit (cardPollDelay).
+ * It also sets the pace at which the order page looks at an order paid by card (cardPollDelay).
  */
 
 export const ORDER_AWAITING_KEY = "abnormal-order-awaiting";
 /** A tab rarely has more than one order open; a few are kept so a second purchase does not forget the first. */
 const REMEMBERED_ORDERS = 8;
 
-/** The first look at a pending order paid by card or Linux DO Credit, and the pace of the first minute. */
+/** The first look at a pending order paid by card, and the pace of the first minute. */
 export const CARD_POLL_MS = 5_000;
 /** How many looks are CARD_POLL_MS apart before the waits grow: most payments are confirmed within that first minute. */
 const CARD_POLL_QUICK = 12;

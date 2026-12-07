@@ -117,12 +117,11 @@ test("contract: USDT is the third way of paying, with its route, currency, netwo
 
 /* ---- The catalog ---- */
 
-test("catalog: payment.usdt is read when usable, and is absent when off, missing or not usable; LDC and card stay as they were", () => {
+test("catalog: payment.usdt is read when usable, and is absent when off, missing or not usable; the card stays as it was", () => {
   const read = (usdt: unknown) =>
     parseShopCatalog({ ...catalogResponse, payment: { ...catalogResponse.payment, usdt } }).payment;
   const tron = { chain: "tron", name: "TRON", standard: "TRC-20", contract: "TXYZopYRdj2D9XRtbG411XZZ3kM5VkAeBf" };
   expect(read(usdtCatalogPayment)).toStrictEqual({
-    ldc: true,
     stripe: { currency: "usd" },
     usdt: { currency: "usdt", network: "nile", contract: "TXYZopYRdj2D9XRtbG411XZZ3kM5VkAeBf", chains: [tron] },
   });
@@ -158,12 +157,16 @@ test("catalog: payment.usdt is read when usable, and is absent when off, missing
     { ...usdtCatalogPayment, chains: "tron" },
     "usdt",
   ]) {
-    expect(read(usdt), JSON.stringify(usdt)).toStrictEqual({ ldc: true, stripe: { currency: "usd" } });
+    expect(read(usdt), JSON.stringify(usdt)).toStrictEqual({ stripe: { currency: "usd" } });
   }
   // "usdt" is no card currency: a card that says it counts as off, as any unusable card currency does.
   expect(
-    parseShopCatalog({ ...catalogResponse, payment: { ldc: true, stripe: { currency: "usdt" } } }).payment,
-  ).toStrictEqual({ ldc: true, stripe: null });
+    parseShopCatalog({
+      ...catalogResponse,
+      payment: { stripe: { currency: "usdt" }, usdt: usdtCatalogPayment },
+      products: [{ ...catalogResponse.products[0], usdtPriceMinor: 120 }],
+    }).payment.stripe,
+  ).toBeNull();
 });
 
 test("catalog: a plan's usdtPriceMinor and a seat plan's unitUsdtPriceMinor, with the fallback a card price has, absent before USDT", () => {
@@ -202,18 +205,16 @@ test("seat totals: quantity × one seat's USDT price, judged on its own like the
   expect(seatUsdtPrice({ unitUsdtPriceMinor: 60 }, 0)).toBeNull();
   expect(seatUsdtPrice({ unitUsdtPriceMinor: 60 }, 7, 400)).toBeNull();
 
-  // 1,500.00 LDC a seat is too many at 700; 0.60 USDT a seat is not: only LDC is closed.
-  const plan = { originalPriceCents: 150_000, discountPercent: 0, fiatPriceMinor: 0, unitUsdtPriceMinor: 60 };
-  expect(seatTotals(plan, 700, { ldc: true, card: false, usdt: true })).toStrictEqual({
-    ldc: null,
+  // 1,500.00 USD a seat is too many at 700; 0.60 USDT a seat is not: only the card is closed.
+  const plan = { fiatPriceMinor: 150_000, unitFiatPriceMinor: 150_000, unitUsdtPriceMinor: 60 };
+  expect(seatTotals(plan, 700, { card: true, usdt: true })).toStrictEqual({
     card: null,
     usdt: 42_000,
-    ldcTooMany: true,
-    cardTooMany: false,
+    cardTooMany: true,
     usdtTooMany: false,
     tooMany: false,
   });
-  expect(seatTotals(plan, 700, { ldc: true, card: false, usdt: true }, 40_000)).toMatchObject({
+  expect(seatTotals(plan, 700, { card: false, usdt: true }, 40_000)).toMatchObject({
     usdtTooMany: true,
     tooMany: true,
   });
@@ -225,19 +226,16 @@ test("money: USDT amounts read 12.34 USDT in every language, and each way of pay
   expect(formatUsdt(1234)).toBe("12.34 USDT");
   expect(formatUsdt(5)).toBe("0.05 USDT");
   for (const lang of ["zh", "en"] as const) expect(formatAmount(1234, "usdt", "usdt", lang)).toBe("12.34 USDT");
-  // LDC and card exactly as before.
-  expect(formatAmount(750, "ldc", "")).toBe("7.50 LDC");
-  expect(formatAmount(750, undefined, undefined)).toBe("7.50 LDC");
+  // A card amount in its currency; an amount paid in a way the shop no longer takes as a bare number.
+  expect(formatAmount(750, "legacy", "")).toBe("7.50");
+  expect(formatAmount(750, undefined, undefined)).toBe("7.50");
   expect(formatAmount(499, "stripe", "usd", "en")).toBe("$4.99");
   expect(formatAmount(499, "stripe", "", "en")).toBe("");
 
   // Each way of paying counts in its own unit, and an amount in another one is not shown.
-  expect(currencyFits("ldc", "")).toBe(true);
   expect(currencyFits("stripe", "usd")).toBe(true);
   expect(currencyFits("usdt", "usdt")).toBe(true);
   for (const [provider, currency] of [
-    ["ldc", "usdt"],
-    ["ldc", "usd"],
     ["stripe", ""],
     ["stripe", "usdt"],
     ["usdt", ""],
@@ -262,7 +260,7 @@ test("money: USDT amounts read 12.34 USDT in every language, and each way of pay
 
 /* ---- Request builders ---- */
 
-test("request builders: provider usdt is sent wherever it is not LDC, for checkout, the code previews, renewal and the quote", async () => {
+test("request builders: the way of paying is always sent, for checkout, the code previews, renewal and the quote", async () => {
   let calls = respond({ orderId: ORDER_ID }, 201);
   await createShopOrder(PLAN, "en", "", "usdt", "WELCOME", 7);
   expect(calls[0]!.body).toStrictEqual({ productId: PLAN, provider: "usdt", coupon: "WELCOME", quantity: 7 });
@@ -270,9 +268,9 @@ test("request builders: provider usdt is sent wherever it is not LDC, for checko
   calls = respond({ orderId: ORDER_ID }, 201);
   await createRenewalOrder("signed-token", 2, "en", "", "usdt");
   expect(calls[0]!.body).toStrictEqual({ token: "signed-token", periods: 2, provider: "usdt" });
-  // LDC still sends no provider at all.
+  // A card, unless told otherwise.
   await createRenewalOrder("signed-token", 2, "en");
-  expect(calls[1]!.body).toStrictEqual({ token: "signed-token", periods: 2 });
+  expect(calls[1]!.body).toStrictEqual({ token: "signed-token", periods: 2, provider: "stripe" });
 
   const couponQuote = {
     code: "WELCOME",
@@ -291,20 +289,23 @@ test("request builders: provider usdt is sent wherever it is not LDC, for checko
   expect(
     await previewCoupons(
       [
-        { productId: PLAN, provider: "ldc" },
+        { productId: PLAN, provider: "stripe" },
         { productId: PLAN, provider: "usdt" },
       ],
       "welcome",
     ),
   ).toStrictEqual([null, couponQuote]);
   expect(calls[0]!.body).toStrictEqual({
-    products: [{ productId: PLAN }, { productId: PLAN, provider: "usdt" }],
+    products: [
+      { productId: PLAN, provider: "stripe" },
+      { productId: PLAN, provider: "usdt" },
+    ],
     coupon: "welcome",
   });
 
   calls = respond({ error: "x" }, 500);
-  await quotePurchase({ productId: PLAN, providers: ["ldc", "stripe", "usdt"], quantity: 0 }).catch(() => null);
-  expect(calls[0]!.body).toStrictEqual({ productId: PLAN, providers: ["ldc", "stripe", "usdt"] });
+  await quotePurchase({ productId: PLAN, providers: ["stripe", "usdt"], quantity: 0 }).catch(() => null);
+  expect(calls[0]!.body).toStrictEqual({ productId: PLAN, providers: ["stripe", "usdt"] });
 });
 
 test("coupon preview: a USDT quote must be in USDT; an answer in another unit, or for another way of paying, fails", async () => {
@@ -318,7 +319,7 @@ test("coupon preview: a USDT quote must be in USDT; an answer in another unit, o
     priceCents: 96,
     firstPeriodOnly: false,
   };
-  for (const patch of [{ currency: "" }, { currency: "usd" }, { provider: "stripe" }, { provider: "ldc" }]) {
+  for (const patch of [{ currency: "" }, { currency: "usd" }, { provider: "stripe" }, { provider: "paypal" }]) {
     respond({ ...quote, ...patch });
     await expect(previewCoupon(PLAN, "usdt", "WELCOME"), JSON.stringify(patch)).rejects.toBeInstanceOf(ShopApiError);
   }
@@ -327,7 +328,7 @@ test("coupon preview: a USDT quote must be in USDT; an answer in another unit, o
   await expect(previewCoupon(PLAN, "stripe", "WELCOME")).rejects.toBeInstanceOf(ShopApiError);
   // A fixed amount never applies to USDT: mail answers that the code can't be used, and the page says so in both languages.
   respond({ valid: false });
-  expect(await previewCoupon(PLAN, "usdt", "LDC1")).toBeNull();
+  expect(await previewCoupon(PLAN, "usdt", "CARD1")).toBeNull();
   for (const lang of ["zh", "en"] as const) expect(shopCopy[lang].couponNotForUsdt).toMatch(/USDT/);
 });
 
@@ -353,31 +354,25 @@ test("order coupon: a USDT order's code is mail's own, and a remembered one is r
 
 /* ---- Quotes ---- */
 
-test("quote: a USDT price is read in hundredths of a USDT, without a plan discount; one in another unit fails the quote", () => {
-  const ask: QuoteAsk = { productId: PLAN, providers: ["ldc", "usdt"], quantity: 7 };
-  const ldc = {
-    provider: "ldc",
+test("quote: a USDT price is read in hundredths of a USDT; one in another unit fails the quote", () => {
+  const ask: QuoteAsk = { productId: PLAN, providers: ["stripe", "usdt"], quantity: 7 };
+  const card = {
+    provider: "stripe",
     available: true,
-    currency: "",
-    unitOriginalPriceCents: 333,
-    unitPriceCents: 300,
-    subtotalCents: 2331,
-    discountPercent: 10,
-    planDiscountCents: 233,
-    basePriceCents: 2098,
+    currency: "usd",
+    unitPriceCents: 199,
+    subtotalCents: 1393,
+    basePriceCents: 1393,
     coupon: null,
-    totalCents: 2098,
-    renewPriceCents: 2100,
+    totalCents: 1393,
+    renewPriceCents: 1393,
   };
   const usdt = {
     provider: "usdt",
     available: true,
     currency: "usdt",
-    unitOriginalPriceCents: 60,
     unitPriceCents: 60,
     subtotalCents: 420,
-    discountPercent: 0,
-    planDiscountCents: 0,
     basePriceCents: 420,
     coupon: null,
     totalCents: 420,
@@ -390,7 +385,7 @@ test("quote: a USDT price is read in hundredths of a USDT, without a plan discou
     minQuantity: 2,
     maxQuantity: 50,
     periodDays: 30,
-    prices: [ldc, entry],
+    prices: [card, entry],
   });
   const quoted = parsePurchaseQuote(body(usdt), ask);
   expect(quoted.prices[1]).toMatchObject({ available: true, provider: "usdt", currency: "usdt", totalCents: 420 });
@@ -399,13 +394,13 @@ test("quote: a USDT price is read in hundredths of a USDT, without a plan discou
   }
   // A card price never says "usdt".
   expect(() =>
-    parsePurchaseQuote(body({ ...usdt, provider: "stripe" }), { ...ask, providers: ["ldc", "stripe"] }),
+    parsePurchaseQuote({ ...body(usdt), prices: [{ ...usdt, provider: "stripe" }] }, { ...ask, providers: ["stripe"] }),
   ).toThrow(ShopApiError);
 });
 
 /* ---- Seats of a USDT subscription ---- */
 
-test("seats: a USDT seat subscription is quoted exactly in USDT and its seats are read like LDC's", async () => {
+test("seats: a USDT seat subscription is quoted exactly in USDT and its seats are read like a manual one's", async () => {
   respond({
     add: 2,
     seats: 5,
@@ -575,7 +570,7 @@ test("order page: pay/usdt is asked every 5 seconds while visible, for up to two
   expect(page).toMatch(/chain=\{result\?\.usdtChain\}/);
   expect(panel).toMatch(/startUsdtPayment\(orderId, lang, controller\.signal, chosen\)/);
   expect(panel).toMatch(/options\.length > 1\s*\?/);
-  expect(page).toMatch(/const cardPolling = pending && !usdt;/);
+  expect(page).toMatch(/const cardPolling = pending && order\?\.provider === "stripe";/);
   // An amount still confirming counts towards the total: the buyer is never asked to send it a second time.
   expect(panel).toMatch(/const counted = received \+ confirming;/);
   expect(panel).toMatch(/usdtDecimal\(amount - counted\)/);
@@ -651,10 +646,10 @@ test("dev shop: USDT prices in the catalog, a USDT order, and pay/usdt seeing th
     unitUsdtPriceMinor: MOCK_USDT_PRICES[SEAT_PRODUCT.id],
   });
 
-  // The quote prices USDT next to LDC and card, in its own unit and without the plan's discount.
-  const quoted = await quotePurchase({ productId: SEAT_PRODUCT.id, providers: ["ldc", "stripe", "usdt"], quantity: 7 });
-  expect(quoted.prices[2]).toMatchObject({ provider: "usdt", currency: "usdt", totalCents: 420, discountPercent: 0 });
-  expect(seatTotals(catalog.seatProducts![0]!, 7, { ldc: true, card: true, usdt: true }).usdt).toBe(420);
+  // The quote prices USDT next to the card, each in its own unit.
+  const quoted = await quotePurchase({ productId: SEAT_PRODUCT.id, providers: ["stripe", "usdt"], quantity: 7 });
+  expect(quoted.prices[1]).toMatchObject({ provider: "usdt", currency: "usdt", totalCents: 420 });
+  expect(seatTotals(catalog.seatProducts![0]!, 7, { card: true, usdt: true }).usdt).toBe(420);
 
   // Checkout with USDT: a USDT order at the plan's USDT price.
   const id = await createShopOrder(ONE_TIME, "en", "", "usdt");
@@ -701,8 +696,8 @@ test("dev shop: USDT prices in the catalog, a USDT order, and pay/usdt seeing th
   expect(routes.filter((route) => route === "pay/usdt")).toHaveLength(MOCK_USDT_SEEN_AT + 2);
 
   // An order of another way of paying is no USDT order.
-  const ldc = await createShopOrder(ONE_TIME, "en");
-  await expect(startUsdtPayment(ldc, "en")).rejects.toMatchObject({ status: 409 });
+  const card = await createShopOrder(ONE_TIME, "en");
+  await expect(startUsdtPayment(card, "en")).rejects.toMatchObject({ status: 409 });
 });
 
 test("dev shop: codes and USDT: a percentage applies, a fixed amount never does", async () => {
@@ -718,7 +713,7 @@ test("dev shop: codes and USDT: a percentage applies, a fixed amount never does"
     priceCents: 64,
     firstPeriodOnly: true,
   });
-  expect(await previewCoupon(MONTHLY, "usdt", "LDC1", undefined, "en")).toBeNull();
+  expect(await previewCoupon(MONTHLY, "usdt", "CARD1", undefined, "en")).toBeNull();
   // Checkout with the code: the order carries it, and pay/usdt asks for the price after it.
   const id = await createShopOrder(MONTHLY, "en", "", "usdt", "WELCOME");
   expect((await getShopOrder(id)).order).toMatchObject({
@@ -738,7 +733,7 @@ test("dev shop: a subscription bought with USDT renews with USDT only, and its r
   expect(subscription).toMatchObject({ provider: "usdt", renewToken: `demo-${id}` });
   const renewal = await getRenewal(subscription!.renewToken!, undefined, "en");
   expect(renewal).toMatchObject({ provider: "usdt", currency: "usdt", renewPriceCents: 80, maxPeriods: 12 });
-  // Not with LDC (nor by card): mail refuses; with USDT, a renewal order in USDT.
+  // Not by card: mail refuses; with USDT, a renewal order in USDT.
   await expect(createRenewalOrder(subscription!.renewToken!, 2, "en")).rejects.toMatchObject({ status: 409 });
   const renewalId = await createRenewalOrder(subscription!.renewToken!, 2, "en", "", "usdt");
   expect((await getShopOrder(renewalId)).order).toMatchObject({
@@ -748,30 +743,32 @@ test("dev shop: a subscription bought with USDT renews with USDT only, and its r
     priceCents: 160,
   });
   expect(await startUsdtPayment(renewalId, "en")).toMatchObject({ amount: "1.60", amountMinor: 160 });
-  // An LDC subscription is never renewed with USDT.
-  const ldc = await createShopOrder(MONTHLY, "en");
+  // A card subscription is never renewed with USDT.
+  const card = await createShopOrder(MONTHLY, "en");
   // The demo's pay form counts as paid (through the stub, which carries this browser's purchase cookie).
   const paidForm = await fetch(`/api/shop/pay`, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ orderId: ldc, lang: "en" }).toString(),
+    body: new URLSearchParams({ orderId: card, lang: "en" }).toString(),
   });
   expect(paidForm.status).toBe(303);
-  const ldcRenewal = (await getShopOrder(ldc)).subscription!.renewToken!;
-  await expect(createRenewalOrder(ldcRenewal, 1, "en", "", "usdt")).rejects.toMatchObject({ status: 409 });
+  const cardRenewal = (await getShopOrder(card)).subscription!.renewToken!;
+  await expect(createRenewalOrder(cardRenewal, 1, "en", "", "usdt")).rejects.toMatchObject({ status: 409 });
 });
 
 test("dev shop: with USDT off it is a mail before USDT: no payment.usdt, no USDT prices, no pay/usdt, no usdt way of paying", async () => {
   const store = new MockShopStore(() => NOW, true, true, true, true, true, true, false);
   browser(store);
   const catalog = await getShopCatalog();
-  expect(catalog.payment).toStrictEqual({ ldc: true, stripe: { currency: "usd" } });
+  expect(catalog.payment).toStrictEqual({ stripe: { currency: "usd" } });
   expect(catalog.products.every((product) => !("usdtPriceMinor" in product))).toBe(true);
   expect(catalog.seatProducts![0]).not.toHaveProperty("unitUsdtPriceMinor");
   await expect(createShopOrder(ONE_TIME, "en", "", "usdt")).rejects.toMatchObject({ status: 409 });
   const id = await createShopOrder(ONE_TIME, "en");
   await expect(startUsdtPayment(id, "en")).rejects.toMatchObject({ status: 404 });
-  await expect(quotePurchase({ productId: ONE_TIME, providers: ["ldc", "usdt"], quantity: 0 })).rejects.toMatchObject({
+  await expect(
+    quotePurchase({ productId: ONE_TIME, providers: ["stripe", "usdt"], quantity: 0 }),
+  ).rejects.toMatchObject({
     status: 400,
   });
 });

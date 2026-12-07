@@ -19,8 +19,8 @@ import { Icon } from "./Icon";
 /** What the cards and the table need from the copy; the home page's client section passes exactly this through props. */
 export type PlanCopy = Pick<Copy["pricing"], "plan" | "compare">;
 
-/** The price and the card price sit in the card's price block; the rest are listed below it. */
-const cardRows: readonly PlanRow[] = planRows.filter((row) => row !== "price" && row !== "card" && row !== "domains");
+/** The card and USDT prices sit in the card's price block; the rest are listed below it. */
+const cardRows: readonly PlanRow[] = planRows.filter((row) => row !== "card" && row !== "usdt" && row !== "domains");
 
 /**
  * The plans on sale, one card each, with what the catalog says about them (src/lib/pricing.ts). It has no state of its own, so the
@@ -59,24 +59,13 @@ export function PlanCards({
             )}
           </div>
           <div className="flex flex-col pt-6">
-            <PricingPrice
-              price={plan.amount}
-              period={plan.unit}
-              discount={index === 0 ? plan.discount?.label : undefined}
-              {...(index === 0 && plan.discount
-                ? { originalPrice: plan.discount.original, originalPriceLabel: copy.plan.originalPrice }
-                : { originalPrice: undefined })}
-            />
-            {index !== 0 && plan.discount && (
-              <p className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-2 text-label text-muted-foreground">
-                <Badge className="bg-sage-soft font-medium text-sage-ink">{plan.discount.label}</Badge>
-                <span>
-                  <span className="sr-only">{copy.plan.originalPrice} </span>
-                  <s>{plan.discount.original}</s>
-                </span>
+            <PricingPrice price={plan.amount} period={plan.unit} />
+            {/* The USDT price beside a card price; a plan sold for USDT only has it as its headline. */}
+            {plan.usdt && plan.rows.card !== copy.compare.none && (
+              <p className="mt-auto pt-3 text-sm/body text-muted-foreground">
+                {copy.compare.rows.usdt}: {plan.usdt}
               </p>
             )}
-            {plan.card && <p className="mt-auto pt-3 text-sm/body text-muted-foreground">{plan.card}</p>}
             {plan.note && <p className="pt-3 text-label/[1.7] text-muted-foreground">{plan.note}</p>}
           </div>
           <DescriptionList variant="spread" className="mt-6 border-t border-border text-sm/body">
@@ -181,17 +170,9 @@ export function PlanComparison({
               </TableHead>
               {plans.map((plan) => (
                 <TableCell className={cn(cell, "wrap-anywhere")} key={plan.id}>
-                  {/* The LDC price as the cards write it, smaller; a plan without one says so in words. */}
-                  {row === "price" && plan.rows.price !== copy.compare.none ? (
-                    <PricingPrice
-                      size="sm"
-                      price={plan.amount}
-                      period={plan.unit}
-                      discount={plan.discount?.label}
-                      {...(plan.discount
-                        ? { originalPrice: plan.discount.original, originalPriceLabel: copy.plan.originalPrice }
-                        : { originalPrice: undefined })}
-                    />
+                  {/* The card price as the cards write it, smaller; a plan without one says so in words. */}
+                  {row === "card" && plan.rows.card !== copy.compare.none ? (
+                    <PricingPrice size="sm" price={plan.amount} period={plan.unit} />
                   ) : (
                     plan.rows[row]
                   )}

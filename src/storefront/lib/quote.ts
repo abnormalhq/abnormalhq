@@ -2,10 +2,10 @@
  * What an order would cost before it exists: the browser client of mail's POST /api/shop/quote (`shop.quote` in
  * docs/onboard-contract.json; "Seat plans" in docs/storefront-api.md), and the board the pages keep their quotes on.
  *
- * mail prices an order: a seat plan's discount is taken off the whole order and rounded once, each way of paying has its own
- * price, and the most one order can charge is mail's to say. With a quote the pages show mail's numbers and work out no money
- * themselves. A mail before the endpoint answers 404: the pages then show the estimate they always showed (seatOrderPrice
- * and seatCardPrice in catalog.ts), and they show the same estimate while a quote is on its way or cannot be had.
+ * mail prices an order: each way of paying has its own price, a discount code is mail's to apply, and the most one order can
+ * charge is mail's to say. With a quote the pages show mail's numbers and work out no money themselves. A mail before the
+ * endpoint answers 404: the pages then show the estimate they always showed (seatCardPrice and seatUsdtPrice in
+ * catalog.ts), and they show the same estimate while a quote is on its way or cannot be had.
  * This file does not depend on the DOM and must not use TypeScript syntax Node cannot run directly; tests run it as is.
  */
 import { Debouncer } from "@tanstack/pacer/debouncer";
@@ -17,11 +17,11 @@ import {
   isString,
   oneOf,
   parseRefusal,
+  PAYMENT_PROVIDERS,
   PLAN_KINDS,
   record,
   request,
   SEAT_MAX,
-  seatOrderPrice,
   ShopApiError,
   type PlanKind,
   type ShopPaymentProvider,
@@ -33,7 +33,7 @@ import {
  */
 export interface QuoteAsk {
   productId: string;
-  /** The ways of paying on offer for the plan, each once and at least one (any of ldc, stripe, usdt); the answer has one price per entry. */
+  /** The ways of paying on offer for the plan, each once and at least one (stripe, usdt); the answer has one price per entry. */
   providers: readonly ShopPaymentProvider[];
   quantity: number;
   /**
@@ -49,28 +49,23 @@ export type QuoteCoupon =
 
 /**
  * One way of paying of mail's quote, with what the quote says for every way laid next to it: the figures one total on a
- * page is drawn from. Amounts are hundredths of an LDC, the smallest unit of `currency` for a card, or hundredths of a USDT
- * (`currency` "usdt"; like a card, no plan discount).
+ * page is drawn from. Amounts are the smallest unit of `currency` for a card, or hundredths of a USDT (`currency` "usdt").
  */
 export interface PurchaseQuote {
   productId: string;
   planKind: PlanKind;
   provider: ShopPaymentProvider;
-  /** "" for LDC, the card currency for Stripe, "usdt" for USDT. */
+  /** The card currency for Stripe, "usdt" for USDT. */
   currency: string;
   /** Seats of a seat plan; 1 for a fixed plan. */
   quantity: number;
   /** The range `quantity` may be in right now: the plan's seat range, 1 and 1 for a fixed plan. */
   minQuantity: number;
   maxQuantity: number;
-  /** One seat (or the fixed plan) before and after the plan's own discount. `quantity` times the second is NOT the total. */
-  unitOriginalPriceCents: number;
+  /** One seat, or the fixed plan. */
   unitPriceCents: number;
-  /** The order before the plan's discount (an order's `originalPriceCents`). */
+  /** quantity × unitPriceCents (an order's `originalPriceCents`). */
   subtotalCents: number;
-  discountPercent: number;
-  /** What the plan's discount takes off the subtotal. */
-  planDiscountCents: number;
   /** The price before a discount code. */
   basePriceCents: number;
   coupon: QuoteCoupon;
@@ -109,7 +104,7 @@ export interface PlanQuote {
   prices: readonly (({ available: true } & PurchaseQuote) | ({ available: false } & QuoteRefusal))[];
 }
 
-const isProvider = oneOf(["ldc", "stripe", "usdt"] as const);
+const isProvider = oneOf(PAYMENT_PROVIDERS);
 const isPlanKind = oneOf(PLAN_KINDS);
 
 function parseQuoteCoupon(value: unknown): QuoteCoupon | undefined {
@@ -145,48 +140,21 @@ function parseQuotePrice(
   provider: ShopPaymentProvider,
   ask: QuoteAsk,
 ): PurchaseQuote {
-  const {
-    currency,
-    unitOriginalPriceCents,
-    unitPriceCents,
-    subtotalCents,
-    discountPercent,
-    planDiscountCents,
-    basePriceCents,
-    totalCents,
-    renewPriceCents,
-  } = entry;
+  const { currency, unitPriceCents, subtotalCents, basePriceCents, totalCents, renewPriceCents } = entry;
   const coupon = parseQuoteCoupon(entry.coupon);
   if (
-    // Each way of paying counts in its own unit: no currency for LDC, the card's for Stripe, "usdt" for USDT.
+    // Each way of paying counts in its own unit: the card's for Stripe, "usdt" for USDT.
     !currencyFits(provider, currency) ||
-    ![
-      unitOriginalPriceCents,
-      unitPriceCents,
-      subtotalCents,
-      discountPercent,
-      planDiscountCents,
-      basePriceCents,
-      totalCents,
-      renewPriceCents,
-    ].every(isCount) ||
+    ![unitPriceCents, subtotalCents, basePriceCents, totalCents, renewPriceCents].every(isCount) ||
     coupon === undefined
   )
     throw new ShopApiError("");
-  const [subtotal, planDiscount, base, total] = [
-    subtotalCents,
-    planDiscountCents,
-    basePriceCents,
-    totalCents,
-  ] as number[];
+  const [subtotal, base, total] = [subtotalCents, basePriceCents, totalCents] as number[];
   const discount = coupon?.valid ? coupon.discountCents : 0;
   if (
     (unitPriceCents as number) < 1 ||
-    (unitOriginalPriceCents as number) < (unitPriceCents as number) ||
-    (discountPercent as number) > 99 ||
     base! < 1 ||
     subtotal! < base! ||
-    planDiscount !== subtotal! - base! ||
     total! < 1 ||
     total !== base! - discount ||
     // A code was sent or it was not: the answer says which.
@@ -197,11 +165,8 @@ function parseQuotePrice(
     ...shared,
     provider,
     currency,
-    unitOriginalPriceCents: unitOriginalPriceCents as number,
     unitPriceCents: unitPriceCents as number,
     subtotalCents: subtotal!,
-    discountPercent: discountPercent as number,
-    planDiscountCents: planDiscount,
     basePriceCents: base!,
     coupon,
     totalCents: total,
@@ -213,7 +178,7 @@ function parseQuotePrice(
  * Checks a quote and builds the typed one; throws ShopApiError on anything else. Like every answer the pages render, a
  * half-right quote never reaches them: it must be for the plan and quantity asked, `prices` must have exactly one entry
  * per way of paying asked and in that order, each price's amounts must add up the way mail's document says they do
- * (`planDiscountCents = subtotalCents − basePriceCents`, `totalCents = basePriceCents − the code's discountCents`), a card
+ * (`totalCents = basePriceCents − the code's discountCents`, neither above `subtotalCents`), a card
  * amount must come with its currency, and a way that cannot take the order must say why with a code. What mail multiplies
  * and rounds is not redone. A refusal's text is taken in the page language `lang` where mail sent it.
  */
@@ -610,27 +575,24 @@ export class QuoteBoard {
 /**
  * One total a seat plan's card shows, for one way of paying:
  * - `quoted`: mail's numbers for the quantity. Nothing on the page is worked out.
- * - `estimate`: no quote (a mail before the endpoint, one on its way, the rate limit, a failed request): the total the page
- *   works out by mail's rule, shown as an estimate that checkout confirms.
+ * - `estimate`: no quote (a mail before the endpoint, one on its way, the rate limit, a failed request): quantity × the seat's
+ *   price, shown as an estimate that checkout confirms.
  * - `tooMany`: that many seats cost more than one order can charge with this way of paying; the other way may still take them.
  * - `refused`: mail will not sell this for another reason (the plan left the shop, the range changed), in its own words.
  */
 export type SeatFigure =
   | {
       kind: "quoted";
-      /** The currency the total is counted in, as the quote says it; "" for LDC, "usdt" for USDT. */
+      /** The currency the total is counted in, as the quote says it: the card currency, or "usdt". */
       currency: string;
       totalCents: number;
-      /** The order before the plan's discount; equal to the total when there is none. */
-      subtotalCents: number;
-      discountPercent: number;
       /** Each later period for this quantity; 0 for a one-time purchase. */
       renewPriceCents: number;
       periodDays: number;
       /** What a discount code is applied to. */
       basePriceCents: number;
     }
-  | { kind: "estimate"; totalCents: number; subtotalCents: number }
+  | { kind: "estimate"; totalCents: number }
   | { kind: "tooMany" }
   | { kind: "refused"; message: string };
 
@@ -638,49 +600,31 @@ export type SeatFigure =
  * What to show for a slot of the board, given the page's own estimate for the same quantity (null when the estimate is
  * above what one order can charge). A quote and a coded refusal are mail's answer and win; everything else falls back.
  */
-export function seatFigure(
-  view: QuoteView | undefined,
-  estimate: { originalPriceCents: number; priceCents: number } | null,
-): SeatFigure {
+export function seatFigure(view: QuoteView | undefined, estimate: number | null): SeatFigure {
   if (view?.state === "quoted") {
-    const { currency, totalCents, subtotalCents, discountPercent, renewPriceCents, periodDays, basePriceCents } =
-      view.quote;
-    return {
-      kind: "quoted",
-      currency,
-      totalCents,
-      subtotalCents,
-      discountPercent,
-      renewPriceCents,
-      periodDays,
-      basePriceCents,
-    };
+    const { currency, totalCents, renewPriceCents, periodDays, basePriceCents } = view.quote;
+    return { kind: "quoted", currency, totalCents, renewPriceCents, periodDays, basePriceCents };
   }
   if (view?.state === "refused") {
     return view.code === "seat_total_too_large" ? { kind: "tooMany" } : { kind: "refused", message: view.message };
   }
-  return estimate
-    ? { kind: "estimate", totalCents: estimate.priceCents, subtotalCents: estimate.originalPriceCents }
-    : { kind: "tooMany" };
+  return estimate ? { kind: "estimate", totalCents: estimate } : { kind: "tooMany" };
 }
 
-/** What a total is labelled with: the currency it is counted in ("" for LDC, "usdt" for USDT), the billing period and the plan's discount. */
+/** What a total is labelled with: the currency it is counted in (the card currency, or "usdt") and the billing period. */
 export interface SeatTerms {
   currency: string;
   periodDays: number;
-  discountPercent: number;
 }
 
 /**
  * The terms a seat plan's total is labelled with. A quoted total is mail's answer of this moment, and the catalog the page
- * loaded can be older than it (a plan's period, discount or card currency changed since): the quote's own terms label it,
- * so the amount, its currency, its period, the discount note and the renewal line all say the same thing. Only an estimate,
+ * loaded can be older than it (a plan's period or card currency changed since): the quote's own terms label it, so the
+ * amount, its currency, its period and the renewal line all say the same thing. Only an estimate,
  * which the page works out from the catalog, is labelled with the catalog's terms.
  */
 export function seatTerms(figure: Extract<SeatFigure, { kind: "quoted" | "estimate" }>, catalog: SeatTerms): SeatTerms {
-  return figure.kind === "quoted"
-    ? { currency: figure.currency, periodDays: figure.periodDays, discountPercent: figure.discountPercent }
-    : catalog;
+  return figure.kind === "quoted" ? { currency: figure.currency, periodDays: figure.periodDays } : catalog;
 }
 
 /** A range mail would accept for a quantity field: whole numbers, 1 to SEAT_MAX, min not above max. */
@@ -749,23 +693,15 @@ export function viewOf(
 }
 
 /**
- * What one period of a trial's upgrade to a seat plan costs, for the renewal page: the first period in LDC (the plan's
- * discount applies to it), each later LDC period, and a period by card. mail's quote prices a new order of the same plan
- * and quantity by the terms `renew` uses for the upgrade's first period (mail's docs/shop.md, "Upgrading a trial directly
- * to Team"), so its numbers are shown when it is there; without one the page works them out as it did before quotes.
- * The quote knows nothing of further periods or of the trial's own conditions: `renew` has the final say.
+ * What one period of a trial's upgrade costs by card, for the renewal page (an upgrade is paid by card). mail's quote prices
+ * a new order of the same plan and quantity by the terms `renew` uses for the upgrade's first period (mail's docs/shop.md,
+ * "Upgrading a trial directly to Team"), so its number is shown when it is there; without one the page works it out as
+ * quantity × the plan's card price. The quote knows nothing of the trial's own conditions: `renew` has the final say.
  */
-export function upgradePeriodPrices(
-  plan: { originalPriceCents: number; discountPercent: number; renewPriceCents: number; fiatPriceMinor: number },
+export function upgradeCardCents(
+  plan: { fiatPriceMinor: number },
   quantity: number,
-  ldc: QuoteView | undefined,
   card: QuoteView | undefined,
-): { firstLdcCents: number; renewLdcCents: number; cardCents: number } {
-  const ldcQuote = ldc?.state === "quoted" ? ldc.quote : null;
-  const cardQuote = card?.state === "quoted" ? card.quote : null;
-  return {
-    firstLdcCents: ldcQuote ? ldcQuote.basePriceCents : (seatOrderPrice(plan, quantity)?.priceCents ?? 0),
-    renewLdcCents: ldcQuote ? ldcQuote.renewPriceCents : plan.renewPriceCents * quantity,
-    cardCents: cardQuote ? cardQuote.basePriceCents : plan.fiatPriceMinor * quantity,
-  };
+): number {
+  return card?.state === "quoted" ? card.quote.basePriceCents : plan.fiatPriceMinor * quantity;
 }

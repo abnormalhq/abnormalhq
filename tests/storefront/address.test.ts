@@ -466,7 +466,7 @@ test("pricing catalog: asked of mail in the page language, without following red
     return Response.json(catalogResponse);
   });
   const catalog = await readCatalog({ fetch: mail }, mailOrigin, "zh");
-  expect(catalog?.products[0]).toMatchObject({ id: "productabcdefgh", priceCents: 750 });
+  expect(catalog?.products[0]).toMatchObject({ id: "productabcdefgh", fiatPriceMinor: 499 });
   // Fields the page does not show are dropped by the parser, as in the browser.
   expect(catalog?.products[0]).not.toHaveProperty("enabled");
 });

@@ -1,16 +1,16 @@
 /**
  * The price calculator on the home page and the pricing page: how many mailboxes, and what each plan that sells that many costs
  * in total. A plan sold per mailbox fits any count in its range; a fixed plan fits its own count. The totals are worked out
- * the way the shop works out its fallback (seatTotals: the plan's discount on the whole order, rounded once), so they are
- * shown as an estimate: the shop asks mail for the order's price before checkout, and mail's is the one charged.
+ * the way the shop works out its fallback (seatTotals: the count times one mailbox's price), so they are shown as an
+ * estimate: the shop asks mail for the order's price before checkout, and mail's is the one charged.
  * Like pricing.ts, this takes the copy as an argument and must not use TypeScript syntax Node cannot run directly.
  */
 import type { Lang } from "~/data/site.ts";
 import type { Copy } from "~/i18n/types.ts";
 import {
   catalogPlans,
-  formatCredits,
   formatMoney,
+  formatUsdt,
   isSeatProduct,
   seatTotals,
   type ShopCatalog,
@@ -26,14 +26,10 @@ type PricingCopy = Pick<Copy["pricing"], "plan" | "compare" | "calculator">;
 export interface CalculatorOption {
   id: string;
   name: string;
-  /** The total for the count, and what it is in: "5.99" + "LDC / 30 days". */
+  /** The total for the count, and what it is in: "$5.99" + "by card / 30 days". */
   amount: string;
   unit: string;
-  /** The total before the plan's discount, struck through beside it: "6.66 LDC". */
-  original?: string;
-  /** The card total beside an LDC total. */
-  card?: string;
-  /** The USDT total beside an LDC or card total. */
+  /** The USDT total beside a card total. */
   usdt?: string;
   /** What each later period costs, for a subscription. */
   renewal?: string;
@@ -75,39 +71,30 @@ export function calculatorOptions(
     if (view.customDomains > 0) facts.push(view.rows.ownDomains);
     const { payment } = catalog;
     const currency = payment.stripe?.currency;
-    // Each way of paying the shop offers for this plan, as the shop judges it: LDC when the shop takes it, a card or USDT only
-    // for a plan with a price of its own in them. A seat plan's totals come from the shop's fallback, each way on its own.
-    let ldc: { originalPriceCents: number; priceCents: number } | null;
+    // Each way of paying the shop offers for this plan, as the shop judges it: a card or USDT only for a plan with a price of
+    // its own in them. A seat plan's totals come from the shop's fallback, each way on its own.
     let cardMinor: number | null;
     let usdtCents: number | null;
-    let renewLdcCents: number;
     if (seat) {
       const totals = seatTotals(seat, count, {
-        ldc: payment.ldc,
         card: Boolean(currency && seat.unitFiatPriceMinor),
         usdt: Boolean(payment.usdt && seat.unitUsdtPriceMinor),
       });
-      ({ ldc } = totals);
       cardMinor = totals.card;
       usdtCents = totals.usdt;
-      renewLdcCents = (seat.unitRenewPriceCents || seat.unitPriceCents) * count;
     } else {
-      ldc = payment.ldc ? { originalPriceCents: product.originalPriceCents, priceCents: product.priceCents } : null;
       cardMinor = currency && product.fiatPriceMinor ? product.fiatPriceMinor : null;
       usdtCents = payment.usdt && product.usdtPriceMinor ? product.usdtPriceMinor : null;
-      renewLdcCents = product.renewPriceCents || product.priceCents;
     }
     const days = product.periodDays ?? 0;
     const length = period(product, t, intl);
     const card = cardMinor !== null && currency ? formatMoney(cardMinor, currency, lang) : null;
-    const usdt = usdtCents !== null ? formatCredits(usdtCents) : null;
-    // The headline is in the first way the plan can be paid: LDC, then a card, then USDT. With none, nothing can buy it.
+    // Two decimals without the token's name: the unit after it says USDT.
+    const usdt = usdtCents !== null ? formatUsdt(usdtCents).replace(/ USDT$/, "") : null;
+    // The headline is in the first way the plan can be paid: a card, then USDT. With neither, nothing can buy it.
     let amount: string;
     let unit: string;
-    if (ldc) {
-      amount = formatCredits(ldc.priceCents);
-      unit = days > 0 ? intl("pricing.plan.unitPeriod", { period: length }) : t.unitOnce;
-    } else if (card) {
+    if (card) {
       amount = card;
       unit = days > 0 ? intl("pricing.plan.cardUnitPeriod", { period: length }) : t.cardUnitOnce;
     } else if (usdt) {
@@ -116,30 +103,15 @@ export function calculatorOptions(
     } else {
       continue;
     }
-    // What each later period costs, in the headline's way of paying: LDC renews by hand at the renewal price, a card renews
-    // by itself at its card price. USDT renewals are priced by the shop at the time, so the calculator says nothing of them.
-    const renewal =
-      days === 0
-        ? null
-        : ldc
-          ? intl("pricing.plan.renewAt", { price: formatCredits(renewLdcCents), period: length })
-          : card
-            ? intl("pricing.plan.cardRowPeriod", { price: card, period: length })
-            : null;
+    // What each later period costs, by card: a card subscription renews by itself at its card price. USDT renewals are
+    // priced by the shop at the time, so the calculator says nothing of them.
+    const renewal = days > 0 && card ? intl("pricing.plan.cardRowPeriod", { price: card, period: length }) : null;
     options.push({
       id: product.id,
       name: product.name,
       amount,
       unit,
-      ...(ldc && ldc.originalPriceCents > ldc.priceCents
-        ? { original: `${formatCredits(ldc.originalPriceCents)} LDC` }
-        : {}),
-      ...(ldc && card
-        ? {
-            card: intl(days > 0 ? "pricing.plan.cardPeriod" : "pricing.plan.cardOnce", { price: card, period: length }),
-          }
-        : {}),
-      ...((ldc || card) && usdt
+      ...(card && usdt
         ? {
             usdt: intl(days > 0 ? "pricing.calculator.usdtPeriod" : "pricing.calculator.usdtOnce", {
               price: usdt,

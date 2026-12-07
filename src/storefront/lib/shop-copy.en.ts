@@ -37,7 +37,6 @@ export const en = {
     manual:
       "This is a one-time payment. It does not turn on automatic renewal. Paid service starts when payment is confirmed.",
     card: "Pay by card",
-    credits: "Pay with Linux DO Credit",
     signin: "Sign in to start your free trial",
     couponLabel: "Discount code (optional)",
     couponHint:
@@ -73,9 +72,6 @@ export const en = {
   unlimitedQuota: "Server default quota",
   noHardQuota: "Per-mailbox quota unavailable",
   mixedQuota: "Quota follows the selected domain’s server settings",
-  once: "LDC / purchase",
-  originalPrice: "Original price",
-  discount: "{percent}% off",
   processTitle: "Three steps to your new mailbox.",
   steps: [
     "Choose your mailbox plan",
@@ -98,10 +94,8 @@ export const en = {
   couponUnchecked: "This code can't be used for the plans checked so far. The other plans check it when you order.",
   couponApplied: "Code {code} applies. The plans below show the price with it.",
   couponWith: "With {code}: {price}",
-  couponPriceLdc: "{price} LDC",
   couponPriceCard: "{price} by card",
   couponNotForPlan: "This code can't be used for this plan.",
-  couponNotForLdc: "This code can't be used when paying with LDC.",
   couponNotForCard: "This code can't be used when paying by card.",
   couponAtCheckout: "The code is checked when you order.",
   couponFirstPeriod: "The code applies to the first period only; renewals are at the regular price.",
@@ -111,7 +105,10 @@ export const en = {
     "Save your order number and collect your code in the browser used to place the order. If you switch browsers or clear browser data, contact support with your order number.",
   orderLink: "Find an order",
   orderTitle: "Review your order. Get ready for mail.",
-  orderDescription: "Check your plan details, then pay with Linux DO Credit.",
+  orderDescriptionLegacy: "This order was placed with a payment method the shop no longer offers.",
+  legacyPayment: "earlier payment method",
+  legacyOrderNote:
+    "This order can no longer be paid: the payment method it was created with has been retired. Nothing was charged. Place a new order to buy this plan.",
   paidTitle: "Payment complete. Your mailbox awaits.",
   paidDescription:
     "Set up your mailboxes in My account, or copy the code below and redeem it to pick a name and password.",
@@ -122,12 +119,9 @@ export const en = {
   paidAt: "Paid at",
   paid: "Paid",
   pending: "Awaiting payment",
-  pay: "Pay with LDC",
   refresh: "Check payment",
   refreshing: "Checking…",
   checked: "Payment checked. If your order is still awaiting payment, please try again shortly.",
-  paymentNote:
-    "Return here after payment to collect your code. This page refreshes briefly on its own. You can also select “Check payment”.",
   paymentError:
     "Payment could not be opened. Please try again. If you have already paid, check the payment status first.",
   codeTitle: "Your mailbox code",
@@ -161,8 +155,9 @@ export const en = {
   period: "Billing",
   periodValue: "Subscription · every {days} {dayForm, select, one {day} other {days}}",
   oneTime: "One-time purchase; mailboxes never expire",
-  renewAt: "Renews at {price} LDC per period",
-  perPeriod: "LDC / {days} {dayForm, select, one {day} other {days}}",
+  renewAt: "Renews at {price} per period",
+  renewUnavailable:
+    "This subscription can't be renewed online right now. Contact support with your order number, or renew it once card payments are back.",
   subscriptionTitle: "Mailbox subscription",
   subscriptionEnds: "Expires",
   subscriptionState: "Status",
@@ -352,7 +347,6 @@ export const en = {
   noOrders: "No orders yet.",
   viewOrder: "View order",
   payOrder: "Complete payment",
-  payLdc: "Buy with LDC",
   payCard: "Pay by card",
   cardPrice:
     "{daysForm, select, active {Card {price} every {days} {dayForm, select, one {day} other {days}}, auto-renews} other {Card {price}}}",
@@ -425,22 +419,16 @@ export const en = {
   renewUsdtButton: "Renew with USDT",
   renewalUsdtNote:
     "This subscription was bought with USDT and renews with USDT: create the renewal order, then pay it on the order page.",
-  seatsQuoteUsdt:
-    "{n} more {seatForm, select, one {seat} other {seats}} for the rest of this period (until {date}): {price}. That is the price if you order now; it falls as the period runs down.",
   rateLimitedWait:
     "Too many requests. Try again in {wait} {unitForm, select, second {second} seconds {seconds} minute {minute} minutes {minutes} hour {hour} hours {hours} other {seconds}}.",
-  seatUnit: "LDC / mailbox{daysForm, select, active { / {days} days} other {}}",
   seatCardEach:
     "{daysForm, select, active {{price} per mailbox every {days} days by card, renewing automatically} other {{price} per mailbox by card}}",
-  seatRenewAt: "Renews at {price} LDC per mailbox per period",
   seatQuantity: "Mailboxes",
   seatRange: "{rangeForm, select, exact {{min} exactly} other {{min} to {max}}}",
   seatFewer: "One mailbox fewer",
   seatMore: "One mailbox more",
   seatTotal: "Total",
-  seatTotalLdc: "{daysForm, select, active {{price} LDC every {days} days} other {{price} LDC}}",
   seatTotalCard: "{daysForm, select, active {{price} every {days} days by card} other {{price} by card}}",
-  seatWas: "Before the discount",
   seatEstimate: "The total is an estimate; the shop confirms the price when you place the order.",
   seatLimited:
     "Price checks are briefly limited. The total shown is an estimate for now; try again in a moment, and the shop confirms the price when you place the order.",
@@ -450,10 +438,8 @@ export const en = {
     "{rangeForm, select, exact {This plan sells exactly {min} {mailboxForm, select, one {mailbox} other {mailboxes}}. Adjust the quantity, then apply the code again.} other {This plan sells {min} to {max} mailboxes. Adjust the quantity, then apply the code again.}}",
   couponSeatTotal:
     "That many mailboxes cost more than one order can charge ({amount} at most). Choose fewer, then apply the code again.",
-  seatDiscountNote: "The {percent}% discount is taken off the whole order and rounded once.",
   seatTooMany: "That many mailboxes cost more than one order can charge. Choose fewer.",
-  seatTooManyLdc: "That many mailboxes cost more than one LDC order can charge. Pay by card, or choose fewer.",
-  seatTooManyCard: "That many mailboxes cost more than one card order can charge. Pay with LDC, or choose fewer.",
+  seatTooManyCard: "That many mailboxes cost more than one card order can charge. Pay with USDT, or choose fewer.",
   seatCountValue: "{min} to {max}, you choose",
   ownDomains: "Your own domains",
   ownDomainsValue: "Up to {n}",
@@ -470,13 +456,13 @@ export const en = {
   seatsEnded: "The current period has ended. Renew the subscription before adding seats.",
   seatsQuote: "See the price",
   seatsQuoting: "Working it out…",
-  seatsQuoteLdc:
-    "{n} more {seatForm, select, one {seat} other {seats}} for the rest of this period (until {date}): {price} LDC. That is the price if you order now; it falls as the period runs down.",
+  seatsQuoteOrder:
+    "{n} more {seatForm, select, one {seat} other {seats}} for the rest of this period (until {date}): {price}. That is the price if you order now; it falls as the period runs down.",
   seatsQuoteCard:
     "{n} more {seatForm, select, one {seat} other {seats}} for the rest of this period (until {date}): about {price}. This is an estimate; Stripe works out the final amount and charges the card on the subscription.",
   seatsQuoteAfter:
     "{daysForm, select, active {You will then have {total} seats, renewing at {renew} every {days} {dayForm, select, one {day} other {days}}.} other {You will then have {total} seats, renewing at {renew} per period.}}",
-  seatsConfirmLdc: "Create the order and pay",
+  seatsConfirmOrder: "Create the order and pay",
   seatsConfirmCard: "Confirm and charge my card",
   seatsAdding: "Working…",
   seatsApplied: "Seats added. You now have {n}.",

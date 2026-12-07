@@ -11,7 +11,6 @@ import {
   catalogPlans,
   clampSeats,
   createShopOrder,
-  formatCredits,
   getShopCatalog,
   isSeatProduct,
   previewCouponPlans,
@@ -65,7 +64,6 @@ import {
   shopPageClass,
   shopTextClass,
 } from "./ShopParts";
-import { ShopPrice } from "./ShopPrice";
 import { ShopSeatStepper } from "./ShopSeatStepper";
 import { ShopSession } from "./ShopSession";
 
@@ -166,54 +164,31 @@ export function Shop({ lang }: { lang: Lang }) {
    * able to take the quantity. A seat plan's totals are mail's quotes; the estimate stands in while there is none.
    */
   const waysOf = (product: (typeof plans)[number]) => {
-    const ldc = Boolean(catalog?.payment.ldc);
     const card = Boolean(catalog?.payment.stripe && product.fiatPriceMinor);
     // USDT, like a card, only for a plan with a USDT price of its own.
     const usdt = Boolean(catalog?.payment.usdt && product.usdtPriceMinor);
     if (!isSeatProduct(product))
       return {
-        ldc,
         card,
         usdt,
-        ldcFigure: null,
         cardFigure: null,
         usdtFigure: null,
         asking: false,
         limited: false,
       };
     const seats = seatsOf(product);
-    const estimate = seatTotals(product, seats, { ldc, card, usdt }, quotes.maxTotalCents ?? undefined);
-    const ldcView = viewOf(quotes, product.id, product.id, seats, "ldc");
+    const estimate = seatTotals(product, seats, { card, usdt }, quotes.maxTotalCents ?? undefined);
     const cardView = viewOf(quotes, product.id, product.id, seats, "stripe");
     const usdtView = viewOf(quotes, product.id, product.id, seats, "usdt");
-    const ldcFigure = ldc ? seatFigure(ldcView, estimate.ldc) : null;
-    const cardFigure = card
-      ? seatFigure(
-          cardView,
-          estimate.card === null ? null : { originalPriceCents: estimate.card, priceCents: estimate.card },
-        )
-      : null;
-    const usdtFigure = usdt
-      ? seatFigure(
-          usdtView,
-          estimate.usdt === null ? null : { originalPriceCents: estimate.usdt, priceCents: estimate.usdt },
-        )
-      : null;
+    const cardFigure = card ? seatFigure(cardView, estimate.card) : null;
+    const usdtFigure = usdt ? seatFigure(usdtView, estimate.usdt) : null;
     return {
-      ldc: sold(ldcFigure),
       card: sold(cardFigure),
       usdt: sold(usdtFigure),
-      ldcFigure,
       cardFigure,
       usdtFigure,
-      asking:
-        (ldc && ldcView?.state === "loading") ||
-        (card && cardView?.state === "loading") ||
-        (usdt && usdtView?.state === "loading"),
-      limited:
-        (ldc && ldcView?.state === "limited") ||
-        (card && cardView?.state === "limited") ||
-        (usdt && usdtView?.state === "limited"),
+      asking: (card && cardView?.state === "loading") || (usdt && usdtView?.state === "loading"),
+      limited: (card && cardView?.state === "limited") || (usdt && usdtView?.state === "limited"),
     };
   };
 
@@ -224,7 +199,6 @@ export function Shop({ lang }: { lang: Lang }) {
     ? []
     : plans.filter(isSeatProduct).flatMap((product) => {
         const providers = [
-          ...(catalog.payment.ldc ? ["ldc"] : []),
           ...(catalog.payment.stripe && product.fiatPriceMinor ? ["stripe"] : []),
           ...(catalog.payment.usdt && product.usdtPriceMinor ? ["usdt"] : []),
         ];
@@ -302,7 +276,6 @@ export function Shop({ lang }: { lang: Lang }) {
       // The quantity as it is now: the answer is for it, whatever the stepper says by the time it arrives.
       const seats = seatsOf(product);
       return [
-        ...(open.ldc ? [{ product, provider: "ldc" as const, seats }] : []),
         ...(open.card ? [{ product, provider: "stripe" as const, seats }] : []),
         ...(open.usdt ? [{ product, provider: "usdt" as const, seats }] : []),
       ];
@@ -342,17 +315,16 @@ export function Shop({ lang }: { lang: Lang }) {
         const about = result.errorAt === undefined ? undefined : offered[result.errorAt];
         const seatPlans = [...new Set(offered.filter(({ seats }) => seats > 0).map(({ product }) => product.id))];
         board.learn(result.error, about ? about.product.id : seatPlans.length === 1 ? seatPlans[0] : undefined);
-        // The most one order can charge is one number, counted in the unit of the way of paying refused.
-        const cardCurrency = about?.provider === "stripe" ? catalog?.payment.stripe?.currency : undefined;
+        // The most one order can charge is one number, counted in the unit of the way of paying refused. Where mail does
+        // not say which, the shop's card currency is the likelier one, and USDT the one left when cards are off.
+        const cardCurrency = about?.provider === "usdt" ? undefined : catalog?.payment.stripe?.currency;
         setCouponError(
           refusal.code === "seat_quantity_out_of_range"
             ? t.couponSeatRange(refusal.min, refusal.max)
             : t.couponSeatTotal(
-                about?.provider === "usdt"
-                  ? formatUsdt(refusal.maxTotalCents)
-                  : cardCurrency
-                    ? formatMoney(refusal.maxTotalCents, cardCurrency, lang)
-                    : formatCredits(refusal.maxTotalCents),
+                cardCurrency
+                  ? formatMoney(refusal.maxTotalCents, cardCurrency, lang)
+                  : formatUsdt(refusal.maxTotalCents),
               ),
         );
       } else setCouponError(describeShopError(result.error, lang, t));
@@ -362,7 +334,7 @@ export function Shop({ lang }: { lang: Lang }) {
     setCouponChecking(false);
   }
 
-  async function checkout(productId: string, provider: ShopPaymentProvider = "ldc") {
+  async function checkout(productId: string, provider: ShopPaymentProvider) {
     if (checkoutLock.current) return;
     checkoutLock.current = true;
     setBuying(`${productId}:${provider}`);
@@ -376,8 +348,7 @@ export function Shop({ lang }: { lang: Lang }) {
         // and the order page uses that; the price before the code is still remembered for this tab, only as the fallback for
         // a mail before those fields (src/storefront/lib/coupon.ts).
         const ways = product && waysOf(product);
-        const figure =
-          ways && (provider === "stripe" ? ways.cardFigure : provider === "usdt" ? ways.usdtFigure : ways.ldcFigure);
+        const figure = ways && (provider === "stripe" ? ways.cardFigure : ways.usdtFigure);
         const baseCents = !product
           ? undefined
           : figure
@@ -388,9 +359,7 @@ export function Shop({ lang }: { lang: Lang }) {
                 : undefined
             : provider === "stripe"
               ? product.fiatPriceMinor
-              : provider === "usdt"
-                ? product.usdtPriceMinor
-                : product.priceCents;
+              : product.usdtPriceMinor;
         if (baseCents) rememberCoupon({ orderId: id, code: applied?.code ?? typedCoupon.toUpperCase(), baseCents });
       }
       router.push(`/${LANG_PATHS[lang]}shop/orders/?id=${encodeURIComponent(id)}`);
@@ -606,30 +575,25 @@ export function Shop({ lang }: { lang: Lang }) {
               const days = product.periodDays ?? 0;
               // The order's total for either way of paying: mail's quote, or the page's estimate by mail's rule while there is
               // none. Each way has its own limit on what one order can charge: a quantity too many for one is still sold by the other.
-              const { ldcFigure, cardFigure, usdtFigure, asking, limited, ...open } = waysOf(product);
+              const { cardFigure, usdtFigure, asking, limited, ...open } = waysOf(product);
               const range = rangeOf(product);
-              const figures = [ldcFigure, cardFigure, usdtFigure].filter((figure) => figure !== null);
-              // What each total is labelled with: the quote's own currency, period and discount for a quoted total (the
-              // catalog can be older than the quote), the catalog's only for the page's estimate.
-              const catalogTerms = { periodDays: days, discountPercent: product.discountPercent };
-              const ldcTerms = sold(ldcFigure) ? seatTerms(ldcFigure, { ...catalogTerms, currency: "" }) : null;
+              const figures = [cardFigure, usdtFigure].filter((figure) => figure !== null);
+              // What each total is labelled with: the quote's own currency and period for a quoted total (the catalog can
+              // be older than the quote), the catalog's only for the page's estimate.
+              const catalogTerms = { periodDays: days };
               const cardTerms = sold(cardFigure)
                 ? seatTerms(cardFigure, { ...catalogTerms, currency: stripeCurrency ?? "" })
                 : null;
               const usdtTerms = sold(usdtFigure) ? seatTerms(usdtFigure, { ...catalogTerms, currency: "usdt" }) : null;
               const tooMany = figures.length > 0 && figures.every((figure) => figure.kind === "tooMany");
               // The applied code on this plan, per way of paying the card offers: a quote, null (cannot be used) or undefined (not asked).
-              const ldcQuote = open.ldc ? applied?.quotes[`${product.id}:ldc:${seats}`] : undefined;
               const cardQuote = open.card ? applied?.quotes[`${product.id}:stripe:${seats}`] : undefined;
               const usdtQuote = open.usdt ? applied?.quotes[`${product.id}:usdt:${seats}`] : undefined;
-              const ways = Number(open.ldc) + Number(open.card) + Number(open.usdt);
-              const refused = Number(ldcQuote === null) + Number(cardQuote === null) + Number(usdtQuote === null);
+              const ways = Number(open.card) + Number(open.usdt);
+              const refused = Number(cardQuote === null) + Number(usdtQuote === null);
               const couponLines = !applied
                 ? []
                 : [
-                    ...(ldcQuote
-                      ? [t.couponWith(applied.code, t.couponPriceLdc(formatCredits(ldcQuote.priceCents)))]
-                      : []),
                     ...(cardQuote
                       ? [
                           t.couponWith(
@@ -641,21 +605,16 @@ export function Shop({ lang }: { lang: Lang }) {
                     ...(usdtQuote
                       ? [t.couponWith(applied.code, t.couponPriceUsdt(formatUsdt(usdtQuote.priceCents)))]
                       : []),
-                    ...(ldcQuote?.firstPeriodOnly || cardQuote?.firstPeriodOnly || usdtQuote?.firstPeriodOnly
-                      ? [t.couponFirstPeriod]
-                      : []),
+                    ...(cardQuote?.firstPeriodOnly || usdtQuote?.firstPeriodOnly ? [t.couponFirstPeriod] : []),
                     ...(ways > 0 && refused === ways
                       ? [t.couponNotForPlan]
                       : [
-                          ...(ldcQuote === null ? [t.couponNotForLdc] : []),
                           ...(cardQuote === null ? [t.couponNotForCard] : []),
                           // mail applies a percentage code to a USDT price, never a fixed amount.
                           ...(usdtQuote === null ? [t.couponNotForUsdt] : []),
                         ]),
                     // Plans that were not asked about (past a press's limit, or after a failure): checkout decides.
-                    ...((open.ldc && ldcQuote === undefined) ||
-                    (open.card && cardQuote === undefined) ||
-                    (open.usdt && usdtQuote === undefined)
+                    ...((open.card && cardQuote === undefined) || (open.usdt && usdtQuote === undefined)
                       ? [t.couponAtCheckout]
                       : []),
                   ];
@@ -689,22 +648,8 @@ export function Shop({ lang }: { lang: Lang }) {
                     )}
                   </div>
                   <div className="flex flex-col py-6.5">
-                    {catalog.payment.ldc && (
-                      <ShopPrice
-                        item={product}
-                        purchase
-                        featured={!hasSelected && planIndex === 0}
-                        unit={seatPlan ? t.seatUnit(days) : undefined}
-                        className="my-0"
-                      />
-                    )}
                     {cardPrice ? (
-                      <p
-                        className={cn(
-                          "text-sm/body",
-                          catalog.payment.ldc ? "pt-4 text-muted-foreground" : "font-medium",
-                        )}
-                      >
+                      <p className="text-sm/body font-medium">
                         {seatPlan ? t.seatCardEach(cardPrice, days) : t.cardPrice(cardPrice, days)}
                       </p>
                     ) : null}
@@ -712,9 +657,7 @@ export function Shop({ lang }: { lang: Lang }) {
                       <p
                         className={cn(
                           "flex flex-wrap items-center gap-x-2 gap-y-1 text-sm/body",
-                          catalog.payment.ldc || cardPrice
-                            ? cn(cardPrice ? "pt-1" : "pt-4", "text-muted-foreground")
-                            : "font-medium",
+                          cardPrice ? "pt-1 text-muted-foreground" : "font-medium",
                         )}
                       >
                         <span>{seatPlan ? t.seatUsdtEach(usdtPrice, days) : t.usdtPrice(usdtPrice, days)}</span>
@@ -726,8 +669,7 @@ export function Shop({ lang }: { lang: Lang }) {
                         {couponLines.map((line, index) => (
                           <li
                             className={
-                              index <
-                              Number(Boolean(ldcQuote)) + Number(Boolean(cardQuote)) + Number(Boolean(usdtQuote))
+                              index < Number(Boolean(cardQuote)) + Number(Boolean(usdtQuote))
                                 ? "font-medium"
                                 : "text-muted-foreground"
                             }
@@ -784,37 +726,9 @@ export function Shop({ lang }: { lang: Lang }) {
                             <p className="text-destructive">{t.seatTooMany}</p>
                           ) : (
                             <>
-                              {sold(ldcFigure) && ldcTerms && (
-                                // Keyed by the amount: a new total rises in, so a change of quantity is seen to land.
-                                <p className="animate-arrive font-medium" key={ldcFigure.totalCents}>
-                                  {t.seatTotalLdc(formatCredits(ldcFigure.totalCents), ldcTerms.periodDays)}
-                                  {ldcFigure.subtotalCents > ldcFigure.totalCents && (
-                                    <span className="ml-2 font-normal text-muted-foreground">
-                                      <span className="sr-only">{t.seatWas} </span>
-                                      <s>{formatCredits(ldcFigure.subtotalCents)} LDC</s>
-                                    </span>
-                                  )}
-                                </p>
-                              )}
-                              {/* What each later period costs is mail's number too; said only when it is not the total above. */}
-                              {ldcFigure?.kind === "quoted" &&
-                                ldcFigure.renewPriceCents > 0 &&
-                                ldcFigure.renewPriceCents !== ldcFigure.totalCents && (
-                                  <p className="text-muted-foreground">
-                                    {t.seatRenewsAt(
-                                      `${formatCredits(ldcFigure.renewPriceCents)} LDC`,
-                                      ldcFigure.periodDays,
-                                    )}
-                                  </p>
-                                )}
                               {sold(cardFigure) && cardTerms?.currency && (
-                                <p
-                                  className={cn(
-                                    "animate-arrive",
-                                    sold(ldcFigure) ? "text-muted-foreground" : "font-medium",
-                                  )}
-                                  key={cardFigure.totalCents}
-                                >
+                                // Keyed by the amount: a new total rises in, so a change of quantity is seen to land.
+                                <p className="animate-arrive font-medium" key={cardFigure.totalCents}>
                                   {t.seatTotalCard(
                                     formatMoney(cardFigure.totalCents, cardTerms.currency, lang),
                                     cardTerms.periodDays,
@@ -825,7 +739,7 @@ export function Shop({ lang }: { lang: Lang }) {
                                 <p
                                   className={cn(
                                     "animate-arrive",
-                                    sold(ldcFigure) || sold(cardFigure) ? "text-muted-foreground" : "font-medium",
+                                    sold(cardFigure) ? "text-muted-foreground" : "font-medium",
                                   )}
                                   key={`usdt:${usdtFigure.totalCents}`}
                                 >
@@ -833,7 +747,6 @@ export function Shop({ lang }: { lang: Lang }) {
                                 </p>
                               )}
                               {/* Only the way of paying that cannot take this quantity is closed, and says why. */}
-                              {ldcFigure?.kind === "tooMany" && <p className="text-destructive">{t.seatTooManyLdc}</p>}
                               {cardFigure?.kind === "tooMany" && (
                                 <p className="text-destructive">{t.seatTooManyCard}</p>
                               )}
@@ -854,9 +767,6 @@ export function Shop({ lang }: { lang: Lang }) {
                           )}
                         </div>
                         <p className="mt-2 text-label/[1.6] text-muted-foreground">
-                          {ldcTerms &&
-                            ldcTerms.discountPercent > 0 &&
-                            `${t.seatDiscountNote(ldcTerms.discountPercent)} `}
                           {/* An estimate says so; mail's own total says that instead. */}
                           {figures.some((figure) => figure.kind === "estimate")
                             ? limited
@@ -869,21 +779,9 @@ export function Shop({ lang }: { lang: Lang }) {
                       </div>
                     )}
                     <div className="flex flex-wrap content-start items-start gap-2">
-                      {catalog.payment.ldc && (
-                        <ShopButton
-                          type="button"
-                          loading={buying === `${product.id}:ldc`}
-                          disabled={buying !== null || !open.ldc}
-                          onClick={() => void checkout(product.id)}
-                          aria-label={`${t.buy} · ${product.name}`}
-                        >
-                          {buying === `${product.id}:ldc` ? t.buying : t.buy}
-                          {buying !== `${product.id}:ldc` && <span aria-hidden="true">→</span>}
-                        </ShopButton>
-                      )}
                       {cardPrice ? (
                         <ShopButton
-                          variant={catalog.payment.ldc ? "outline" : "default"}
+                          variant="default"
                           type="button"
                           loading={buying === `${product.id}:stripe`}
                           disabled={buying !== null || !open.card}
@@ -896,7 +794,7 @@ export function Shop({ lang }: { lang: Lang }) {
                       ) : null}
                       {usdtPrice ? (
                         <ShopButton
-                          variant={catalog.payment.ldc || cardPrice ? "outline" : "default"}
+                          variant={cardPrice ? "outline" : "default"}
                           type="button"
                           loading={buying === `${product.id}:usdt`}
                           disabled={buying !== null || !open.usdt}

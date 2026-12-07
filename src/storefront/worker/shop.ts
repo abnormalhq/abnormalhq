@@ -23,7 +23,6 @@ type ShopMethod = "GET" | "POST";
 export const SHOP_ROUTES: Readonly<Record<string, readonly ShopMethod[]>> = {
   catalog: ["GET"],
   orders: ["GET"],
-  notify: ["GET"],
   account: ["GET"],
   checkout: ["POST"],
   pay: ["POST"],
@@ -104,7 +103,7 @@ export const QUOTE_ROUTE = "quote";
  * Seats of a seat subscription on the account page (POST account/seats/quote, add, remove, keep; "Seat plans" in
  * docs/storefront-api.md, `shop.seats.routes` in docs/onboard-contract.json). They are
  * proxied like account/mailboxes/create: same-origin Origin, the client IP kept, the purchase and account cookies forwarded;
- * `add` may start a purchase session like `renew` (an LDC order to pay). A mail before seat plans answers its own 404 page,
+ * `add` may start a purchase session like `renew` (an order to pay). A mail before seat plans answers its own 404 page,
  * passed on as a JSON 404 rather than as an outage.
  */
 export const SEAT_ROUTES = ["account/seats/quote", "account/seats/add", "account/seats/remove", "account/seats/keep"];
@@ -188,17 +187,7 @@ const SHOP_HEADERS = {
   "X-Robots-Tag": "noindex, nofollow",
 };
 
-function failure(status: number, error: string, notify = false, headers: Record<string, string> = {}): Response {
-  if (notify) {
-    return new Response("fail", {
-      status,
-      headers: {
-        ...headers,
-        ...SHOP_HEADERS,
-        "Content-Type": "text/plain; charset=utf-8",
-      },
-    });
-  }
+function failure(status: number, error: string, headers: Record<string, string> = {}): Response {
   return Response.json({ error }, { status, headers: { ...headers, ...SHOP_HEADERS } });
 }
 
@@ -255,7 +244,7 @@ function googleCookie(headers: Headers, secure: boolean): string | null {
 }
 
 /**
- * Where a pay redirect may send the buyer: the Credit payment page, a Stripe Checkout page or this site's order page.
+ * Where a pay redirect may send the buyer: a Stripe Checkout page or this site's order page.
  * Stripe's URL comes from its API through the trusted mail backend; its pathname is not a stable API contract.
  * Stripe Checkout URLs carry the page's state in the fragment (`#fid…`) and do not load without it, so the fragment is
  * kept along with the query; anywhere else a fragment is refused like any other unexpected shape.
@@ -267,12 +256,7 @@ export function paymentLocation(location: string | null, origin: string): string
     if (target.username || target.password) return null;
     if (target.origin === "https://checkout.stripe.com") return target.href;
     if (target.hash) return null;
-    if (
-      (target.origin === "https://credit.linux.do" && target.pathname === "/paying") ||
-      (target.origin === origin && ORDER_PAGE.test(target.pathname))
-    ) {
-      return target.href;
-    }
+    if (target.origin === origin && ORDER_PAGE.test(target.pathname)) return target.href;
   } catch {
     // Invalid redirects are handled in the same way as unexpected upstream HTML.
   }
@@ -309,11 +293,10 @@ export async function proxyShop(request: Request, env: StorefrontEnv): Promise<R
   const route = SHOP_PATH.exec(url.pathname)?.[1];
   const methods = route !== undefined && Object.hasOwn(SHOP_ROUTES, route) ? SHOP_ROUTES[route] : undefined;
   if (route === undefined || !methods) return failure(404, localize("接口不存在。", "Endpoint not found."));
-  const notify = route === "notify";
   const method = methods.find((allowed) => allowed === request.method);
   if (!method) {
     const allowed = methods.join(", ");
-    return failure(405, localize(`只接受 ${allowed}。`, `Only ${allowed} is accepted.`), notify, { Allow: allowed });
+    return failure(405, localize(`只接受 ${allowed}。`, `Only ${allowed} is accepted.`), { Allow: allowed });
   }
   const secure = url.protocol === "https:";
   // Without a session cookie that the Worker would forward, all mail can answer is "not signed in": answer that here, so
@@ -384,18 +367,14 @@ async function forward(
   unavailable: string,
   body: string | undefined,
 ): Promise<Response> {
-  const notify = route === "notify";
   try {
     const headers = forwardedHeaders(request);
     const cookie = shopCookies(request, route);
-    if (cookie && !notify) headers.set("cookie", cookie);
+    if (cookie) headers.set("cookie", cookie);
     // Keep mail's own origin for OpenNext, while preserving the browser Origin
     // for the backend's configured storefront-origin check.
     const upstreamUrl = new URL(`/api/shop/${route}`, env.MAIL_ORIGIN);
-    if (notify) {
-      // Preserve the signed query verbatim, including ordering and encoding.
-      upstreamUrl.search = url.search;
-    } else if (route === "orders") {
+    if (route === "orders") {
       for (const id of url.searchParams.getAll("id")) {
         upstreamUrl.searchParams.append("id", id);
       }
@@ -413,7 +392,7 @@ async function forward(
           status: upstream.status,
           target: redirectTarget(location, url.origin),
         });
-        return failure(503, unavailable, notify);
+        return failure(503, unavailable);
       }
       return new Response(null, { status: 303, headers: { ...SHOP_HEADERS, Location: allowed } });
     }
@@ -427,15 +406,15 @@ async function forward(
       await upstream.body?.cancel();
       return failure(404, localizer(request)("接口不存在。", "Endpoint not found."));
     }
-    if (mediaType(upstream.headers) !== (notify ? "text/plain" : "application/json")) {
+    if (mediaType(upstream.headers) !== "application/json") {
       await upstream.body?.cancel();
       console.error({ event: "mail_shop_invalid_response", route, status: upstream.status });
-      return failure(503, unavailable, notify);
+      return failure(503, unavailable);
     }
     const out = responseHeaders(upstream, SHOP_HEADERS);
     const secure = url.protocol === "https:";
     // Renewal orders hang off this browser's purchase session, like purchase orders.
-    // So does an LDC order that adds seats (account/seats/add).
+    // So does an order that adds seats to a subscription renewed by hand (account/seats/add).
     if ((route === "checkout" || route === "renew" || route === "account/seats/add") && upstream.ok) {
       const cookie = checkoutCookie(upstream.headers, secure);
       if (cookie) out.set("Set-Cookie", cookie);
@@ -458,6 +437,6 @@ async function forward(
     return new Response(upstream.body, { status: upstream.status, headers: out });
   } catch {
     console.error({ event: "mail_shop_unavailable", route });
-    return failure(503, unavailable, notify);
+    return failure(503, unavailable);
   }
 }

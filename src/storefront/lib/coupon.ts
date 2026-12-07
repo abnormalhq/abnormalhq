@@ -102,7 +102,6 @@ export function orderCoupon(
     priceCents: number;
     originalPriceCents: number;
     discountPercent: number;
-    provider?: "ldc" | "stripe" | "usdt";
     couponCode?: string;
     couponDiscountCents?: number;
   },
@@ -118,10 +117,9 @@ export function orderCoupon(
   // Trial upgrades may carry a server-confirmed discount; never infer renewal discounts from legacy hints.
   if (order.kind === "renewal") return null;
   if (!hint || hint.orderId !== order.id || hint.baseCents <= order.priceCents) return null;
-  // An LDC order with a plan discount still carries its original price: the price before the code cannot be above it.
-  // It can equal it: a small plan discount rounds away (1% off 0.50 is still 0.50). Card and USDT prices carry no plan discount.
-  if ((order.provider ?? "ldc") === "ldc" && order.discountPercent > 0 && hint.baseCents > order.originalPriceCents)
-    return null;
+  // An order with a plan discount (only a legacy one has any) still carries its original price: the price before the code
+  // cannot be above it. It can equal it: a small plan discount rounds away (1% off 0.50 is still 0.50).
+  if (order.discountPercent > 0 && hint.baseCents > order.originalPriceCents) return null;
   return { code: hint.code, discountCents: hint.baseCents - order.priceCents, baseCents: hint.baseCents };
 }
 

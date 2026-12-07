@@ -13,7 +13,7 @@ import {
   previewCoupon,
   quoteSeats,
   removeSeats,
-  seatOrderPrice,
+  seatCardPrice,
   seatTotals,
   ShopApiError,
 } from "~/storefront/lib/shop";
@@ -21,6 +21,7 @@ import { shopCopy, shopError } from "~/storefront/lib/shop-copy";
 import {
   MOCK_SEATS_CARD_DECLINED,
   MOCK_SEATS_PAYMENT_REQUIRED,
+  MOCK_USDT_SEEN_AT,
   MockShopStore,
   SEAT_PRODUCT,
 } from "~/storefront/mock/shop";
@@ -54,15 +55,11 @@ const seatProduct = {
   customDomains: 2,
   name: "团队邮箱",
   description: "",
-  originalPriceCents: 333,
-  discountPercent: 10,
-  priceCents: 300,
   domains: ["abnormal.bid"],
   mailboxCount: 2,
   quotaMb: 2048,
   codeExpiresDays: 30,
   periodDays: 30,
-  renewPriceCents: 0,
   fiatPriceMinor: 199,
   enabled: true,
   created: "2026-09-01T00:00:00.000Z",
@@ -76,9 +73,9 @@ const seats = {
   seatsNext: null,
   min: 2,
   max: 50,
-  seatPriceCents: 300,
-  provider: "ldc",
-  currency: "",
+  seatPriceCents: 60,
+  provider: "usdt",
+  currency: "usdt",
   periodEnd: "2026-10-22T00:00:00.000Z",
   removing: [],
 };
@@ -119,25 +116,18 @@ test("catalog: seat plans come under seatProducts, and products keeps ignoring t
       id: "seatplanabcdefg",
       name: "团队邮箱",
       description: "",
-      originalPriceCents: 333,
-      discountPercent: 10,
-      priceCents: 300,
       mailboxCount: 2,
       quotaMb: 2048,
       quotaSupportedByDomain: { "abnormal.bid": true },
       codeExpiresDays: 30,
       domains: ["abnormal.bid"],
       periodDays: 30,
-      // A mail before the explicit fields (contract version 3): the range comes from seatMin and seatMax, and the prices of
-      // one seat from the plan's own price fields; a seat renews at its discounted price when the plan names none.
-      renewPriceCents: 300,
+      // A mail before the explicit fields (contract version 3): the range comes from seatMin and seatMax, and the price of
+      // one seat from the plan's own price field.
       fiatPriceMinor: 199,
       customDomains: 2,
       minQuantity: 2,
       maxQuantity: 50,
-      unitOriginalPriceCents: 333,
-      unitPriceCents: 300,
-      unitRenewPriceCents: 300,
       unitFiatPriceMinor: 199,
     },
   ]);
@@ -164,7 +154,7 @@ test("catalog: a seat plan with an unusable range or kind fails the whole answer
     { seatMax: 1001 },
     { seatMax: "50" },
     { seatMin: 1.5 },
-    { priceCents: 0 },
+    { fiatPriceMinor: -1 },
     { customDomains: -1 },
   ]) {
     expect(
@@ -193,48 +183,41 @@ test("quantity: typed values are kept inside the plan's range", () => {
 /* ---- Checkout and the code preview ---- */
 
 test("quantity: each way of paying has its own limit, so one that can take the quantity stays open", () => {
-  const both = { ldc: true, card: true };
-  // 1,500.00 LDC a seat is above one order's 1,000,000.00 at 700 seats; 19.99 by card is far below it.
-  const dear = { originalPriceCents: 150_000, discountPercent: 0, fiatPriceMinor: 1999 };
-  // USDT is not offered here (`both` names LDC and card only): it is never "too many", and has no total.
+  const both = { card: true, usdt: true };
+  // 1,500.00 by card a seat is above one order's 1,000,000.00 at 700 seats; 19.99 USDT is far below it.
+  const dear = { unitFiatPriceMinor: 150_000, unitUsdtPriceMinor: 1999 };
   expect(seatTotals(dear, 700, both)).toStrictEqual({
-    ldc: null,
-    card: 1_399_300,
-    usdt: null,
-    ldcTooMany: true,
-    cardTooMany: false,
-    usdtTooMany: false,
-    tooMany: false,
-  });
-  // The other way round: a card price in a currency with small units passes the limit while the LDC total does not.
-  const smallUnits = { originalPriceCents: 333, discountPercent: 10, fiatPriceMinor: 250_000 };
-  expect(seatTotals(smallUnits, 500, both)).toStrictEqual({
-    ldc: { originalPriceCents: 166_500, priceCents: 149_850 },
     card: null,
-    usdt: null,
-    ldcTooMany: false,
+    usdt: 1_399_300,
     cardTooMany: true,
     usdtTooMany: false,
     tooMany: false,
   });
-  // Only when no way on offer can take it is the whole quantity refused; a way that is not offered is never "too many".
-  expect(seatTotals({ ...dear, fiatPriceMinor: 250_000 }, 700, both).tooMany).toBe(true);
-  expect(seatTotals(dear, 700, { ldc: true, card: false })).toMatchObject({ cardTooMany: false, tooMany: true });
-  expect(seatTotals(dear, 700, { ldc: false, card: true })).toMatchObject({ ldcTooMany: false, tooMany: false });
-  expect(seatTotals(dear, 2, both)).toMatchObject({ ldcTooMany: false, cardTooMany: false, tooMany: false });
+  // A way that is not offered is never "too many", and has no total.
+  expect(seatTotals(dear, 700, { card: true })).toStrictEqual({
+    card: null,
+    usdt: null,
+    cardTooMany: true,
+    usdtTooMany: false,
+    tooMany: true,
+  });
+  // Only when no way on offer can take it is the whole quantity refused.
+  expect(seatTotals({ ...dear, unitUsdtPriceMinor: 250_000 }, 700, both).tooMany).toBe(true);
+  expect(seatTotals(dear, 700, { card: false, usdt: true })).toMatchObject({ cardTooMany: false, tooMany: false });
+  expect(seatTotals(dear, 2, both)).toMatchObject({ cardTooMany: false, usdtTooMany: false, tooMany: false });
 
   // The limit is mail's to say: once a refusal named another one (`maxTotalCents`), the estimate follows it.
-  expect(seatTotals(dear, 700, both, 200_000_000)).toMatchObject({ ldcTooMany: false, tooMany: false });
-  expect(seatTotals(dear, 2, both, 250_000)).toMatchObject({ ldcTooMany: true, cardTooMany: false });
+  expect(seatTotals(dear, 700, both, 200_000_000)).toMatchObject({ cardTooMany: false, tooMany: false });
+  expect(seatTotals(dear, 2, both, 250_000)).toMatchObject({ cardTooMany: true, usdtTooMany: false });
 
   // The page closes each button by its own way of paying, and says which one in both languages.
   const source = readFileSync("src/storefront/components/Shop.tsx", "utf8");
-  expect(source).toMatch(/disabled=\{buying !== null \|\| !open\.ldc\}/);
   expect(source).toMatch(/disabled=\{buying !== null \|\| !open\.card\}/);
+  expect(source).toMatch(/disabled=\{buying !== null \|\| !open\.usdt\}/);
   for (const lang of ["en", "zh"] as const) {
     const t = shopCopy[lang];
-    expect(new Set([t.seatTooMany, t.seatTooManyLdc, t.seatTooManyCard]).size).toBe(3);
-    expect(t.seatTooManyLdc).toContain("LDC");
+    expect(new Set([t.seatTooMany, t.seatTooManyCard, t.seatTooManyUsdt]).size).toBe(3);
+    expect(t.seatTooManyUsdt).toContain("USDT");
   }
 });
 
@@ -248,24 +231,29 @@ test("checkout and the code preview send the quantity of a seat plan, and nothin
     quantity: 7,
   });
   await createShopOrder("productabcdefgh", "en");
-  expect(calls[1]!.body).toStrictEqual({ productId: "productabcdefgh" });
+  expect(calls[1]!.body).toStrictEqual({ productId: "productabcdefgh", provider: "stripe" });
 
   // The preview's amounts are for that many seats: the base is the whole order's price.
   calls = respond({
     valid: true,
     code: "WELCOME",
-    provider: "ldc",
-    currency: "",
-    basePriceCents: 2098,
-    discountCents: 420,
-    priceCents: 1678,
+    provider: "usdt",
+    currency: "usdt",
+    basePriceCents: 420,
+    discountCents: 84,
+    priceCents: 336,
     firstPeriodOnly: true,
   });
-  const quote = await previewCoupon("seatplanabcdefg", "ldc", "welcome", undefined, "en", 7);
-  expect(calls[0]!.body).toStrictEqual({ productId: "seatplanabcdefg", coupon: "welcome", quantity: 7 });
-  expect([quote?.basePriceCents, quote?.priceCents]).toStrictEqual([2098, 1678]);
-  await previewCoupon("productabcdefgh", "ldc", "welcome").catch(() => null);
-  expect(calls[1]!.body).toStrictEqual({ productId: "productabcdefgh", coupon: "welcome" });
+  const quote = await previewCoupon("seatplanabcdefg", "usdt", "welcome", undefined, "en", 7);
+  expect(calls[0]!.body).toStrictEqual({
+    productId: "seatplanabcdefg",
+    provider: "usdt",
+    coupon: "welcome",
+    quantity: 7,
+  });
+  expect([quote?.basePriceCents, quote?.priceCents]).toStrictEqual([420, 336]);
+  await previewCoupon("productabcdefgh", "usdt", "welcome").catch(() => null);
+  expect(calls[1]!.body).toStrictEqual({ productId: "productabcdefgh", provider: "usdt", coupon: "welcome" });
 });
 
 /* ---- The account's seats ---- */
@@ -284,6 +272,25 @@ test("account: a group's seats are read as mail sends them; null and absent mean
   const card = { ...seats, provider: "stripe", currency: "usd", seatsNext: 3, removing: ["mailboxabcdefgh"] };
   respond({ ...mailboxes, groups: [{ ...group, seats: card }] });
   expect((await getAccountMailboxes())!.groups[0]!.seats).toStrictEqual(card);
+  // A manual subscription pays its seats by card; one that cannot be priced by card yet says so with no currency.
+  for (const manual of [
+    { ...seats, provider: "manual", currency: "usd", seatPriceCents: 199 },
+    { ...seats, provider: "manual", currency: "", seatPriceCents: 0 },
+  ]) {
+    respond({ ...mailboxes, groups: [{ ...group, seats: manual }] });
+    expect((await getAccountMailboxes())!.groups[0]!.seats).toStrictEqual(manual);
+  }
+  // A mail before contract version 4 says LDC: read as manual, with no price in a unit the shop no longer takes.
+  respond({
+    ...mailboxes,
+    groups: [{ ...group, seats: { ...seats, provider: "ldc", currency: "", seatPriceCents: 300 } }],
+  });
+  expect((await getAccountMailboxes())!.groups[0]!.seats).toStrictEqual({
+    ...seats,
+    provider: "manual",
+    currency: "",
+    seatPriceCents: 0,
+  });
 
   for (const patch of [
     { seats: 0 },
@@ -293,9 +300,10 @@ test("account: a group's seats are read as mail sends them; null and absent mean
     { min: 9, max: 3 },
     { seatPriceCents: -1 },
     { provider: "paypal" },
-    // A card amount without its currency, or an LDC amount with one, cannot be shown.
+    // A card amount without its currency, or a USDT amount in another unit, cannot be shown.
     { provider: "stripe", currency: "" },
     { currency: "usd" },
+    { currency: "" },
     { periodEnd: 5 },
     { removing: [1] },
     { removing: null },
@@ -309,8 +317,8 @@ test("account: the quote, adding, removing and keeping are read strictly, each f
   const quote = {
     add: 2,
     seats: 7,
-    provider: "ldc",
-    currency: "",
+    provider: "usdt",
+    currency: "usdt",
     priceCents: 412,
     exact: true,
     periodEnd: "2026-10-22T00:00:00.000Z",
@@ -331,7 +339,7 @@ test("account: the quote, adding, removing and keeping are read strictly, each f
     await expect(quoteSeats("abcdefghijklmno", 2), JSON.stringify(patch)).rejects.toBeInstanceOf(ShopApiError);
   }
 
-  // LDC: an order to pay.
+  // Paid by hand (USDT, or a card for a manual subscription): an order to pay.
   calls = respond({ orderId: "seatorderabcdef" }, 201);
   expect(await addSeats("abcdefghijklmno", 2)).toStrictEqual({ kind: "order", orderId: "seatorderabcdef" });
   expect(calls[0]!.url).toMatch(/\/api\/shop\/account\/seats\/add$/);
@@ -440,15 +448,25 @@ function browser(store: MockShopStore) {
   return { send, cookie };
 }
 
-/** A signed-in buyer with a paid seat subscription of `quantity` seats. */
-async function seatSubscription(store: MockShopStore, quantity: number, provider: "ldc" | "stripe" = "ldc") {
+/** Pays a demo USDT order: the demo sees the transfer on look MOCK_USDT_SEEN_AT and confirms it on the next. */
+async function payUsdt(client: ReturnType<typeof browser>, orderId: string) {
+  for (let look = 0; look <= MOCK_USDT_SEEN_AT; look += 1) await client.send("pay/usdt", { body: { orderId } });
+  expect((await getShopOrder(orderId)).order.status).toBe("paid");
+}
+
+/**
+ * A signed-in buyer with a paid seat subscription of `quantity` seats: with USDT (renewed by hand, its seats added through an
+ * order) unless told otherwise.
+ */
+async function seatSubscription(store: MockShopStore, quantity: number, provider: "usdt" | "stripe" = "usdt") {
   const client = browser(store);
   vi.spyOn(console, "info").mockImplementation(() => {});
   await client.send("account/login", { body: { email: "team@example.com" } });
   const link = vi.mocked(console.info).mock.calls.at(-1)![0] as string;
   await client.send("account/verify", { body: { token: new URL(link.split("：")[1]!).searchParams.get("login") } });
   const orderId = await createShopOrder(SEAT_PRODUCT.id, "en", "", provider, "", quantity);
-  expect((await client.send("pay", { body: { orderId, lang: "en" } })).status).toBe(303);
+  if (provider === "usdt") await payUsdt(client, orderId);
+  else expect((await client.send("pay", { body: { orderId, lang: "en" } })).status).toBe(303);
   return { ...client, orderId };
 }
 
@@ -475,42 +493,47 @@ test("dev shop: a seat plan is ordered by the seat and priced for the whole orde
     "Demo plan · Team mailboxes (per mailbox)",
   ]);
 
-  // 7 seats of 3.33 at 10% off: 20.98, the figure the shop page estimated by the same rule.
-  const orderId = await createShopOrder(plan.id, "en", "", "ldc", "", 7);
+  // By card: 7 seats × 1.99, the figure the shop page estimated by the same rule, which is also what each period costs.
+  const orderId = await createShopOrder(plan.id, "en", "", "stripe", "", 7);
   const { order } = await getShopOrder(orderId);
   expect([order.originalPriceCents, order.discountPercent, order.priceCents, order.mailboxCount]).toStrictEqual([
-    2331, 10, 2098, 7,
+    1393, 0, 1393, 7,
   ]);
-  expect(order.priceCents).toBe(seatOrderPrice(plan, 7)!.priceCents);
-  // A period renews at seats × the seat's renewal price (its discounted price when the plan names none).
-  expect(order.renewPriceCents).toBe(7 * 300);
+  expect(order.priceCents).toBe(seatCardPrice(plan, 7));
+  expect([order.renewPriceCents, order.currency]).toStrictEqual([1393, "usd"]);
 
-  // By card: quantity × the seat's card price, which is also what each period costs.
-  const card = await getShopOrder(await createShopOrder(plan.id, "en", "", "stripe", "", 3));
-  expect([card.order.priceCents, card.order.renewPriceCents, card.order.currency]).toStrictEqual([597, 597, "usd"]);
+  // With USDT: quantity × the seat's USDT price, likewise.
+  const usdt = await getShopOrder(await createShopOrder(plan.id, "en", "", "usdt", "", 3));
+  expect([usdt.order.priceCents, usdt.order.renewPriceCents, usdt.order.currency]).toStrictEqual([180, 180, "usdt"]);
 
   // A discount code applies to the order's total, and the preview needs the same quantity.
-  const quote = await previewCoupon(plan.id, "ldc", "WELCOME", undefined, "en", 7);
-  expect([quote!.basePriceCents, quote!.priceCents]).toStrictEqual([2098, 1678]);
-  const coded = await getShopOrder(await createShopOrder(plan.id, "en", "", "ldc", "WELCOME", 7));
-  expect(coded.order.priceCents).toBe(1678);
-  expect((await client.send("coupon", { body: { productId: plan.id, coupon: "WELCOME" } })).status).toBe(400);
+  const quote = await previewCoupon(plan.id, "stripe", "WELCOME", undefined, "en", 7);
+  expect([quote!.basePriceCents, quote!.priceCents]).toStrictEqual([1393, 1114]);
+  const coded = await getShopOrder(await createShopOrder(plan.id, "en", "", "stripe", "WELCOME", 7));
+  expect(coded.order.priceCents).toBe(1114);
+  expect(
+    (await client.send("coupon", { body: { productId: plan.id, provider: "stripe", coupon: "WELCOME" } })).status,
+  ).toBe(400);
 
   // Refused: no quantity, outside the range, not a whole number; and a quantity above 1 for a fixed plan.
   for (const quantity of [undefined, null, 1, 51, 2.5, "7", -1]) {
     const refused = await client.send("checkout", {
       lang: "en",
-      body: { productId: plan.id, ...(quantity === undefined ? {} : { quantity }) },
+      body: { productId: plan.id, provider: "stripe", ...(quantity === undefined ? {} : { quantity }) },
     });
     expect([refused.status, String(quantity)]).toStrictEqual([400, String(quantity)]);
     expect((await refused.json()).error).toMatch(/Choose between 2 and 50 seats\.|Enter a whole number of seats\./);
   }
   const fixed = catalog.products[0]!.id;
-  expect((await client.send("checkout", { body: { productId: fixed, quantity: 2 } })).status).toBe(400);
-  expect((await client.send("checkout", { body: { productId: fixed, quantity: 1 } })).status).toBe(201);
+  expect((await client.send("checkout", { body: { productId: fixed, provider: "stripe", quantity: 2 } })).status).toBe(
+    400,
+  );
+  expect((await client.send("checkout", { body: { productId: fixed, provider: "stripe", quantity: 1 } })).status).toBe(
+    201,
+  );
 });
 
-test("dev shop: seats are added to an LDC subscription through an order for the rest of the period", async () => {
+test("dev shop: seats are added to a USDT subscription through an order for the rest of the period", async () => {
   let now = NOW;
   const store = new MockShopStore(() => now);
   const client = await seatSubscription(store, 3);
@@ -520,19 +543,19 @@ test("dev shop: seats are added to an LDC subscription through an order for the 
     seatsNext: null,
     min: 2,
     max: 50,
-    seatPriceCents: 300,
-    provider: "ldc",
-    currency: "",
+    seatPriceCents: 60,
+    provider: "usdt",
+    currency: "usdt",
     periodDays: 30,
     periodEnd: new Date(NOW + 30 * DAY).toISOString(),
     removing: [],
   });
   expect([first!.mailboxLimit, first!.usesLeft]).toStrictEqual([3, 3]);
 
-  // Half the period left: 2 seats × 3.00 × 15 / 30 = 3.00, exact for LDC, and nothing changes by asking.
+  // Half the period left: 2 seats × 0.60 × 15 / 30 = 0.60, exact for USDT, and nothing changes by asking.
   now = NOW + 15 * DAY;
   const quote = await quoteSeats(client.orderId, 2, undefined, "en");
-  expect(quote).toMatchObject({ add: 2, seats: 5, provider: "ldc", priceCents: 300, exact: true });
+  expect(quote).toMatchObject({ add: 2, seats: 5, provider: "usdt", currency: "usdt", priceCents: 60, exact: true });
   expect((await getAccountMailboxes())!.groups[0]!.seats!.seats).toBe(3);
 
   const added = await addSeats(client.orderId, 2, "en");
@@ -544,14 +567,13 @@ test("dev shop: seats are added to an LDC subscription through an order for the 
     "renewal",
     1,
     2,
-    300,
+    60,
     client.orderId,
   ]);
+  expect(order.provider).toBe("usdt");
   // Unpaid, nothing has changed; paying raises the seats and the code's allowance, and leaves the period where it was.
   expect((await getAccountMailboxes())!.groups[0]!.seats!.seats).toBe(3);
-  expect((await client.send("pay", { body: { orderId: seatOrderId, lang: "en" } })).headers.get("location")).toBe(
-    `/shop/orders/?id=${seatOrderId}`,
-  );
+  await payUsdt(client, seatOrderId);
   const after = (await getAccountMailboxes())!.groups[0]!;
   expect([after.seats!.seats, after.mailboxLimit, after.usesLeft, after.seats!.periodEnd]).toStrictEqual([
     5,
@@ -579,10 +601,15 @@ test("dev shop: seats priced before a renewal can no longer be paid; the pay for
   const client = await seatSubscription(store, 3);
   const added = (await addSeats(client.orderId, 1, "en")) as { orderId: string };
   // A renewal is paid in between: the period end the seats were priced to has moved.
-  const renewal = await client.send("renew", { body: { token: `demo-${client.orderId}`, periods: 1 } });
-  await client.send("pay", { body: { orderId: (await renewal.json()).orderId, lang: "en" } });
-  const stale = await client.send("pay", { body: { orderId: added.orderId, lang: "zh" } });
-  expect([stale.status, stale.headers.get("location")]).toStrictEqual([
+  const renewal = await client.send("renew", {
+    body: { token: `demo-${client.orderId}`, periods: 1, provider: "usdt" },
+  });
+  await payUsdt(client, (await renewal.json()).orderId);
+  const stale = await client.send("pay/usdt", { body: { orderId: added.orderId }, lang: "en" });
+  expect([stale.status, await stale.json()]).toStrictEqual([409, { error: "This order cannot be paid right now." }]);
+  // The pay form returns to the order page with the payment error.
+  const form = await client.send("pay", { body: { orderId: added.orderId, lang: "zh" } });
+  expect([form.status, form.headers.get("location")]).toStrictEqual([
     303,
     `/zh/shop/orders/?id=${added.orderId}&error=payment`,
   ]);
@@ -662,11 +689,13 @@ test("dev shop: seats are removed at the next renewal with the chosen mailboxes,
 
   // Scheduled again, the renewal is priced for the new count and paying it applies the removal.
   await removeSeats(client.orderId, 2, [cleo], "en");
-  const renewal = await client.send("renew", { body: { token: `demo-${client.orderId}`, periods: 1 } });
+  const renewal = await client.send("renew", {
+    body: { token: `demo-${client.orderId}`, periods: 1, provider: "usdt" },
+  });
   const renewalId = (await renewal.json()).orderId as string;
   const renewalOrder = (await getShopOrder(renewalId)).order;
-  expect([renewalOrder.mailboxCount, renewalOrder.priceCents]).toStrictEqual([2, 600]);
-  await client.send("pay", { body: { orderId: renewalId, lang: "en" } });
+  expect([renewalOrder.mailboxCount, renewalOrder.priceCents]).toStrictEqual([2, 120]);
+  await payUsdt(client, renewalId);
   const applied = (await getAccountMailboxes())!.groups[0]!;
   expect([applied.seats!.seats, applied.seats!.seatsNext, applied.mailboxLimit]).toStrictEqual([2, null, 2]);
   expect(applied.mailboxes.map((mailbox) => mailbox.id)).toStrictEqual([anna, ben]);
@@ -697,7 +726,9 @@ test("dev shop: MOCK_SEATS=off behaves like a backend before seat plans", async 
   const catalog = await getShopCatalog();
   expect(catalog).not.toHaveProperty("seatProducts");
   for (const route of SEAT_ROUTES) expect((await client.send(route, { body: {} })).status, route).toBe(404);
-  expect((await client.send("checkout", { body: { productId: SEAT_PRODUCT.id, quantity: 3 } })).status).toBe(409);
+  expect(
+    (await client.send("checkout", { body: { productId: SEAT_PRODUCT.id, provider: "stripe", quantity: 3 } })).status,
+  ).toBe(409);
   // The mailbox groups carry no `seats` at all.
   vi.spyOn(console, "info").mockImplementation(() => {});
   await client.send("account/login", { body: { email: "old@example.com" } });

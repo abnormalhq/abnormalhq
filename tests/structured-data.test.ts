@@ -15,6 +15,7 @@ import {
   pricingStructuredData,
   storeStructuredData,
 } from "~/lib/structured-data.ts";
+import type { ShopCatalog } from "~/storefront/lib/catalog.ts";
 import { catalog, seatCatalog } from "./support/catalog.ts";
 import { releaseIndex } from "./support/releases.ts";
 
@@ -60,15 +61,21 @@ test("a legal page carries its dates and a breadcrumb back to its language's hom
 });
 
 for (const lang of ["zh", "en"] as const) {
-  test(`${lang} pricing offers only what the page shows: a card price in a real currency, never LDC`, () => {
+  test(`${lang} pricing offers only what the page shows: a card price in a real currency, never USDT`, () => {
     const p = copies[lang].pricing;
-    const plans = planViews(catalog, lang, p, linksFor(lang).shop, marketingTranslator(lang));
+    // The one-time plan is sold for USDT only here.
+    const usdtSolo = {
+      ...catalog,
+      payment: { ...catalog.payment, usdt: { currency: "usdt", network: "nile", contract: "TXYZ", chains: [] } },
+      products: [{ ...catalog.products[0]!, fiatPriceMinor: 0, usdtPriceMinor: 150 }, catalog.products[1]!],
+    } satisfies ShopCatalog;
+    const plans = planViews(usdtSolo, lang, p, linksFor(lang).shop, marketingTranslator(lang));
     const graph = nodes(pricingStructuredData(lang, plans));
     const page = ofType(graph, "WebPage")!;
     assert.equal(page.url, lang === "en" ? `${site.url}/pricing/` : `${site.url}/zh/pricing/`);
     assert.equal(page.name, p.metaTitle);
     const products = graph.filter((node) => node["@type"] === "Product");
-    // The one-time plan is sold for LDC only, which is no ISO 4217 currency: it gets no Product at all.
+    // USDT is no ISO 4217 currency: a plan sold for USDT only gets no Product at all.
     assert.deepEqual(
       products.map(({ name }) => name),
       ["Team | Monthly"],
@@ -97,10 +104,14 @@ test("pricing without a readable catalog, or with the shop closed, claims no pro
     assert.equal(ofType(graph, "Product"), undefined);
     assert.equal("mainEntity" in ofType(graph, "WebPage")!, false);
   }
-  // Card payment off: the same plans carry no card price, so nothing can be offered in a real currency.
-  const ldcOnly = { ...catalog, payment: { ldc: true, stripe: null } };
+  // Card payment off: the same plans sell for USDT only, so nothing can be offered in a real currency.
+  const usdtOnly = {
+    ...catalog,
+    payment: { stripe: null, usdt: { currency: "usdt", network: "nile", contract: "TXYZ", chains: [] } },
+    products: catalog.products.map((plan) => ({ ...plan, usdtPriceMinor: 150 })),
+  } satisfies ShopCatalog;
   const graph = nodes(
-    pricingStructuredData("en", planViews(ldcOnly, "en", copies.en.pricing, "/shop/", marketingTranslator("en"))),
+    pricingStructuredData("en", planViews(usdtOnly, "en", copies.en.pricing, "/shop/", marketingTranslator("en"))),
   );
   assert.equal(ofType(graph, "Product"), undefined);
 });

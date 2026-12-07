@@ -6,8 +6,8 @@ import {
   REFUSAL_CODES,
   SEAT_MAX,
   seatCardPrice,
-  seatOrderPrice,
   seatTotals,
+  seatUsdtPrice,
   SHOP_PRICE_MAX_CENTS,
 } from "~/storefront/lib/catalog";
 import { LANGS } from "~/storefront/i18n";
@@ -21,7 +21,7 @@ import {
   seatFigure,
   seatRefusal,
   seatTerms,
-  upgradePeriodPrices,
+  upgradeCardCents,
   viewOf,
   type PlanQuote,
   type PlanQuoteView,
@@ -42,10 +42,10 @@ import {
   ShopApiError,
 } from "~/storefront/lib/shop";
 import { shopCopy, shopError } from "~/storefront/lib/shop-copy";
-import { MockShopStore, SEAT_PRODUCT } from "~/storefront/mock/shop";
+import { MOCK_USDT_PRICES, MockShopStore, SEAT_PRODUCT } from "~/storefront/mock/shop";
 import { storefrontApi as worker, type StorefrontEnv } from "~/storefront/worker/index";
 import { QUOTE_ROUTE } from "~/storefront/worker/shop";
-import { catalogResponse } from "./fixtures/shop-contract";
+import { catalogResponse, usdtCatalogPayment } from "./fixtures/shop-contract";
 
 /**
  * Contract version 3 of docs/onboard-contract.json (mail's docs/shop.md, "Storefront contract for seats"): the order quote
@@ -95,42 +95,35 @@ afterEach(() => {
 });
 
 /**
- * The example of mail's docs/shop.md: 7 seats of 3.33 LDC at 10% off. This and the samples after it are one way of paying
- * laid flat (what a page draws one total from, PurchaseQuote); `wire` is mail's answer for them and `planOf` what the client
- * makes of it.
+ * 7 seats of a plan at 0.60 USDT. This and the samples after it are one way of paying laid flat (what a page draws one total
+ * from, PurchaseQuote); `wire` is mail's answer for them and `planOf` what the client makes of it.
  */
 const quote = {
   productId: PLAN,
   planKind: "seats",
-  provider: "ldc",
-  currency: "",
+  provider: "usdt",
+  currency: "usdt",
   quantity: 7,
   minQuantity: 2,
   maxQuantity: 50,
-  unitOriginalPriceCents: 333,
-  unitPriceCents: 300,
-  subtotalCents: 2331,
-  discountPercent: 10,
-  planDiscountCents: 233,
-  basePriceCents: 2098,
+  unitPriceCents: 60,
+  subtotalCents: 420,
+  basePriceCents: 420,
   coupon: null,
-  totalCents: 2098,
+  totalCents: 420,
   periodDays: 30,
-  renewPriceCents: 2100,
+  renewPriceCents: 420,
 };
-const ask: QuoteAsk = { productId: PLAN, providers: ["ldc"], quantity: 7 };
+const ask: QuoteAsk = { productId: PLAN, providers: ["usdt"], quantity: 7 };
 const cardAsk: QuoteAsk = { ...ask, providers: ["stripe"] };
-const bothAsk: QuoteAsk = { ...ask, providers: ["ldc", "stripe"] };
-/** The same seats by card: the plan's Stripe price, no plan discount. */
+const bothAsk: QuoteAsk = { ...ask, providers: ["usdt", "stripe"] };
+/** The same seats by card: the plan's Stripe price. */
 const cardQuote = {
   ...quote,
   provider: "stripe",
   currency: "usd",
-  unitOriginalPriceCents: 199,
   unitPriceCents: 199,
   subtotalCents: 1393,
-  discountPercent: 0,
-  planDiscountCents: 0,
   basePriceCents: 1393,
   totalCents: 1393,
   renewPriceCents: 1393,
@@ -142,11 +135,8 @@ const fixedQuote = {
   quantity: 1,
   minQuantity: 1,
   maxQuantity: 1,
-  unitOriginalPriceCents: 1000,
   unitPriceCents: 750,
-  subtotalCents: 1000,
-  discountPercent: 25,
-  planDiscountCents: 250,
+  subtotalCents: 750,
   basePriceCents: 750,
   totalCents: 750,
   renewPriceCents: 600,
@@ -160,22 +150,15 @@ const seatProduct = {
   planKind: "seats",
   minQuantity: 2,
   maxQuantity: 50,
-  unitOriginalPriceCents: 333,
-  unitPriceCents: 300,
-  unitRenewPriceCents: 300,
   unitFiatPriceMinor: 199,
   customDomains: 0,
   name: "团队邮箱",
   description: "",
-  originalPriceCents: 333,
-  discountPercent: 10,
-  priceCents: 300,
   domains: ["abnormal.bid"],
   mailboxCount: 2,
   quotaMb: 2048,
   codeExpiresDays: 30,
   periodDays: 30,
-  renewPriceCents: 0,
   fiatPriceMinor: 199,
   enabled: true,
   created: "2026-09-01T00:00:00.000Z",
@@ -266,8 +249,8 @@ function respond(body: unknown, status = 200, headers: HeadersInit = {}) {
 
 /* ---- The contract ---- */
 
-test("contract: version 3's plan kinds, seat limits, refusal codes and languages are the ones the client carries", () => {
-  expect(contract.version).toBe(3);
+test("contract: version 4's plan kinds, seat limits, refusal codes and languages are the ones the client carries", () => {
+  expect(contract.version).toBe(4);
   expect([...PLAN_KINDS]).toStrictEqual(contract.shop.planKinds);
   expect(SEAT_MAX).toBe(contract.shop.seats.maxQuantity);
   expect(SHOP_PRICE_MAX_CENTS).toBe(contract.shop.seats.maxTotalCents);
@@ -323,9 +306,9 @@ test("contract: the quote's fields and a seat plan's explicit fields are read on
   // A priced way of paying is read with every field of the contract (and what the quote says for every way, laid next to it).
   const priced = read.prices[0]!;
   for (const field of contract.shop.quote.priceFields) expect(priced, field).toHaveProperty(field);
-  const coded = { valid: true, code: "WELCOME", discountCents: 420, firstPeriodOnly: true };
+  const coded = { valid: true, code: "WELCOME", discountCents: 84, firstPeriodOnly: true };
   expect(Object.keys(coded)).toStrictEqual(contract.shop.quote.couponFields);
-  respond(wire({ ...quote, coupon: coded, totalCents: 1678 }));
+  respond(wire({ ...quote, coupon: coded, totalCents: 336 }));
   expect(only(await quotePurchase({ ...ask, coupon: "welcome" })).coupon).toStrictEqual(coded);
 
   // The catalog: every explicit field is on the parsed plan, apart from `planKind`, which is what makes it a seat plan.
@@ -339,25 +322,9 @@ test("contract: the quote's fields and a seat plan's explicit fields are read on
 
 test("catalog: a seat plan's range and per-seat prices come from the explicit fields, and from the old ones on a mail before them", () => {
   const parse = (entry: object) => parseShopCatalog({ ...catalogResponse, seatProducts: [entry] }).seatProducts![0]!;
-  const explicit = [
-    "planKind",
-    "minQuantity",
-    "maxQuantity",
-    "unitOriginalPriceCents",
-    "unitPriceCents",
-    "unitRenewPriceCents",
-    "unitFiatPriceMinor",
-  ];
+  const explicit = ["planKind", "minQuantity", "maxQuantity", "unitFiatPriceMinor", "unitUsdtPriceMinor"];
   const before = Object.fromEntries(Object.entries(seatProduct).filter(([key]) => !explicit.includes(key)));
-  const expected = {
-    minQuantity: 2,
-    maxQuantity: 50,
-    unitOriginalPriceCents: 333,
-    unitPriceCents: 300,
-    // No renewal price of its own: a seat renews at its discounted price.
-    unitRenewPriceCents: 300,
-    unitFiatPriceMinor: 199,
-  };
+  const expected = { minQuantity: 2, maxQuantity: 50, unitFiatPriceMinor: 199 };
   // The same plan from a mail at version 3 and from one before it reads the same.
   expect(parse(seatProduct)).toMatchObject(expected);
   expect(parse(before)).toStrictEqual(parse(seatProduct));
@@ -374,31 +341,41 @@ test("catalog: a seat plan's range and per-seat prices come from the explicit fi
     seatMax: 9,
     minQuantity: 3,
     maxQuantity: 40,
-    unitOriginalPriceCents: 400,
-    unitPriceCents: 360,
-    unitRenewPriceCents: 350,
+    usdtPriceMinor: 50,
     unitFiatPriceMinor: 249,
+    unitUsdtPriceMinor: 70,
   });
   expect(disagreeing).toMatchObject({
     minQuantity: 3,
     maxQuantity: 40,
-    unitOriginalPriceCents: 400,
-    unitPriceCents: 360,
-    unitRenewPriceCents: 350,
     unitFiatPriceMinor: 249,
-    originalPriceCents: 400,
-    priceCents: 360,
-    renewPriceCents: 350,
+    unitUsdtPriceMinor: 70,
     fiatPriceMinor: 249,
+    usdtPriceMinor: 70,
   });
   expect(disagreeing).not.toHaveProperty("seatMin");
 
-  // The renewal price of one seat on a mail before the field: the plan's own, its discounted price without one, 0 for a one-time plan.
-  expect(parse({ ...before, renewPriceCents: 280 }).unitRenewPriceCents).toBe(280);
-  expect(parse({ ...before, periodDays: 0 }).unitRenewPriceCents).toBe(0);
-  // A plan that cannot be bought by card says 0, and reads as "no card price".
-  expect(parse({ ...seatProduct, fiatPriceMinor: 0, unitFiatPriceMinor: 0 }).unitFiatPriceMinor).toBe(0);
-  expect(parse({ ...before, fiatPriceMinor: undefined }).unitFiatPriceMinor).toBe(0);
+  // A mail before USDT says no USDT price at all: the plan has none, rather than a price of 0.
+  expect(parse(seatProduct)).not.toHaveProperty("unitUsdtPriceMinor");
+  expect(parse({ ...before, usdtPriceMinor: 60 }).unitUsdtPriceMinor).toBe(60);
+  // A plan that cannot be bought by card says 0, and reads as "no card price": it is listed while USDT can buy it, and not
+  // at all when no way on offer can.
+  const withUsdt = (entry: object) =>
+    parseShopCatalog({
+      ...catalogResponse,
+      payment: { ...catalogResponse.payment, usdt: usdtCatalogPayment },
+      seatProducts: [entry],
+    }).seatProducts![0]!;
+  const noCard = {
+    ...seatProduct,
+    fiatPriceMinor: 0,
+    unitFiatPriceMinor: 0,
+    usdtPriceMinor: 60,
+    unitUsdtPriceMinor: 60,
+  };
+  expect(withUsdt(noCard).unitFiatPriceMinor).toBe(0);
+  expect(withUsdt({ ...noCard, fiatPriceMinor: undefined, unitFiatPriceMinor: undefined }).unitFiatPriceMinor).toBe(0);
+  expect(parseShopCatalog({ ...catalogResponse, seatProducts: [noCard] })).not.toHaveProperty("seatProducts");
 
   // A field that is present must be usable; `planKind` decides when it is there.
   for (const patch of [
@@ -409,11 +386,9 @@ test("catalog: a seat plan's range and per-seat prices come from the explicit fi
     { minQuantity: 3, maxQuantity: 2 },
     { maxQuantity: 1001 },
     { maxQuantity: "50" },
-    { unitPriceCents: 0 },
-    { unitPriceCents: 400 },
-    { unitOriginalPriceCents: "333" },
-    { unitRenewPriceCents: -1 },
+    { unitFiatPriceMinor: -1 },
     { unitFiatPriceMinor: 1.5 },
+    { unitUsdtPriceMinor: "60" },
   ]) {
     expect(() => parse({ ...seatProduct, ...patch }), JSON.stringify(patch)).toThrow(ShopApiError);
   }
@@ -438,7 +413,7 @@ test("quote client: one POST with the plan, the ways of paying and the quantity,
   expect(calls).toHaveLength(1);
   expect(calls[0]!.url).toMatch(/\/api\/shop\/quote$/);
   // The ways of paying are always named; a discount code goes along only when the caller has one.
-  expect(calls[0]!.body).toStrictEqual({ productId: PLAN, providers: ["ldc"], quantity: 7 });
+  expect(calls[0]!.body).toStrictEqual({ productId: PLAN, providers: ["usdt"], quantity: 7 });
   expect([calls[0]!.lang, calls[0]!.credentials]).toStrictEqual(["en", "same-origin"]);
 
   const card = respond(wire(cardQuote));
@@ -449,13 +424,13 @@ test("quote client: one POST with the plan, the ways of paying and the quantity,
   const both = respond(wire(quote, cardQuote));
   expect(await quotePurchase(bothAsk)).toStrictEqual(planOf(quote, cardQuote));
   expect(both).toHaveLength(1);
-  expect(both[0]!.body).toStrictEqual({ productId: PLAN, providers: ["ldc", "stripe"], quantity: 7 });
+  expect(both[0]!.body).toStrictEqual({ productId: PLAN, providers: ["usdt", "stripe"], quantity: 7 });
 
   // A way of paying that cannot take the order is said in its entry, in the page language; the other is priced.
   for (const lang of LANGS) {
     respond(wire(quote, unavailable("stripe")));
     const mixed = await quotePurchase(bothAsk, undefined, lang);
-    expect(mixed.prices[0]).toMatchObject({ available: true, provider: "ldc", totalCents: 2098 });
+    expect(mixed.prices[0]).toMatchObject({ available: true, provider: "usdt", totalCents: 420 });
     expect(mixed.prices[1]).toStrictEqual({
       available: false,
       provider: "stripe",
@@ -474,20 +449,20 @@ test("quote client: one POST with the plan, the ways of paying and the quantity,
 
   // A fixed plan takes no quantity and answers for the plan as a whole.
   const fixed = respond(wire(fixedQuote));
-  const whole = only(await quotePurchase({ productId: PLAN, providers: ["ldc"], quantity: 0 }));
+  const whole = only(await quotePurchase({ productId: PLAN, providers: ["usdt"], quantity: 0 }));
   expect([whole.planKind, whole.quantity, whole.totalCents, whole.renewPriceCents]).toStrictEqual([
     "fixed",
     1,
     750,
     600,
   ]);
-  expect(fixed[0]!.body).toStrictEqual({ productId: PLAN, providers: ["ldc"] });
+  expect(fixed[0]!.body).toStrictEqual({ productId: PLAN, providers: ["usdt"] });
 
   // A code that cannot be used does not fail the quote: the total is the price without it.
   const coded = respond(wire({ ...quote, coupon: { valid: false } }));
   const refused = only(await quotePurchase({ ...ask, coupon: "NOPE" }));
-  expect([refused.coupon, refused.totalCents]).toStrictEqual([{ valid: false }, 2098]);
-  expect(coded[0]!.body).toStrictEqual({ productId: PLAN, providers: ["ldc"], quantity: 7, coupon: "NOPE" });
+  expect([refused.coupon, refused.totalCents]).toStrictEqual([{ valid: false }, 420]);
+  expect(coded[0]!.body).toStrictEqual({ productId: PLAN, providers: ["usdt"], quantity: 7, coupon: "NOPE" });
 });
 
 test("quote client: half-right quotes never reach the page", async () => {
@@ -499,19 +474,18 @@ test("quote client: half-right quotes never reach the page", async () => {
     [{ ...quote, provider: "stripe", currency: "usd" }],
     [{ ...quote, quantity: 8 }],
     [quote, { ...ask, quantity: 8 }],
-    // A card amount without its currency, an LDC amount with one, a currency Intl cannot format.
+    // A card amount without its currency, a USDT amount in another unit, a currency Intl cannot format.
     [{ ...cardQuote, currency: "" }, cardAsk],
     [{ ...quote, currency: "usd" }],
+    [{ ...quote, currency: "" }],
     [{ ...cardQuote, currency: "US$" }, cardAsk],
     // Amounts that do not add up the way mail says they do.
-    [{ ...quote, planDiscountCents: 200 }],
-    [{ ...quote, totalCents: 2000 }],
-    [{ ...quote, basePriceCents: 0, totalCents: 0, planDiscountCents: 2331 }],
-    [{ ...quote, subtotalCents: 2000, planDiscountCents: -98 }],
-    [{ ...quote, totalCents: "2098" }],
-    [{ ...quote, renewPriceCents: 21.5 }],
-    [{ ...quote, discountPercent: 100 }],
-    [{ ...quote, unitPriceCents: 400 }],
+    [{ ...quote, totalCents: 400 }],
+    [{ ...quote, basePriceCents: 0, totalCents: 0 }],
+    [{ ...quote, subtotalCents: 400 }],
+    [{ ...quote, totalCents: "420" }],
+    [{ ...quote, renewPriceCents: 4.5 }],
+    [{ ...quote, unitPriceCents: 0 }],
     // A range no plan has, or a quantity outside the one the quote names.
     [{ ...quote, minQuantity: 0 }],
     [{ ...quote, minQuantity: 8 }],
@@ -531,15 +505,15 @@ test("quote client: half-right quotes never reach the page", async () => {
       { ...ask, coupon: "x" },
     ],
     [
-      { ...quote, coupon: { valid: true, code: "", discountCents: 420, firstPeriodOnly: true }, totalCents: 1678 },
+      { ...quote, coupon: { valid: true, code: "", discountCents: 84, firstPeriodOnly: true }, totalCents: 336 },
       { ...ask, coupon: "x" },
     ],
     [
-      { ...quote, coupon: { valid: true, code: "WELCOME", discountCents: 420 }, totalCents: 1678 },
+      { ...quote, coupon: { valid: true, code: "WELCOME", discountCents: 84 }, totalCents: 336 },
       { ...ask, coupon: "x" },
     ],
     [
-      { ...quote, coupon: { valid: true, code: "WELCOME", discountCents: 420, firstPeriodOnly: true } },
+      { ...quote, coupon: { valid: true, code: "WELCOME", discountCents: 84, firstPeriodOnly: true } },
       { ...ask, coupon: "x" },
     ],
     [{ ...quote, coupon: { valid: false } }],
@@ -553,21 +527,21 @@ test("quote client: half-right quotes never reach the page", async () => {
   // The answer has exactly one entry per way of paying asked, in the order asked, each priced or refused with a code.
   const good = wire(quote, cardQuote);
   expect(parsePurchaseQuote(good, bothAsk)).toStrictEqual(planOf(quote, cardQuote));
-  const [ldcPrice, cardPrice] = good.prices;
+  const [usdtPrice, cardPrice] = good.prices;
   for (const prices of [
     undefined,
     {},
     [],
-    [ldcPrice],
-    [cardPrice, ldcPrice],
-    [ldcPrice, cardPrice, cardPrice],
-    [ldcPrice, ldcPrice],
-    [ldcPrice, { ...cardPrice, available: undefined }],
-    [ldcPrice, { ...cardPrice, available: "true" }],
-    [ldcPrice, { provider: "stripe", available: false }],
-    [ldcPrice, { provider: "stripe", available: false, refusal: { error: "No." } }],
-    [ldcPrice, { provider: "stripe", available: false, refusal: "product_unavailable" }],
-    [ldcPrice, { ...cardPrice, provider: "cash" }],
+    [usdtPrice],
+    [cardPrice, usdtPrice],
+    [usdtPrice, cardPrice, cardPrice],
+    [usdtPrice, usdtPrice],
+    [usdtPrice, { ...cardPrice, available: undefined }],
+    [usdtPrice, { ...cardPrice, available: "true" }],
+    [usdtPrice, { provider: "stripe", available: false }],
+    [usdtPrice, { provider: "stripe", available: false, refusal: { error: "No." } }],
+    [usdtPrice, { provider: "stripe", available: false, refusal: "product_unavailable" }],
+    [usdtPrice, { ...cardPrice, provider: "cash" }],
   ])
     expect(() => parsePurchaseQuote({ ...good, prices }, bothAsk), JSON.stringify(prices)).toThrow(ShopApiError);
   // The flat answer of a mail before `prices` is not a quote either: the page keeps its estimate.
@@ -689,7 +663,7 @@ test("refusals: what a failure says about seat quantities is read off its code a
 
 test("coupon preview: a seat quantity mail does not sell is its own refusal, never 'the code can't be used' and never a legacy backend", async () => {
   const asks = [
-    { productId: PLAN, provider: "ldc" as const, quantity: 7 },
+    { productId: PLAN, provider: "usdt" as const, quantity: 7 },
     { productId: PLAN, provider: "stripe" as const, quantity: 7 },
   ];
   for (const [refusal, lang, text] of [
@@ -704,7 +678,7 @@ test("coupon preview: a seat quantity mail does not sell is its own refusal, nev
   ] as const) {
     // The single form throws the refusal with its code and numbers.
     respond(refusal, 400);
-    const single: unknown = await previewCoupon(PLAN, "ldc", "WELCOME", undefined, lang, 7).catch(
+    const single: unknown = await previewCoupon(PLAN, "usdt", "WELCOME", undefined, lang, 7).catch(
       (cause: unknown) => cause,
     );
     expect(single).toMatchObject({ status: 400, code: refusal.code });
@@ -754,7 +728,7 @@ test("coupon preview: a seat quantity mail does not sell is its own refusal, nev
   expect((await previewCouponPlans(asks, "WELCOME")).errorAt).toBe(1);
   const many = Array.from({ length: 10 }, (_, index) => ({
     productId: `plan${String(index).padStart(11, "0")}`,
-    provider: "ldc" as const,
+    provider: "usdt" as const,
     quantity: 7,
   }));
   let requests = 0;
@@ -814,7 +788,7 @@ function board(options: { lang?: "zh" | "en" } = {}) {
       ),
     );
   /** What the page reads for one way of paying of a slot, for the plan and quantity the slot is about. */
-  const shown = (slot: string, provider: "ldc" | "stripe" = "ldc") => {
+  const shown = (slot: string, provider: "usdt" | "stripe" = "usdt") => {
     const asked = quotes.snapshot().asks[slot];
     return asked && viewOf(quotes.snapshot(), slot, asked.productId, asked.quantity, provider);
   };
@@ -832,37 +806,37 @@ beforeEach(() => {
 
 test("board: the first figure is asked for at once; a change of quantity waits, and only the quantity settled on is asked about", async () => {
   const { quotes, sent, view, settle, answer } = board();
-  quotes.want("plan:ldc", ask);
+  quotes.want("plan:usdt", ask);
   expect(sent).toHaveLength(1);
-  expect(view("plan:ldc")).toStrictEqual({ state: "loading" });
+  expect(view("plan:usdt")).toStrictEqual({ state: "loading" });
   answer(0);
   await settle();
-  expect(view("plan:ldc")).toMatchObject({ state: "quoted", quote: { quantity: 7 } });
+  expect(view("plan:usdt")).toMatchObject({ state: "quoted", quote: { quantity: 7 } });
 
   // Stepping 8, 9, 10 within the pause: nothing is sent until the buyer stops, then one request for 10.
   for (const quantity of [8, 9, 10]) {
-    quotes.want("plan:ldc", { ...ask, quantity });
+    quotes.want("plan:usdt", { ...ask, quantity });
     await vi.advanceTimersByTimeAsync(QUOTE_DEBOUNCE_MS - 50);
-    expect(view("plan:ldc")).toStrictEqual({ state: "loading" });
+    expect(view("plan:usdt")).toStrictEqual({ state: "loading" });
   }
   expect(sent).toHaveLength(1);
   await vi.advanceTimersByTimeAsync(50);
   expect(sent.map((item) => item.ask.quantity)).toStrictEqual([7, 10]);
   answer(1);
   await settle();
-  expect(view("plan:ldc")).toMatchObject({ state: "quoted", quote: { quantity: 10 } });
+  expect(view("plan:usdt")).toMatchObject({ state: "quoted", quote: { quantity: 10 } });
 
   // The same ask again changes nothing and asks nothing.
   const before = quotes.snapshot();
-  quotes.want("plan:ldc", { ...ask, quantity: 10 });
+  quotes.want("plan:usdt", { ...ask, quantity: 10 });
   expect(quotes.snapshot()).toBe(before);
   expect(sent).toHaveLength(2);
 });
 
 test("board: a request in flight is cancelled when the quantity changes, and a late answer is never shown", async () => {
   const { quotes, sent, view, settle, answer } = board();
-  quotes.want("plan:ldc", ask);
-  quotes.want("plan:ldc", { ...ask, quantity: 8 });
+  quotes.want("plan:usdt", ask);
+  quotes.want("plan:usdt", { ...ask, quantity: 8 });
   // The request for 7 was aborted as soon as the ask changed.
   expect(sent[0]!.signal.aborted).toBe(true);
   await vi.advanceTimersByTimeAsync(QUOTE_DEBOUNCE_MS);
@@ -870,105 +844,102 @@ test("board: a request in flight is cancelled when the quantity changes, and a l
   // The answer for 7 arrives anyway (the network does not always honour an abort), after the one for 8 or before it.
   answer(0);
   await settle();
-  expect(view("plan:ldc")).toStrictEqual({ state: "loading" });
+  expect(view("plan:usdt")).toStrictEqual({ state: "loading" });
   answer(1);
   await settle();
-  expect(view("plan:ldc")).toMatchObject({ state: "quoted", quote: { quantity: 8 } });
+  expect(view("plan:usdt")).toMatchObject({ state: "quoted", quote: { quantity: 8 } });
   // A late failure of the cancelled request changes nothing either.
   sent[0]!.reject(new ShopApiError("", 500));
   await settle();
-  expect(view("plan:ldc")).toMatchObject({ state: "quoted", quote: { quantity: 8 } });
+  expect(view("plan:usdt")).toMatchObject({ state: "quoted", quote: { quantity: 8 } });
 
   // For one drawing the page can hold the answer for the quantity before: it is not shown as the new quantity's.
-  expect(viewOf(quotes.snapshot(), "plan:ldc", PLAN, 8, "ldc")).toMatchObject({ state: "quoted" });
-  expect(viewOf(quotes.snapshot(), "plan:ldc", PLAN, 9, "ldc")).toBeUndefined();
-  expect(viewOf(quotes.snapshot(), "plan:ldc", "otherproduct001", 8, "ldc")).toBeUndefined();
+  expect(viewOf(quotes.snapshot(), "plan:usdt", PLAN, 8, "usdt")).toMatchObject({ state: "quoted" });
+  expect(viewOf(quotes.snapshot(), "plan:usdt", PLAN, 9, "usdt")).toBeUndefined();
+  expect(viewOf(quotes.snapshot(), "plan:usdt", "otherproduct001", 8, "usdt")).toBeUndefined();
   expect(viewOf(quotes.snapshot(), "plan:stripe", PLAN, 8, "stripe")).toBeUndefined();
   // Nor is it an answer about a way of paying the slot did not ask about.
-  expect(viewOf(quotes.snapshot(), "plan:ldc", PLAN, 8, "stripe")).toBeUndefined();
+  expect(viewOf(quotes.snapshot(), "plan:usdt", PLAN, 8, "stripe")).toBeUndefined();
 });
 
 test("board: answers are remembered, so going back to a quantity asks nothing", async () => {
   const { quotes, sent, view, settle, answer } = board();
-  quotes.want("plan:ldc", ask);
+  quotes.want("plan:usdt", ask);
   answer(0);
   await settle();
-  quotes.want("plan:ldc", { ...ask, quantity: 8 });
+  quotes.want("plan:usdt", { ...ask, quantity: 8 });
   await vi.advanceTimersByTimeAsync(QUOTE_DEBOUNCE_MS);
   answer(1);
   await settle();
   // Back to 7: shown at once, without a request and without the pause.
-  quotes.want("plan:ldc", ask);
-  expect(view("plan:ldc")).toMatchObject({ state: "quoted", quote: { quantity: 7 } });
+  quotes.want("plan:usdt", ask);
+  expect(view("plan:usdt")).toMatchObject({ state: "quoted", quote: { quantity: 7 } });
   await vi.advanceTimersByTimeAsync(QUOTE_DEBOUNCE_MS * 2);
   expect(sent).toHaveLength(2);
   // Another set of ways of paying is another question, with its own answers.
   quotes.want("plan:stripe", cardAsk);
   expect(sent).toHaveLength(3);
-  expect(view("plan:ldc")).toMatchObject({ state: "quoted" });
+  expect(view("plan:usdt")).toMatchObject({ state: "quoted" });
 });
 
 test("board: a backend without the quote endpoint (404) is never asked again, and every figure falls back", async () => {
   const { quotes, sent, view, settle, shown } = board();
-  quotes.want("plan:ldc", ask);
+  quotes.want("plan:usdt", ask);
   quotes.want("plan:stripe", cardAsk);
   expect(sent).toHaveLength(2);
   // The Worker's JSON 404 for mail's own 404 page: no code.
   sent[0]!.reject(new ShopApiError("Endpoint not found.", 404, true));
   await settle();
   expect(quotes.supported).toBe(false);
-  expect([view("plan:ldc"), view("plan:stripe")]).toStrictEqual([{ state: "unsupported" }, { state: "unsupported" }]);
+  expect([view("plan:usdt"), view("plan:stripe")]).toStrictEqual([{ state: "unsupported" }, { state: "unsupported" }]);
   // The other request was cancelled, and nothing is asked from here on: not for a new quantity, not for a new plan.
   expect(sent[1]!.signal.aborted).toBe(true);
-  quotes.want("plan:ldc", { ...ask, quantity: 9 });
-  quotes.want("other:ldc", { ...ask, productId: "otherproduct001" });
+  quotes.want("plan:usdt", { ...ask, quantity: 9 });
+  quotes.want("other:usdt", { ...ask, productId: "otherproduct001" });
   await vi.advanceTimersByTimeAsync(QUOTE_DEBOUNCE_MS * 4);
   expect(sent).toHaveLength(2);
-  expect([view("plan:ldc"), view("other:ldc")]).toStrictEqual([{ state: "unsupported" }, { state: "unsupported" }]);
+  expect([view("plan:usdt"), view("other:usdt")]).toStrictEqual([{ state: "unsupported" }, { state: "unsupported" }]);
   // The page then shows what it always showed: its own estimate, marked as one.
-  expect(
-    seatFigure(shown("plan:ldc"), seatOrderPrice({ originalPriceCents: 333, discountPercent: 10 }, 9)),
-  ).toStrictEqual({
+  expect(seatFigure(shown("plan:usdt"), seatUsdtPrice({ unitUsdtPriceMinor: 60 }, 9))).toStrictEqual({
     kind: "estimate",
-    totalCents: 2697,
-    subtotalCents: 2997,
+    totalCents: 540,
   });
 });
 
 test("board: the rate limit stops every request until Retry-After has passed, then asks once more", async () => {
   const { quotes, sent, view, settle, answer, shown } = board();
-  quotes.want("plan:ldc", ask);
+  quotes.want("plan:usdt", ask);
   quotes.want("plan:stripe", cardAsk);
   sent[0]!.reject(new ShopApiError("slow down", 429, true, 120));
   await settle();
   // Both figures wait (the other request is cancelled rather than left to run into the same limit).
-  expect(view("plan:ldc")).toStrictEqual({ state: "limited", retryAt: NOW + 120_000 });
+  expect(view("plan:usdt")).toStrictEqual({ state: "limited", retryAt: NOW + 120_000 });
   expect(view("plan:stripe")).toStrictEqual({ state: "limited", retryAt: NOW + 120_000 });
   expect(sent[1]!.signal.aborted).toBe(true);
   // Changing the quantity meanwhile sends nothing; the figure is the estimate.
-  quotes.want("plan:ldc", { ...ask, quantity: 9 });
+  quotes.want("plan:usdt", { ...ask, quantity: 9 });
   await vi.advanceTimersByTimeAsync(60_000);
   expect(sent).toHaveLength(2);
-  expect(view("plan:ldc")).toMatchObject({ state: "limited" });
-  expect(seatFigure(shown("plan:ldc"), { originalPriceCents: 2997, priceCents: 2697 }).kind).toBe("estimate");
+  expect(view("plan:usdt")).toMatchObject({ state: "limited" });
+  expect(seatFigure(shown("plan:usdt"), 540).kind).toBe("estimate");
   // Once it has passed, each waiting figure is asked about once, for what it is about now.
   await vi.advanceTimersByTimeAsync(60_000);
   expect(sent.slice(2).map((item) => [item.ask.providers[0], item.ask.quantity])).toStrictEqual([
-    ["ldc", 9],
+    ["usdt", 9],
     ["stripe", 7],
   ]);
   answer(2);
   answer(3);
   await settle();
-  expect(view("plan:ldc")).toMatchObject({ state: "quoted", quote: { quantity: 9 } });
+  expect(view("plan:usdt")).toMatchObject({ state: "quoted", quote: { quantity: 9 } });
   expect(view("plan:stripe")).toMatchObject({ state: "quoted", quote: { prices: [{ provider: "stripe" }] } });
 
   // A 429 that names no wait: a minute.
-  quotes.want("plan:ldc", { ...ask, quantity: 11 });
+  quotes.want("plan:usdt", { ...ask, quantity: 11 });
   await vi.advanceTimersByTimeAsync(QUOTE_DEBOUNCE_MS);
   sent[4]!.reject(new ShopApiError("", 429, true, null));
   await settle();
-  expect(view("plan:ldc")).toStrictEqual({ state: "limited", retryAt: Date.now() + QUOTE_RETRY_SECONDS * 1000 });
+  expect(view("plan:usdt")).toStrictEqual({ state: "limited", retryAt: Date.now() + QUOTE_RETRY_SECONDS * 1000 });
   // A figure that already has its quote is left alone.
   expect(view("plan:stripe")).toMatchObject({ state: "quoted" });
 });
@@ -976,10 +947,10 @@ test("board: the rate limit stops every request until Retry-After has passed, th
 test("board: a coded refusal is mail's answer (shown in the page language, remembered); any other failure is only a missing quote", async () => {
   for (const lang of LANGS) {
     const { quotes, sent, view, settle } = board({ lang });
-    quotes.want("plan:ldc", ask);
+    quotes.want("plan:usdt", ask);
     sent[0]!.reject(refusalError(totalRefusal));
     await settle();
-    expect(view("plan:ldc")).toStrictEqual({
+    expect(view("plan:usdt")).toStrictEqual({
       state: "refused",
       code: "seat_total_too_large",
       message: totalRefusal.messages[lang],
@@ -988,9 +959,9 @@ test("board: a coded refusal is mail's answer (shown in the page language, remem
     // The limit mail named is kept for the page's own estimates.
     expect(quotes.snapshot().maxTotalCents).toBe(100_000_000);
     // Remembered: going away and back asks nothing.
-    quotes.want("plan:ldc", { ...ask, quantity: 6 });
-    quotes.want("plan:ldc", ask);
-    expect(view("plan:ldc")).toMatchObject({ state: "refused" });
+    quotes.want("plan:usdt", { ...ask, quantity: 6 });
+    quotes.want("plan:usdt", ask);
+    expect(view("plan:usdt")).toMatchObject({ state: "refused" });
     await vi.advanceTimersByTimeAsync(QUOTE_DEBOUNCE_MS * 2);
     expect(sent).toHaveLength(1);
   }
@@ -1002,38 +973,38 @@ test("board: a coded refusal is mail's answer (shown in the page language, remem
     new ShopApiError("", 200),
     new TypeError("Failed to fetch"),
   ]) {
-    quotes.want("plan:ldc", ask);
+    quotes.want("plan:usdt", ask);
     sent.at(-1)!.reject(failure);
     await settle();
-    expect(view("plan:ldc"), String(failure)).toStrictEqual({ state: "unavailable" });
+    expect(view("plan:usdt"), String(failure)).toStrictEqual({ state: "unavailable" });
     // Not remembered: the next time the figure is wanted it is asked about again.
-    quotes.drop("plan:ldc");
-    expect(view("plan:ldc")).toBeUndefined();
+    quotes.drop("plan:usdt");
+    expect(view("plan:usdt")).toBeUndefined();
   }
-  quotes.want("plan:ldc", ask);
+  quotes.want("plan:usdt", ask);
   answer(sent.length - 1);
   await settle();
-  expect(view("plan:ldc")).toMatchObject({ state: "quoted" });
+  expect(view("plan:usdt")).toMatchObject({ state: "quoted" });
 });
 
 test("board: the plan's range is taken from mail's answers, and a refusal elsewhere makes the board ask again", async () => {
   const { quotes, sent, view, settle, answer } = board({ lang: "en" });
-  quotes.want("plan:ldc", ask);
+  quotes.want("plan:usdt", ask);
   // The catalog on the page said 2 to 50; mail now says 2 to 5.
   sent[0]!.reject(refusalError(rangeRefusal));
   await settle();
-  expect(quotedRange(view("plan:ldc"))).toStrictEqual({ min: 2, max: 5 });
+  expect(quotedRange(view("plan:usdt"))).toStrictEqual({ min: 2, max: 5 });
   expect(quotes.snapshot().ranges).toStrictEqual({ [PLAN]: { min: 2, max: 5 } });
   // The page moves the quantity into the range: a new ask, and the range is still known while it is on its way.
-  quotes.want("plan:ldc", { ...ask, quantity: 5 });
+  quotes.want("plan:usdt", { ...ask, quantity: 5 });
   expect(quotes.snapshot().ranges[PLAN]).toStrictEqual({ min: 2, max: 5 });
   await vi.advanceTimersByTimeAsync(QUOTE_DEBOUNCE_MS);
   sent[1]!.resolve(planOf({ ...quote, quantity: 5, maxQuantity: 5 }));
   await settle();
-  expect(quotedRange(view("plan:ldc"))).toStrictEqual({ min: 2, max: 5 });
+  expect(quotedRange(view("plan:usdt"))).toStrictEqual({ min: 2, max: 5 });
 
   // A quote's own range is taken the same way.
-  quotes.want("wide:ldc", { ...ask, productId: "wideproduct0001" });
+  quotes.want("wide:usdt", { ...ask, productId: "wideproduct0001" });
   sent[2]!.resolve(planOf({ ...quote, productId: "wideproduct0001", minQuantity: 1, maxQuantity: 100 }));
   await settle();
   expect(quotes.snapshot().ranges.wideproduct0001).toStrictEqual({ min: 1, max: 100 });
@@ -1051,7 +1022,7 @@ test("board: the plan's range is taken from mail's answers, and a refusal elsewh
   quotes.learn(refusalError({ ...rangeRefusal, max: 4 }), PLAN);
   expect(quotes.snapshot().ranges[PLAN]).toStrictEqual({ min: 2, max: 4 });
   expect(sent.slice(asked).map((item) => item.ask.productId)).toStrictEqual([PLAN, "wideproduct0001"]);
-  expect(view("plan:ldc")).toStrictEqual({ state: "loading" });
+  expect(view("plan:usdt")).toStrictEqual({ state: "loading" });
   quotes.learn(refusalError({ ...totalRefusal, maxTotalCents: 50_000_000 }));
   expect(quotes.snapshot().maxTotalCents).toBe(50_000_000);
   // Anything that says nothing about seats is not a reason to ask again.
@@ -1067,11 +1038,11 @@ test("board: one slot prices every way of paying of a plan with ONE request per 
   const { quotes, sent, settle, answer, shown } = board({ lang: "en" });
   quotes.want(PLAN, bothAsk);
   expect(sent).toHaveLength(1);
-  expect(sent[0]!.ask.providers).toStrictEqual(["ldc", "stripe"]);
-  expect([shown(PLAN, "ldc"), shown(PLAN, "stripe")]).toStrictEqual([{ state: "loading" }, { state: "loading" }]);
+  expect(sent[0]!.ask.providers).toStrictEqual(["usdt", "stripe"]);
+  expect([shown(PLAN, "usdt"), shown(PLAN, "stripe")]).toStrictEqual([{ state: "loading" }, { state: "loading" }]);
   answer(0);
   await settle();
-  expect(shown(PLAN, "ldc")).toMatchObject({ state: "quoted", quote: { provider: "ldc", totalCents: 2098 } });
+  expect(shown(PLAN, "usdt")).toMatchObject({ state: "quoted", quote: { provider: "usdt", totalCents: 420 } });
   expect(shown(PLAN, "stripe")).toMatchObject({
     state: "quoted",
     quote: { provider: "stripe", currency: "usd", totalCents: 1393 },
@@ -1083,8 +1054,8 @@ test("board: one slot prices every way of paying of a plan with ONE request per 
     [7, 2],
     [10, 2],
   ]);
-  // mail prices LDC and says the card cannot take this many seats: the card's figure is that refusal, with the cap
-  // kept for the page's own estimates; LDC is priced as usual.
+  // mail prices USDT and says the card cannot take this many seats: the card's figure is that refusal, with the cap
+  // kept for the page's own estimates; USDT is priced as usual.
   sent[1]!.resolve({
     ...planOf({ ...quote, quantity: 10 }),
     prices: [
@@ -1099,14 +1070,14 @@ test("board: one slot prices every way of paying of a plan with ONE request per 
     ],
   });
   await settle();
-  expect(shown(PLAN, "ldc")).toMatchObject({ state: "quoted", quote: { quantity: 10 } });
+  expect(shown(PLAN, "usdt")).toMatchObject({ state: "quoted", quote: { quantity: 10 } });
   expect(shown(PLAN, "stripe")).toStrictEqual({
     state: "refused",
     code: "seat_total_too_large",
     message: "That many seats cost more than one order can charge. Choose fewer.",
     details: { maxTotalCents: 50_000_000 },
   });
-  expect(seatFigure(shown(PLAN, "stripe"), { originalPriceCents: 1990, priceCents: 1990 })).toStrictEqual({
+  expect(seatFigure(shown(PLAN, "stripe"), 1990)).toStrictEqual({
     kind: "tooMany",
   });
   expect(quotes.snapshot().maxTotalCents).toBe(50_000_000);
@@ -1116,7 +1087,7 @@ test("board: one slot prices every way of paying of a plan with ONE request per 
   await vi.advanceTimersByTimeAsync(QUOTE_DEBOUNCE_MS);
   sent[2]!.reject(refusalError(rangeRefusal));
   await settle();
-  for (const provider of ["ldc", "stripe"] as const)
+  for (const provider of ["usdt", "stripe"] as const)
     expect(shown(PLAN, provider)).toMatchObject({ state: "refused", code: "seat_quantity_out_of_range" });
   expect(sent).toHaveLength(3);
 });
@@ -1125,8 +1096,8 @@ test("board: clearing cancels what is in flight and what is waiting, and the boa
   const { quotes, sent, view, settle, answer } = board();
   const seen: number[] = [];
   const stop = quotes.subscribe(() => seen.push(Object.keys(quotes.snapshot().views).length));
-  quotes.want("plan:ldc", ask);
-  quotes.want("plan:ldc", { ...ask, quantity: 8 });
+  quotes.want("plan:usdt", ask);
+  quotes.want("plan:usdt", { ...ask, quantity: 8 });
   quotes.clear();
   expect(sent[0]!.signal.aborted).toBe(true);
   expect(quotes.snapshot().views).toStrictEqual({});
@@ -1134,38 +1105,36 @@ test("board: clearing cancels what is in flight and what is waiting, and the boa
   await vi.advanceTimersByTimeAsync(QUOTE_DEBOUNCE_MS * 2);
   expect(sent).toHaveLength(1);
   // React runs an effect's cleanup and the effect again in development: the board asks afresh.
-  quotes.want("plan:ldc", ask);
+  quotes.want("plan:usdt", ask);
   expect(sent).toHaveLength(2);
   answer(1);
   await settle();
-  expect(view("plan:ldc")).toMatchObject({ state: "quoted" });
+  expect(view("plan:usdt")).toMatchObject({ state: "quoted" });
   expect(seen.at(-1)).toBe(1);
   stop();
-  quotes.drop("plan:ldc");
+  quotes.drop("plan:usdt");
   expect(seen.at(-1)).toBe(1);
 });
 
 /* ---- What the card shows ---- */
 
 test("figure: mail's quote is shown as it is; without one the page's estimate stands in, and a total too large closes that way of paying", () => {
-  const estimate = seatOrderPrice({ unitOriginalPriceCents: 333, discountPercent: 10 }, 7);
-  expect(estimate).toStrictEqual({ originalPriceCents: 2331, priceCents: 2098 });
+  const estimate = seatUsdtPrice({ unitUsdtPriceMinor: 60 }, 7);
+  expect(estimate).toBe(420);
   // A quote: every number is mail's, including what later periods cost, which the page could only guess before.
   expect(seatFigure({ state: "quoted", quote: quote as PurchaseQuote }, estimate)).toStrictEqual({
     kind: "quoted",
-    currency: "",
-    totalCents: 2098,
-    subtotalCents: 2331,
-    discountPercent: 10,
-    renewPriceCents: 2100,
+    currency: "usdt",
+    totalCents: 420,
+    renewPriceCents: 420,
     periodDays: 30,
-    basePriceCents: 2098,
+    basePriceCents: 420,
   });
   // The quote wins even where the page would have worked out something else (mail changed the plan since the catalog).
-  const dearer = { ...quote, subtotalCents: 2800, planDiscountCents: 280, basePriceCents: 2520, totalCents: 2520 };
+  const dearer = { ...quote, unitPriceCents: 80, subtotalCents: 560, basePriceCents: 560, totalCents: 560 };
   expect(seatFigure({ state: "quoted", quote: dearer as PurchaseQuote }, estimate)).toMatchObject({
     kind: "quoted",
-    totalCents: 2520,
+    totalCents: 560,
   });
   // No quote, for whatever reason: the estimate, exactly as before the endpoint existed.
   for (const view of [
@@ -1175,11 +1144,7 @@ test("figure: mail's quote is shown as it is; without one the page's estimate st
     { state: "unavailable" },
     { state: "unsupported" },
   ] as (QuoteView | undefined)[]) {
-    expect(seatFigure(view, estimate), JSON.stringify(view)).toStrictEqual({
-      kind: "estimate",
-      totalCents: 2098,
-      subtotalCents: 2331,
-    });
+    expect(seatFigure(view, estimate), JSON.stringify(view)).toStrictEqual({ kind: "estimate", totalCents: 420 });
     // An estimate above what one order can charge is "too many", as it always was.
     expect(seatFigure(view, null)).toStrictEqual({ kind: "tooMany" });
   }
@@ -1197,22 +1162,22 @@ test("figure: mail's quote is shown as it is; without one the page's estimate st
   expect(seatCardPrice({ unitFiatPriceMinor: 199 }, 7)).toBe(1393);
   expect(seatCardPrice({ fiatPriceMinor: 199 }, 7)).toBe(1393);
   expect(seatCardPrice({ unitFiatPriceMinor: 199 }, 7, 1000)).toBeNull();
-  expect(seatOrderPrice({ originalPriceCents: 333, discountPercent: 10 }, 7, 2000)).toBeNull();
-  expect(seatTotals(SEAT_PRODUCT, 7, { ldc: true, card: true })).toMatchObject({
-    ldc: { originalPriceCents: 2331, priceCents: 2098 },
-    card: 1393,
-  });
+  expect(seatUsdtPrice({ unitUsdtPriceMinor: 60 }, 7)).toBe(420);
+  expect(seatUsdtPrice({ usdtPriceMinor: 60 }, 7)).toBe(420);
+  expect(seatUsdtPrice({ unitUsdtPriceMinor: 60 }, 7, 400)).toBeNull();
+  const seatPlan = { ...SEAT_PRODUCT, unitUsdtPriceMinor: MOCK_USDT_PRICES[SEAT_PRODUCT.id]! };
+  expect(seatTotals(seatPlan, 7, { card: true, usdt: true })).toMatchObject({ card: 1393, usdt: 420 });
 
   // The card says which it is in both languages, and says what later periods cost only with mail's number.
   for (const lang of LANGS) {
     const t = shopCopy[lang];
     expect(t.seatQuoted).not.toBe(t.seatEstimate);
     expect(t.seatLimited).not.toBe(t.seatEstimate);
-    expect(t.seatRenewsAt("21.00 LDC", 30)).toContain("21.00 LDC");
-    expect(t.seatRenewsAt("21.00 LDC", 30)).toContain("30");
+    expect(t.seatRenewsAt("21.00 USDT", 30)).toContain("21.00 USDT");
+    expect(t.seatRenewsAt("21.00 USDT", 30)).toContain("30");
   }
-  expect(shopCopy.en.seatRenewsAt("21.00 LDC", 30)).toBe("Then 21.00 LDC every 30 days");
-  expect(shopCopy.zh.seatRenewsAt("21.00 LDC", 30)).toBe("之后每 30 天续费 21.00 LDC");
+  expect(shopCopy.en.seatRenewsAt("21.00 USDT", 30)).toBe("Then 21.00 USDT every 30 days");
+  expect(shopCopy.zh.seatRenewsAt("21.00 USDT", 30)).toBe("之后每 30 天续费 21.00 USDT");
   const source = readFileSync("src/storefront/components/Shop.tsx", "utf8");
   // The page asks for quotes without a discount code (each one with a code is a guess against mail's limit).
   // One slot, and so one request per settled change, per plan: every way of paying on offer goes in the same ask.
@@ -1222,25 +1187,20 @@ test("figure: mail's quote is shown as it is; without one the page's estimate st
   expect(source).toMatch(/limited\s*\?\s*t\.seatLimited\s*:\s*t\.seatEstimate/);
 });
 
-test("renewal page: a trial's upgrade to a seat plan shows mail's quote per way of paying, and its own arithmetic without one", () => {
-  const plan = { originalPriceCents: 333, discountPercent: 10, renewPriceCents: 300, fiatPriceMinor: 199 };
-  const ldc: QuoteView = { state: "quoted", quote: quote as PurchaseQuote };
+test("renewal page: a trial's upgrade to a seat plan shows mail's card quote, and its own arithmetic without one", () => {
+  const plan = { fiatPriceMinor: 199 };
   const card: QuoteView = { state: "quoted", quote: cardQuote as PurchaseQuote };
-  // Before quotes, and against a mail without them: the page's own figures.
-  const own = { firstLdcCents: 2098, renewLdcCents: 2100, cardCents: 1393 };
-  expect(upgradePeriodPrices(plan, 7, undefined, undefined)).toStrictEqual(own);
-  expect(upgradePeriodPrices(plan, 7, { state: "unsupported" }, { state: "loading" })).toStrictEqual(own);
-  expect(upgradePeriodPrices(plan, 7, ldc, card)).toStrictEqual(own);
-  // mail's numbers win where they differ, each way of paying on its own.
-  const moved = { ...quote, basePriceCents: 2500, totalCents: 2500, subtotalCents: 2733, renewPriceCents: 2600 };
-  expect(upgradePeriodPrices(plan, 7, { state: "quoted", quote: moved as PurchaseQuote }, undefined)).toStrictEqual({
-    firstLdcCents: 2500,
-    renewLdcCents: 2600,
-    cardCents: 1393,
-  });
+  // Before quotes, and against a mail without them: the page's own figure, quantity × the card price.
+  expect(upgradeCardCents(plan, 7, undefined)).toBe(1393);
+  expect(upgradeCardCents(plan, 7, { state: "unsupported" })).toBe(1393);
+  expect(upgradeCardCents(plan, 7, { state: "loading" })).toBe(1393);
+  expect(upgradeCardCents(plan, 7, card)).toBe(1393);
+  // mail's number wins where it differs.
+  const moved = { ...cardQuote, basePriceCents: 1500, totalCents: 1500, subtotalCents: 1500 };
+  expect(upgradeCardCents(plan, 7, { state: "quoted", quote: moved as PurchaseQuote })).toBe(1500);
   // A refused quote (the plan is not on sale as a new order) is no reason to hide the upgrade: `renew` decides.
   const refused: QuoteView = { state: "refused", code: "product_unavailable", message: "x", details: {} };
-  expect(upgradePeriodPrices(plan, 7, refused, refused)).toStrictEqual(own);
+  expect(upgradeCardCents(plan, 7, refused)).toBe(1393);
 });
 
 /* ---- The dev mock, as mail at version 3 and as the mail before it ---- */
@@ -1312,73 +1272,67 @@ test("dev shop: the quote prices an order like checkout does, for a seat plan an
     expect(entry).not.toHaveProperty("kind");
   }
 
-  // 7 seats of 3.33 at 10% off: mail's example. Every field of the contract, and the numbers checkout then charges.
-  const ldc = only(await quotePurchase({ productId: plan.id, providers: ["ldc"], quantity: 7 }, undefined, "en"));
-  expect(ldc).toStrictEqual({ available: true, ...quote, productId: plan.id });
-  const order = (await getShopOrder(await createShopOrder(plan.id, "en", "", "ldc", "", 7))).order;
+  // 7 seats at 0.60 USDT. Every field of the contract, and the numbers checkout then charges.
+  const usdt = only(await quotePurchase({ productId: plan.id, providers: ["usdt"], quantity: 7 }, undefined, "en"));
+  expect(usdt).toStrictEqual({ available: true, ...quote, productId: plan.id });
+  const order = (await getShopOrder(await createShopOrder(plan.id, "en", "", "usdt", "", 7))).order;
   expect([order.priceCents, order.originalPriceCents, order.renewPriceCents, order.mailboxCount]).toStrictEqual([
-    ldc.totalCents,
-    ldc.subtotalCents,
-    ldc.renewPriceCents,
-    ldc.quantity,
+    usdt.totalCents,
+    usdt.subtotalCents,
+    usdt.renewPriceCents,
+    usdt.quantity,
   ]);
   const card = only(await quotePurchase({ productId: plan.id, providers: ["stripe"], quantity: 7 }));
   expect(card).toStrictEqual({ available: true, ...cardQuote, productId: plan.id });
   // Both in one request, in the order asked; on the wire, every field of the contract.
-  expect(await quotePurchase({ productId: plan.id, providers: ["stripe", "ldc"], quantity: 7 })).toStrictEqual(
+  expect(await quotePurchase({ productId: plan.id, providers: ["stripe", "usdt"], quantity: 7 })).toStrictEqual(
     planOf({ ...cardQuote, productId: plan.id }, { ...quote, productId: plan.id }),
   );
   const both = (await (
-    await client.send("quote", { body: { productId: plan.id, providers: ["ldc", "stripe"], quantity: 7 } })
+    await client.send("quote", { body: { productId: plan.id, providers: ["usdt", "stripe"], quantity: 7 } })
   ).json()) as { prices: object[] };
   expect(both).toStrictEqual(wire({ ...quote, productId: plan.id }, { ...cardQuote, productId: plan.id }));
   expect(Object.keys(both)).toStrictEqual(contract.shop.quote.fields);
   for (const price of both.prices) expect(Object.keys(price)).toStrictEqual(contract.shop.quote.priceFields);
-  // The single `provider` is a list of one, LDC when neither is sent, and `providers` wins.
+  // The single `provider` is a list of one, and `providers` wins; a quote names at least one way of paying.
   const sent = async (body: object) =>
     (
       (await (await client.send("quote", { body: { productId: plan.id, quantity: 7, ...body } })).json()) as {
         prices: { provider: string }[];
       }
     ).prices.map((price) => price.provider);
-  expect(await sent({})).toStrictEqual(["ldc"]);
   expect(await sent({ provider: "stripe" })).toStrictEqual(["stripe"]);
-  expect(await sent({ provider: "stripe", providers: ["ldc"] })).toStrictEqual(["ldc"]);
+  expect(await sent({ provider: "stripe", providers: ["usdt"] })).toStrictEqual(["usdt"]);
+  expect((await client.send("quote", { body: { productId: plan.id, quantity: 7 } })).status).toBe(400);
   const cardOrder = (await getShopOrder(await createShopOrder(plan.id, "en", "", "stripe", "", 7))).order;
   expect([cardOrder.priceCents, cardOrder.renewPriceCents, cardOrder.currency]).toStrictEqual([1393, 1393, "usd"]);
 
   // With a code: what it takes off, and the total checkout charges; a code that cannot be used still answers 200.
-  const coded = only(await quotePurchase({ productId: plan.id, providers: ["ldc"], quantity: 7, coupon: "welcome" }));
+  const coded = only(await quotePurchase({ productId: plan.id, providers: ["usdt"], quantity: 7, coupon: "welcome" }));
   expect([coded.coupon, coded.basePriceCents, coded.totalCents, coded.renewPriceCents]).toStrictEqual([
-    { valid: true, code: "WELCOME", discountCents: 420, firstPeriodOnly: true },
-    2098,
-    1678,
-    2100,
+    { valid: true, code: "WELCOME", discountCents: 84, firstPeriodOnly: true },
+    420,
+    336,
+    420,
   ]);
-  const codedOrder = (await getShopOrder(await createShopOrder(plan.id, "en", "", "ldc", "WELCOME", 7))).order;
-  expect([codedOrder.priceCents, codedOrder.couponDiscountCents]).toStrictEqual([1678, 420]);
-  const unusable = only(
-    await quotePurchase({ productId: plan.id, providers: ["stripe"], quantity: 7, coupon: "LDC1" }),
-  );
-  expect([unusable.coupon, unusable.totalCents]).toStrictEqual([{ valid: false }, 1393]);
+  const codedOrder = (await getShopOrder(await createShopOrder(plan.id, "en", "", "usdt", "WELCOME", 7))).order;
+  expect([codedOrder.priceCents, codedOrder.couponDiscountCents]).toStrictEqual([336, 84]);
+  // CARD1 takes money off card payments only.
+  const unusable = only(await quotePurchase({ productId: plan.id, providers: ["usdt"], quantity: 7, coupon: "CARD1" }));
+  expect([unusable.coupon, unusable.totalCents]).toStrictEqual([{ valid: false }, 420]);
 
   // Fixed plans: the catalog's price is already the whole order's, and the quote says the same.
   for (const product of catalog.products) {
-    const fixed = only(await quotePurchase({ productId: product.id, providers: ["ldc"], quantity: 0 }));
-    expect([fixed.planKind, fixed.quantity, fixed.minQuantity, fixed.maxQuantity]).toStrictEqual(["fixed", 1, 1, 1]);
-    expect([fixed.totalCents, fixed.subtotalCents, fixed.discountPercent]).toStrictEqual([
-      product.priceCents,
-      product.originalPriceCents,
-      product.discountPercent,
-    ]);
-    expect(fixed.renewPriceCents).toBe(product.periodDays ? product.renewPriceCents || product.priceCents : 0);
-    if (product.fiatPriceMinor) {
-      const byCard = only(await quotePurchase({ productId: product.id, providers: ["stripe"], quantity: 0 }));
-      expect([byCard.totalCents, byCard.currency, byCard.discountPercent]).toStrictEqual([
-        product.fiatPriceMinor,
-        "usd",
-        0,
-      ]);
+    const ways = [
+      ["stripe", product.fiatPriceMinor, "usd"],
+      ["usdt", product.usdtPriceMinor, "usdt"],
+    ] as const;
+    for (const [provider, price, currency] of ways) {
+      expect(price, `${product.id} ${provider}`).toBeGreaterThan(0);
+      const fixed = only(await quotePurchase({ productId: product.id, providers: [provider], quantity: 0 }));
+      expect([fixed.planKind, fixed.quantity, fixed.minQuantity, fixed.maxQuantity]).toStrictEqual(["fixed", 1, 1, 1]);
+      expect([fixed.totalCents, fixed.subtotalCents, fixed.currency]).toStrictEqual([price, price, currency]);
+      expect(fixed.renewPriceCents).toBe(product.periodDays ? price : 0);
     }
   }
 });
@@ -1412,7 +1366,7 @@ test("dev shop: refusals of the quote, checkout and the preview carry mail's cod
   };
   // The same three answers from the quote, checkout and the preview (both of its forms), with the contract's statuses.
   for (const route of ["quote", "checkout", "coupon"]) {
-    const extra = route === "coupon" ? { coupon: "WELCOME" } : {};
+    const extra = { provider: "usdt", ...(route === "coupon" ? { coupon: "WELCOME" } : {}) };
     for (const quantity of [undefined, null, 1, 51])
       expect(await answers(route, { productId: seat, quantity, ...extra }), `${route} ${quantity}`).toStrictEqual([
         contract.shop.refusalCodes.seat_quantity_out_of_range!.status,
@@ -1425,47 +1379,64 @@ test("dev shop: refusals of the quote, checkout and the preview carry mail's cod
       ]);
   }
   expect(
-    await answers("coupon", { products: [{ productId: fixed }, { productId: seat, quantity: 99 }], coupon: "WELCOME" }),
+    await answers("coupon", {
+      products: [
+        { productId: fixed, provider: "usdt" },
+        { productId: seat, provider: "usdt", quantity: 99 },
+      ],
+      coupon: "WELCOME",
+    }),
   ).toStrictEqual([400, { ...range, index: 1 }]);
   // The single form names no entry; the several-plans form names the first one it cannot price.
   expect(
     await answers("coupon", {
       products: [
-        { productId: seat, quantity: 2.5 },
-        { productId: seat, quantity: 99 },
+        { productId: seat, provider: "usdt", quantity: 2.5 },
+        { productId: seat, provider: "usdt", quantity: 99 },
       ],
       coupon: "WELCOME",
     }),
   ).toStrictEqual([400, { ...invalid, index: 0 }]);
   // `error` follows the request's language; `messages` always carries both.
-  expect(await answers("quote", { productId: seat, quantity: 51 }, "zh")).toStrictEqual([
+  expect(await answers("quote", { productId: seat, provider: "usdt", quantity: 51 }, "zh")).toStrictEqual([
     400,
     { ...range, error: range.messages.zh },
   ]);
   // A fixed plan takes no quantity: above 1 is refused, by the quote and by checkout.
   for (const route of ["quote", "checkout"])
-    expect(await answers(route, { productId: fixed, quantity: 2 })).toStrictEqual([400, invalid]);
-  // Not on sale, or not with this way of paying: 409 with its code (the preview answers "can't be used" instead).
-  for (const body of [{ productId: "unknownproduct1" }, { productId: fixed, provider: "stripe" }]) {
-    expect(await answers("quote", body)).toStrictEqual([409, unavailable]);
-    expect(await answers("checkout", body)).toStrictEqual([409, unavailable]);
+    expect(await answers(route, { productId: fixed, provider: "usdt", quantity: 2 })).toStrictEqual([400, invalid]);
+  // Not on sale, or not with this way of paying: 409 with its code (the preview answers "can't be used" instead). Every
+  // demo plan takes both ways, so this one loses its USDT price for the while.
+  const usdtPrices = MOCK_USDT_PRICES as Record<string, number>;
+  const fixedUsdt = usdtPrices[fixed]!;
+  delete usdtPrices[fixed];
+  try {
+    for (const body of [
+      { productId: "unknownproduct1", provider: "stripe" },
+      { productId: fixed, provider: "usdt" },
+    ]) {
+      expect(await answers("quote", body)).toStrictEqual([409, unavailable]);
+      expect(await answers("checkout", body)).toStrictEqual([409, unavailable]);
+    }
+    expect(await answers("coupon", { productId: fixed, provider: "usdt", coupon: "WELCOME" })).toStrictEqual([
+      200,
+      { valid: false },
+    ]);
+    // Asked together with a way that can take the order, the one that cannot says so in its entry, with the same refusal.
+    const [status, mixed] = (await answers("quote", { productId: fixed, providers: ["stripe", "usdt"] })) as [
+      number,
+      { prices: object[] },
+    ];
+    expect(status).toBe(200);
+    expect(mixed.prices).toStrictEqual([
+      expect.objectContaining({ provider: "stripe", available: true }),
+      { provider: "usdt", available: false, refusal: unavailable },
+    ]);
+    expect(Object.keys(mixed.prices[1]!)).toStrictEqual(contract.shop.quote.unavailableFields);
+  } finally {
+    usdtPrices[fixed] = fixedUsdt;
   }
-  expect(await answers("coupon", { productId: fixed, provider: "stripe", coupon: "WELCOME" })).toStrictEqual([
-    200,
-    { valid: false },
-  ]);
-  // Asked together with a way that can take the order, the one that cannot says so in its entry, with the same refusal.
-  const [status, mixed] = (await answers("quote", { productId: fixed, providers: ["ldc", "stripe"] })) as [
-    number,
-    { prices: object[] },
-  ];
-  expect(status).toBe(200);
-  expect(mixed.prices).toStrictEqual([
-    expect.objectContaining({ provider: "ldc", available: true }),
-    { provider: "stripe", available: false, refusal: unavailable },
-  ]);
-  expect(Object.keys(mixed.prices[1]!)).toStrictEqual(contract.shop.quote.unavailableFields);
-  for (const providers of [[], ["ldc", "ldc"], ["ldc", "stripe", "ldc"], ["paypal"], "ldc"])
+  for (const providers of [[], ["usdt", "usdt"], ["usdt", "stripe", "usdt"], ["paypal"], "usdt"])
     expect(
       await answers("quote", { productId: seat, providers, quantity: 2 }),
       JSON.stringify(providers),
@@ -1478,13 +1449,13 @@ test("dev shop: refusals of the quote, checkout and the preview carry mail's cod
   ]);
   // Through the page's client and copy: both languages, whatever language the request was in.
   const thrown: unknown = await quotePurchase(
-    { productId: seat, providers: ["ldc"], quantity: 51 },
+    { productId: seat, providers: ["usdt"], quantity: 51 },
     undefined,
     "zh",
   ).catch((cause: unknown) => cause);
   expect([shopError(thrown, "zh"), shopError(thrown, "en")]).toStrictEqual([range.messages.zh, range.messages.en]);
   expect(seatRefusal(thrown)).toStrictEqual({ code: "seat_quantity_out_of_range", min: 2, max: 50 });
-  const refusedOrder: unknown = await createShopOrder(seat, "en", "", "ldc", "NOPE", 7).catch(
+  const refusedOrder: unknown = await createShopOrder(seat, "en", "", "usdt", "NOPE", 7).catch(
     (cause: unknown) => cause,
   );
   expect(isRefusal(refusedOrder, "coupon_invalid")).toBe(true);
@@ -1502,27 +1473,27 @@ test("dev shop: a subscription's seats say how long their period is", async () =
     await client.send("account/login", { body: { email: "team@example.com" } });
     const link = vi.mocked(console.info).mock.calls.at(-1)![0] as string;
     await client.send("account/verify", { body: { token: new URL(link.split("：")[1]!).searchParams.get("login") } });
-    const orderId = await createShopOrder(SEAT_PRODUCT.id, "en", "", "ldc", "", 3);
+    const orderId = await createShopOrder(SEAT_PRODUCT.id, "en", "", "stripe", "", 3);
     expect((await client.send("pay", { body: { orderId, lang: "en" } })).status).toBe(303);
     const [group] = (await getAccountMailboxes())!.groups;
     expect(group!.seats?.periodDays).toBe(periodDays);
     // The page says the length when mail sends it, and "per period" against a mail that does not.
-    expect(shopCopy.en.seatsPriceValue("3.00 LDC", group!.seats?.periodDays)).toBe(
-      periodDays ? "3.00 LDC every 30 days" : "3.00 LDC per period",
+    expect(shopCopy.en.seatsPriceValue("3.00 USDT", group!.seats?.periodDays)).toBe(
+      periodDays ? "3.00 USDT every 30 days" : "3.00 USDT per period",
     );
-    expect(shopCopy.zh.seatsPriceValue("3.00 LDC", group!.seats?.periodDays)).toBe(
-      periodDays ? "3.00 LDC / 30 天" : "3.00 LDC / 周期",
+    expect(shopCopy.zh.seatsPriceValue("3.00 USDT", group!.seats?.periodDays)).toBe(
+      periodDays ? "3.00 USDT / 30 天" : "3.00 USDT / 周期",
     );
-    expect(shopCopy.en.seatsQuoteAfter(5, "15.00 LDC", group!.seats?.periodDays)).toBe(
+    expect(shopCopy.en.seatsQuoteAfter(5, "15.00 USDT", group!.seats?.periodDays)).toBe(
       periodDays
-        ? "You will then have 5 seats, renewing at 15.00 LDC every 30 days."
-        : "You will then have 5 seats, renewing at 15.00 LDC per period.",
+        ? "You will then have 5 seats, renewing at 15.00 USDT every 30 days."
+        : "You will then have 5 seats, renewing at 15.00 USDT per period.",
     );
-    expect(shopCopy.zh.seatsQuoteAfter(5, "15.00 LDC", group!.seats?.periodDays)).toBe(
-      periodDays ? "增加后共 5 个席位，之后每 30 天续费 15.00 LDC。" : "增加后共 5 个席位，之后每期续费 15.00 LDC。",
+    expect(shopCopy.zh.seatsQuoteAfter(5, "15.00 USDT", group!.seats?.periodDays)).toBe(
+      periodDays ? "增加后共 5 个席位，之后每 30 天续费 15.00 USDT。" : "增加后共 5 个席位，之后每期续费 15.00 USDT。",
     );
   }
-  expect(shopCopy.en.seatsPriceValue("3.00 LDC", 1)).toBe("3.00 LDC every 1 day");
+  expect(shopCopy.en.seatsPriceValue("3.00 USDT", 1)).toBe("3.00 USDT every 1 day");
   // A period of no days is no subscription's.
   respond({
     groups: [
@@ -1541,9 +1512,9 @@ test("dev shop: a subscription's seats say how long their period is", async () =
           seatsNext: null,
           min: 2,
           max: 50,
-          seatPriceCents: 300,
-          provider: "ldc",
-          currency: "",
+          seatPriceCents: 60,
+          provider: "usdt",
+          currency: "usdt",
           periodDays: 0,
           periodEnd: "2026-10-22T00:00:00.000Z",
           removing: [],
@@ -1573,14 +1544,16 @@ test("older backend: against a mail before version 3 the pages behave as they di
   browser(new MockShopStore(() => NOW));
   expect(plan).toStrictEqual((await getShopCatalog(undefined, "en")).seatProducts![0]);
   client = browser(store);
-  expect([plan.minQuantity, plan.maxQuantity, plan.unitPriceCents, plan.unitRenewPriceCents]).toStrictEqual([
-    2, 50, 300, 300,
+  expect([plan.minQuantity, plan.maxQuantity, plan.unitFiatPriceMinor, plan.unitUsdtPriceMinor]).toStrictEqual([
+    2, 50, 199, 60,
   ]);
 
   // The quote route does not exist: 404 through the client, exactly what the Worker makes of an old mail's 404 page.
-  const missing: unknown = await quotePurchase({ productId: plan.id, providers: ["ldc", "stripe"], quantity: 7 }).catch(
-    (cause: unknown) => cause,
-  );
+  const missing: unknown = await quotePurchase({
+    productId: plan.id,
+    providers: ["usdt", "stripe"],
+    quantity: 7,
+  }).catch((cause: unknown) => cause);
   expect(missing).toMatchObject({ status: 404, code: null });
 
   // The board, as the shop page drives it: one 404 and nothing is asked again; the card shows the estimate, which is what
@@ -1588,7 +1561,7 @@ test("older backend: against a mail before version 3 the pages behave as they di
   vi.useFakeTimers({ now: NOW });
   const fetched = vi.spyOn(store, "fetch");
   const quotes = new QuoteBoard({ lang: "en" });
-  const wanted = (quantity: number): QuoteAsk => ({ productId: plan.id, providers: ["ldc", "stripe"], quantity });
+  const wanted = (quantity: number): QuoteAsk => ({ productId: plan.id, providers: ["usdt", "stripe"], quantity });
   quotes.want(plan.id, wanted(7));
   await vi.advanceTimersByTimeAsync(10);
   expect(quotes.supported).toBe(false);
@@ -1599,12 +1572,12 @@ test("older backend: against a mail before version 3 the pages behave as they di
   await vi.advanceTimersByTimeAsync(QUOTE_DEBOUNCE_MS * 3);
   expect(fetched.mock.calls.filter(([route]) => route === "quote")).toHaveLength(asked);
   vi.useRealTimers();
-  const totals = seatTotals(plan, 7, { ldc: true, card: true });
-  const ldc = seatFigure(viewOf(quotes.snapshot(), plan.id, plan.id, 10, "ldc"), totals.ldc);
+  const totals = seatTotals(plan, 7, { card: true, usdt: true });
+  const usdt = seatFigure(viewOf(quotes.snapshot(), plan.id, plan.id, 10, "usdt"), totals.usdt);
   expect(viewOf(quotes.snapshot(), plan.id, plan.id, 10, "stripe")).toStrictEqual({ state: "unsupported" });
-  expect(ldc).toStrictEqual({ kind: "estimate", totalCents: 2098, subtotalCents: 2331 });
-  const order = (await getShopOrder(await createShopOrder(plan.id, "en", "", "ldc", "", 7))).order;
-  expect([order.priceCents, order.originalPriceCents]).toStrictEqual([2098, 2331]);
+  expect(usdt).toStrictEqual({ kind: "estimate", totalCents: 420 });
+  const order = (await getShopOrder(await createShopOrder(plan.id, "en", "", "usdt", "", 7))).order;
+  expect([order.priceCents, order.originalPriceCents]).toStrictEqual([420, 420]);
   const byCard = (await getShopOrder(await createShopOrder(plan.id, "en", "", "stripe", "", 7))).order;
   expect(byCard.priceCents).toBe(totals.card);
 
@@ -1613,26 +1586,29 @@ test("older backend: against a mail before version 3 the pages behave as they di
     ["en", "Choose between 2 and 50 seats."],
     ["zh", "请选择 2 ～ 50 个席位。"],
   ] as const) {
-    const refused: unknown = await createShopOrder(plan.id, lang, "", "ldc", "", 51).catch((cause: unknown) => cause);
+    const refused: unknown = await createShopOrder(plan.id, lang, "", "usdt", "", 51).catch((cause: unknown) => cause);
     expect(refused).toMatchObject({ status: 400, code: null, messages: {}, details: {} });
     expect(shopError(refused, lang)).toBe(text);
     expect(seatRefusal(refused)).toBeNull();
-    const response = await client.send("checkout", { body: { productId: plan.id, quantity: 51 }, lang });
+    const response = await client.send("checkout", {
+      body: { productId: plan.id, provider: "usdt", quantity: 51 },
+      lang,
+    });
     expect(await response.json()).toStrictEqual({ error: text });
   }
-  const coupon: unknown = await createShopOrder(plan.id, "en", "", "ldc", "NOPE", 7).catch((cause: unknown) => cause);
+  const coupon: unknown = await createShopOrder(plan.id, "en", "", "usdt", "NOPE", 7).catch((cause: unknown) => cause);
   expect(shopError(coupon, "en")).toBe("This discount code can't be used for this order.");
 
   // The discount preview: one request for every plan, as before; an uncoded refusal of a quantity is shown as mail's
   // sentence and is not mistaken for a seat refusal with numbers.
   const asks = [
-    { productId: plan.id, provider: "ldc" as const, quantity: 7 },
+    { productId: plan.id, provider: "usdt" as const, quantity: 7 },
     { productId: plan.id, provider: "stripe" as const, quantity: 7 },
   ];
   const previewed = await previewCouponPlans(asks, "WELCOME", { lang: "en" });
   expect(previewed.error).toBeUndefined();
-  expect(previewed.quotes.map((item) => item?.priceCents)).toStrictEqual([1678, 1114]);
-  const single: unknown = await previewCoupon(plan.id, "ldc", "WELCOME", undefined, "en", 51).catch(
+  expect(previewed.quotes.map((item) => item?.priceCents)).toStrictEqual([336, 1114]);
+  const single: unknown = await previewCoupon(plan.id, "usdt", "WELCOME", undefined, "en", 51).catch(
     (cause: unknown) => cause,
   );
   expect([shopError(single, "en"), seatRefusal(single)]).toStrictEqual(["Choose between 2 and 50 seats.", null]);
@@ -1766,47 +1742,33 @@ test("shop proxy: a mail before the quote answers a JSON 404; mail's coded refus
   expect(broken.status).toBe(503);
 });
 
-test("seat totals: a quoted total is labelled with the quote's currency, period and discount, an estimate with the catalog's", () => {
-  // The catalog the page loaded: 30 days, 10% off, cards charged in USD. The plan changed since: mail now quotes 90 days,
-  // 20% off and EUR. The fresh amounts must not be shown as "every 30 days", "10% discount" or dollars.
-  const catalog = { periodDays: 30, discountPercent: 10 };
-  const fresh = { ...quote, periodDays: 90, discountPercent: 20, planDiscountCents: 466, basePriceCents: 1865 };
-  const ldc = seatFigure(
-    { state: "quoted", quote: { ...fresh, totalCents: 1865, renewPriceCents: 6993 } as PurchaseQuote },
-    { originalPriceCents: 2331, priceCents: 2098 },
+test("seat totals: a quoted total is labelled with the quote's currency and period, an estimate with the catalog's", () => {
+  // The catalog the page loaded: 30 days, cards charged in USD. The plan changed since: mail now quotes 90 days and EUR.
+  // The fresh amounts must not be shown as "every 30 days" or dollars.
+  const catalog = { periodDays: 30 };
+  const usdt = seatFigure(
+    { state: "quoted", quote: { ...quote, periodDays: 90, renewPriceCents: 420 } as PurchaseQuote },
+    420,
   );
   const card = seatFigure(
     { state: "quoted", quote: { ...cardQuote, currency: "eur", periodDays: 90 } as PurchaseQuote },
-    { originalPriceCents: 1393, priceCents: 1393 },
+    1393,
   );
-  if (ldc.kind !== "quoted" || card.kind !== "quoted") throw new Error("expected quoted figures");
-  expect(ldc).toMatchObject({ currency: "", periodDays: 90, discountPercent: 20 });
-  expect(card).toMatchObject({ currency: "eur", periodDays: 90, discountPercent: 0 });
-  expect(seatTerms(ldc, { ...catalog, currency: "" })).toStrictEqual({
-    currency: "",
-    periodDays: 90,
-    discountPercent: 20,
-  });
-  expect(seatTerms(card, { ...catalog, currency: "usd" })).toStrictEqual({
-    currency: "eur",
-    periodDays: 90,
-    discountPercent: 0,
-  });
+  if (usdt.kind !== "quoted" || card.kind !== "quoted") throw new Error("expected quoted figures");
+  expect(usdt).toMatchObject({ currency: "usdt", periodDays: 90 });
+  expect(card).toMatchObject({ currency: "eur", periodDays: 90 });
+  expect(seatTerms(usdt, { ...catalog, currency: "usdt" })).toStrictEqual({ currency: "usdt", periodDays: 90 });
+  expect(seatTerms(card, { ...catalog, currency: "usd" })).toStrictEqual({ currency: "eur", periodDays: 90 });
   // The total's period is then the one the renewal line under it names.
-  expect(seatTerms(ldc, { ...catalog, currency: "" }).periodDays).toBe(ldc.periodDays);
+  expect(seatTerms(usdt, { ...catalog, currency: "usdt" }).periodDays).toBe(usdt.periodDays);
 
   // Without a quote the page works the total out from the catalog, and labels it with the catalog.
-  const estimate = seatFigure(undefined, { originalPriceCents: 2331, priceCents: 2098 });
+  const estimate = seatFigure(undefined, 1393);
   if (estimate.kind !== "estimate") throw new Error("expected an estimate");
-  expect(seatTerms(estimate, { ...catalog, currency: "usd" })).toStrictEqual({
-    currency: "usd",
-    periodDays: 30,
-    discountPercent: 10,
-  });
+  expect(seatTerms(estimate, { ...catalog, currency: "usd" })).toStrictEqual({ currency: "usd", periodDays: 30 });
 
   // The plan card labels every seat total through these terms, never with the catalog's values directly.
   const page = readFileSync("src/storefront/components/Shop.tsx", "utf8");
-  expect(page).toMatch(/t\.seatTotalLdc\(formatCredits\(ldcFigure\.totalCents\), ldcTerms\.periodDays\)/);
+  expect(page).toMatch(/t\.seatTotalUsdt\(formatUsdt\(usdtFigure\.totalCents\), usdtTerms\.periodDays\)/);
   expect(page).toMatch(/formatMoney\(cardFigure\.totalCents, cardTerms\.currency, lang\),\s*cardTerms\.periodDays/);
-  expect(page).toMatch(/t\.seatDiscountNote\(ldcTerms\.discountPercent\)/);
 });

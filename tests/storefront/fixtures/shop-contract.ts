@@ -7,24 +7,20 @@
 export const ORDER_ID = "abcdefghijklmno";
 export const SUBSCRIPTION_ID = "subscription001";
 
-/** GET /api/shop/catalog: both LDC and card payment on. */
+/** GET /api/shop/catalog: card payment on, USDT off (contract version 4: a card and USDT are the only ways of paying). */
 export const catalogResponse = {
   available: true,
-  payment: { ldc: true, stripe: { currency: "usd" } },
+  payment: { stripe: { currency: "usd" }, usdt: null },
   products: [
     {
       id: "productabcdefgh",
       name: "月付邮箱",
       description: "",
-      originalPriceCents: 1000,
-      discountPercent: 25,
-      priceCents: 750,
       domains: ["abnormal.bid"],
       mailboxCount: 1,
       quotaMb: 1024,
       codeExpiresDays: 30,
       periodDays: 30,
-      renewPriceCents: 600,
       fiatPriceMinor: 499,
       enabled: true,
       created: "2026-09-01T00:00:00.000Z",
@@ -81,23 +77,30 @@ export const orderResponse = {
   },
 };
 
-/** POST /api/shop/renewal: renewal info of an LDC subscription. */
+/**
+ * POST /api/shop/renewal: renewal info of a manual subscription (one first paid in a way the shop no longer takes, or a
+ * trial's upgrade), renewed by hand with a one-time card payment at its card price.
+ */
 export const renewalResponse = {
   subscriptionId: SUBSCRIPTION_ID,
   productName: "月付邮箱",
   mailboxCount: 1,
   periodDays: 30,
-  renewPriceCents: 600,
+  renewPriceCents: 499,
+  currency: "usd",
   currentPeriodEnd: "2026-10-22T00:00:00.000Z",
   state: "grace",
   mailboxes: ["alice@abnormal.bid"],
   maxPeriods: 12,
   hasContactEmail: true,
-  provider: "ldc",
+  provider: "manual",
   autoRenew: false,
 };
 
-/** GET /api/shop/account: one LDC subscription, one card purchase order and one unpaid renewal order. */
+/**
+ * GET /api/shop/account: one manual subscription, one card purchase order, one unpaid renewal order (by card), and one order
+ * paid in a way the shop no longer takes (`legacy`).
+ */
 export const accountResponse = {
   email: "buyer@example.com",
   hasPassword: false,
@@ -109,14 +112,14 @@ export const accountResponse = {
       state: "active",
       currentPeriodEnd: "2026-10-22T00:00:00.000Z",
       periodDays: 30,
-      renewPriceCents: 600,
+      renewPriceCents: 499,
       mailboxCount: 1,
       mailboxes: ["alice@abnormal.bid"],
       renewToken: "signed.renewal.token",
-      provider: "ldc",
+      provider: "manual",
       autoRenew: false,
-      currency: "",
-      fiatRenewMinor: 0,
+      currency: "usd",
+      fiatRenewMinor: 499,
     },
   ],
   orders: [
@@ -142,16 +145,33 @@ export const accountResponse = {
       id: "renewal00000001",
       kind: "renewal",
       productName: "月付邮箱",
-      priceCents: 1200,
+      priceCents: 998,
       periods: 2,
       periodDays: 30,
       status: "pending",
-      provider: "ldc",
-      currency: "",
+      provider: "stripe",
+      currency: "usd",
       created: "2026-10-20T00:00:00.000Z",
       paidAt: null,
       code: null,
       codeStatus: null,
+      couponCode: "",
+      couponDiscountCents: 0,
+    },
+    {
+      id: "legacyorder0001",
+      kind: "purchase",
+      productName: "月付邮箱",
+      priceCents: 750,
+      periods: 1,
+      periodDays: 30,
+      status: "paid",
+      provider: "legacy",
+      currency: "",
+      created: "2026-08-20T00:00:00.000Z",
+      paidAt: "2026-08-20T00:01:00.000Z",
+      code: "WXYZ-EFGH-JKLM-NPQR",
+      codeStatus: "used",
       couponCode: "",
       couponDiscountCents: 0,
     },

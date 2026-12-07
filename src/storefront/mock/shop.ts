@@ -6,8 +6,10 @@
  * registering mails (logs) a confirmation link that sets the password, the mailbox manager only touches the account's own orders' mailboxes,
  * paying returns to the order page in the form's language, errors come in the request's language, and a discount code is
  * priced by the server, refused with one message for every reason, and published with the order. A seat plan is priced
- * for its quantity by mail's rounding rule, seats are added for the rest of the period (an LDC order to pay, or the card
- * charged) and removed only at the next renewal, and an order that adds seats is published as a renewal order.
+ * for its quantity, seats are added for the rest of the period (an order to pay for a subscription renewed by hand, or the
+ * card charged) and removed only at the next renewal, and an order that adds seats is published as a renewal order.
+ * Like mail since contract version 4, the shop takes cards and USDT only, every request names its way of paying, and an
+ * order paid in a way the shop no longer offers is published as `legacy` (the demo takes none, so it publishes none).
  * Like mail since contract version 3 (docs/onboard-contract.json), POST quote says what an order would cost before it exists,
  * a seat plan says its range and the prices of one seat outright, and the refusals about a quantity, a discount code, a plan
  * or a buyer's domain carry a stable code and their text in both languages. Like mail with USDT (`shop.usdt`), the plans have a
@@ -25,13 +27,7 @@ import type {
   SeatProduct,
   ShopProduct,
 } from "~/storefront/lib/shop";
-import {
-  isSeatProduct,
-  seatCardPrice,
-  seatOrderPrice,
-  seatUsdtPrice,
-  SHOP_PRICE_MAX_CENTS,
-} from "~/storefront/lib/catalog";
+import { isSeatProduct, seatCardPrice, seatUsdtPrice, SHOP_PRICE_MAX_CENTS } from "~/storefront/lib/catalog";
 import { ADDRESS_ACTIONS, MockDomains } from "./domains";
 
 const COOKIE = "mailhq_shop";
@@ -47,60 +43,42 @@ const DEMO_CODE = "ABCD-EFGH-JKLM-NPQR";
 const PRODUCT: ShopProduct = {
   id: "demoproduct0001",
   name: "演示套餐 · 单人邮箱",
-  description: "仅供本地开发演示，支付按钮会模拟付款，不会扣除真实 Credit。",
-  originalPriceCents: 1000,
-  discountPercent: 25,
-  priceCents: 750,
+  description: "仅供本地开发演示，支付按钮会模拟付款，不会产生真实扣款。",
   mailboxCount: 1,
   quotaMb: 1024,
   quotaSupportedByDomain: { "abnormalhq.com": true },
   codeExpiresDays: 30,
   domains: ["abnormalhq.com"],
   periodDays: 0,
-  renewPriceCents: 0,
+  fiatPriceMinor: 499,
 };
 const SUBSCRIPTION_PRODUCT: ShopProduct = {
   id: "demoproduct0002",
   name: "演示套餐 · 月付邮箱",
   description: "仅供本地开发演示：每 30 天续费一次，到期前会收到提醒。",
-  originalPriceCents: 500,
-  discountPercent: 0,
-  priceCents: 500,
   mailboxCount: 1,
   quotaMb: 2048,
   quotaSupportedByDomain: { "abnormalhq.com": true },
   codeExpiresDays: 30,
   domains: ["abnormalhq.com"],
   periodDays: 30,
-  renewPriceCents: 400,
   fiatPriceMinor: 299,
 };
 const PRODUCTS = [PRODUCT, SUBSCRIPTION_PRODUCT];
-/**
- * A plan sold per mailbox, listed under `seatProducts`. Every price is for one seat: 3.33 LDC at 10% off (the example of mail's
- * docs/shop.md: 7 seats are 20.98, not 7 × 3.00), renewing at the discounted seat price, or 1.99 USD a seat by card.
- */
+/** A plan sold per mailbox, listed under `seatProducts`. Every price is for one seat: 1.99 USD a seat by card. */
 export const SEAT_PRODUCT: SeatProduct = {
   id: "demoproduct0003",
   name: "演示套餐 · 团队邮箱（按邮箱计价）",
   description: "仅供本地开发演示：按邮箱数量购买，每 30 天续费一次，可中途加席位、续费时减席位。",
-  originalPriceCents: 333,
-  discountPercent: 10,
-  priceCents: 300,
   mailboxCount: 2,
   quotaMb: 2048,
   quotaSupportedByDomain: { "abnormalhq.com": true },
   codeExpiresDays: 30,
   domains: ["abnormalhq.com"],
   periodDays: 30,
-  renewPriceCents: 0,
   fiatPriceMinor: 199,
   minQuantity: 2,
   maxQuantity: 50,
-  unitOriginalPriceCents: 333,
-  unitPriceCents: 300,
-  // No renewal price of its own: a seat renews at its discounted price.
-  unitRenewPriceCents: 300,
   unitFiatPriceMinor: 199,
 };
 /**
@@ -115,10 +93,7 @@ export const MOCK_CUSTOM_DOMAINS: Readonly<Record<string, number>> = {
 export const MOCK_SEATS_PAYMENT_REQUIRED = 7;
 /** Adding exactly this many seats to a demo card subscription fails: the card could not be charged (409). */
 export const MOCK_SEATS_CARD_DECLINED = 9;
-/**
- * USDT prices of the demo plans, in hundredths of a USDT (one seat of the seat plan), published while the demo backend takes
- * USDT. Like a card price, no plan discount applies to them.
- */
+/** USDT prices of the demo plans, in hundredths of a USDT (one seat of the seat plan), published while the demo backend takes USDT. */
 export const MOCK_USDT_PRICES: Readonly<Record<string, number>> = {
   [PRODUCT.id]: 150,
   [SUBSCRIPTION_PRODUCT.id]: 80,
@@ -132,7 +107,7 @@ export const MOCK_USDT_ADDRESS = "TUEZSdKsoDHQMeZwihtdoBiN46zxhGWYdH";
 export const MOCK_USDT_SEEN_AT = 3;
 
 /** A way of paying as the demo backend reads it from a request. */
-type Provider = "ldc" | "stripe" | "usdt";
+type Provider = "stripe" | "usdt";
 
 function usdtPriceOf(product: ShopProduct): number {
   return MOCK_USDT_PRICES[product.id] ?? 0;
@@ -144,7 +119,7 @@ const MOCK_INVOICE_URL = "https://invoice.stripe.com/i/demo";
 const PRODUCT_TEXT_EN: Record<string, Pick<ShopProduct, "name" | "description">> = {
   [PRODUCT.id]: {
     name: "Demo plan · One mailbox",
-    description: "For local development only: paying is simulated and no real Credit is charged.",
+    description: "For local development only: paying is simulated and nothing is really charged.",
   },
   [SUBSCRIPTION_PRODUCT.id]: {
     name: "Demo plan · Monthly mailbox",
@@ -162,8 +137,6 @@ const PRODUCT_TEXT_EN: Record<string, Pick<ShopProduct, "name" | "description">>
  */
 interface MockCoupon {
   percentOff?: number;
-  /** Fixed amount off an LDC order, in hundredths. */
-  amountOffCents?: number;
   /** Fixed amount off a card order, in the currency's smallest unit. */
   fiatAmountOffMinor?: number;
   products?: readonly string[];
@@ -171,8 +144,8 @@ interface MockCoupon {
 export const MOCK_COUPONS: Readonly<Record<string, MockCoupon>> = {
   /** 20% off every plan, either way of paying. */
   WELCOME: { percentOff: 20 },
-  /** 1.00 LDC off: no card amount, so it cannot be used for a card order. */
-  LDC1: { amountOffCents: 100 },
+  /** 1.00 USD off a card order: a fixed amount, so it cannot be used for a USDT order. */
+  CARD1: { fiatAmountOffMinor: 100 },
   /** Half off the first period of the monthly plan only. */
   MONTHLY: { percentOff: 50, products: [SUBSCRIPTION_PRODUCT.id] },
 };
@@ -190,9 +163,8 @@ function couponPrice(
   const baseCents = purchaseTerms(product, provider, quantity)?.priceCents ?? 0;
   if (!coupon || baseCents < 1 || (coupon.products && !coupon.products.includes(product.id))) return null;
   // Like mail: a fixed amount is per way of paying and there is none for USDT, so only a percentage applies to a USDT price.
-  const off =
-    provider === "stripe" ? coupon.fiatAmountOffMinor : provider === "usdt" ? undefined : coupon.amountOffCents;
-  // A percentage is rounded half up, like the plan discount.
+  const off = provider === "stripe" ? coupon.fiatAmountOffMinor : undefined;
+  // A percentage is rounded half up.
   const priceCents = coupon.percentOff
     ? Math.floor((baseCents * (100 - coupon.percentOff) + 50) / 100)
     : off
@@ -224,9 +196,9 @@ function orderQuantity(product: ShopProduct | SeatProduct, value: unknown): numb
 
 /**
  * What an order costs before a discount code, like mail's purchaseTerms (apps/console/src/lib/shop/orders.ts): a fixed plan's
- * own prices, or a seat plan's for `seats` seats (the discount on the whole order, rounded once; by card or USDT, seats ×
- * the seat's card or USDT price). `renewPriceCents` is each later period, 0 for a one-time plan. null when that many seats
- * cost more than one order can charge, now or at renewal.
+ * card or USDT price, or a seat plan's for `seats` seats (seats × the seat's card or USDT price). `renewPriceCents` is each
+ * later period, the same amount for a subscription and 0 for a one-time plan. null when that many seats cost more than one
+ * order can charge.
  */
 function purchaseTerms(
   product: ShopProduct | SeatProduct,
@@ -234,31 +206,14 @@ function purchaseTerms(
   seats: number,
 ): { originalPriceCents: number; priceCents: number; renewPriceCents: number } | null {
   const recurring = Boolean(product.periodDays);
-  if (provider === "usdt") {
-    // Like a card: no plan discount, and a subscription renews at the same price.
-    const unit = usdtPriceOf(product);
-    const total = isSeatProduct(product) ? seatUsdtPrice({ usdtPriceMinor: unit }, seats) : unit;
-    if (total === null) return null;
-    return { originalPriceCents: total, priceCents: total, renewPriceCents: recurring ? total : 0 };
-  }
-  const card = provider === "stripe";
-  if (!isSeatProduct(product)) {
-    const priceCents = card ? (product.fiatPriceMinor ?? 0) : product.priceCents;
-    return {
-      originalPriceCents: card ? priceCents : product.originalPriceCents,
-      priceCents,
-      renewPriceCents: recurring ? (card ? priceCents : product.renewPriceCents || priceCents) : 0,
-    };
-  }
-  const unit = card ? product.unitFiatPriceMinor : product.unitRenewPriceCents || product.unitPriceCents;
-  const total = card ? seatCardPrice(product, seats) : null;
-  const price = card
-    ? total === null
-      ? null
-      : { originalPriceCents: total, priceCents: total }
-    : seatOrderPrice(product, seats);
-  if (!price || unit * seats > SHOP_PRICE_MAX_CENTS) return null;
-  return { ...price, renewPriceCents: recurring ? unit * seats : 0 };
+  const unit = provider === "usdt" ? usdtPriceOf(product) : (product.fiatPriceMinor ?? 0);
+  const total = !isSeatProduct(product)
+    ? unit
+    : provider === "usdt"
+      ? seatUsdtPrice({ usdtPriceMinor: unit }, seats)
+      : seatCardPrice({ fiatPriceMinor: unit }, seats);
+  if (total === null) return null;
+  return { originalPriceCents: total, priceCents: total, renewPriceCents: recurring ? total : 0 };
 }
 
 /** Token of the demo renewal link; the local subscription id is the purchase order number. */
@@ -319,7 +274,7 @@ interface StoredSubscription {
   /** Bought with USDT: renews with USDT only, and its prices are in hundredths of a USDT. */
   usdt?: boolean;
   periodDays: number;
-  /** What one period costs at renewal: hundredths of an LDC, the card price in cents for a card subscription, or hundredths of a USDT. */
+  /** What one period costs at renewal: the card price in cents (a card or manual subscription), or hundredths of a USDT. */
   renewPriceCents: number;
   mailboxCount: number;
   /** A seat subscription: its seats, the plan's range, what one seat costs per period and a removal scheduled for the next renewal. */
@@ -489,14 +444,12 @@ export class MockShopStore {
 
   /** Whether a plan can be bought with this way of paying at all (before any quantity). */
   private sells(product: ShopProduct, provider: Provider): boolean {
-    return (
-      provider === "ldc" || (provider === "stripe" ? Boolean(product.fiatPriceMinor) : this.usdtPrice(product) > 0)
-    );
+    return provider === "stripe" ? Boolean(product.fiatPriceMinor) : this.usdtPrice(product) > 0;
   }
 
   /** The ways of paying a request may name: "usdt" only while the demo backend takes USDT. */
   private isProvider(value: unknown): value is Provider {
-    return value === "ldc" || value === "stripe" || (this.usdt && value === "usdt");
+    return value === "stripe" || (this.usdt && value === "usdt");
   }
 
   /** The plans checkout and the code preview know: the seat plan only while the demo backend has seat plans. */
@@ -555,7 +508,7 @@ export class MockShopStore {
         { min, max, ...extra },
       );
     };
-    // One number for every way of paying, in the unit that way charges in (hundredths of an LDC, or cents by card).
+    // One number for every way of paying, in the unit that way charges in (cents by card, hundredths of a USDT).
     const totalTooLarge = (extra: Record<string, number> = {}) =>
       refuse(400, ...TOO_LARGE, { maxTotalCents: SHOP_PRICE_MAX_CENTS, ...extra });
     if (
@@ -625,15 +578,7 @@ export class MockShopStore {
     if (route === "catalog") {
       // A seat plan as mail publishes it: every field of a product (each price for one seat), `kind: "seat"`, `seatMin` and
       // `seatMax`, and since contract version 3 the same facts said outright (`shop.seats.planFields`).
-      const {
-        minQuantity,
-        maxQuantity,
-        unitOriginalPriceCents,
-        unitPriceCents,
-        unitRenewPriceCents,
-        unitFiatPriceMinor,
-        ...seatFields
-      } = structuredClone(SEAT_PRODUCT);
+      const { minQuantity, maxQuantity, unitFiatPriceMinor, ...seatFields } = structuredClone(SEAT_PRODUCT);
       const seatEntry = {
         ...seatFields,
         ...(this.usdt ? { usdtPriceMinor: usdtPriceOf(SEAT_PRODUCT) } : {}),
@@ -646,9 +591,6 @@ export class MockShopStore {
               planKind: "seats",
               minQuantity,
               maxQuantity,
-              unitOriginalPriceCents,
-              unitPriceCents,
-              unitRenewPriceCents,
               unitFiatPriceMinor,
               ...(this.usdt ? { unitUsdtPriceMinor: usdtPriceOf(SEAT_PRODUCT) } : {}),
             }
@@ -658,7 +600,6 @@ export class MockShopStore {
       const catalog = {
         available: true,
         payment: {
-          ldc: true,
           stripe: { currency: "usd" },
           // Like mail with USDT on: the network and the token contract (TRON's testnet here, so the pages show the badge).
           // TRON only: mail offers BNB Smart Chain and Ethereum on mainnet only, and the demo is on Nile.
@@ -779,13 +720,9 @@ export class MockShopStore {
             : {};
         if (typeof item.productId !== "string" || !ORDER_ID.test(item.productId))
           return failure(400, say("请选择套餐。", "Choose a plan."));
-        if (item.provider !== undefined && !this.isProvider(item.provider))
-          return failure(400, say("请选择支付方式。", "Choose a way of paying."));
-        items.push({
-          productId: item.productId,
-          provider: item.provider === undefined ? "ldc" : item.provider,
-          quantity: item.quantity,
-        });
+        // Like mail since contract version 4: every entry names its way of paying.
+        if (!this.isProvider(item.provider)) return failure(400, say("请选择支付方式。", "Choose a way of paying."));
+        items.push({ productId: item.productId, provider: item.provider, quantity: item.quantity });
       }
       const typed = couponFrom(body);
       if (!typed) return failure(400, say("请输入优惠码。", "Enter a discount code."));
@@ -809,7 +746,7 @@ export class MockShopStore {
             ? {
                 code: quote.code,
                 provider,
-                currency: provider === "stripe" ? "usd" : provider === "usdt" ? "usdt" : "",
+                currency: provider === "stripe" ? "usd" : "usdt",
                 basePriceCents: quote.baseCents,
                 discountCents: quote.discountCents,
                 priceCents: quote.priceCents,
@@ -831,13 +768,13 @@ export class MockShopStore {
       // the same terms checkout writes, nothing reserved. A code that cannot be used does not fail the quote.
       if (typeof body.productId !== "string" || !ORDER_ID.test(body.productId))
         return failure(400, say("请选择有效的套餐。", "Please choose a valid plan."));
-      // `providers` lists the ways of paying to price (each once); the single `provider` is a list of one, LDC when
-      // neither is sent, and `providers` wins when both are.
-      const asked: unknown = body.providers === undefined ? [body.provider ?? "ldc"] : body.providers;
+      // `providers` lists the ways of paying to price (each once); the single `provider` is a list of one, and `providers`
+      // wins when both are. One of them is required.
+      const asked: unknown = body.providers === undefined ? [body.provider] : body.providers;
       if (
         !Array.isArray(asked) ||
         asked.length < 1 ||
-        asked.length > (this.usdt ? 3 : 2) ||
+        asked.length > (this.usdt ? 2 : 1) ||
         !asked.every((provider) => this.isProvider(provider)) ||
         new Set(asked).size !== asked.length
       )
@@ -854,7 +791,6 @@ export class MockShopStore {
       // One entry per way asked, in the order asked: its price, or the refusal a quote for that way alone would get.
       const prices = providers.map((provider) => {
         const card = provider === "stripe";
-        const usdt = provider === "usdt";
         if (!this.sells(product, provider)) return { provider, available: false, refusal: refusalBody(...UNAVAILABLE) };
         const terms = purchaseTerms(product, provider, seats);
         if (!terms)
@@ -867,16 +803,9 @@ export class MockShopStore {
         return {
           provider,
           available: true,
-          currency: card ? "usd" : usdt ? "usdt" : "",
-          unitOriginalPriceCents: card
-            ? (product.fiatPriceMinor ?? 0)
-            : usdt
-              ? usdtPriceOf(product)
-              : product.originalPriceCents,
-          unitPriceCents: card ? (product.fiatPriceMinor ?? 0) : usdt ? usdtPriceOf(product) : product.priceCents,
+          currency: card ? "usd" : "usdt",
+          unitPriceCents: card ? (product.fiatPriceMinor ?? 0) : usdtPriceOf(product),
           subtotalCents: terms.originalPriceCents,
-          discountPercent: card || usdt ? 0 : product.discountPercent,
-          planDiscountCents: terms.originalPriceCents - terms.priceCents,
           basePriceCents: terms.priceCents,
           coupon: !typed
             ? null
@@ -1172,10 +1101,12 @@ export class MockShopStore {
               : "This subscription can't be renewed with USDT.",
           ),
         );
+      // Like mail since contract version 4: an order names its way of paying, a card or USDT; USDT while it is off is a plan
+      // that cannot be bought that way.
+      if (body.provider === "usdt" && !this.usdt) return unavailableProduct();
+      if (!this.isProvider(body.provider)) return failure(400, say("请选择支付方式。", "Choose a way of paying."));
       if (route === "checkout" && !product) return unavailableProduct();
-      if (route === "checkout" && body.provider === "stripe" && !product?.fiatPriceMinor) return unavailableProduct();
-      if (route === "checkout" && body.provider === "usdt" && !(product && this.usdtPrice(product) > 0))
-        return unavailableProduct();
+      if (route === "checkout" && !(product && this.sells(product, body.provider))) return unavailableProduct();
       // Like mail: a seat plan is ordered by the seat, within its range, and a fixed plan takes no quantity (one above 1 is
       // refused). Each refusal has its code: not a whole number, outside the range (with the range), too large a total.
       const seatPlan = route === "checkout" && product && isSeatProduct(product) ? product : null;
@@ -1183,9 +1114,8 @@ export class MockShopStore {
       if (asked === "invalid") return badQuantity();
       if (asked === "range") return outOfRange(seatPlan!);
       const seats = seatPlan ? asked : 0;
-      const card = body.provider === "stripe";
-      const usdt = body.provider === "usdt";
-      const provider: Provider = card ? "stripe" : usdt ? "usdt" : "ldc";
+      const provider: Provider = body.provider;
+      const card = provider === "stripe";
       // What the order costs before a discount code: for a seat plan, the whole order priced by mail's rule.
       const terms = route === "checkout" && product ? purchaseTerms(product, provider, seats) : null;
       if (route === "checkout" && !terms) return totalTooLarge();
@@ -1211,10 +1141,6 @@ export class MockShopStore {
         id = randomBytes(8).toString("hex").slice(0, 15);
       } while (this.orders.has(id));
       const price = renewal ? renewal.renewPriceCents * periods : 0;
-      // A seat plan's order: the seats in mailboxCount, the total in the price fields, and seats × the seat's renewal price per period.
-      const ldcTerms = product && !card && !usdt ? terms : null;
-      const cardPrice = card ? (terms?.priceCents ?? 0) : 0;
-      const usdtTerms = usdt ? terms : null;
       // Orders placed while logged in belong to this account from the start (like mail's customer_id).
       if (customer) {
         const owned = this.owned.get(customer) ?? new Set<string>();
@@ -1244,8 +1170,11 @@ export class MockShopStore {
               periods,
               periodDays: renewal.periodDays,
               subscriptionId: renewal.subscriptionId,
-              // A USDT subscription's renewal is a USDT order, paid to its own address like a purchase.
-              ...(renewal.provider === "usdt" ? { provider: "usdt" as const, currency: "usdt" } : {}),
+              // A USDT subscription's renewal is a USDT order, paid to its own address like a purchase; a subscription renewed
+              // by hand is paid by card once.
+              ...(renewal.provider === "usdt"
+                ? { provider: "usdt" as const, currency: "usdt" }
+                : { provider: "stripe" as const, currency: renewal.currency || "usd" }),
               couponCode: "",
               couponDiscountCents: 0,
               status: "pending",
@@ -1256,9 +1185,12 @@ export class MockShopStore {
               id,
               productName: product!.name,
               // Like mail: the stored original price, with the code and what it took off priceCents ("" and 0 without one).
-              originalPriceCents: ldcTerms?.originalPriceCents ?? cardPrice,
-              discountPercent: product!.discountPercent,
-              priceCents: quote ? quote.priceCents : (ldcTerms?.priceCents ?? cardPrice),
+              // A seat plan's order has the seats in mailboxCount and the total in the price fields.
+              provider,
+              currency: card ? "usd" : "usdt",
+              originalPriceCents: terms!.originalPriceCents,
+              discountPercent: 0,
+              priceCents: quote ? quote.priceCents : terms!.priceCents,
               mailboxCount: seatPlan ? seats : product!.mailboxCount,
               quotaMb: product!.quotaMb,
               quotaSupportedByDomain: { ...product!.quotaSupportedByDomain },
@@ -1267,29 +1199,8 @@ export class MockShopStore {
               kind: "purchase",
               periods: 1,
               periodDays: product!.periodDays,
-              // A fixed plan's order carries the plan's renewal price as it is (0: renew at the sale price); a seat order's is for its seats.
-              renewPriceCents: seatPlan ? (ldcTerms?.renewPriceCents ?? 0) : product!.renewPriceCents,
-              ...(card
-                ? {
-                    provider: "stripe" as const,
-                    currency: "usd",
-                    priceCents: quote ? quote.priceCents : cardPrice,
-                    originalPriceCents: cardPrice,
-                    discountPercent: 0,
-                    // Same as the backend: Stripe subscriptions charge the fiat price from purchase time each period.
-                    renewPriceCents: cardPrice,
-                  }
-                : usdtTerms
-                  ? {
-                      // Like a card: hundredths of a USDT, no plan discount, renewing (with USDT) at the same price.
-                      provider: "usdt" as const,
-                      currency: "usdt",
-                      priceCents: quote ? quote.priceCents : usdtTerms.priceCents,
-                      originalPriceCents: usdtTerms.priceCents,
-                      discountPercent: 0,
-                      renewPriceCents: usdtTerms.renewPriceCents,
-                    }
-                  : { provider: "ldc" as const }),
+              // Same as the backend: a subscription renews at the price paid at purchase, before a code.
+              renewPriceCents: terms!.renewPriceCents,
               couponCode: quote?.code ?? "",
               couponDiscountCents: quote?.discountCents ?? 0,
               status: "pending",
@@ -1447,8 +1358,8 @@ export class MockShopStore {
                         ? ("stripe" as const)
                         : subscription.usdt
                           ? ("usdt" as const)
-                          : ("ldc" as const),
-                      currency: subscription.stripe ? "usd" : subscription.usdt ? "usdt" : "",
+                          : ("manual" as const),
+                      currency: subscription.usdt ? "usdt" : "usd",
                       // The length of the period a seat's price is for (mail since contract version 3).
                       ...(this.v3 ? { periodDays: subscription.periodDays } : {}),
                       periodEnd: new Date(subscription.end).toISOString(),
@@ -1616,7 +1527,7 @@ export class MockShopStore {
         periods: order.periods ?? 1,
         periodDays: order.periodDays ?? 0,
         status: order.status,
-        provider: order.provider ?? "ldc",
+        provider: order.provider ?? "legacy",
         currency: order.currency ?? "",
         created: order.created,
         paidAt: order.paidAt,
@@ -1680,14 +1591,8 @@ export class MockShopStore {
     const seatPlan = plan && isSeatProduct(plan) ? plan : null;
     const stripe = order.provider === "stripe";
     const usdt = order.provider === "usdt";
-    // What one seat costs per period at renewal: the card or USDT price, or the plan's renewal price (its discounted price when it has none).
-    const seatPriceCents = seatPlan
-      ? stripe
-        ? seatPlan.unitFiatPriceMinor
-        : usdt
-          ? usdtPriceOf(seatPlan)
-          : seatPlan.unitRenewPriceCents || seatPlan.unitPriceCents
-      : 0;
+    // What one seat costs per period at renewal: its USDT price, or its card price.
+    const seatPriceCents = seatPlan ? (usdt ? usdtPriceOf(seatPlan) : seatPlan.unitFiatPriceMinor) : 0;
     this.subscriptions.set(id, {
       productName: order.productName,
       end: this.now() + days * 86_400_000,
@@ -1787,10 +1692,11 @@ export class MockShopStore {
         return json({
           add: body.add,
           seats: seats.seats + body.add,
-          provider: subscription.stripe ? "stripe" : subscription.usdt ? "usdt" : "ldc",
-          currency: subscription.stripe ? "usd" : subscription.usdt ? "usdt" : "",
+          provider: subscription.stripe ? "stripe" : subscription.usdt ? "usdt" : "manual",
+          currency: subscription.usdt ? "usdt" : "usd",
           priceCents,
-          // LDC and USDT: the order's price if ordered at once. Card: an estimate, Stripe's invoice has the final amount.
+          // Paid by hand (USDT, or a card for a manual subscription): the order's price if ordered at once. A Stripe
+          // subscription: an estimate, Stripe's invoice has the final amount.
           exact: !subscription.stripe,
           periodEnd,
         });
@@ -1811,7 +1717,7 @@ export class MockShopStore {
         this.raiseSeats(subscription, seats.seats + body.add);
         return json({ status: "applied", seats: subscription.seats!.seats, invoiceUrl: null });
       }
-      // LDC or USDT: an order for the prorated amount, paid on the order page like a renewal order; it starts a purchase session like renew.
+      // USDT, or a card for a manual subscription: an order for the prorated amount, paid on the order page like a renewal order; it starts a purchase session like renew.
       const buyer = token ?? randomBytes(32).toString("hex");
       let id: string;
       do {
@@ -1842,8 +1748,8 @@ export class MockShopStore {
           periodDays: subscription.periodDays,
           renewPriceCents: 0,
           subscriptionId: order.id,
-          provider: subscription.usdt ? "usdt" : "ldc",
-          currency: subscription.usdt ? "usdt" : "",
+          provider: subscription.usdt ? "usdt" : "stripe",
+          currency: subscription.usdt ? "usdt" : "usd",
           couponCode: "",
           couponDiscountCents: 0,
           status: "pending",
@@ -1919,10 +1825,10 @@ export class MockShopStore {
       mailboxes: (this.mailboxes.get(id) ?? []).map((mailbox) => mailbox.email),
       maxPeriods: subscription.stripe ? 0 : RENEW_MAX_PERIODS,
       hasContactEmail: false,
-      provider: subscription.stripe ? "stripe" : subscription.usdt ? "usdt" : "ldc",
+      provider: subscription.stripe ? "stripe" : subscription.usdt ? "usdt" : "manual",
       autoRenew: subscription.stripe,
-      // Like mail: a USDT subscription says its renewal price is in hundredths of a USDT.
-      ...(subscription.usdt ? { currency: "usdt" } : {}),
+      // Like mail: the currency the renewal price is in, hundredths of a USDT for a USDT subscription.
+      currency: subscription.usdt ? "usdt" : "usd",
     };
   }
 
@@ -1966,7 +1872,7 @@ export class MockShopStore {
               ? ("stripe" as const)
               : subscription.usdt
                 ? ("usdt" as const)
-                : ("ldc" as const),
+                : ("manual" as const),
             autoRenew: subscription.stripe,
           }
         : null,

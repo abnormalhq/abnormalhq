@@ -1,7 +1,7 @@
 /**
  * The retired standalone storefront (onboard) at onboard.abnormalhq.com. Its custom domain now points at this
- * Worker: the API under /api keeps being proxied there (worker.ts handles it before this), so Linux DO Credit
- * notifications and anything else still sent to the old address keep working, and every other request is 301-redirected
+ * Worker: the API under /api keeps being proxied there (worker.ts handles it before this), so anything still sent to
+ * the old address keeps working, and every other request is 301-redirected
  * to the same page on the main site.
  *
  * The old site had Chinese at the root and English under /en/; here English is at the root and Chinese under /zh/, and

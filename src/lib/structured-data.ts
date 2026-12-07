@@ -144,8 +144,8 @@ export function legalStructuredData(lang: Lang, path: string, frontmatter: Legal
 /**
  * The pricing page: the page with a breadcrumb, and one Product with an Offer per plan that can be bought by card.
  * `plans` is what the page shows at this very render (src/lib/pricing.ts), so an offer is never a price the page does not carry.
- * A plan sold only for LDC (Linux DO Credit) gets no Product: schema.org's priceCurrency takes ISO 4217 codes, LDC is not one,
- * and a made-up currency would be a claim search engines cannot read. With the catalog unread or the shop closed there are none.
+ * A plan sold only for USDT gets no Product: schema.org's priceCurrency takes ISO 4217 codes, USDT is not one, and a
+ * made-up currency would be a claim search engines cannot read. With the catalog unread or the shop closed there are none.
  */
 export function pricingStructuredData(lang: Lang, plans: readonly PlanView[]) {
   const t = copies[lang];

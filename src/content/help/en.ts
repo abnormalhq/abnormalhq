@@ -40,7 +40,7 @@ export const helpEn: HelpContent = {
             {
               ol: [
                 "Create an account in [My account](shop/account/?mode=register) with your email and a password, and open the link in the confirmation email. The link works for 15 minutes.",
-                "Pick a plan in the [shop](shop/) and pay with Linux DO Credit or by card (and with USDT on TRON, BNB Smart Chain, Ethereum or Solana while the shop accepts it). You review the order before paying.",
+                "Pick a plan in the [shop](shop/) and pay by card (or with USDT on TRON, BNB Smart Chain, Ethereum or Solana while the shop accepts it). You review the order before paying.",
                 "Once the payment is confirmed, open My mailboxes in [My account](shop/account/), choose a username and a password, and the mailbox is set up.",
                 `Sign in to webmail at ${webmail} with the full address and that password.`,
               ],
@@ -713,16 +713,16 @@ export const helpEn: HelpContent = {
           blocks: [
             {
               ul: [
-                "**Paid with Linux DO Credit**: renew on the renewal page. The link is on the order page, in [My account](shop/account/) and in the reminder emails, and works without signing in. Choose 1 to 12 periods and pay the renewal order like any order.",
+                "**Renewed by hand**: free-trial upgrades, and plans bought with a payment method the shop no longer offers, renew on the renewal page with a one-time card payment at the plan's current card price. The link is on the order page, in [My account](shop/account/) and in the reminder emails, and works without signing in. Choose 1 to 12 periods and pay the renewal order like any order.",
                 "**Subscriptions bought directly by card**: the subscription renews automatically each period. In My account you can change the card, or cancel and resume automatic renewal. A card subscription cannot be renewed by hand on the renewal page.",
-                "**Paid with USDT**: renew on the renewal page like Linux DO Credit, with USDT only. The renewal order is paid on the order page: choose the network you send from, then send the exact amount shown, on that network, to the address shown for that order.",
+                "**Paid with USDT**: renew on the renewal page in the same way, with USDT only. The renewal order is paid on the order page: choose the network you send from, then send the exact amount shown, on that network, to the address shown for that order.",
               ],
             },
             {
-              p: "For plans paid with Linux DO Credit, reminders before the expiry go to the contact email you gave at checkout, or to your account's email; without either they arrive in the mailbox itself. Discount codes do not apply to renewals of paid subscriptions; the first paid upgrade from a free trial can use an eligible first-period offer.",
+              p: "For subscriptions renewed by hand, reminders before the expiry go to the contact email you gave at checkout, or to your account's email; without either they arrive in the mailbox itself. Discount codes do not apply to renewals of paid subscriptions; the first paid upgrade from a free trial can use an eligible first-period offer.",
             },
             {
-              p: "A free-trial upgrade is an exception: whether paid with LDC or by card, it is a one-time payment and requires manual renewal on the renewal page afterward. It does not charge automatically. The trial itself is suspended at expiry with no 7-day grace period, and mail is kept for 30 days.",
+              p: "A free-trial upgrade is an exception: it is a one-time card payment and requires manual renewal on the renewal page afterward. It does not charge automatically. The trial itself is suspended at expiry with no 7-day grace period, and mail is kept for 30 days.",
             },
           ],
         },
@@ -768,7 +768,7 @@ export const helpEn: HelpContent = {
               ol: [
                 "In the [shop](shop/), choose I have a discount code above the plans.",
                 "Enter the code and choose Apply. Each plan the code works for shows its price with the code.",
-                "Buy the plan with Linux DO Credit or by card as usual. The code in the field goes with the order.",
+                "Buy the plan by card or with USDT as usual. The code in the field goes with the order.",
                 "On the order page, check the price before you pay: it shows the code and what it took off.",
               ],
             },
@@ -779,10 +779,10 @@ export const helpEn: HelpContent = {
           blocks: [
             {
               ul: [
-                "A code takes a percentage or a fixed amount off one order, after the plan's own discount.",
+                "A code takes a percentage or a fixed amount off one order.",
                 "One code per order.",
                 "For a subscription, a code lowers the first period only. Renewals are at the regular price.",
-                "A code may be limited to certain plans, to one way of paying (Linux DO Credit or card), to a number of uses, or by an expiry date.",
+                "A code may be limited to certain plans, to one way of paying (card or USDT), to a number of uses, or by an expiry date.",
                 "A code never makes an order free.",
               ],
             },
@@ -836,10 +836,10 @@ export const helpEn: HelpContent = {
               p: "Find your trial mailbox in [My account](shop/account/), choose Upgrade to single mailbox or Team, then select the Team plan, total mailbox count and paid periods. Your existing mailbox counts as one seat: choosing 2 seats lets you open 1 more mailbox after payment. Your address, password and mail stay in place, with no migration.",
             },
             {
-              p: "Team offers 2–50 seats, 1 GB per seat and 1 own domain. Each seat costs 15 LDC or $1.99 per 30 days, or 150 LDC or $12 per 365 days. See the [shop](shop/) for currently available plans. Paid service starts when payment succeeds.",
+              p: "Team offers 2–50 seats, 1 GB per seat and 1 own domain. Each seat costs $1.99 per 30 days, or $12 per 365 days. See the [shop](shop/) for currently available plans. Paid service starts when payment succeeds.",
             },
             {
-              p: "Enter WELCOME10 before placing the upgrade order for 10% off the first paid period when eligible. If you buy several periods together, only the first is discounted; later periods use the regular price. The code’s expiry and usage limits still apply. Both LDC and card upgrades are one-time payments and require manual renewal afterward; neither enables automatic renewal.",
+              p: "Enter WELCOME10 before placing the upgrade order for 10% off the first paid period when eligible. If you buy several periods together, only the first is discounted; later periods use the regular price. The code’s expiry and usage limits still apply. An upgrade is a one-time card payment and requires manual renewal afterward; it does not enable automatic renewal.",
             },
           ],
         },
@@ -864,7 +864,7 @@ export const helpEn: HelpContent = {
                 "Sign in to [My account](shop/account/), or create an account first, so the order and its mailboxes belong to it.",
                 "In the [shop](shop/), find the plan sold per mailbox and set the number of mailboxes with the − and + buttons or by typing it.",
                 "Check the total shown under the number: it is the shop's price for that many mailboxes, and the order page confirms what you pay.",
-                "Buy with Linux DO Credit or by card, and pay the order.",
+                "Buy by card or with USDT, and pay the order.",
                 "Back in My account, under My mailboxes, set up a mailbox for each person: pick a username and a password. The seats line shows how many are used.",
               ],
             },
@@ -878,7 +878,6 @@ export const helpEn: HelpContent = {
           blocks: [
             {
               ul: [
-                "**Linux DO Credit**: the number of mailboxes times the price of one, then the plan's discount taken off the whole order and rounded once. Because of that single rounding the total can differ by a hundredth from the discounted per-mailbox price times the number.",
                 "**Card**: the number of mailboxes times the card price of one, charged every period for a subscription.",
                 "**Renewal**: each period costs the number of seats times the renewal price of one seat, which is fixed when you buy.",
                 "**Discount codes** work as for any plan: the code is taken off the order's total, for the first period only. See [Discount codes](help/discount-codes/).",
@@ -894,7 +893,7 @@ export const helpEn: HelpContent = {
             },
             {
               ul: [
-                "**Paid with Linux DO Credit**: confirming creates an order for that amount. Pay it on the order page; the seats are added once it is paid. If the subscription is renewed before you pay, the price no longer applies and the order can't be paid: add the seats again.",
+                "**Renewed by hand (by card or with USDT)**: confirming creates an order for that amount. Pay it on the order page; the seats are added once it is paid. If the subscription is renewed before you pay, the price no longer applies and the order can't be paid: add the seats again.",
                 "**Paid by card**: the amount shown is an estimate, Stripe works out the final amount and charges the card on the subscription. If your bank asks you to confirm the payment, nothing is added yet: finish on Stripe's invoice page, and the seats are added once Stripe confirms.",
                 "Seats cannot be added after the period has ended (renew first), while a removal is scheduled (cancel it first), or beyond the most the plan allows.",
               ],

@@ -177,7 +177,6 @@ export const compareEn: CompareContent = {
       "An address of your own with masked addresses and OpenPGP encryption in the same mailbox, without an add-on.",
       "Calendar and contacts over open standards, in the apps you already use.",
       "No ads, and a desktop app for the Mac.",
-      "To pay with Linux DO Credit.",
     ],
   },
   notFit: {

@@ -102,3 +102,51 @@ test("the PR base protects later additions even when the pinned snapshot still p
   await assert.rejects(checkContracts([...args, "--baseline", join(directory, "missing.json")]), /ENOENT/);
   await assert.rejects(checkContracts([...args, "--baseline"]), /Missing baseline contract path/);
 });
+
+/** The published contract as a version 3 consumer read it, while LDC was still a way of paying. */
+function beforeLdcRetirement() {
+  const consumer = structuredClone(published);
+  consumer.version = 3;
+  consumer.shop.routes.notify = ["GET"];
+  consumer.shop.payRedirects.unshift("https://credit.linux.do/paying");
+  consumer.shop.providers.unshift("ldc");
+  consumer.shop.seats.planFields.push("unitOriginalPriceCents", "unitPriceCents", "unitRenewPriceCents");
+  consumer.shop.seats.maxTotalCentsUnit.ldc = "hundredths of an LDC";
+  consumer.shop.quote.priceFields.push("unitOriginalPriceCents", "discountPercent", "planDiscountCents");
+  delete consumer.shop.legacyProvider;
+  delete consumer.shop.subscriptionProviders;
+  return consumer;
+}
+test("the LDC retirement at version 4 passes a version 3 consumer, and only what it lists", () => {
+  assert.equal(published.version, 4);
+  const consumer = beforeLdcRetirement();
+  assert.deepEqual(compatibilityErrors(published, consumer), []);
+  assert.equal(consumer.shop.routes.notify[0], "GET", "the consumer itself is left as it was");
+  for (const change of [
+    (next: typeof published) => {
+      delete next.shop.routes.checkout;
+    },
+    (next: typeof published) => {
+      next.shop.providers.push("future-provider");
+    },
+    (next: typeof published) => {
+      next.shop.seats.planFields = next.shop.seats.planFields.filter((field: string) => field !== "unitFiatPriceMinor");
+    },
+    (next: typeof published) => {
+      next.shop.newConstraint = true;
+    },
+  ]) {
+    const next = structuredClone(published);
+    change(next);
+    assert.ok(compatibilityErrors(next, consumer).length);
+  }
+});
+test("a retirement needs the provider at its version, and a consumer at that version is compared as it is", () => {
+  const unversioned = structuredClone(published);
+  unversioned.version = 3;
+  assert.ok(compatibilityErrors(unversioned, beforeLdcRetirement()).length);
+  // A provider bringing LDC back is held to the version 4 contract, which no longer lists it.
+  const restored = beforeLdcRetirement();
+  restored.version = 5;
+  assert.ok(compatibilityErrors(restored, published).length);
+});

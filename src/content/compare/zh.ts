@@ -177,7 +177,6 @@ export const compareZh: CompareContent = {
       "一个自己的地址，同一个邮箱里就有隐藏地址和 OpenPGP 加密，不用另买附加服务。",
       "日历和通讯录走开放标准，在你已经在用的应用里同步。",
       "没有广告，并且有 Mac 桌面应用。",
-      "用 Linux DO Credit 付款。",
     ],
   },
   notFit: {

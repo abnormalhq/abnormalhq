@@ -59,7 +59,7 @@ function patched<T>(sample: T, path: string, value: unknown): T {
 test("shop client: reads plans, orders, renewal and account from mail's response samples, keeping only the fields the pages use", async () => {
   respond(catalogResponse);
   const catalog = await getShopCatalog();
-  expect(catalog.payment).toStrictEqual({ ldc: true, stripe: { currency: "usd" } });
+  expect(catalog.payment).toStrictEqual({ stripe: { currency: "usd" } });
   expect(catalog.products[0]).not.toHaveProperty("enabled");
   expect(catalog.products[0]).toMatchObject({ id: "productabcdefgh", fiatPriceMinor: 499, periodDays: 30 });
 
@@ -115,8 +115,42 @@ test("shop client: optional fields an old backend omits may be absent and do not
   // An order with a code, as mail lists it: the code as stored and what it took off priceCents.
   respond(patched(patched(accountResponse, "orders.0.couponCode", "WELCOME"), "orders.0.couponDiscountCents", 100));
   expect((await getAccount())!.orders[0]).toMatchObject({ couponCode: "WELCOME", couponDiscountCents: 100 });
+  // Without a way of paying there is nothing to sell: the catalog reads as closed.
   respond({ ...catalogResponse, payment: undefined });
-  expect((await getShopCatalog()).payment).toStrictEqual({ ldc: true, stripe: null });
+  expect(await getShopCatalog()).toMatchObject({ available: false, payment: { stripe: null }, products: [] });
+});
+
+test("shop client: what a mail before contract version 4 says of LDC is read as what mail says of it since", async () => {
+  // An order paid with LDC is a legacy order: the pages show it without a way to pay it again.
+  respond(patched(patched(orderResponse, "order.provider", "ldc"), "order.currency", ""));
+  expect((await getShopOrder(ORDER_ID)).order.provider).toBe("legacy");
+  respond(patched(accountResponse, "orders.0.provider", "ldc"));
+  expect((await getAccount())!.orders[0]!.provider).toBe("legacy");
+  // A subscription first paid with LDC is renewed by hand with a card: at the card price it locked, in its currency...
+  const ldc = patched(
+    patched(accountResponse, "subscriptions.0.provider", "ldc"),
+    "subscriptions.0.renewPriceCents",
+    600,
+  );
+  respond(ldc);
+  expect((await getAccount())!.subscriptions[0]).toMatchObject({
+    provider: "manual",
+    renewPriceCents: 499,
+    currency: "usd",
+    renewToken: "signed.renewal.token",
+  });
+  // ...and without one, it has no price and cannot be renewed online until mail prices it by card.
+  respond(patched(patched(ldc, "subscriptions.0.fiatRenewMinor", 0), "subscriptions.0.currency", ""));
+  expect((await getAccount())!.subscriptions[0]).toMatchObject({
+    provider: "manual",
+    renewPriceCents: 0,
+    currency: "",
+    renewToken: null,
+  });
+  respond({ ...renewalResponse, provider: "ldc", renewPriceCents: 600, currency: "" });
+  expect(await getRenewal("t")).toMatchObject({ provider: "manual", renewPriceCents: 0, currency: "" });
+  respond(patched(orderResponse, "subscription.provider", "ldc"));
+  expect((await getShopOrder(ORDER_ID)).subscription?.provider).toBe("manual");
 });
 
 test("shop client: any malformed field the account page renders counts as a failed request", async () => {
@@ -188,14 +222,14 @@ test("shop client: order and renewal info fields are checked one by one too", as
   for (const [path, value] of [
     ["products.0.fiatPriceMinor", "499"],
     ["products.0.periodDays", -30],
-    ["products.0.renewPriceCents", 1.5],
+    ["products.0.usdtPriceMinor", 1.5],
   ] as const) {
     respond(patched(catalogResponse, path, value));
     await expect(getShopCatalog(), path).rejects.toBeInstanceOf(ShopApiError);
   }
-  // Card payment with a bad currency cannot be priced, so it counts as off; LDC stays buyable.
+  // Card payment with a bad currency cannot be priced, so it counts as off, and with it the only way of paying here.
   respond(patched(catalogResponse, "payment.stripe.currency", "dollars"));
-  expect((await getShopCatalog()).payment).toStrictEqual({ ldc: true, stripe: null });
+  expect(await getShopCatalog()).toMatchObject({ available: false, payment: { stripe: null } });
 });
 
 test("shop client: reading the account while logged out (401) gives null, other errors are thrown as usual", async () => {
@@ -228,9 +262,10 @@ test("shop client: login, renewal ordering and logout send requests per the cont
     token: "token",
     periods: 2,
     email: "me@example.com",
+    provider: "stripe",
   });
-  await createRenewalOrder("token", 1);
-  expect(JSON.parse(String(calls[1]!.init.body))).toStrictEqual({ token: "token", periods: 1 });
+  await createRenewalOrder("token", 1, "en", "", "usdt");
+  expect(JSON.parse(String(calls[1]!.init.body))).toStrictEqual({ token: "token", periods: 1, provider: "usdt" });
   respond({ orderId: "NOT-AN-ORDER" }, 201);
   await expect(createRenewalOrder("token", 1)).rejects.toBeInstanceOf(ShopApiError);
 

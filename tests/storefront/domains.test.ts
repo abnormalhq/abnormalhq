@@ -445,7 +445,7 @@ async function signedIn(store: MockShopStore, email = "owner@example.com") {
 /** A signed-in buyer who paid for the demo seat plan, which allows two own domains. */
 async function buyer(store: MockShopStore, email?: string) {
   const client = await signedIn(store, email);
-  const orderId = await createShopOrder(SEAT_PRODUCT.id, "en", "", "ldc", "", 2);
+  const orderId = await createShopOrder(SEAT_PRODUCT.id, "en", "", "stripe", "", 2);
   await client.send("pay", { body: { orderId, lang: "en" } });
   return { ...client, orderId };
 }
@@ -466,7 +466,7 @@ test("dev shop: plans say how many own domains they allow, and an account gets w
   // The one-time demo plan allows none either; the seat plan allows two.
   await client.send("pay", { body: { orderId: await createShopOrder(catalog.products[0]!.id), lang: "en" } });
   expect((await getAccountDomains())!.limit).toBe(0);
-  await client.send("pay", { body: { orderId: await createShopOrder(SEAT_PRODUCT.id, "en", "", "ldc", "", 2) } });
+  await client.send("pay", { body: { orderId: await createShopOrder(SEAT_PRODUCT.id, "en", "", "stripe", "", 2) } });
   expect((await getAccountDomains())!.limit).toBe(2);
   // Signed out: 401, read as "not offered".
   browser(store);
