@@ -567,7 +567,7 @@ const noDeprecatedColors = {
         jsx = false,
         whole = jsx,
         unsure = false,
-        taken = new Set(),
+        collides = false,
       } = {},
     ) {
       const { text, at } = jsx ? decodeJsxText(raw) : decodeString(raw);
@@ -583,10 +583,10 @@ const noDeprecatedColors = {
         const range = [offset + at[index], offset + at[end]];
         // Parsers differ on some character references (&#X20;), so in JSX a class beside one is reported, not rewritten.
         const plain = (from) => from === undefined || sourceCode.text[offset + from] !== "&";
-        // A dictionary key renamed to a class its object already has as a key would let one condition replace the other.
+        // A dictionary key renamed to another key of its object would let one condition replace the other.
         const exact =
           !unsure &&
-          !taken.has(problem.replacement) &&
+          !collides &&
           sourceCode.text.slice(...range) === token &&
           (!jsx || (plain(at[index - 1]) && plain(at[end])));
         context.report({
@@ -814,35 +814,28 @@ const noDeprecatedColors = {
       return text;
     }
     /**
-     * The classes the other keys of a dictionary key's object name or will name once fixed, with objects spread into it
-     * or it into another, or an empty set for a string that is not a key.
+     * Whether fixing a dictionary key would give it the name of another key of its object (counting objects spread into
+     * it or it into another, and the other keys' own fixed names), so one condition would replace the other.
      */
-    function siblingClasses(node) {
-      const taken = new Set();
-      if (node.parent?.type !== "Property" || node.parent.key !== node) return taken;
+    function keyCollides(node) {
+      if (node.parent?.type !== "Property" || node.parent.key !== node) return false;
+      const fixed = (name) =>
+        name.replace(/[^ \t\n\f\r]+/g, (token) => deprecatedColorClass(token)?.replacement ?? token);
+      const own = fixed(knownText(node));
       let object = node.parent.parent;
       while (object.parent?.type === "SpreadElement" && object.parent.parent?.type === "ObjectExpression")
         object = object.parent.parent;
-      const collect = (expression) => {
-        for (const property of expression.properties) {
-          if (property.type === "SpreadElement") {
-            if (property.argument.type === "ObjectExpression") collect(property.argument);
-            continue;
-          }
-          if (property.key === node) continue;
+      const collides = (expression) =>
+        expression.properties.some((property) => {
+          if (property.type === "SpreadElement")
+            return property.argument.type === "ObjectExpression" && collides(property.argument);
+          if (property.key === node) return false;
           const name = property.computed
             ? knownText(property.key)
             : (property.key.name ?? (typeof property.key.value === "string" ? property.key.value : ""));
-          // Two deprecated names for one color (bg-surface, bg-secondary) both become that color's key.
-          for (const token of name.split(/[ \t\n\f\r]+/)) {
-            taken.add(token);
-            const other = deprecatedColorClass(token);
-            if (other) taken.add(other.replacement);
-          }
-        }
-      };
-      collect(object);
-      return taken;
+          return name === own || fixed(name) === own;
+        });
+      return collides(object);
     }
     /** Whether text ends in a backslash that escapes whatever follows it. */
     function escapesNext(text) {
@@ -899,9 +892,12 @@ const noDeprecatedColors = {
           depth,
           quote,
           whole: goes === "class",
-          taken: goes === "class" ? siblingClasses(node) : undefined,
-          // A backslash the text before ends in escapes this string's first character, which the scan would miss.
+          collides: goes === "class" && keyCollides(node),
+          // A backslash the text before ends in escapes this string's first character, which the scan would miss. A key
+          // of an object whose use is unknown may be looked up elsewhere by its name (map["bg-brand"]), so it is not
+          // renamed.
           unsure:
+            (goes === null && node.parent?.type === "Property" && node.parent.key === node) ||
             escapesNext(before) ||
             (before.includes("\u0000") && unbalanced(bracketBalance(before + node.value + after))) ||
             (goes !== "class" && before.includes("\u0000") && after.includes("\u0000")),
@@ -952,7 +948,7 @@ const noDeprecatedColors = {
           depth,
           quote,
           whole: goes === "class",
-          taken: goes === "class" ? siblingClasses(literal) : undefined,
+          collides: goes === "class" && keyCollides(literal),
           unsure,
         });
       },
