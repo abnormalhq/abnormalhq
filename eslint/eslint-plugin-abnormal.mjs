@@ -698,10 +698,13 @@ function possibleClasses(tokens) {
     if (!token.includes("\u0000")) return [[start, token]];
     const pieces = [];
     let offset = 0;
-    for (const piece of token.split("\u0000")) {
+    const parts = token.split("\u0000");
+    parts.forEach((piece, index) => {
       if (piece) pieces.push([start + offset, piece]);
+      // A piece run-time text continues (bg-${tone}) may be any class that starts with it.
+      if (piece && index < parts.length - 1) pieces.push([start + offset, `${piece}\u0000`]);
       offset += piece.length + 1;
-    }
+    });
     return pieces;
   });
 }
@@ -803,6 +806,15 @@ const noDeprecatedColors = {
       const prefix = utility.slice(0, utility.match(deprecatedColor).slice(1, 3).join("").length + 1);
       const order = (one, other) => Math.sign(tailwindOrder(one, other));
       return candidates.some(([, other]) => {
+        // A class only known to start with some text (bg-${tone}) may be any class of the same utility.
+        if (other.includes("\u0000")) {
+          const known = split(other.slice(0, other.indexOf("\u0000")));
+          return (
+            known.variants.join(":") === variants.join(":") &&
+            known.utility !== "" &&
+            (known.utility.startsWith(prefix) || prefix.startsWith(known.utility))
+          );
+        }
         const parts = split(other);
         if (other === token || parts.variants.join(":") !== variants.join(":")) return false;
         // Another class that sets the same color (bg-primary beside bg-brand) picks the same value either way.
@@ -1334,25 +1346,23 @@ const noDeprecatedColors = {
       const own = (literal) => {
         if (!opaque) produced.add(literal);
       };
-      // A string's edge joined to text outside its own + chain (["bg-x hover:", "underline"].join("")): a class at that
-      // edge is only part of one, so it is not fixed there; the rest of the string is.
-      const joinedEdges = new Map();
-      outputs.joined = joinedEdges;
-      const ownChain = (key, start = false, end = false) => {
+      const ownChain = (key) => {
         const inner = unwrapped(key);
         if (inner.type === "BinaryExpression" && inner.operator === "+") {
-          ownChain(inner.left, start, false);
-          ownChain(inner.right, false, end);
+          ownChain(inner.left);
+          ownChain(inner.right);
         } else if (inner.type === "ConditionalExpression") {
           // Either option is the key, and the collision check reads each.
-          ownChain(inner.consequent, start, end);
-          ownChain(inner.alternate, start, end);
-        } else if (inner.type === "SequenceExpression") ownChain(inner.expressions.at(-1), start, end);
-        else if (inner.type === "Literal" && !opaque) {
-          own(inner);
-          if (start || end) joinedEdges.set(inner, { start, end });
-        } else if (inner.type === "TemplateLiteral" && !start && !end) own(inner);
+          ownChain(inner.consequent);
+          ownChain(inner.alternate);
+        } else if (inner.type === "SequenceExpression") ownChain(inner.expressions.at(-1));
+        else if (inner.type === "Literal" || inner.type === "TemplateLiteral") own(inner);
       };
+      // For a string inside folded text (["bg-x hover:", "underline"].join("")), the classes of the folded text that lie
+      // wholly inside it, as "start:end" in its own text: one its neighbour runs into, or one inside a selector the
+      // pieces build together (["[&[title='", "a bg-x", "']]:block"].join("")), is not a class it can rename alone.
+      const spans = new Map();
+      outputs.spans = spans;
       let length = 0;
       const emit = (text, path) => {
         const value = text ?? "\u0000";
@@ -1377,17 +1387,37 @@ const noDeprecatedColors = {
         const after = chainText(node, "after");
         if (before === null || after === null) return emit(null, path);
         const folded = pieces.join(separator);
-        emit(before + folded + after, path);
-        const space = /[ \t\n\f\r]/;
-        let offset = 0;
+        const full = before + folded + after;
+        emit(full, path);
+        const tokens = [...classCandidates(full, 0, /[ \t\n\f\r]/)];
+        let at = before.length;
         operands.forEach((operand, index) => {
-          const piece = pieces[index];
-          const previous = (before + folded.slice(0, offset)).at(-1);
-          const next = (folded.slice(offset + piece.length) + after)[0];
-          const start = !(previous === undefined || space.test(previous) || space.test(piece[0] ?? ""));
-          const end = !(next === undefined || space.test(next) || space.test(piece.at(-1) ?? ""));
-          ownChain(operand, start, end);
-          offset += piece.length + separator.length;
+          const leaves = [];
+          const collect = (part) => {
+            const inner = unwrapped(part);
+            if (inner.type === "BinaryExpression" && inner.operator === "+") {
+              collect(inner.left);
+              collect(inner.right);
+            } else leaves.push(inner);
+          };
+          collect(operand);
+          let offset = at;
+          for (const leaf of leaves) {
+            const text = staticString(leaf) ?? "";
+            if ((leaf.type === "Literal" || leaf.type === "TemplateLiteral") && !opaque) {
+              own(leaf);
+              spans.set(
+                leaf,
+                new Set(
+                  tokens
+                    .filter(([start, token]) => start >= offset && start + token.length <= offset + text.length)
+                    .map(([start, token]) => `${start - offset}:${start - offset + token.length}`),
+                ),
+              );
+            }
+            offset += text.length;
+          }
+          at += pieces[index].length + separator.length;
         });
       };
       const walk = (node, path) => {
@@ -1523,7 +1553,7 @@ const noDeprecatedColors = {
      * The classes the rest of a string's class list can put beside it: every piece of class text of the class list it
      * is part of, except those on the other side of a ?:, || or ?? it sits on one side of.
      */
-    function emittedWith(node, from, to, length) {
+    function emittedWith(node, from, to) {
       // The outermost list inside the innermost property value holding the string, and the outermost list around that
       // property.
       let inner = null;
@@ -1566,8 +1596,8 @@ const noDeprecatedColors = {
       // A string under the list that is not one of its outputs (mode === "bg-brand" && "block") is not a class there:
       // renaming it would change what it is compared with, so it is reported without a fix.
       if (!outputs.produced.has(node)) return null;
-      const edge = outputs.joined.get(node);
-      if (edge && ((edge.start && from === 0) || (edge.end && to === length))) return null;
+      const whole = outputs.spans.get(node);
+      if (whole && !whole.has(`${from}:${to}`)) return null;
       const mine = new Map();
       child = node;
       for (let parent = node.parent; parent && child !== root; child = parent, parent = parent.parent) {
