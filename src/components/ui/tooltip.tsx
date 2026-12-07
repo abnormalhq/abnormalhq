@@ -306,7 +306,7 @@ function TooltipContent({
         onClick?.(event);
       }}
       className={cn(
-        "max-w-64 origin-(--transform-origin) ink rounded-control px-2 py-1 text-xs font-medium shadow-popover data-open:animate-arrive data-closed:animate-leave data-instant:animate-none data-scrolled-away:invisible data-scrolled-away:animate-none",
+        "max-w-64 origin-(--transform-origin) ink rounded-control px-2 py-1 text-start text-xs font-medium whitespace-normal shadow-popover data-open:animate-arrive data-closed:animate-leave data-instant:animate-none data-scrolled-away:invisible data-scrolled-away:animate-none",
         className,
       )}
       {...props}

@@ -15,7 +15,8 @@ import { Spinner } from "~/components/ui/spinner";
  * text; the shadow flattens while pressed. Destructive actions are light red with red text. Below `cta` no button moves
  * when pressed: the fill deepens instead, so a row of buttons in a product never shifts under the pointer.
  * `loading` is the waiting state: the button is disabled and marked busy, a spinner leads, and a leading icon gives
- * way to it so an icon button keeps its size. The label stays, so the button still says what it is doing.
+ * way to it so an icon button keeps its size. The label stays, so the button still says what it is doing, and so does
+ * its full color: a loading button is at work, not unavailable, so only a disabled one is dimmed.
  * A loading button cannot be activated whatever it renders: a native button is disabled, and a link or any other
  * element given as `render` is marked aria-disabled and its clicks, Enter included, are stopped before they reach it.
  * That stop is a handler, so a loading Button with `render` is for Client Components; a plain loading Button renders
@@ -26,7 +27,7 @@ import { Spinner } from "~/components/ui/spinner";
  * dimmed, and its clicks stopped.
  */
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center rounded-button border border-transparent font-medium whitespace-nowrap transition-[background-color,border-color,color,box-shadow,opacity] duration-100 select-none disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive data-loading:[&>svg]:hidden [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "tap-target relative inline-flex shrink-0 items-center justify-center rounded-button border border-transparent font-medium whitespace-nowrap transition-[background-color,border-color,color,box-shadow,opacity] duration-100 select-none disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-loading:disabled:opacity-100 data-loading:aria-disabled:opacity-100 aria-invalid:border-destructive data-loading:[&>svg]:hidden [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {

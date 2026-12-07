@@ -22,13 +22,14 @@
  *   decorating every control.
  * - Cards have no fill (card is the page color); layering comes from thin borders.
  * - control and input are semi-transparent ink, so they read the same over the page, the sidebar and popovers.
- * - Status colors: success, destructive and warning (amber: pending, in progress, about to happen). badge-ink is the old
- *   name of warning and stays as an alias. Tint them with Tailwind's opacity (bg-warning/12) or, in handwritten CSS, the
- *   -soft fills and -line borders below.
+ * - Status colors: success, destructive and warning (pending, in progress, about to happen: amber in the light theme,
+ *   orange in the dark one, so it never passes for the highlighter). badge-ink is the old name of warning and stays as
+ *   an alias. Tint them with Tailwind's opacity (bg-warning/12) or, in handwritten CSS, the -soft fills and -line
+ *   borders below.
  * - Categories: eight named hues (category-gray ... category-purple) for things a person tells apart by color, such as
  *   labels, calendars and file types; each has a dot color, a -soft fill and an -ink text color for that fill.
  * - hover is opaque: pinned table columns rely on it to cover the content scrolling underneath.
- *   Floating surfaces (menus, selects, popovers, dialogs) use popover-hover: in dark mode hover is the popover color.
+ *   Floating surfaces (menus, selects, popovers, dialogs) use popover-hover, a step above their own fill.
  * - The ink shell: a product's navigation column and the frame around its content can be the brand ink in both themes,
  *   with the content a sheet of paper set into it. Put `ink` on that column or frame: inside it the dark values apply
  *   whatever the page's theme, and `--ink` is the color of the frame itself (see .ink below).
@@ -199,20 +200,25 @@
   --surface: #252520;
   --text: #f0f0ea;
   --text-secondary: #a6a69c;
-  --border: #2e2e29;
+  --border: #34342e;
   --hover: #1c1c19;
-  /* hover equals the dark popover color, so rows inside popovers need a step lighter. Text 12.8:1, secondary text 6.0:1. */
-  --popover-hover: #292924;
+  /* The dark surfaces sit close together (page, hover, popover and selected about 1.05-1.15:1 apart), so a layer is
+     never told apart by its fill alone: popovers, dialogs, sheets and the sidebar carry the 1px border, at least 1.3:1
+     on each of them. The popover is a step above a hovered row, so a menu opened over a hovered row does not merge with
+     it, and rows inside a popover hover a step above that. Text 12.4:1, secondary text 5.8:1. */
+  --popover-hover: #2b2b26;
   --control: #f0f0ea0d;
   --segment: #f0f0ea1a;
   --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a6a69c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   --input: #f0f0ea1f;
   --scrollbar-thumb: #72726a;
-  --warning: #e8b85a;
+  /* Status colors: warning 9.5:1 on the page and 8.8:1 on popovers, at least 5.0:1 on its own 10-25% tints. Warning is
+     an orange (OKLCH hue 58), well away from the highlighter (hue 99), so amber never reads as the brand yellow. */
+  --warning: #f7a86a;
   --success: #a8c48f;
   --destructive: #ff8a96;
   --overlay: rgb(0 0 0 / 0.7);
-  --popover-bg: #1c1c19;
+  --popover-bg: #20201c;
   --sidebar: #0f0f0d;
   --sidebar-accent: #1c1c19;
   --canvas: #0b0b0a;
@@ -274,19 +280,19 @@
     --surface: #252520;
     --text: #f0f0ea;
     --text-secondary: #a6a69c;
-    --border: #2e2e29;
+    --border: #34342e;
     --hover: #1c1c19;
-    --popover-hover: #292924;
+    --popover-hover: #2b2b26;
     --control: #f0f0ea0d;
     --segment: #f0f0ea1a;
     --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a6a69c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     --input: #f0f0ea1f;
     --scrollbar-thumb: #72726a;
-    --warning: #e8b85a;
+    --warning: #f7a86a;
     --success: #a8c48f;
     --destructive: #ff8a96;
     --overlay: rgb(0 0 0 / 0.7);
-    --popover-bg: #1c1c19;
+    --popover-bg: #20201c;
     --sidebar: #0f0f0d;
     --sidebar-accent: #1c1c19;
     --canvas: #0b0b0a;
@@ -374,19 +380,19 @@
   --surface: #252520;
   --text: #f0f0ea;
   --text-secondary: #a6a69c;
-  --border: #2e2e29;
+  --border: #34342e;
   --hover: #1c1c19;
-  --popover-hover: #292924;
+  --popover-hover: #2b2b26;
   --control: #f0f0ea12;
   --segment: #f0f0ea1f;
   --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a6a69c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   --input: #f0f0ea1f;
   --scrollbar-thumb: #72726a;
-  --warning: #e8b85a;
+  --warning: #f7a86a;
   --badge-ink: var(--warning);
   --success: #a8c48f;
   --destructive: #ff8a96;
-  --popover-bg: #1c1c19;
+  --popover-bg: #20201c;
   --focus: #89addb;
   --control-shadow: 0 1px 2px #00000066;
   --sheet-shadow: 0 0 0 1px #f0f0ea12;
@@ -864,7 +870,7 @@
   .bg-popover {
     --accent: var(--popover-hover);
   }
-  /* Headings are the text face, set apart by size and weight; a marketing display line adds font-heading itself. */
+  /* Headings are the text face, set apart by size and weight; a public page's title adds font-serif or font-display itself. */
   h1,
   h2,
   h3,
@@ -1147,7 +1153,7 @@
  * and a checked switch, which keep their colors too, ring outside in the page's text color.
  * Days between the ends of a picked range are framed in the selection color, their band being only a tint.
  * Uptime bars keep their own colors, since each bucket is only a colored block and its color is the information; a
- * bucket with no data is an empty frame, as its muted fill would vanish on a dark background. The uptime figure beside
+ * bucket with no data stays an empty frame, in the system's text color. The uptime figure beside
  * them is text and takes the system's text color like any other.
  * Outside any layer on purpose: these states are set with utilities, and a utility beats any rule in the base layer.
  */
@@ -1298,5 +1304,46 @@
   @media (forced-colors: active) {
     text-decoration: underline;
     text-underline-offset: 0.2em;
+  }
+}
+
+/*
+ * tap-target: where the primary pointer is touch, a control's hit area grows to at least 44px by 44px (WCAG 2.5.5, and
+ * Apple's and Material's minimum) without changing what is drawn: an invisible ::after centered on the control takes the
+ * taps around it. With a mouse or trackpad nothing changes, so a 32px button stays 32px on the desktop. The control must
+ * be positioned (Button, Toggle and Tag's × carry `relative`, which an `absolute` or `fixed` className replaces), and
+ * it must not use its own ::after. Two small controls side by side share the overlap, and the later one takes it; in a
+ * row of joined or tight controls (below) the area grows only across the row, so it never covers a neighbour's face.
+ */
+@utility tap-target {
+  @media (pointer: coarse) {
+    &::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 100%;
+      height: 100%;
+      min-width: calc(var(--spacing) * 11);
+      min-height: calc(var(--spacing) * 11);
+      translate: -50% -50%;
+    }
+  }
+}
+
+/*
+ * ButtonGroup and ToggleGroup put controls edge to edge or 2–4px apart: a hit area grown sideways would reach over the
+ * visible edge of the control beside it, and a tap on one would land on the next. There it grows in height only.
+ * Pagination instead spaces its links 12px apart on a touch screen (data-spaced), so each keeps the full 44px; a
+ * pagination list installed before that spacing has no mark and still grows in height only.
+ */
+@media (pointer: coarse) {
+  [data-slot="button-group"] .tap-target::after,
+  [data-slot="toggle-group"]:not([data-orientation="vertical"]) .tap-target::after,
+  [data-slot="pagination-list"]:not([data-spaced]) .tap-target::after {
+    min-width: 100%;
+  }
+  [data-slot="toggle-group"][data-orientation="vertical"] .tap-target::after {
+    min-height: 100%;
   }
 }

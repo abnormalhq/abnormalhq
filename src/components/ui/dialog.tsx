@@ -11,7 +11,10 @@ import { XIcon } from "lucide-react";
 /**
  * Dialog is a raised surface: panel radius, 1px hairline, soft shadow, fading in from 2px below. It sits in the
  * browser's top layer, so it needs no portal and nothing on the page covers it. `dismissible={false}` keeps Escape and
- * a click outside from closing it, such as while a form saves; `onDismissAttempt` hears what was refused.
+ * a click outside from closing it, such as while a form saves; `onDismissAttempt` hears what was refused. Rendering in
+ * place also means it would inherit the text alignment, weight and wrapping of wherever it is opened, such as a
+ * right-aligned table cell, so the surface sets its own (start-aligned, regular weight, wrapping). Sheet, AlertDialog,
+ * Popover, the menus, Select and Tooltip do the same.
  */
 function Dialog({ ...props }: React.ComponentProps<typeof DialogPrimitive.Dialog>) {
   return <DialogPrimitive.Dialog {...props} />;
@@ -72,7 +75,7 @@ function DialogContent({
       <DialogOverlay />
       <DialogPrimitive.DialogContent
         className={cn(
-          "fixed top-1/2 left-1/2 grid max-h-[calc(100dvh-2rem)] w-full overflow-y-auto max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-dialog border border-border bg-popover p-5 text-base shadow-popover text-popover-foreground outline-none data-open:animate-arrive data-closed:animate-leave sm:max-w-md",
+          "fixed top-1/2 left-1/2 grid max-h-[calc(100dvh-2rem)] w-full overflow-y-auto max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-dialog border border-border bg-popover p-5 text-start text-base font-normal whitespace-normal shadow-popover text-popover-foreground outline-none data-open:animate-arrive data-closed:animate-leave sm:max-w-md",
           className,
         )}
         {...props}
