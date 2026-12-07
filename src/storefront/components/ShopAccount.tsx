@@ -140,6 +140,13 @@ export function ShopAccount({ lang }: { lang: Lang }) {
   const [queued, setQueued] = useState(false);
   const pendingPress = useRef(false);
   const loginForm = useRef<HTMLFormElement>(null);
+  // When the check stops running the held press is used up (sent or dropped), so the button stops saying it waits; a
+  // later check (an expired token) holds nothing until the buyer presses again.
+  const [checkWasWaiting, setCheckWasWaiting] = useState(check.waiting);
+  if (checkWasWaiting !== check.waiting) {
+    setCheckWasWaiting(check.waiting);
+    if (!check.waiting) setQueued(false);
+  }
   const holding = queued && check.waiting;
   const checkToken = check.token;
   useEffect(() => {
@@ -396,6 +403,8 @@ export function ShopAccount({ lang }: { lang: Lang }) {
             ref={loginForm}
             onSubmit={(event) => {
               event.preventDefault();
+              // Google sign-in is leaving the page: a password press now would race it.
+              if (googleStarting) return;
               if (check.waiting) {
                 pendingPress.current = true;
                 return setQueued(true);
