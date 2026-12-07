@@ -630,7 +630,7 @@ seat_total_too_large` (`maxTotalCents`) or `409 product_unavailable`. Without on
 - The client (`quotePurchase` and `parsePurchaseQuote` in `src/storefront/lib/quote.ts`) always sends `providers`, and accepts
   a quote only for the plan and quantity it asked about, with exactly one entry per way of paying asked and in that order,
   each priced or refused with a code, with the currency of its way of paying, and with amounts that add up the way
-  the list above says (`basePriceCents` not above `subtotalCents`, `totalCents = basePriceCents −` the code's
+  the list above says (`basePriceCents` equal to `subtotalCents`, `totalCents = basePriceCents −` the code's
   `discountCents`); what mail multiplies and rounds is not redone. Anything else is a failed request.
 - **The board** (`QuoteBoard` in the same file) holds the quotes of a page, one slot per plan: its ask names every way of
   paying on offer for the plan, so a settled change of quantity is **one** request per plan, and `viewOf` reads each way's

@@ -483,6 +483,7 @@ test("quote client: half-right quotes never reach the page", async () => {
     [{ ...quote, totalCents: 400 }],
     [{ ...quote, basePriceCents: 0, totalCents: 0 }],
     [{ ...quote, subtotalCents: 400 }],
+    [{ ...quote, subtotalCents: 440 }],
     [{ ...quote, totalCents: "420" }],
     [{ ...quote, renewPriceCents: 4.5 }],
     [{ ...quote, unitPriceCents: 0 }],

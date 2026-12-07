@@ -154,7 +154,8 @@ function parseQuotePrice(
   if (
     (unitPriceCents as number) < 1 ||
     base! < 1 ||
-    subtotal! < base! ||
+    // Without the retired LDC plan discount, nothing comes between the subtotal and the price a code applies to.
+    subtotal !== base ||
     total! < 1 ||
     total !== base! - discount ||
     // A code was sent or it was not: the answer says which.

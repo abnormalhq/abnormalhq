@@ -713,7 +713,7 @@ export const helpEn: HelpContent = {
           blocks: [
             {
               ul: [
-                "**Renewed by hand**: free-trial upgrades, and plans bought with a payment method the shop no longer offers, renew on the renewal page with a one-time card payment at the plan's current card price. The link is on the order page, in [My account](shop/account/) and in the reminder emails, and works without signing in. Choose 1 to 12 periods and pay the renewal order like any order.",
+                "**Renewed by hand**: free-trial upgrades, and plans bought with a payment method the shop no longer offers, renew on the renewal page with a one-time card payment at the subscription's card renewal price, which the renewal page shows. The link is on the order page, in [My account](shop/account/) and in the reminder emails, and works without signing in. Choose 1 to 12 periods and pay the renewal order like any order.",
                 "**Subscriptions bought directly by card**: the subscription renews automatically each period. In My account you can change the card, or cancel and resume automatic renewal. A card subscription cannot be renewed by hand on the renewal page.",
                 "**Paid with USDT**: renew on the renewal page in the same way, with USDT only. The renewal order is paid on the order page: choose the network you send from, then send the exact amount shown, on that network, to the address shown for that order.",
               ],
