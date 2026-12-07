@@ -1321,8 +1321,10 @@
  * button keeps its own taps right up to its visible edge, wherever the two stand and however close. In the gap between
  * two small controls the later one takes the tap. A parent with `contents` passes this to its own parent.
  *
- * A parent holding an open list, menu or dialog drawn in place (a combobox's suggestions; not a portalled or top-layer
- * popup) is left alone while it is open: as a stacking context it would hold that popup under the content after it.
+ * A parent holding an open list, menu or dialog drawn in place (a combobox's suggestions, a `<dialog>` opened with
+ * show()) is left alone while it is open: as a stacking context it would hold that popup under the content after it. A
+ * popup in the top layer (a popover, a modal dialog), inside one, or inside something closed or hidden does not count.
+ * When the parent itself sits inside such a container, any popup in it counts: that costs the grown area, never a popup.
  * A control placed with `absolute` over in-flow content (a sheet's close button over its header) gets no more area than
  * that content leaves free: taking a tap meant for the button beside it would be worse than a smaller target. A `fixed`
  * control is always a stacking context of its own, so it is that exception: its area stays over what it floats over.
@@ -1347,12 +1349,28 @@
 @media (pointer: coarse) {
   :where(
     :has(> .tap-target, > .contents > .tap-target):not(
+      :is([hidden], [popover], dialog:not([open]), dialog:modal) *,
       :has(
-        [role="listbox"]:not([hidden], [popover], dialog),
-        [role="menu"]:not([hidden], [popover], dialog),
-        [role="dialog"]:not([hidden], [popover], dialog)
+        :is([role="listbox"], [role="menu"], [role="dialog"], dialog):not(
+          [hidden],
+          [popover],
+          dialog:not([open]),
+          dialog:modal,
+          :is([hidden], [popover], dialog:not([open]), dialog:modal) *
+        )
       )
-    )
+    ),
+    :is([hidden], [popover], dialog:not([open]), dialog:modal)
+      :has(> .tap-target, > .contents > .tap-target):not(
+        :has(
+          :is([role="listbox"], [role="menu"], [role="dialog"], dialog):not(
+            [hidden],
+            [popover],
+            dialog:not([open]),
+            dialog:modal
+          )
+        )
+      )
   ) {
     isolation: isolate;
   }
