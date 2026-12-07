@@ -358,6 +358,33 @@ function settled(text) {
 }
 
 /**
+ * How Tailwind orders two utilities for one property: by character code, except that runs of digits compare as
+ * numbers (bg-primary/50 before bg-primary/100), a port of the compare() Tailwind 4 sorts candidates with.
+ */
+function tailwindOrder(one, other) {
+  const isDigit = (code) => code >= 48 && code <= 57;
+  const length = Math.min(one.length, other.length);
+  for (let index = 0; index < length; index++) {
+    const a = one.charCodeAt(index);
+    const b = other.charCodeAt(index);
+    if (isDigit(a) && isDigit(b)) {
+      let end = index + 1;
+      while (isDigit(one.charCodeAt(end))) end++;
+      let otherEnd = index + 1;
+      while (isDigit(other.charCodeAt(otherEnd))) otherEnd++;
+      const run = one.slice(index, end);
+      const otherRun = other.slice(index, otherEnd);
+      const difference = Number(run) - Number(otherRun);
+      if (difference) return difference;
+      if (run !== otherRun) return run < otherRun ? -1 : 1;
+      continue;
+    }
+    if (a !== b) return a - b;
+  }
+  return one.length - other.length;
+}
+
+/**
  * Utilities that share a color utility's prefix but set another property: background size, position, repeat and
  * images; border, ring, outline, divide and stroke widths and styles; the theme's font sizes and text alignment,
  * wrapping and shadows (a font size may carry a line height, text-lg/6); box shadow sizes; gradient stop positions; and arbitrary values that are lengths, images or
@@ -557,17 +584,67 @@ const DICTIONARY_HELPERS = /^(?:cn|cx|clsx|classnames|classNames)$/;
 /** Object keys whose values are classes: class, className, classNames, contentClassName. Not classification. */
 const CLASS_KEY = /^class(?:Names?)?$|.ClassNames?$/;
 
+/** TypeScript wrappers that pass their expression's value through unchanged. */
+const TS_WRAPPERS = new Set(["TSAsExpression", "TSTypeAssertion", "TSSatisfiesExpression", "TSNonNullExpression"]);
+
+/**
+ * The string an expression is when it is written out in full (a string, a template with nothing interpolated, a + of
+ * them, through type assertions), or null.
+ */
+function staticString(node) {
+  switch (node?.type) {
+    case "Literal":
+      return typeof node.value === "string" ? node.value : null;
+    case "TemplateLiteral":
+      return node.expressions.length === 0 && node.parent?.type !== "TaggedTemplateExpression"
+        ? (node.quasis[0].value.cooked ?? null)
+        : null;
+    case "BinaryExpression": {
+      if (node.operator !== "+") return null;
+      const left = staticString(node.left);
+      const right = left === null ? null : staticString(node.right);
+      return right === null ? null : left + right;
+    }
+    default:
+      return TS_WRAPPERS.has(node?.type) ? staticString(node.expression) : null;
+  }
+}
+
+/** A property's name where it is known: its identifier or string key, or a computed key written out as a string. */
+function propertyName(property) {
+  const key = property?.key;
+  if (!key) return undefined;
+  return property.computed ? (staticString(key) ?? undefined) : (key.name ?? key.value);
+}
+
+/** The node a value lands in, past the type assertions around it. */
+function outside(node) {
+  let child = node;
+  while (TS_WRAPPERS.has(child.parent?.type)) child = child.parent;
+  return child.parent;
+}
+
+/** An expression without the type assertions around it. */
+function unwrapped(node) {
+  return TS_WRAPPERS.has(node?.type) ? unwrapped(node.expression) : node;
+}
+
+/** The object a property's keys end up in: its own, or the one it is spread into ({ ...({ a } as const) }), outermost. */
+function enclosingObject(property) {
+  let object = property.parent;
+  for (let up = outside(object); up?.type === "SpreadElement" && up.parent?.type === "ObjectExpression";) {
+    object = up.parent;
+    up = outside(object);
+  }
+  return object;
+}
+
 /** require(), require.resolve() and import.meta.resolve() take a module name first. */
 function isModuleCall(callee) {
   if (callee.type === "Identifier") return callee.name === "require";
   if (callee.type !== "MemberExpression") return false;
-  // require["resolve"] and require[`resolve`] are require.resolve written as a computed member.
-  const { property: name } = callee;
-  const property = !callee.computed
-    ? name.name
-    : name.type === "TemplateLiteral" && name.expressions.length === 0
-      ? name.quasis[0].value.cooked
-      : name.value;
+  // require["resolve"], require[`resolve`] and require["res" + "olve"] are require.resolve written as a computed member.
+  const property = callee.computed ? staticString(callee.property) : callee.property.name;
   if (property !== "resolve") return false;
   return callee.object.name === "require" || callee.object.type === "MetaProperty";
 }
@@ -606,7 +683,7 @@ const noDeprecatedColors = {
       const { variants, utility } = split(token);
       const next = split(replacement).utility;
       const prefix = utility.slice(0, utility.match(deprecatedColor).slice(1, 3).join("").length + 1);
-      const order = (one, other) => Math.sign(one < other ? -1 : one > other ? 1 : 0);
+      const order = (one, other) => Math.sign(tailwindOrder(one, other));
       return candidates.some(([, other]) => {
         const parts = split(other);
         if (other === token || parts.variants.join(":") !== variants.join(":")) return false;
@@ -640,6 +717,7 @@ const noDeprecatedColors = {
         whole = jsx,
         unsure = false,
         collides = () => false,
+        rivals = "",
       } = {},
     ) {
       const { text, at } = jsx ? decodeJsxText(raw) : decodeString(raw);
@@ -648,6 +726,14 @@ const noDeprecatedColors = {
       // classes at whitespace only: a quote there (&apos;s, bg-brand'x) is part of the class. Other strings may hold
       // markup, so a quote ends a class there too.
       const candidates = [...classCandidates(text, depth, whole ? /[ \t\n\f\r]/ : undefined, quote)];
+      // Classes the + chain or the template around this text puts in the same class list compete for the same
+      // property just as this text's own do ("bg-brand " + "bg-destructive"). A class joined to a run-time part is
+      // not known, so it does not count.
+      const around = rivals
+        ? [...classCandidates(rivals, 0, whole ? /[ \t\n\f\r]/ : undefined)].filter(
+            ([, other]) => !other.includes("\u0000"),
+          )
+        : [];
       let collision;
       for (const [index, token] of candidates) {
         const end = index + token.length;
@@ -664,7 +750,7 @@ const noDeprecatedColors = {
         const exact =
           !unsure &&
           !collision &&
-          !reorders(token, problem.replacement, candidates) &&
+          !reorders(token, problem.replacement, [...candidates, ...around]) &&
           sourceCode.text.slice(...range) === token &&
           (!jsx || (plain(at[index - 1]) && plain(at[end])));
         context.report({
@@ -705,15 +791,12 @@ const noDeprecatedColors = {
      * like a class key (iconClassName), and its selection must keep matching the variant's own key.
      */
     function variantSelection(property, key) {
-      const holder = property.parent?.parent;
-      const name = (node) => (node?.computed ? node.key?.value : (node?.key?.name ?? node?.key?.value));
-      if (holder?.type === "Property" && name(holder) === "defaultVariants") return true;
-      return (
-        holder?.type === "ArrayExpression" &&
-        holder.parent?.type === "Property" &&
-        name(holder.parent) === "compoundVariants" &&
-        !/^class(?:Name)?$/.test(key)
-      );
+      // The selection may sit in an object spread into defaultVariants or an entry ({ ...{ size: "sm" } }), and the
+      // holder's name may be computed ([`defaultVariants`]).
+      const holder = outside(enclosingObject(property));
+      if (holder?.type === "Property" && propertyName(holder) === "defaultVariants") return true;
+      const list = holder?.type === "ArrayExpression" ? outside(holder) : null;
+      return list?.type === "Property" && propertyName(list) === "compoundVariants" && !/^class(?:Name)?$/.test(key);
     }
     /** The object property whose key this string is, or builds ({ ["bg-brand " + size]: on }), or null. */
     function keyProperty(node) {
@@ -767,7 +850,7 @@ const noDeprecatedColors = {
         )
           return "class";
         // A computed key ([name]) is a class key only when it is written out ("className"), not when a variable holds it.
-        const key = ancestor.computed ? ancestor.key?.value : (ancestor.key?.name ?? ancestor.key?.value);
+        const key = type === "Property" ? propertyName(ancestor) : undefined;
         if (type === "Property" && typeof key === "string" && CLASS_KEY.test(key))
           return variantSelection(ancestor, key) ? "other" : "class";
         // cva's and tv's defaultVariants and compoundVariants name variants, except under their own class keys.
@@ -990,29 +1073,34 @@ const noDeprecatedColors = {
           return branches(key.expression);
         return [key];
       };
-      // Each key is compared with every deprecated name read as the name that stays, wherever it sits (after a variant,
-      // an interpolation or a quote), so any mix of renamed and unrenamed classes on either side counts: whatever the
-      // fixes leave, two keys that can end up equal compare equal here.
+      // Each key is read three ways: as written, with its whole classes renamed as the fix renames them, and with every
+      // deprecated name read as the name that stays wherever it sits (after a variant, an interpolation or a quote).
+      // Any pair of readings that can be equal counts, so a sibling that already replaces the key (bg-br${x} beside
+      // bg-brand), one the fix would make equal, and any mix of renamed and unrenamed classes on either side all collide.
+      const renamed = (text) =>
+        text.replace(/[^ \t\n\f\r]+/g, (token) =>
+          token.includes("\u0000") ? token : (deprecatedColorClass(token)?.replacement ?? token),
+        );
       const names = (key, computed) => {
-        if (!computed) return [settled(key.name ?? (typeof key.value === "string" ? key.value : String(key.value)))];
-        const options = branches(key);
+        const texts = !computed
+          ? [key.name ?? (typeof key.value === "string" ? key.value : String(key.value))]
+          : branches(key).map(knownText);
         // Past a few branches, the key stands for any text.
-        if (options.length > 16) return ["\u0000"];
-        return options.map((option) => settled(knownText(option)));
+        if (texts.length > 16) return ["\u0000"];
+        return [...new Set(texts.flatMap((text) => [text, renamed(text), settled(text)]))];
       };
       const own = names(property.key, property.computed);
-      let object = property.parent;
-      while (object.parent?.type === "SpreadElement" && object.parent.parent?.type === "ObjectExpression")
-        object = object.parent.parent;
       const collides = (expression) =>
         expression.properties.some((other) => {
           // An object spread in whose keys are not written out here (...flags) may hold the new name.
-          if (other.type === "SpreadElement")
-            return other.argument.type !== "ObjectExpression" || collides(other.argument);
+          if (other.type === "SpreadElement") {
+            const spread = unwrapped(other.argument);
+            return spread.type !== "ObjectExpression" || collides(spread);
+          }
           if (other === property) return false;
           return names(other.key, other.computed).some((name) => own.some((mine) => mayEqual(name, mine)));
         });
-      return collides(object);
+      return collides(enclosingObject(property));
     }
     /** Whether text ends in a backslash that escapes whatever follows it. */
     function escapesNext(text) {
@@ -1076,6 +1164,7 @@ const noDeprecatedColors = {
           quote,
           whole: goes === "class",
           collides: () => goes === "class" && keyCollides(node),
+          rivals: `${before} ${after}`,
           // A backslash the text before ends in escapes this string's first character, which the scan would miss. A key
           // of an object whose use is unknown may be looked up elsewhere by its name (map["bg-brand"]), so it is not
           // renamed.
@@ -1135,6 +1224,7 @@ const noDeprecatedColors = {
           whole: goes === "class",
           collides: () => goes === "class" && keyCollides(literal),
           unsure,
+          rivals: `${before} ${quasiText(literal, 0)} ${after}`,
         });
       },
     };
