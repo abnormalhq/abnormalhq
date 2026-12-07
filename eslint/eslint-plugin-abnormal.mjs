@@ -926,7 +926,15 @@ const noDeprecatedColors = {
         return true;
       };
       const mayEqual = (one, other) => {
-        if (one.includes("\u0000") && other.includes("\u0000")) return true;
+        // Two keys with run-time parts can match only if their known starts and ends agree as far as both go.
+        if (one.includes("\u0000") && other.includes("\u0000")) {
+          const [start, otherStart] = [one, other].map((name) => name.slice(0, name.indexOf("\u0000")));
+          const [end, otherEnd] = [one, other].map((name) => name.slice(name.lastIndexOf("\u0000") + 1));
+          return (
+            (start.startsWith(otherStart) || otherStart.startsWith(start)) &&
+            (end.endsWith(otherEnd) || otherEnd.endsWith(end))
+          );
+        }
         if (one.includes("\u0000")) return fits(one, other);
         if (other.includes("\u0000")) return fits(other, one);
         return one === other;
@@ -945,11 +953,26 @@ const noDeprecatedColors = {
         }
         return result + name.slice(last);
       };
+      // A computed key picked by ?: (or ending a sequence) is one of its branches, each read on its own.
+      const branches = (key) => {
+        if (key.type === "ConditionalExpression") return [...branches(key.consequent), ...branches(key.alternate)];
+        if (key.type === "SequenceExpression") return branches(key.expressions.at(-1));
+        if (["TSAsExpression", "TSTypeAssertion", "TSSatisfiesExpression", "TSNonNullExpression"].includes(key.type))
+          return branches(key.expression);
+        return [key];
+      };
       const names = (key, computed) => {
-        const name = computed
-          ? knownText(key)
-          : (key.name ?? (typeof key.value === "string" ? key.value : String(key.value)));
-        return [name, fixed(name), fixableKey(key, computed)];
+        if (!computed) {
+          const name = key.name ?? (typeof key.value === "string" ? key.value : String(key.value));
+          return [name, fixed(name), fixableKey(key, false)];
+        }
+        const options = branches(key);
+        // Past a few branches, the key stands for any text.
+        if (options.length > 16) return ["\u0000"];
+        return options.flatMap((option) => {
+          const name = knownText(option);
+          return [name, fixed(name), fixableKey(option, true)];
+        });
       };
       // The key before the fix (a sibling that can already replace it would stop doing so once it is renamed), what the
       // rule's fixes can change in it, and the full migration's name.
