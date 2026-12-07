@@ -82,8 +82,9 @@ export const SHOP_ROUTES: Readonly<Record<string, readonly ShopMethod[]>> = {
  * callback, retired with LDC in contract version 4. This site deploys before mail, so while mail is still at version 3 a
  * buyer can be on an LDC payment page mail opened earlier (mail holds such an order for 25 hours once its payment page is
  * open), and Credit's confirmation of that payment must still reach mail, or the buyer pays and gets no code. mail at
- * version 4 keeps the callback for the same day; a mail without it answers its own 404 page, which the proxy passes on as
- * a plain 404 so that Credit stops retrying. Remove the route once mail at version 4 has been live for a day.
+ * version 4 keeps the callback for the same reason; a mail without it answers its own 404 page, which the proxy passes on
+ * as a plain 404 so that Credit stops retrying. Remove the route together with mail's, two days after mail at version 4
+ * deploys (its last LDC order is held for 25 hours from then).
  */
 export const RETIRED_SHOP_ROUTES: readonly string[] = ["notify"];
 /** One route under /api/shop/, with or without a trailing slash; whether it is proxied is SHOP_ROUTES' to say. */

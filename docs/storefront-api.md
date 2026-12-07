@@ -304,7 +304,7 @@ The payment endpoint is handled as form and redirect, and the remaining endpoint
   `pay` is a full-page form submission, so any failure of it (destination not allowed, a JSON error from mail, a non-JSON response, a failed internal call, a cross-site or malformed request) is turned by the Worker into a
   `303` back to `/shop/orders/?id=<order id>&error=payment` in the form language (without `id` when the order id is invalid), and the page uses this to say the payment did not open, instead of stopping on a page of JSON.
 - The browser return and its query parameters by themselves cannot confirm payment; when Stripe's webhook is delayed, `reconcile` has the backend query Stripe to fill in the status.
-  Contract version 4 retired LDC and with it `notify`, its payment callback, and `https://credit.linux.do/paying` is no longer a destination `pay` may send a buyer to. The Worker still forwards `notify` for the cutover (`RETIRED_SHOP_ROUTES`): this site deploys before mail, and a payment made on an LDC page mail opened earlier must still reach mail. mail at version 4 keeps the callback for its first day too; a mail without it answers `404` (a plain-text `fail`, never `503`). Both go once mail at version 4 has been live for a day. An order of the retired method that is still awaiting payment keeps its "Check payment" button, which asks mail to reconcile.
+  Contract version 4 retired LDC and with it `notify`, its payment callback, and `https://credit.linux.do/paying` is no longer a destination `pay` may send a buyer to. The Worker still forwards `notify` for the cutover (`RETIRED_SHOP_ROUTES`): this site deploys before mail, and a payment made on an LDC page mail opened earlier must still reach mail. mail at version 4 keeps the callback for the same reason; a mail without it answers `404` (a plain-text `fail`, never `503`). Both go together, two days after mail at version 4 deploys: its last LDC order is held for 25 hours from then. An order of the retired method that is still awaiting payment keeps its "Check payment" button, which asks mail to reconcile.
 
 ### USDT payments
 
@@ -587,9 +587,9 @@ plus `kind: "seat"`, `seatMin` and `seatMax` (1 to 1000, `seatMin` ≤ `seatMax`
 equals `seatMin`. Since contract version 3 an entry also says what a buyer page needs outright (`shop.seats.planFields`):
 `planKind: "seats"` (one of `shop.planKinds`; the same word, `shop.planKindField`, is on every entry of `products` as
 `planKind: "fixed"` and on a quote, while the older `kind: "seat"` is mail's stored word and nothing new reads it), `minQuantity` and `maxQuantity` (the range of the quantity field),
-`unitOriginalPriceCents` and `unitPriceCents` (one seat before and after the plan's discount), `unitRenewPriceCents` (one seat
-per later period: the plan's renewal price, or its discounted price when it has none; `0` for a one-time plan) and
-`unitFiatPriceMinor` (one seat by card; `0` when the plan cannot be bought by card). The parser (`parseSeatProduct` in
+and `unitFiatPriceMinor` (one seat by card; `0` when the plan cannot be bought by card); a plan sold in USDT also carries
+`unitUsdtPriceMinor` (`shop.usdt.seatPlanFields`, see "USDT payments"). Version 4 removed the LDC fields
+`unitOriginalPriceCents`, `unitPriceCents` and `unitRenewPriceCents`, which a mail at version 3 still sends and nothing reads. The parser (`parseSeatProduct` in
 `src/storefront/lib/catalog.ts`) reads the explicit fields and falls back, field by field, to the ones a mail before version 3
 sends (`seatMin`, `seatMax`, the plan's own price fields, and `renewPriceCents || priceCents` for a subscription's renewal):
 `planKind: "seats"` or, without a `planKind`, `kind: "seat"` marks a seat plan; where both forms of a number are sent the
