@@ -581,6 +581,24 @@ const CLASS_ATTRIBUTE = /^(?:class|className|classNames|[A-Za-z][A-Za-z\d]*Class
 /** Class helpers whose object arguments map classes (the keys) to whether they apply. cva and tv take variant names. */
 const DICTIONARY_HELPERS = /^(?:cn|cx|clsx|classnames|classNames)$/;
 
+/** Array and string methods whose result holds the classes of what they are called on. */
+const CLASS_PRESERVING_METHODS = new Set([
+  "join",
+  "concat",
+  "filter",
+  "flat",
+  "slice",
+  "toSorted",
+  "toReversed",
+  "sort",
+  "reverse",
+  "trim",
+  "trimStart",
+  "trimEnd",
+  "toString",
+  "valueOf",
+]);
+
 /** Object keys whose values are classes: class, className, classNames, contentClassName. Not classification. */
 const CLASS_KEY = /^class(?:Names?)?$|.ClassNames?$/;
 
@@ -641,14 +659,37 @@ function unwrapped(node) {
 
 /**
  * The quoted values of the class attributes in markup text (class="…", className='…'), each running to the quote that
- * opened it, as HTML reads them.
+ * opened it, as HTML reads them. Only attribute names inside a start tag count: text in another attribute's value
+ * (title="class='x") or outside any tag is not an attribute, so it is skipped rather than matched.
  */
 function classAttributeValues(text) {
   const values = [];
-  for (const match of text.matchAll(/\bclass(?:Name)?\s*=\s*(["'])/g)) {
-    const start = match.index + match[0].length;
-    const end = text.indexOf(match[1], start);
-    values.push([start, end < 0 ? text.length : end]);
+  const space = /[\t\n\f\r ]/;
+  for (let at = text.indexOf("<"); at >= 0; at = text.indexOf("<", at + 1)) {
+    if (!/[A-Za-z]/.test(text[at + 1] ?? "")) continue;
+    let index = at + 1;
+    while (index < text.length && !space.test(text[index]) && text[index] !== "/" && text[index] !== ">") index++;
+    while (index < text.length && text[index] !== ">") {
+      if (space.test(text[index]) || text[index] === "/") {
+        index++;
+        continue;
+      }
+      const nameStart = index;
+      while (index < text.length && !/[\t\n\f\r />=]/.test(text[index])) index++;
+      const name = text.slice(nameStart, index);
+      while (space.test(text[index] ?? "")) index++;
+      if (text[index] !== "=") continue;
+      index++;
+      while (space.test(text[index] ?? "")) index++;
+      const quote = text[index];
+      if (quote === '"' || quote === "'") {
+        const close = text.indexOf(quote, index + 1);
+        const end = close < 0 ? text.length : close;
+        if (/^class(?:name)?$/i.test(name)) values.push([index + 1, end]);
+        index = end + 1;
+      } else while (index < text.length && !space.test(text[index]) && text[index] !== ">") index++;
+    }
+    at = index;
   }
   return values;
 }
@@ -1271,10 +1312,21 @@ const noDeprecatedColors = {
               else emit(String(property.key.name ?? property.key.value), path);
             }
             return;
-          case "CallExpression":
-            if (node.callee.type === "Identifier" && DICTIONARY_HELPERS.test(node.callee.name))
+          case "CallExpression": {
+            const { callee } = node;
+            if (callee.type === "Identifier" && DICTIONARY_HELPERS.test(callee.name))
               for (const argument of node.arguments) walk(argument, path);
+            // Methods that hand back the classes of the array or string they are called on (["a", "b"].join(" "),
+            // clsx(…).trim(), list.concat("c")) put those classes in this list too.
+            if (callee.type === "MemberExpression") {
+              const method = callee.computed ? staticString(callee.property) : callee.property.name;
+              if (CLASS_PRESERVING_METHODS.has(method)) {
+                walk(callee.object, path);
+                if (method === "concat") for (const argument of node.arguments) walk(argument, path);
+              }
+            }
             return;
+          }
           default:
             if (TS_WRAPPERS.has(node.type)) walk(node.expression, path);
         }
