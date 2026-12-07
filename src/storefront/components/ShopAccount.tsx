@@ -135,12 +135,19 @@ export function ShopAccount({ lang }: { lang: Lang }) {
     useQuery({ ...shopCatalogQuery(lang), enabled: showsLoginForm }).data?.turnstileSiteKey ?? null;
   const check = useTurnstile(showsLoginForm ? turnstileSiteKey : null, LOGIN_TURNSTILE_ACTION, lang);
   // A press while the human check still runs is kept and goes through once the check is done, rather than greying the
-  // button out without saying why.
+  // button out without saying why. The press itself is a ref, used up when it is replayed or when another form is
+  // chosen; the state only says on the button that a press is waiting, and only while the check runs.
   const [queued, setQueued] = useState(false);
+  const pendingPress = useRef(false);
   const loginForm = useRef<HTMLFormElement>(null);
+  const holding = queued && check.waiting;
   useEffect(() => {
-    if (queued && !check.waiting) loginForm.current?.requestSubmit();
-  }, [queued, check.waiting]);
+    if (check.waiting || !pendingPress.current) return;
+    // Used up before the replay: when the browser's own validation stops the submit (a field emptied meanwhile), the
+    // next press is a new one.
+    pendingPress.current = false;
+    loginForm.current?.requestSubmit();
+  }, [check.waiting]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -261,6 +268,9 @@ export function ShopAccount({ lang }: { lang: Lang }) {
   function chooseMethod(next: "password" | "register" | "forgot" | "link") {
     setMethod(next);
     setError("");
+    // A press kept for the human check belongs to the form it was made in: another form waits for its own press.
+    pendingPress.current = false;
+    setQueued(false);
   }
 
   const [opening, setOpening] = useState<string | null>(null);
@@ -376,7 +386,10 @@ export function ShopAccount({ lang }: { lang: Lang }) {
             ref={loginForm}
             onSubmit={(event) => {
               event.preventDefault();
-              if (check.waiting) return setQueued(true);
+              if (check.waiting) {
+                pendingPress.current = true;
+                return setQueued(true);
+              }
               setQueued(false);
               void (method === "link"
                 ? sendLink()
@@ -447,8 +460,8 @@ export function ShopAccount({ lang }: { lang: Lang }) {
             {check.widget}
             {!sentMessage && (
               <ShopActions>
-                <ShopButton type="submit" disabled={sending} loading={queued}>
-                  {queued
+                <ShopButton type="submit" disabled={sending} loading={holding}>
+                  {holding
                     ? t.humanCheck
                     : method === "link"
                       ? sending
