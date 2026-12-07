@@ -341,12 +341,13 @@ export function deprecatedColorClass(token) {
  * parentheses, so an arbitrary variant such as [&[data-token='bg-brand']]:block stays one class and the quoted value in
  * its selector is never read as a class of its own.
  */
-export function* classCandidates(text) {
-  let depth = 0;
-  let start = -1;
+export function* classCandidates(text, depth = 0) {
+  // A string that starts inside an arbitrary variant's brackets (the rest of a selector an interpolation cut) starts
+  // mid-class.
+  let start = depth > 0 ? 0 : -1;
   for (let index = 0; index <= text.length; index++) {
     const char = text[index];
-    const separates = char === undefined || (depth === 0 && /[\s"'`]/.test(char));
+    const separates = char === undefined || (depth === 0 && /[ \t\n\f\r"'`]/.test(char));
     if (separates) {
       if (start >= 0) yield [start, text.slice(start, index)];
       start = -1;
@@ -410,11 +411,69 @@ export function decodeString(raw) {
   return { text, at };
 }
 
+const JSX_ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: "\u00a0" };
+
+/**
+ * A JSX attribute's quoted text as JSX reads it: character references (&amp; &#32;) are decoded and backslashes stay
+ * as written. Offsets work as in decodeString.
+ */
+export function decodeJsxText(raw) {
+  let text = "";
+  const at = [];
+  let index = 0;
+  while (index < raw.length) {
+    let length = 1;
+    let chars = raw[index];
+    const ref = chars === "&" ? raw.slice(index).match(/^&(?:#x([\da-f]{1,6})|#(\d{1,7})|([a-z]\w{0,31}));/i) : null;
+    const point = ref?.[1] ? parseInt(ref[1], 16) : ref?.[2] ? parseInt(ref[2], 10) : NaN;
+    if (point <= 0x10ffff) chars = String.fromCodePoint(point);
+    else if (ref?.[3] && Object.hasOwn(JSX_ENTITIES, ref[3])) chars = JSX_ENTITIES[ref[3]];
+    if (chars !== raw[index]) length = ref[0].length;
+    for (let unit = 0; unit < chars.length; unit++) at.push(index);
+    text += chars;
+    index += length;
+  }
+  at.push(raw.length);
+  return { text, at };
+}
+
+/** Brackets a piece of class text leaves open at its end, and closes without having opened. */
+function bracketBalance(text) {
+  let open = 0;
+  let stray = 0;
+  for (let index = 0; index < text.length; index++) {
+    const char = text[index];
+    if (char === "\\") index++;
+    else if (char === "[" || char === "(") open++;
+    else if (char === "]" || char === ")") {
+      if (open > 0) open--;
+      else stray++;
+    }
+  }
+  return { open, stray };
+}
+
+/**
+ * Whether known text ends (or starts) a class: its edge is ASCII whitespace, which is all a class attribute splits at,
+ * and it is not inside an arbitrary variant's brackets there.
+ */
+function endsClass(text, side) {
+  if (side === "end") return /[ \t\n\f\r]/.test(text.at(-1) ?? "") && bracketBalance(text).open === 0;
+  return /[ \t\n\f\r]/.test(text[0] ?? "") && bracketBalance(text).stray === 0;
+}
+
 /** Calls whose string arguments are classes, wherever the call sits. */
 const CLASS_HELPERS = /^(?:cn|cx|clsx|classnames|classNames|cva|tv|twMerge|twJoin)$/;
 
 /** Object keys whose values are classes: class, className, classNames, contentClassName. Not classification. */
 const CLASS_KEY = /^class(?:Names?)?$|.ClassNames?$/;
+
+/** require(), require.resolve() and import.meta.resolve() take a module name first. */
+function isModuleCall(callee) {
+  if (callee.type === "Identifier") return callee.name === "require";
+  if (callee.type !== "MemberExpression" || callee.property.name !== "resolve") return false;
+  return callee.object.name === "require" || callee.object.type === "MetaProperty";
+}
 
 const MODULE_SOURCES = new Set([
   "ImportDeclaration",
@@ -439,14 +498,18 @@ const noDeprecatedColors = {
      * Reports each deprecated class in a string's text. A class that runs into the string's start or end where an
      * interpolation or a + may join it to something else is not whole (bg-secondary${"-foreground"}), so it is left
      * alone; a class whose source spells a character with an escape is reported without a fix. JSX attribute text
-     * reads backslashes as written, so it is not decoded.
+     * reads backslashes as written and decodes character references instead.
      */
-    function check(node, raw, offset, { joinedBefore = false, joinedAfter = false } = {}, decode = true) {
-      const { text, at } = decode
-        ? decodeString(raw)
-        : { text: raw, at: Array.from({ length: raw.length + 1 }, (_, i) => i) };
+    function check(
+      node,
+      raw,
+      offset,
+      { joinedBefore = false, joinedAfter = false, depth = 0 } = {},
+      decode = decodeString,
+    ) {
+      const { text, at } = decode(raw);
       if (text.length > 4000 || !text.includes("-")) return;
-      for (const [index, token] of classCandidates(text)) {
+      for (const [index, token] of classCandidates(text, depth)) {
         const end = index + token.length;
         if ((joinedBefore && index === 0) || (joinedAfter && end === text.length)) continue;
         const problem = deprecatedColorClass(token);
@@ -474,7 +537,8 @@ const noDeprecatedColors = {
         if (type.includes("Function") || type === "JSXElement" || type === "JSXFragment") return false;
         if (
           type === "CallExpression" &&
-          CLASS_HELPERS.test(ancestor.callee.name ?? ancestor.callee.property?.name ?? "")
+          ancestor.callee.type === "Identifier" &&
+          CLASS_HELPERS.test(ancestor.callee.name)
         )
           return false;
         if (type === "Property" && CLASS_KEY.test(ancestor.key?.name ?? ancestor.key?.value ?? "")) return false;
@@ -486,13 +550,13 @@ const noDeprecatedColors = {
       switch (node?.type) {
         case "Literal": {
           if (typeof node.value !== "string" || node.value === "") return null;
-          return /\s/.test(side === "start" ? node.value[0] : node.value.at(-1));
+          return endsClass(node.value, side);
         }
         case "TemplateLiteral": {
           const first = side === "start";
           const quasi = node.quasis[first ? 0 : node.quasis.length - 1].value.cooked;
           if (quasi == null || node.parent?.type === "TaggedTemplateExpression") return null;
-          if (quasi !== "") return /\s/.test(first ? quasi[0] : quasi.at(-1));
+          if (quasi !== "") return endsClass(quasi, side);
           return node.expressions.length
             ? spaced(node.expressions[first ? 0 : node.expressions.length - 1], side)
             : null;
@@ -503,7 +567,10 @@ const noDeprecatedColors = {
           const one = spaced(node.consequent, side);
           return one === spaced(node.alternate, side) ? one : null;
         }
+        case "SequenceExpression":
+          return spaced(node.expressions.at(-1), side);
         case "TSAsExpression":
+        case "TSTypeAssertion":
         case "TSSatisfiesExpression":
         case "TSNonNullExpression":
           return spaced(node.expression, side);
@@ -531,14 +598,24 @@ const noDeprecatedColors = {
           const slot = parent.expressions.indexOf(node);
           if (slot < 0) return false;
           const quasi = parent.quasis[before ? slot : slot + 1].value.cooked ?? "";
-          if (quasi !== "") return !/\s/.test(before ? quasi.at(-1) : quasi[0]);
+          if (quasi !== "")
+            return !endsClass(
+              quasiText(parent, before ? 0 : slot + 1, before ? slot + 1 : undefined),
+              before ? "end" : "start",
+            );
           const neighbour = parent.expressions[before ? slot - 1 : slot + 1];
           return neighbour ? spaced(neighbour, before ? "end" : "start") !== true : joined(parent, side);
         }
         case "ConditionalExpression":
           return parent.test !== node && joined(parent, side);
+        case "SequenceExpression":
+          return parent.expressions.at(-1) === node && joined(parent, side);
+        case "AssignmentExpression":
+          // name += "bg-brand" appends to whatever name holds.
+          return parent.operator === "+=" && parent.right === node && before && spaced(parent.left, "end") !== true;
         case "LogicalExpression":
         case "TSAsExpression":
+        case "TSTypeAssertion":
         case "TSSatisfiesExpression":
         case "TSNonNullExpression":
           return joined(parent, side);
@@ -546,19 +623,41 @@ const noDeprecatedColors = {
           return false;
       }
     }
+    /** The quasis of a template from one index to another, an interpolation standing in as one character. */
+    function quasiText(literal, from, to) {
+      return literal.quasis
+        .slice(from, to)
+        .map((quasi) => quasi.value.cooked ?? "")
+        .join("\u0000");
+    }
+    /** Whether a string is, or builds, a module name: import's source, or require()'s first argument. */
     function isModuleSource(node) {
-      const parent = node.parent;
-      return (
-        MODULE_SOURCES.has(parent?.type) ||
-        (parent?.type === "CallExpression" && parent.callee.name === "require" && parent.arguments[0] === node)
-      );
+      let child = node;
+      for (let parent = node.parent; parent; child = parent, parent = parent.parent) {
+        if (MODULE_SOURCES.has(parent.type)) return parent.type !== "ImportExpression" || parent.source === child;
+        if (parent.type === "CallExpression") return parent.arguments[0] === child && isModuleCall(parent.callee);
+        const passes =
+          (parent.type === "BinaryExpression" && parent.operator === "+") ||
+          (parent.type === "ConditionalExpression" && parent.test !== child) ||
+          (parent.type === "SequenceExpression" && parent.expressions.at(-1) === child) ||
+          (parent.type === "TemplateLiteral" && parent.parent?.type !== "TaggedTemplateExpression") ||
+          [
+            "LogicalExpression",
+            "TSAsExpression",
+            "TSTypeAssertion",
+            "TSSatisfiesExpression",
+            "TSNonNullExpression",
+          ].includes(parent.type);
+        if (!passes) return false;
+      }
+      return false;
     }
     return {
       Literal(node) {
         if (typeof node.value !== "string" || isModuleSource(node) || inOtherAttribute(node)) return;
         // Drop the literal's own quotes; offsets stay in source coordinates for the fixer.
         const raw = sourceCode.getText(node).slice(1, -1);
-        if (node.parent?.type === "JSXAttribute") return check(node, raw, node.range[0] + 1, {}, false);
+        if (node.parent?.type === "JSXAttribute") return check(node, raw, node.range[0] + 1, {}, decodeJsxText);
         check(node, raw, node.range[0] + 1, {
           joinedBefore: joined(node, "before"),
           joinedAfter: joined(node, "after"),
@@ -575,9 +674,16 @@ const noDeprecatedColors = {
         const slot = literal.quasis.indexOf(node);
         // A quasi's source text starts with ` or } and ends with ` or ${.
         const text = sourceCode.getText(node);
+        // Brackets the earlier quasis leave open put this one inside an arbitrary variant's selector.
+        const depth = bracketBalance(quasiText(literal, 0, slot)).open;
+        const closesLater = bracketBalance(quasiText(literal, slot + 1)).stray > 0;
         check(node, text.slice(1, node.tail ? -1 : -2), node.range[0] + 1, {
-          joinedBefore: slot === 0 ? joined(literal, "before") : spaced(literal.expressions[slot - 1], "end") !== true,
-          joinedAfter: node.tail ? joined(literal, "after") : spaced(literal.expressions[slot], "start") !== true,
+          joinedBefore:
+            slot === 0 ? joined(literal, "before") : depth > 0 || spaced(literal.expressions[slot - 1], "end") !== true,
+          joinedAfter: node.tail
+            ? joined(literal, "after")
+            : closesLater || spaced(literal.expressions[slot], "start") !== true,
+          depth,
         });
       },
     };
