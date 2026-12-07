@@ -507,6 +507,9 @@ function endsClass(text, side) {
 /** Calls whose string arguments are classes, wherever the call sits. */
 const CLASS_HELPERS = /^(?:cn|cx|clsx|classnames|classNames|cva|tv|twMerge|twJoin)$/;
 
+/** JSX attributes whose values are classes: class, className, classNames, contentClassName. Not data-classnames. */
+const CLASS_ATTRIBUTE = /^(?:class|className|classNames|[a-z][A-Za-z\d]*ClassNames?)$/;
+
 /** Class helpers whose object arguments map classes (the keys) to whether they apply. cva and tv take variant names. */
 const DICTIONARY_HELPERS = /^(?:cn|cx|clsx|classnames|classNames)$/;
 
@@ -564,6 +567,7 @@ const noDeprecatedColors = {
         jsx = false,
         whole = jsx,
         unsure = false,
+        taken = new Set(),
       } = {},
     ) {
       const { text, at } = jsx ? decodeJsxText(raw) : decodeString(raw);
@@ -579,8 +583,12 @@ const noDeprecatedColors = {
         const range = [offset + at[index], offset + at[end]];
         // Parsers differ on some character references (&#X20;), so in JSX a class beside one is reported, not rewritten.
         const plain = (from) => from === undefined || sourceCode.text[offset + from] !== "&";
+        // A dictionary key renamed to a class its object already has as a key would let one condition replace the other.
         const exact =
-          !unsure && sourceCode.text.slice(...range) === token && (!jsx || (plain(at[index - 1]) && plain(at[end])));
+          !unsure &&
+          !taken.has(problem.replacement) &&
+          sourceCode.text.slice(...range) === token &&
+          (!jsx || (plain(at[index - 1]) && plain(at[end])));
         context.report({
           node,
           loc: { start: sourceCode.getLocFromIndex(range[0]), end: sourceCode.getLocFromIndex(range[1]) },
@@ -596,6 +604,9 @@ const noDeprecatedColors = {
      * being the attribute's own: inside a function or a child element.
      */
     function destination(node) {
+      // A computed member's name (styles["bg-brand"]) looks something up; it is not a class.
+      if (node.parent?.type === "MemberExpression" && node.parent.property === node && node.parent.computed)
+        return "other";
       // An object key is a class only in a dictionary a class helper reads (clsx({ "bg-brand": on }), also through an
       // array, a spread, && or ?:). Elsewhere it names a slot or a variant (classNames: { root: … }) or is data, and
       // renaming it would break the lookup, so it is left alone wherever its object's place is known.
@@ -621,7 +632,7 @@ const noDeprecatedColors = {
       for (const ancestor of sourceCode.getAncestors(node).reverse()) {
         const { type } = ancestor;
         if (type === "JSXAttribute")
-          return /class(?:names?)?$/i.test(ancestor.name?.name?.name ?? ancestor.name?.name ?? "") ? "class" : "other";
+          return CLASS_ATTRIBUTE.test(ancestor.name?.name?.name ?? ancestor.name?.name ?? "") ? "class" : "other";
         if (type.includes("Function") || type === "JSXElement" || type === "JSXFragment") return null;
         if (
           type === "CallExpression" &&
@@ -802,6 +813,32 @@ const noDeprecatedColors = {
       if (joined(child, side)) text = before ? "\u0000" + text : text + "\u0000";
       return text;
     }
+    /**
+     * The classes the other keys of a dictionary key's object name, with objects spread into it or it into another, or
+     * an empty set for a string that is not a key.
+     */
+    function siblingClasses(node) {
+      const taken = new Set();
+      if (node.parent?.type !== "Property" || node.parent.key !== node) return taken;
+      let object = node.parent.parent;
+      while (object.parent?.type === "SpreadElement" && object.parent.parent?.type === "ObjectExpression")
+        object = object.parent.parent;
+      const collect = (expression) => {
+        for (const property of expression.properties) {
+          if (property.type === "SpreadElement") {
+            if (property.argument.type === "ObjectExpression") collect(property.argument);
+            continue;
+          }
+          if (property.key === node) continue;
+          const name = property.computed
+            ? knownText(property.key)
+            : (property.key.name ?? (typeof property.key.value === "string" ? property.key.value : ""));
+          for (const token of name.split(/[ \t\n\f\r]+/)) taken.add(token);
+        }
+      };
+      collect(object);
+      return taken;
+    }
     /** Whether text ends in a backslash that escapes whatever follows it. */
     function escapesNext(text) {
       return /(?:^|[^\\])(?:\\\\)*\\$/.test(text);
@@ -857,6 +894,7 @@ const noDeprecatedColors = {
           depth,
           quote,
           whole: goes === "class",
+          taken: goes === "class" ? siblingClasses(node) : undefined,
           // A backslash the text before ends in escapes this string's first character, which the scan would miss.
           unsure:
             escapesNext(before) ||
@@ -909,6 +947,7 @@ const noDeprecatedColors = {
           depth,
           quote,
           whole: goes === "class",
+          taken: goes === "class" ? siblingClasses(literal) : undefined,
           unsure,
         });
       },
