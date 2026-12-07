@@ -520,7 +520,7 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
               <h2 className={shopHeadingClass}>{t.codeTitle}</h2>
               {result.code ? (
                 <>
-                  <code className="mt-6 block animate-flash rounded-mark border border-dashed border-border bg-surface px-4.5 py-6.5 text-center font-mono text-[clamp(16px,3vw,24px)] tracking-caps wrap-anywhere select-all">
+                  <code className="mt-6 block animate-flash rounded-mark border border-dashed border-border bg-muted px-4.5 py-6.5 text-center font-mono text-[clamp(16px,3vw,24px)] tracking-caps wrap-anywhere select-all">
                     {result.code}
                   </code>
                   {result.codeStatus && result.codeStatus in t.statuses && (

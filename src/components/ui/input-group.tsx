@@ -55,7 +55,7 @@ function InputGroupSuffix({ className, ...props }: React.ComponentProps<"span">)
     <span
       data-slot="input-group-suffix"
       className={cn(
-        "mr-2 inline-flex shrink-0 items-center rounded-chip bg-surface px-2 py-0.5 text-sm/body whitespace-nowrap text-muted-foreground",
+        "mr-2 inline-flex shrink-0 items-center rounded-chip bg-muted px-2 py-0.5 text-sm/body whitespace-nowrap text-muted-foreground",
         className,
       )}
       {...props}

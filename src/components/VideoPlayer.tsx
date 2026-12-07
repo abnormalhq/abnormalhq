@@ -422,7 +422,7 @@ export function VideoPlayer({
             >
               <TooltipTrigger
                 render={
-                  <span className="grid size-18 place-items-center rounded-full bg-brand text-brand-foreground shadow-popover transition-transform duration-150 group-hover/player:scale-105 active:scale-95 max-md:size-14" />
+                  <span className="grid size-18 place-items-center rounded-full bg-primary text-primary-foreground shadow-popover transition-transform duration-150 group-hover/player:scale-105 active:scale-95 max-md:size-14" />
                 }
               >
                 {ended ? (
@@ -636,11 +636,11 @@ function Slider({
     >
       <div className="relative h-1 w-full overflow-hidden rounded-full bg-control transition-[height] duration-150 group-hover/slider:h-1.5">
         <div className="absolute inset-y-0 left-0 bg-input" style={{ width: `${ratio(buffered) * 100}%` }} />
-        <div className="absolute inset-y-0 left-0 bg-brand" style={{ width: `${ratio(value) * 100}%` }} />
+        <div className="absolute inset-y-0 left-0 bg-primary" style={{ width: `${ratio(value) * 100}%` }} />
       </div>
       <div
         className={cn(
-          "pointer-events-none absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand shadow-popover transition-transform duration-150",
+          "pointer-events-none absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary shadow-popover transition-transform duration-150",
           dragging ? "scale-110" : "scale-0 group-hover/slider:scale-100 group-focus-visible/slider:scale-100",
         )}
         style={{ left: `${ratio(value) * 100}%` }}

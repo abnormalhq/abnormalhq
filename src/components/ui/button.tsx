@@ -32,7 +32,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-brand font-semibold text-brand-foreground hover:bg-brand/88 active:bg-brand/78 aria-expanded:bg-brand/88",
+          "bg-primary font-semibold text-primary-foreground hover:bg-primary/88 active:bg-primary/78 aria-expanded:bg-primary/88",
         highlight:
           "bg-highlight font-semibold text-highlight-foreground hover:bg-highlight/88 active:bg-highlight/78 aria-expanded:bg-highlight/88",
         outline:

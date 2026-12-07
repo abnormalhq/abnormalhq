@@ -67,7 +67,7 @@ export function Onboard({ lang }: { lang: Lang }) {
       {/* The way to the shop sits above the form, and below it on a phone, where the form would otherwise start a screen down. */}
       <div className="flex flex-col">
         <section
-          className="mb-7 flex flex-wrap items-center justify-between gap-5 rounded-mark border border-border bg-surface px-6 py-5 max-narrow:order-last max-narrow:mt-7 max-narrow:mb-0"
+          className="mb-7 flex flex-wrap items-center justify-between gap-5 rounded-mark border border-border bg-muted px-6 py-5 max-narrow:order-last max-narrow:mt-7 max-narrow:mb-0"
           aria-labelledby="shop-entry-title"
         >
           <div>
@@ -101,7 +101,7 @@ export function Onboard({ lang }: { lang: Lang }) {
             aria-label={t.ui.supportTitle}
           >
             <Card
-              className="block bg-surface px-5.5 pt-6 pb-5 max-desk:px-5 max-desk:py-5.75 max-tablet:row-span-2 max-narrow:relative max-narrow:row-auto max-narrow:p-5.5"
+              className="block bg-muted px-5.5 pt-6 pb-5 max-desk:px-5 max-desk:py-5.75 max-tablet:row-span-2 max-narrow:relative max-narrow:row-auto max-narrow:p-5.5"
               render={<div />}
             >
               <IconTile

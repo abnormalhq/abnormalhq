@@ -203,6 +203,7 @@ export default defineConfig({
       jsPlugins: [ABNORMAL],
       rules: {
         "abnormal/no-hardcoded-classes": "error",
+        "abnormal/no-deprecated-colors": "error",
         "abnormal/no-native-title": "error",
         "abnormal/icon-button-label": "error",
       },
