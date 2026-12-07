@@ -819,13 +819,27 @@ const noDeprecatedColors = {
      * parts only known at run time collides when those parts could make it equal.
      */
     function keyCollides(node) {
-      // A part only known at run time (a computed key's interpolation) may be any text.
-      const pattern = (text) =>
-        new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replaceAll("\u0000", "[\\s\\S]*")}$`);
+      // A part only known at run time (a computed key's interpolation) may be any text. The parts between are matched
+      // in order, each at its first fit, which is enough for a pattern whose only wildcard matches anything and keeps
+      // the check linear rather than backtracking.
+      const fits = (pattern, text) => {
+        const parts = pattern.split("\u0000");
+        const first = parts[0];
+        const last = parts.at(-1);
+        if (text.length < first.length + last.length || !text.startsWith(first) || !text.endsWith(last)) return false;
+        let at = first.length;
+        const end = text.length - last.length;
+        for (const part of parts.slice(1, -1)) {
+          const found = text.indexOf(part, at);
+          if (found < 0 || found + part.length > end) return false;
+          at = found + part.length;
+        }
+        return true;
+      };
       const mayEqual = (one, other) => {
         if (one.includes("\u0000") && other.includes("\u0000")) return true;
-        if (one.includes("\u0000")) return pattern(one).test(other);
-        if (other.includes("\u0000")) return pattern(other).test(one);
+        if (one.includes("\u0000")) return fits(one, other);
+        if (other.includes("\u0000")) return fits(other, one);
         return one === other;
       };
       if (node.parent?.type !== "Property" || node.parent.key !== node) return false;
