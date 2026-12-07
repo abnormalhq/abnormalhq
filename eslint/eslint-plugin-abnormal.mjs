@@ -358,47 +358,31 @@ function settled(text) {
 }
 
 /**
- * The color a utility's value names, when it names one: a theme color (the registry's names, deprecated ones
- * included), a palette shade, black, white, transparent, current or inherit, or an arbitrary value that is not a length,
- * an image or a position. bg-cover, border-dashed or text-label set other properties and are not colors.
+ * Utilities that share a color utility's prefix but set another property: background size, position, repeat and
+ * images; border, ring, outline, divide and stroke widths and styles; the theme's font sizes and text alignment,
+ * wrapping and shadows; box shadow sizes; gradient stop positions; and arbitrary values that are lengths, images or
+ * positions. Anything else under the prefix may name a color (a theme color, any palette, fill-none), so it counts.
  */
-const THEME_COLORS = [
-  "background",
-  "foreground",
-  "card(?:-foreground)?",
-  "popover(?:-foreground)?",
-  "primary(?:-foreground)?",
-  "muted(?:-foreground)?",
-  "accent(?:-foreground)?",
-  "destructive",
-  "success",
-  "warning",
-  "overlay",
-  "border(?:-strong)?",
-  "input(?:-hover)?",
-  "control",
-  "segment",
-  "ring",
-  "highlight(?:-foreground|-muted)?",
-  "selected",
-  "(?:indigo|clay|sage)(?:-soft|-ink)?",
-  "signal",
-  "badge-ink",
-  "sidebar(?:-foreground|-border|-accent)?",
-  "canvas",
-  "ink",
-  "chart-\\d+",
-  "category-[a-z]+(?:-soft|-ink)?",
-  "secondary(?:-foreground)?",
-  "info",
-  "brand(?:-foreground)?",
-  "surface",
-  `(?:${PALETTE})-\\d{2,3}`,
-  "black|white|transparent|current|inherit",
-].join("|");
-const ARBITRARY_COLOR =
-  "[\\[(](?!\\d|-\\d|\\.\\d|(?:length|url|image|size|position|line-width|number|percentage|family-name|weight):|url\\()";
-const colorValue = new RegExp(`^-?(?:${COLOR_PROPS})-(?:(?:${THEME_COLORS})${OPACITY}$|${ARBITRARY_COLOR})`);
+const NOT_A_COLOR = new RegExp(
+  "^-?(?:" +
+    [
+      "bg-(?:fixed|local|scroll|clip-[\\w-]+|origin-[\\w-]+|repeat(?:-[\\w-]+)?|no-repeat|auto|cover|contain|size-.+|position-.+|(?:top|bottom|left|right|center)(?:-(?:top|bottom|left|right))?|none|linear-.+|radial(?:-.+)?|conic(?:-.+)?|gradient-.+|blend-.+)",
+      "border(?:-[trblxyse])?(?:-\\d+)?",
+      "border(?:-[trblxyse])?-(?:solid|dashed|dotted|double|hidden|none)",
+      "border-(?:collapse|separate|spacing(?:-.+)?)",
+      "text-(?:\\d?xs|sm|md|base|lg|\\d?xl|display(?:-[\\w-]+)?|hero|label|lead|section|subhead|left|center|right|justify|start|end|wrap|nowrap|balance|pretty|ellipsis|clip|shadow(?:-.+)?)",
+      "ring(?:-offset)?-\\d+|ring-inset",
+      "outline(?:-\\d+|-none|-dashed|-dotted|-double|-solid|-hidden|-offset-.+)?",
+      "decoration-(?:solid|double|dotted|dashed|wavy|auto|from-font|clone|slice|\\d+)",
+      "divide-(?:[xy](?:-\\d+|-reverse)?|solid|dashed|dotted|double|none)",
+      "(?:from|via|to)-\\d+%",
+      "shadow-(?:2xs|xs|sm|md|lg|xl|2xl|none|inner|control|panel|popover|sheet)",
+      "inset-(?:shadow|ring)(?:-(?:2xs|xs|sm|none|\\d+))?",
+      "stroke-\\d+",
+      "[\\w-]+-[\\[(](?:\\d|-\\d|\\.\\d|(?:length|url|image|size|position|line-width|number|percentage|family-name|weight):|url\\()",
+    ].join("|") +
+    ")$",
+);
 
 /**
  * The class to use instead of one with a deprecated color, or undefined. "text-secondary" is left alone: it is also the
@@ -616,7 +600,7 @@ const noDeprecatedColors = {
      * for one property by name, not by their place in the class list, so with bg-brand bg-destructive the destructive
      * background wins (it sorts later), and after the rename bg-primary would. So a rename is held back when another class
      * with the same variants and the same utility prefix sorts between the old and the new name, or when both would be
-     * renamed and their order flips. Only classes that name a color count: bg-cover or text-label set other properties.
+     * renamed and their order flips. Classes known to set another property (bg-cover, text-label) do not count.
      */
     function reorders(token, replacement, candidates) {
       const { variants, utility } = split(token);
@@ -627,7 +611,7 @@ const noDeprecatedColors = {
         const parts = split(other);
         if (other === token || parts.variants.join(":") !== variants.join(":")) return false;
         // Another class that sets the same color (bg-primary beside bg-brand) picks the same value either way.
-        if (!parts.utility.startsWith(prefix) || !colorValue.test(parts.utility) || parts.utility === next)
+        if (!parts.utility.startsWith(prefix) || NOT_A_COLOR.test(parts.utility) || parts.utility === next)
           return false;
         const renamed = deprecatedColorClass(other) ? split(deprecatedColorClass(other).replacement).utility : null;
         if (renamed === next) return false;
