@@ -343,6 +343,20 @@ const deprecatedColor = new RegExp(
     .join("|")})(${OPACITY})$`,
 );
 
+const deprecatedAnywhere = new RegExp(
+  `(-?)(${COLOR_PROPS})-(${Object.keys(DEPRECATED_COLORS)
+    .sort((a, b) => b.length - a.length)
+    .join("|")})(?![\\w-])`,
+  "g",
+);
+
+/** Text with each deprecated color name, wherever it sits, read as the name that stays (text-secondary excepted). */
+function settled(text) {
+  return text.replace(deprecatedAnywhere, (match, minus, prop, name) =>
+    prop === "text" && name === "secondary" ? match : `${minus}${prop}-${DEPRECATED_COLORS[name]}`,
+  );
+}
+
 /**
  * The color a utility's value names, when it names one: a theme color (the registry's names, deprecated ones
  * included), a palette shade, black, white, transparent, current or inherit, or an arbitrary value that is not a length,
@@ -945,9 +959,10 @@ const noDeprecatedColors = {
       return text;
     }
     /**
-     * Whether fixing a dictionary key would give it the name of another key of its object (counting objects spread into
-     * it or it into another, and the other keys' own fixed names), so one condition would replace the other. A key with
-     * parts only known at run time collides when those parts could make it equal.
+     * Whether fixing a dictionary key could give it the name of another key of its object (counting objects spread into
+     * it or it into another, spreads whose keys are not written out, and the other keys' own renames), or a sibling can
+     * already replace it, so one condition would replace the other. A key with parts only known at run time collides
+     * when those parts could make it equal.
      */
     function keyCollides(node) {
       // A part only known at run time (a computed key's interpolation) may be any text. The parts between are matched
@@ -983,18 +998,6 @@ const noDeprecatedColors = {
       };
       const property = keyProperty(node);
       if (!property) return false;
-      // Classes are read as the check reads them, so a quoted space inside an arbitrary variant stays in its class.
-      const fixed = (name) => {
-        let result = "";
-        let last = 0;
-        for (const [index, token] of classCandidates(name, 0, /[ \t\n\f\r]/)) {
-          const problem = deprecatedColorClass(token);
-          if (!problem) continue;
-          result += name.slice(last, index) + problem.replacement;
-          last = index + token.length;
-        }
-        return result + name.slice(last);
-      };
       // A computed key picked by ?: (or ending a sequence) is one of its branches, each read on its own.
       const branches = (key) => {
         if (key.type === "ConditionalExpression") return [...branches(key.consequent), ...branches(key.alternate)];
@@ -1003,21 +1006,16 @@ const noDeprecatedColors = {
           return branches(key.expression);
         return [key];
       };
+      // Each key is compared with every deprecated name read as the name that stays, wherever it sits (after a variant,
+      // an interpolation or a quote), so any mix of renamed and unrenamed classes on either side counts: whatever the
+      // fixes leave, two keys that can end up equal compare equal here.
       const names = (key, computed) => {
-        if (!computed) {
-          const name = key.name ?? (typeof key.value === "string" ? key.value : String(key.value));
-          return [name, fixed(name), fixableKey(key, false)];
-        }
+        if (!computed) return [settled(key.name ?? (typeof key.value === "string" ? key.value : String(key.value)))];
         const options = branches(key);
         // Past a few branches, the key stands for any text.
         if (options.length > 16) return ["\u0000"];
-        return options.flatMap((option) => {
-          const name = knownText(option);
-          return [name, fixed(name), fixableKey(option, true)];
-        });
+        return options.map((option) => settled(knownText(option)));
       };
-      // The key before the fix (a sibling that can already replace it would stop doing so once it is renamed), what the
-      // rule's fixes can change in it, and the full migration's name.
       const own = names(property.key, property.computed);
       let object = property.parent;
       while (object.parent?.type === "SpreadElement" && object.parent.parent?.type === "ObjectExpression")
@@ -1031,70 +1029,6 @@ const noDeprecatedColors = {
           return names(other.key, other.computed).some((name) => own.some((mine) => mayEqual(name, mine)));
         });
       return collides(object);
-    }
-    /**
-     * A key's text after the fixes this rule can make in it: a class is renamed only where one string spells it out
-     * character for character, so a class written with an escape (text-\u0069nfo) keeps its old name.
-     */
-    function fixableKey(key, computed) {
-      if (!computed && key.type === "Identifier") return key.name;
-      let text = "";
-      const owners = [];
-      const spelled = (owner, raw) => {
-        const decoded = decodeString(raw);
-        for (let index = 0; index < decoded.text.length; index++) {
-          const from = decoded.at[index];
-          owners.push(decoded.at[index + 1] - from === 1 && raw[from] === decoded.text[index] ? owner : null);
-        }
-        text += decoded.text;
-      };
-      const add = (expression) => {
-        switch (expression?.type) {
-          case "Literal":
-            if (typeof expression.value === "string")
-              return spelled(expression, sourceCode.getText(expression).slice(1, -1));
-            if (!computed) {
-              text += String(expression.value);
-              owners.push(...Array.from(String(expression.value), () => null));
-              return;
-            }
-            break;
-          case "TemplateLiteral":
-            if (expression.parent?.type === "TaggedTemplateExpression") break;
-            expression.quasis.forEach((quasi, index) => {
-              if (quasi.value.cooked == null) {
-                text += "\u0000";
-                owners.push(null);
-              } else spelled(quasi, sourceCode.getText(quasi).slice(1, quasi.tail ? -1 : -2));
-              if (!quasi.tail) add(expression.expressions[index]);
-            });
-            return;
-          case "BinaryExpression":
-            if (expression.operator !== "+") break;
-            add(expression.left);
-            add(expression.right);
-            return;
-          case "TSAsExpression":
-          case "TSTypeAssertion":
-          case "TSSatisfiesExpression":
-          case "TSNonNullExpression":
-            return add(expression.expression);
-        }
-        text += "\u0000";
-        owners.push(null);
-      };
-      add(key);
-      let result = "";
-      let last = 0;
-      for (const [index, token] of classCandidates(text, 0, /[ \t\n\f\r]/)) {
-        const owner = owners[index];
-        const whole = owner && owners.slice(index, index + token.length).every((one) => one === owner);
-        const problem = whole ? deprecatedColorClass(token) : undefined;
-        if (!problem) continue;
-        result += text.slice(last, index) + problem.replacement;
-        last = index + token.length;
-      }
-      return result + text.slice(last);
     }
     /** Whether text ends in a backslash that escapes whatever follows it. */
     function escapesNext(text) {
