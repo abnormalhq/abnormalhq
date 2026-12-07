@@ -581,6 +581,9 @@ const CLASS_ATTRIBUTE = /^(?:class|className|classNames|[A-Za-z][A-Za-z\d]*Class
 /** Class helpers whose object arguments map classes (the keys) to whether they apply. cva and tv take variant names. */
 const DICTIONARY_HELPERS = /^(?:cn|cx|clsx|classnames|classNames)$/;
 
+/** Helpers that join every class they are given into one list without resolving conflicts: the dictionary helpers and twJoin. */
+const LIST_HELPERS = /^(?:cn|cx|clsx|classnames|classNames|twJoin)$/;
+
 /** Array and string methods whose result holds the classes of what they are called on. */
 const CLASS_PRESERVING_METHODS = new Set([
   "join",
@@ -1255,6 +1258,10 @@ const noDeprecatedColors = {
      */
     function classOutputs(root) {
       const outputs = [];
+      // The literals whose text the list puts out, so a string elsewhere under the root (a comparison, a call's
+      // argument) is known not to be one.
+      const produced = new Set();
+      outputs.produced = produced;
       let length = 0;
       const emit = (text, path) => {
         const value = text ?? "\u0000";
@@ -1274,9 +1281,13 @@ const noDeprecatedColors = {
         if (!node || length > 20000) return;
         switch (node.type) {
           case "Literal":
-            if (typeof node.value === "string") emit(around(node, node.value), path);
+            if (typeof node.value === "string") {
+              produced.add(node);
+              emit(around(node, node.value), path);
+            }
             return;
           case "TemplateLiteral":
+            produced.add(node);
             emit(around(node, quasiText(node, 0)), path);
             for (const expression of node.expressions) walk(expression, path);
             return;
@@ -1309,12 +1320,15 @@ const noDeprecatedColors = {
             for (const property of node.properties) {
               if (property.type === "SpreadElement") walk(property.argument, path);
               else if (property.computed) walk(property.key, path);
-              else emit(String(property.key.name ?? property.key.value), path);
+              else {
+                produced.add(property.key);
+                emit(String(property.key.name ?? property.key.value), path);
+              }
             }
             return;
           case "CallExpression": {
             const { callee } = node;
-            if (callee.type === "Identifier" && DICTIONARY_HELPERS.test(callee.name))
+            if (callee.type === "Identifier" && LIST_HELPERS.test(callee.name))
               for (const argument of node.arguments) walk(argument, path);
             // Methods that hand back the classes of the array or string they are called on (["a", "b"].join(" "),
             // clsx(…).trim(), list.concat("c")) put those classes in this list too.
@@ -1341,15 +1355,22 @@ const noDeprecatedColors = {
      */
     function emittedWith(node) {
       let root = null;
+      let child = node;
       for (const ancestor of sourceCode.getAncestors(node).reverse()) {
         const { type } = ancestor;
+        // A property's value is a list of its own: a classNames slot ({ day: "…" }) or a cva entry's class.
+        if (type === "Property" && ancestor.value === child && !ancestor.shorthand) {
+          root = child;
+          break;
+        }
+        child = ancestor;
         if (type === "JSXAttribute") {
           if (CLASS_ATTRIBUTE.test(ancestor.name?.name?.name ?? ancestor.name?.name ?? "")) root = ancestor.value;
           break;
         }
         if (type.includes("Function") || type === "JSXElement" || type === "JSXFragment") break;
         if (type === "CallExpression" && ancestor.callee.type === "Identifier") {
-          if (DICTIONARY_HELPERS.test(ancestor.callee.name)) root = ancestor;
+          if (LIST_HELPERS.test(ancestor.callee.name)) root = ancestor;
           // A clsx() inside cva()'s config is one of cva's pieces, not a list cva puts out whole.
           else if (CLASS_HELPERS.test(ancestor.callee.name)) break;
         }
@@ -1358,8 +1379,11 @@ const noDeprecatedColors = {
       if (!emittedLists.has(root)) emittedLists.set(root, classOutputs(root));
       const outputs = emittedLists.get(root);
       if (outputs === null) return null;
+      // A string under the list that is not one of its outputs (mode === "bg-brand" && "block") is not a class there:
+      // renaming it would change what it is compared with, so it is reported without a fix.
+      if (!outputs.produced.has(node)) return null;
       const mine = new Map();
-      let child = node;
+      child = node;
       for (let parent = node.parent; parent && child !== root; child = parent, parent = parent.parent) {
         if (parent.type === "ConditionalExpression" && parent.test !== child)
           mine.set(parent, parent.consequent === child);
