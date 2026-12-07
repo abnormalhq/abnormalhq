@@ -1390,33 +1390,46 @@ const noDeprecatedColors = {
         const full = before + folded + after;
         emit(full, path);
         const tokens = [...classCandidates(full, 0, /[ \t\n\f\r]/)];
+        // Each string of a piece, found through + chains and the known joins and concats nested in it, sits at a known
+        // place in the folded text.
+        const place = (part, offset) => {
+          const inner = unwrapped(part);
+          if (inner.type === "BinaryExpression" && inner.operator === "+") {
+            place(inner.left, offset);
+            place(inner.right, offset + (staticString(inner.left) ?? "").length);
+          } else if (inner.type === "Literal" || inner.type === "TemplateLiteral") {
+            if (opaque) return;
+            const text = staticString(inner) ?? "";
+            own(inner);
+            spans.set(
+              inner,
+              new Set(
+                tokens
+                  .filter(([start, token]) => start >= offset && start + token.length <= offset + text.length)
+                  .map(([start, token]) => `${start - offset}:${start - offset + token.length}`),
+              ),
+            );
+          } else if (inner.type === "CallExpression" && inner.callee.type === "MemberExpression") {
+            const method = inner.callee.computed ? staticString(inner.callee.property) : inner.callee.property.name;
+            const receiver = unwrapped(inner.callee.object);
+            const parts =
+              method === "concat"
+                ? [receiver, ...inner.arguments]
+                : method === "join" && receiver.type === "ArrayExpression"
+                  ? receiver.elements
+                  : [];
+            const between =
+              method === "join" ? (inner.arguments.length > 0 ? staticString(inner.arguments[0]) : ",") : "";
+            let at = offset;
+            for (const nested of parts) {
+              place(nested, at);
+              at += (staticString(nested) ?? "").length + (between ?? "").length;
+            }
+          }
+        };
         let at = before.length;
         operands.forEach((operand, index) => {
-          const leaves = [];
-          const collect = (part) => {
-            const inner = unwrapped(part);
-            if (inner.type === "BinaryExpression" && inner.operator === "+") {
-              collect(inner.left);
-              collect(inner.right);
-            } else leaves.push(inner);
-          };
-          collect(operand);
-          let offset = at;
-          for (const leaf of leaves) {
-            const text = staticString(leaf) ?? "";
-            if ((leaf.type === "Literal" || leaf.type === "TemplateLiteral") && !opaque) {
-              own(leaf);
-              spans.set(
-                leaf,
-                new Set(
-                  tokens
-                    .filter(([start, token]) => start >= offset && start + token.length <= offset + text.length)
-                    .map(([start, token]) => `${start - offset}:${start - offset + token.length}`),
-                ),
-              );
-            }
-            offset += text.length;
-          }
+          place(operand, at);
           at += pieces[index].length + separator.length;
         });
       };
@@ -1531,10 +1544,21 @@ const noDeprecatedColors = {
                     walk(callee.object, path);
                     if (method === "concat") for (const argument of node.arguments) walk(argument, path);
                   };
+                  // An array written out by toString has commas between its entries, and a filter with a test of its own
+                  // (name => name !== blocked) may keep the old name and drop the new one.
+                  const tests =
+                    method === "filter" &&
+                    !(
+                      node.arguments.length === 1 &&
+                      node.arguments[0].type === "Identifier" &&
+                      node.arguments[0].name === "Boolean"
+                    );
                   const loose =
-                    receiver.type === "ArrayExpression"
-                      ? chained || method === "toString"
-                      : glued || method === "slice" || method === "concat";
+                    method === "toString" ||
+                    tests ||
+                    (receiver.type === "ArrayExpression"
+                      ? chained
+                      : glued || method === "slice" || method === "concat");
                   if (loose) loosely(read);
                   else read();
                 }
