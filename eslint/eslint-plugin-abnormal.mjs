@@ -187,6 +187,17 @@ function withoutLineHeight(value) {
   return value;
 }
 
+/**
+ * Inside an arbitrary value or variant a quoted string is data (content-['('], [data-x='a b']): when the character at
+ * index opens one, the index of its closing quote, so brackets and spaces in it count for nothing. Otherwise index.
+ */
+function skipQuoted(text, index) {
+  const quote = text[index];
+  if (quote !== "'" && quote !== '"') return index;
+  const close = text.indexOf(quote, index + 1);
+  return close < 0 ? index : close;
+}
+
 /** The utility a class names, without its variants (hover:, md:, dark:, group-data-[x]/name:) or the ! marker. */
 function split(token) {
   let depth = 0;
@@ -196,6 +207,7 @@ function split(token) {
     if (char === "[" || char === "(") depth++;
     else if (char === "]" || char === ")") depth--;
     else if (char === ":" && depth === 0) cut = index;
+    else if (depth > 0) index = skipQuoted(token, index);
   }
   const variants = cut < 0 ? [] : token.slice(0, cut).split(":");
   const utility = token.slice(cut + 1).replace(/^!|!$/g, "");
@@ -341,13 +353,13 @@ export function deprecatedColorClass(token) {
  * parentheses, so an arbitrary variant such as [&[data-token='bg-brand']]:block stays one class and the quoted value in
  * its selector is never read as a class of its own.
  */
-export function* classCandidates(text, depth = 0) {
+export function* classCandidates(text, depth = 0, separators = /[ \t\n\f\r"'`]/) {
   // A string that starts inside an arbitrary variant's brackets (the rest of a selector an interpolation cut) starts
   // mid-class.
   let start = depth > 0 ? 0 : -1;
   for (let index = 0; index <= text.length; index++) {
     const char = text[index];
-    const separates = char === undefined || (depth === 0 && /[ \t\n\f\r"'`]/.test(char));
+    const separates = char === undefined || (depth === 0 && separators.test(char));
     if (separates) {
       if (start >= 0) yield [start, text.slice(start, index)];
       start = -1;
@@ -358,6 +370,7 @@ export function* classCandidates(text, depth = 0) {
     if (char === "\\") index++;
     else if (char === "[" || char === "(") depth++;
     else if ((char === "]" || char === ")") && depth > 0) depth--;
+    else if (depth > 0) index = skipQuoted(text, index);
   }
 }
 
@@ -424,7 +437,7 @@ export function decodeJsxText(raw) {
   while (index < raw.length) {
     let length = 1;
     let chars = raw[index];
-    const ref = chars === "&" ? raw.slice(index).match(/^&(?:#x([\da-f]{1,6})|#(\d{1,7})|([a-z]\w{0,31}));/i) : null;
+    const ref = chars === "&" ? raw.slice(index).match(/^&(?:#x([\dA-Fa-f]+)|#(\d+)|([A-Za-z][A-Za-z\d]*));/) : null;
     const point = ref?.[1] ? parseInt(ref[1], 16) : ref?.[2] ? parseInt(ref[2], 10) : NaN;
     if (point <= 0x10ffff) chars = String.fromCodePoint(point);
     else if (ref?.[3] && Object.hasOwn(JSX_ENTITIES, ref[3])) chars = JSX_ENTITIES[ref[3]];
@@ -448,7 +461,7 @@ function bracketBalance(text) {
     else if (char === "]" || char === ")") {
       if (open > 0) open--;
       else stray++;
-    }
+    } else if (open > 0) index = skipQuoted(text, index);
   }
   return { open, stray };
 }
@@ -500,22 +513,19 @@ const noDeprecatedColors = {
      * alone; a class whose source spells a character with an escape is reported without a fix. JSX attribute text
      * reads backslashes as written and decodes character references instead.
      */
-    function check(
-      node,
-      raw,
-      offset,
-      { joinedBefore = false, joinedAfter = false, depth = 0 } = {},
-      decode = decodeString,
-    ) {
-      const { text, at } = decode(raw);
+    function check(node, raw, offset, { joinedBefore = false, joinedAfter = false, depth = 0, jsx = false } = {}) {
+      const { text, at } = jsx ? decodeJsxText(raw) : decodeString(raw);
       if (text.length > 4000 || !text.includes("-")) return;
-      for (const [index, token] of classCandidates(text, depth)) {
+      // JSX attribute text splits classes at whitespace only: a quote there (&apos;s) is part of the class.
+      for (const [index, token] of classCandidates(text, depth, jsx ? /[ \t\n\f\r]/ : undefined)) {
         const end = index + token.length;
         if ((joinedBefore && index === 0) || (joinedAfter && end === text.length)) continue;
         const problem = deprecatedColorClass(token);
         if (!problem) continue;
         const range = [offset + at[index], offset + at[end]];
-        const exact = sourceCode.text.slice(...range) === token;
+        // Parsers differ on some character references (&#X20;), so in JSX a class beside one is reported, not rewritten.
+        const plain = (from) => from === undefined || sourceCode.text[offset + from] !== "&";
+        const exact = sourceCode.text.slice(...range) === token && (!jsx || (plain(at[index - 1]) && plain(at[end])));
         context.report({
           node,
           loc: { start: sourceCode.getLocFromIndex(range[0]), end: sourceCode.getLocFromIndex(range[1]) },
@@ -659,7 +669,7 @@ const noDeprecatedColors = {
         if (typeof node.value !== "string" || isModuleSource(node) || inOtherAttribute(node)) return;
         // Drop the literal's own quotes; offsets stay in source coordinates for the fixer.
         const raw = sourceCode.getText(node).slice(1, -1);
-        if (node.parent?.type === "JSXAttribute") return check(node, raw, node.range[0] + 1, {}, decodeJsxText);
+        if (node.parent?.type === "JSXAttribute") return check(node, raw, node.range[0] + 1, { jsx: true });
         check(node, raw, node.range[0] + 1, {
           joinedBefore: joined(node, "before"),
           joinedAfter: joined(node, "after"),
