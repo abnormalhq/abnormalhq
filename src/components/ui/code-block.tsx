@@ -36,9 +36,13 @@ function CodeBlock({
       data-slot="code-block"
       className={cn(
         "relative min-w-0 overflow-hidden rounded-control border border-border bg-muted",
-        // The action is a direct child, so a CopyButton finds the code beside it; this puts it in the corner.
-        "[&>button]:absolute [&>button]:right-2 [&>button]:bg-muted",
-        title === undefined ? "[&>button]:top-2" : "[&>button]:top-1.5",
+        // The action is a direct child, so a CopyButton finds the code beside it. With a title it sits in the title
+        // line's corner. Without one it takes a column of its own beside the code rather than floating over it: a line
+        // wider than the block scrolls under a floating button, and padding only clears it once scrolled to the end.
+        "[&>button]:bg-muted",
+        title === undefined
+          ? hasAction && "grid grid-cols-[minmax(0,1fr)_auto] items-start [&>button]:mx-2 [&>button]:mt-2"
+          : "[&>button]:absolute [&>button]:top-1.5 [&>button]:right-2",
         className,
       )}
       {...props}
@@ -62,10 +66,7 @@ function CodeBlock({
         role={named ? "region" : undefined}
         aria-label={ariaLabel}
         aria-labelledby={title !== undefined && ariaLabel === undefined ? titleId : undefined}
-        className={cn(
-          "overflow-x-auto p-3 font-mono text-sm/relaxed text-foreground focus-visible:-outline-offset-2",
-          hasAction && title === undefined && "pr-11",
-        )}
+        className="overflow-x-auto p-3 font-mono text-sm/relaxed text-foreground focus-visible:-outline-offset-2"
       >
         <code>{children}</code>
       </pre>
