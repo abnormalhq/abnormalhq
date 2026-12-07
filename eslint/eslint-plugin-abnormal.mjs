@@ -1121,22 +1121,33 @@ const noDeprecatedColors = {
       };
       const own = names(property.key, property.computed);
       // An object spread in whose keys are not written out here (...flags) may hold the new name. One picked by ?: or
-      // || is either of its options; && spreads its right side or a falsy value, which has no keys.
+      // || is either of its options; && spreads its right side or a falsy value, which has no keys. Where this key sits in
+      // one of the options, that option is the one spread whenever the key is, so only it is read.
+      const options = (sides) => {
+        const mine = sides.find((side) => side.range[0] <= property.range[0] && property.range[1] <= side.range[1]);
+        return mine ? [mine] : sides;
+      };
+      const declared = (identifier) => {
+        for (let scope = sourceCode.getScope(identifier); scope; scope = scope.upper)
+          if (scope.set.get(identifier.name)?.defs.length) return true;
+        return false;
+      };
       const spreadCollides = (node) => {
         const value = unwrapped(node);
         switch (value?.type) {
           case "ObjectExpression":
             return collides(value);
           case "ConditionalExpression":
-            return spreadCollides(value.consequent) || spreadCollides(value.alternate);
+            return options([value.consequent, value.alternate]).some(spreadCollides);
           case "LogicalExpression":
-            return (value.operator !== "&&" && spreadCollides(value.left)) || spreadCollides(value.right);
+            return options(value.operator === "&&" ? [value.right] : [value.left, value.right]).some(spreadCollides);
           case "SequenceExpression":
             return spreadCollides(value.expressions.at(-1));
           case "Literal":
             return false;
           default:
-            return !(value?.type === "Identifier" && value.name === "undefined");
+            // undefined spreads nothing, unless a local binding takes its name.
+            return !(value?.type === "Identifier" && value.name === "undefined" && !declared(value));
         }
       };
       const collides = (expression) =>
