@@ -135,6 +135,19 @@ test("the LDC retirement at version 4 passes a version 3 consumer, and only what
     (next: typeof published) => {
       next.shop.newConstraint = true;
     },
+    // What the retirement introduced is held to the values reviewed with it: left out, changed or extended, it fails.
+    (next: typeof published) => {
+      delete next.shop.legacyProvider;
+    },
+    (next: typeof published) => {
+      next.shop.legacyProvider = "retired";
+    },
+    (next: typeof published) => {
+      delete next.shop.subscriptionProviders;
+    },
+    (next: typeof published) => {
+      next.shop.subscriptionProviders.push("future-provider");
+    },
   ]) {
     const next = structuredClone(published);
     change(next);

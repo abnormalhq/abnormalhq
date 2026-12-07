@@ -147,6 +147,20 @@ test("shop client: what a mail before contract version 4 says of LDC is read as 
     currency: "",
     renewToken: null,
   });
+  // A trial keeps its token whatever its own plan costs: it opens the upgrade to a plan with a card price of its own.
+  respond(
+    patched(
+      patched(patched(ldc, "subscriptions.0.fiatRenewMinor", 0), "subscriptions.0.currency", ""),
+      "subscriptions.0.trial",
+      true,
+    ),
+  );
+  expect((await getAccount())!.subscriptions[0]).toMatchObject({
+    provider: "manual",
+    renewPriceCents: 0,
+    trial: true,
+    renewToken: "signed.renewal.token",
+  });
   respond({ ...renewalResponse, provider: "ldc", renewPriceCents: 600, currency: "" });
   expect(await getRenewal("t")).toMatchObject({ provider: "manual", renewPriceCents: 0, currency: "" });
   respond(patched(orderResponse, "subscription.provider", "ldc"));

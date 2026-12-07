@@ -542,11 +542,19 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
             <ShopPanel key="legacy">
               <p className={shopTextClass}>{t.legacyOrderNote}</p>
               <ShopActions>
+                {/* A payment made just before the retirement can still be confirmed: mail asks the provider on reconcile. */}
+                <ShopButton variant="outline" type="button" loading={checking} onClick={() => void reconcile()}>
+                  {checking ? t.refreshing : t.refresh}
+                </ShopButton>
                 <ShopButton render={<Link href={`/${LANG_PATHS[lang]}shop/`} />}>
                   {t.backToShop}
                   <span aria-hidden="true">→</span>
                 </ShopButton>
               </ShopActions>
+              {error && <ShopAlert className={shopArriveClass}>{error}</ShopAlert>}
+              <p className={shopTextClass} role="status">
+                {notice}
+              </p>
             </ShopPanel>
           ) : usdt ? (
             <ShopPanel key="usdt">

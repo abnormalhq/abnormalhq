@@ -304,7 +304,7 @@ The payment endpoint is handled as form and redirect, and the remaining endpoint
   `pay` is a full-page form submission, so any failure of it (destination not allowed, a JSON error from mail, a non-JSON response, a failed internal call, a cross-site or malformed request) is turned by the Worker into a
   `303` back to `/shop/orders/?id=<order id>&error=payment` in the form language (without `id` when the order id is invalid), and the page uses this to say the payment did not open, instead of stopping on a page of JSON.
 - The browser return and its query parameters by themselves cannot confirm payment; when Stripe's webhook is delayed, `reconcile` has the backend query Stripe to fill in the status.
-  Contract version 4 retired LDC and with it `notify`, its payment callback: the Worker no longer forwards it, and `https://credit.linux.do/paying` is no longer a destination `pay` may send a buyer to.
+  Contract version 4 retired LDC and with it `notify`, its payment callback, and `https://credit.linux.do/paying` is no longer a destination `pay` may send a buyer to. The Worker still forwards `notify` for the cutover (`RETIRED_SHOP_ROUTES`): this site deploys before mail, and a payment made on an LDC page mail opened earlier must still reach mail. A mail at version 4 answers it with `404`. An order of the retired method that is still awaiting payment keeps its "Check payment" button, which asks mail to reconcile.
 
 ### USDT payments
 

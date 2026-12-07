@@ -37,7 +37,8 @@ const RESPONSE_FIELD_LISTS = new Set([
 /**
  * Reviewed breaking changes, each made at a contract version. Comparing a provider at that version or later with a consumer
  * from before it, the consumer is first read as if it already had the change: each removed path is dropped from it (or, with
- * values, only those values from its list), and each introduced path is taken from the provider. Nothing else is relaxed, and
+ * values, only those values from its list), and each introduced path is given the value reviewed with the change, which the
+ * provider must then publish as it is (so a provider that leaves it out or changes it still fails). Nothing else is relaxed, and
  * a consumer at the version or later is compared as it is. Adding an entry is the explicit compatibility decision the
  * versioning document describes: the consumers that still use what it removes must be retired or deployed first.
  */
@@ -45,7 +46,7 @@ interface Retirement {
   version: number;
   reason: string;
   removed: { path: string; values?: unknown[] }[];
-  introduced: string[];
+  introduced: { path: string; value: unknown }[];
 }
 export const RETIREMENTS: readonly Retirement[] = [
   {
@@ -65,7 +66,10 @@ export const RETIREMENTS: readonly Retirement[] = [
         values: ["unitOriginalPriceCents", "discountPercent", "planDiscountCents"],
       },
     ],
-    introduced: ["contract.shop.legacyProvider", "contract.shop.subscriptionProviders"],
+    introduced: [
+      { path: "contract.shop.legacyProvider", value: "legacy" },
+      { path: "contract.shop.subscriptionProviders", value: ["manual", "stripe", "usdt"] },
+    ],
   },
 ];
 
@@ -102,10 +106,9 @@ export function retiredConsumer(provider: unknown, consumer: unknown): unknown {
         parent[key] = (parent[key] as unknown[]).filter((value) => !gone.includes(JSON.stringify(value)));
       }
     }
-    for (const path of retirement.introduced) {
+    for (const { path, value } of retirement.introduced) {
       const into = parentOf(read, path);
-      const from = parentOf(provider, path);
-      if (into && from && Object.hasOwn(from[0], from[1])) into[0][into[1]] = structuredClone(from[0][from[1]]);
+      if (into) into[0][into[1]] = structuredClone(value);
     }
   }
   return read;

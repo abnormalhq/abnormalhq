@@ -693,8 +693,11 @@ function parseAccount(value: unknown): CustomerAccount | null {
     ...account,
     subscriptions: account.subscriptions.map((subscription) => {
       const read = withoutRetiredPrice(subscription);
-      // A manual subscription without a card price has nothing to renew with (yet).
-      return read.provider === "manual" && read.renewPriceCents === 0 ? { ...read, renewToken: null } : read;
+      // A manual subscription without a card price has nothing to renew with (yet). A trial keeps its token: it opens the
+      // upgrade to another plan, which has card prices of its own, and the renewal page says what can be bought.
+      return !read.trial && read.provider === "manual" && read.renewPriceCents === 0
+        ? { ...read, renewToken: null }
+        : read;
     }),
   };
 }
