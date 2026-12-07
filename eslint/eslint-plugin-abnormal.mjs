@@ -543,7 +543,15 @@ const noDeprecatedColors = {
       node,
       raw,
       offset,
-      { joinedBefore = false, joinedAfter = false, depth = 0, quote = "", jsx = false, whole = jsx } = {},
+      {
+        joinedBefore = false,
+        joinedAfter = false,
+        depth = 0,
+        quote = "",
+        jsx = false,
+        whole = jsx,
+        unsure = false,
+      } = {},
     ) {
       const { text, at } = jsx ? decodeJsxText(raw) : decodeString(raw);
       if (text.length > 4000 || !text.includes("-")) return;
@@ -558,7 +566,8 @@ const noDeprecatedColors = {
         const range = [offset + at[index], offset + at[end]];
         // Parsers differ on some character references (&#X20;), so in JSX a class beside one is reported, not rewritten.
         const plain = (from) => from === undefined || sourceCode.text[offset + from] !== "&";
-        const exact = sourceCode.text.slice(...range) === token && (!jsx || (plain(at[index - 1]) && plain(at[end])));
+        const exact =
+          !unsure && sourceCode.text.slice(...range) === token && (!jsx || (plain(at[index - 1]) && plain(at[end])));
         context.report({
           node,
           loc: { start: sourceCode.getLocFromIndex(range[0]), end: sourceCode.getLocFromIndex(range[1]) },
@@ -660,8 +669,11 @@ const noDeprecatedColors = {
         case "SequenceExpression":
           return parent.expressions.at(-1) === node && joined(parent, side);
         case "AssignmentExpression":
-          // name += "bg-brand" appends to whatever name holds.
-          return parent.operator === "+=" && parent.right === node && before && spaced(parent.left, "end") !== true;
+          // An assignment's value is its right side, so that side joins whatever the assignment joins
+          // ("custom-" + (name = "bg-brand")); name += "bg-brand" also appends to whatever name holds.
+          if (parent.right !== node) return false;
+          if (parent.operator === "+=" && before) return spaced(parent.left, "end") !== true;
+          return joined(parent, side);
         case "LogicalExpression":
         case "TSAsExpression":
         case "TSTypeAssertion":
@@ -672,12 +684,29 @@ const noDeprecatedColors = {
           return false;
       }
     }
-    /** The quasis of a template from one index to another, an interpolation standing in as one character. */
-    function quasiText(literal, from, to) {
-      return literal.quasis
-        .slice(from, to)
-        .map((quasi) => quasi.value.cooked ?? "")
-        .join("\u0000");
+    /**
+     * The quasis of a template from one index to another, with the interpolations between them: a plain string's
+     * text where it is written in place (${"[data-x='"}), any other value standing in as one character. With
+     * `trailing`, the interpolation after the last quasi is included too.
+     */
+    function quasiText(literal, from, to = literal.quasis.length, trailing = false) {
+      let text = "";
+      for (let index = from; index < to; index++) {
+        text += literal.quasis[index].value.cooked ?? "";
+        if (index < to - 1 || trailing) text += staticText(literal.expressions[index]) ?? "\u0000";
+      }
+      return text;
+    }
+    /** A string literal's or a plain template's text, or null when the value is only known at run time. */
+    function staticText(node) {
+      if (node?.type === "Literal" && typeof node.value === "string") return node.value;
+      if (
+        node?.type === "TemplateLiteral" &&
+        node.expressions.length === 0 &&
+        node.parent?.type !== "TaggedTemplateExpression"
+      )
+        return node.quasis[0].value.cooked ?? null;
+      return null;
     }
     /** Whether a string is, or builds, a module name: import's source, or require()'s first argument. */
     function isModuleSource(node) {
@@ -731,8 +760,11 @@ const noDeprecatedColors = {
         const text = sourceCode.getText(node);
         // Brackets the earlier quasis leave open put this one inside an arbitrary variant's selector, and a quote they
         // leave open inside it puts this one inside the selector's quoted value.
-        const { open: depth, quote } = bracketBalance(quasiText(literal, 0, slot));
+        const { open: depth, quote } = bracketBalance(quasiText(literal, 0, slot, slot > 0));
         const closesLater = bracketBalance(quasiText(literal, slot + 1)).stray > 0;
+        // A bracket this text closes that nothing before it opened was opened where the rule cannot see (an
+        // interpolation's run-time value), so where its selector ends is unknown: report, but do not rewrite.
+        const unsure = bracketBalance(quasiText(literal, 0, slot + 1)).stray > 0;
         check(node, text.slice(1, node.tail ? -1 : -2), node.range[0] + 1, {
           joinedBefore:
             slot === 0 ? joined(literal, "before") : depth > 0 || spaced(literal.expressions[slot - 1], "end") !== true,
@@ -742,6 +774,7 @@ const noDeprecatedColors = {
           depth,
           quote,
           whole: goes === "class",
+          unsure,
         });
       },
     };
