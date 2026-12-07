@@ -1373,8 +1373,7 @@ const noDeprecatedColors = {
             if (TS_WRAPPERS.has(node.type)) walk(node.expression, path);
         }
       };
-      if (root.type === "CallExpression") for (const argument of root.arguments) walk(argument, new Map());
-      else walk(root, new Map());
+      walk(root, new Map());
       return length > 20000 ? null : outputs;
     }
     /**
@@ -1383,14 +1382,11 @@ const noDeprecatedColors = {
      */
     function emittedWith(node) {
       let root = null;
+      let slot = null;
       let child = node;
       for (const ancestor of sourceCode.getAncestors(node).reverse()) {
         const { type } = ancestor;
-        // A property's value is a list of its own: a classNames slot ({ day: "…" }) or a cva entry's class.
-        if (type === "Property" && ancestor.value === child && !ancestor.shorthand) {
-          root = child;
-          break;
-        }
+        if (!slot && type === "Property" && ancestor.value === child && !ancestor.shorthand) slot = ancestor;
         child = ancestor;
         if (type === "JSXAttribute") {
           if (CLASS_ATTRIBUTE.test(ancestor.name?.name?.name ?? ancestor.name?.name ?? "")) root = ancestor.value;
@@ -1403,6 +1399,14 @@ const noDeprecatedColors = {
           else if (CLASS_HELPERS.test(ancestor.callee.name)) break;
         }
       }
+      // A property's value is a list of its own where nothing around it reads the object as a dictionary: a slot of a
+      // classNames map ({ day: "…" }), a cva variant, an object's className. In a cn() dictionary the value is only the
+      // key's condition, so the list stays the call, which does not put the value out.
+      if (
+        slot &&
+        (!root || (root.type === "JSXExpressionContainer" && unwrapped(root.expression) === enclosing(slot.parent)))
+      )
+        root = slot.value;
       if (!root) return [];
       if (!emittedLists.has(root)) emittedLists.set(root, classOutputs(root));
       const outputs = emittedLists.get(root);
