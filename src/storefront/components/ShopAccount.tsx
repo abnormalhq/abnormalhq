@@ -141,13 +141,16 @@ export function ShopAccount({ lang }: { lang: Lang }) {
   const pendingPress = useRef(false);
   const loginForm = useRef<HTMLFormElement>(null);
   const holding = queued && check.waiting;
+  const checkToken = check.token;
   useEffect(() => {
     if (check.waiting || !pendingPress.current) return;
     // Used up before the replay: when the browser's own validation stops the submit (a field emptied meanwhile), the
     // next press is a new one.
     pendingPress.current = false;
-    loginForm.current?.requestSubmit();
-  }, [check.waiting]);
+    // Only a passed check sends the held press. When the check failed or its script did not load, the button still
+    // works, but sending without a token is the buyer's own second press, not something the page does for them.
+    if (checkToken()) loginForm.current?.requestSubmit();
+  }, [check.waiting, checkToken]);
 
   useEffect(() => {
     const controller = new AbortController();
