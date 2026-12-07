@@ -940,7 +940,8 @@ export async function logoutAccount(lang?: Lang): Promise<void> {
  * - paid: already paid (possibly completed in this very step); processing: the buyer already paid and the bank debit is on its way, nothing more to pay.
  */
 export type StripePaymentStart =
-  { status: "open"; clientSecret: string; publishableKey: string } | { status: "hosted" | "paid" | "processing" };
+  | { status: "open"; clientSecret: string; publishableKey: string }
+  | { status: "hosted" | "paid" | "processing" };
 
 /**
  * A Checkout Session's client secret: the session id, `_secret_`, then an opaque part Stripe percent-encodes (live secrets

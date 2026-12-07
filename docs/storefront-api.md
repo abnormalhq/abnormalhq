@@ -321,7 +321,7 @@ on Ethereum.
 - **Catalog.** `payment.usdt` is `{ currency: "usdt", network: "mainnet" | "nile", contract, chains }` while USDT is on, and `null` or absent
   otherwise; `nile` is TRON's testnet (mail offers TRON only there), and the pages show a "Testnet (Nile)" badge next to the USDT price and on the
   payment panel. `chains` lists the chains the buyer may choose, in the order to offer them, each `{ chain: "tron" | "bsc" | "ethereum" | "solana", name,
-standard, contract }` (`shop.usdt.catalogChainFields`); `contract` is the first chain's. A mail that offers TRON only sends no `chains`: the page
+  standard, contract }` (`shop.usdt.catalogChainFields`); `contract` is the first chain's. A mail that offers TRON only sends no `chains`: the page
   takes TRON as the one chain. A chain the page does not know, or whose contract is no address of it (TRON's `T…`, the EVM chains' `0x…`, Solana's base58 of 32 bytes; on Solana `contract` is the USDT mint and `standard` is `SPL`), is left
   out; a `payment.usdt` with an unknown network or no usable chain counts as off, like a card with an unusable currency. A plan offers USDT when
   `payment.usdt` is there and its `usdtPriceMinor` is above 0; a seat plan's `unitUsdtPriceMinor` (one seat; `shop.usdt.seatPlanFields`) falls back to
@@ -334,7 +334,7 @@ standard, contract }` (`shop.usdt.catalogChainFields`); `contract` is the first 
 - **`pay/usdt`** (`POST`, JSON `{ orderId, chain? }`, same origin, the buyer and account cookies as for `pay/stripe`): `chain` is the chain the buyer
   chose, which mail gives the address on at the first call (absent: the catalog's first chain) and ignores afterwards. It answers `{ status: "paid" }`
   (already paid, possibly just now) or `{ status: "open", chain, standard, network, token: "USDT", contract, address, amount, amountMinor, received,
-confirming }` (`shop.usdt.payFields`; a mail that offers TRON only sends no `chain` and `standard`, and its orders are TRON's): `address` is the
+  confirming }` (`shop.usdt.payFields`; a mail that offers TRON only sends no `chain` and `standard`, and its orders are TRON's): `address` is the
   order's own address on `chain` (and `contract` the token there; the client refuses either when it is no address of that chain), `amount` the exact amount to send as a decimal string
   (`amountMinor` the same in hundredths; the client refuses an answer where the two disagree), `received` what is final on the chain at the address so
   far and `confirming` what it has seen but not yet confirmed (decimal strings, up to six decimals). Each call has mail look at the chain (it throttles
@@ -605,13 +605,13 @@ plan's); a malformed seat plan fails the catalog like a malformed product. An en
   ways of paying to price, 1 to as many as the shop has, each once; mail also takes the single `provider` (as at checkout) as a
   list of one, `providers` winning when both are, and refuses a request that names neither (contract version 4). `quantity` is for a seat plan only. It answers
   `200` with what is the same whichever way the order is paid, `{ productId, planKind: "seats" | "fixed", quantity,
-minQuantity, maxQuantity, periodDays, prices }` (`shop.quote.fields`), and in `prices` one entry per way asked, in the
+  minQuantity, maxQuantity, periodDays, prices }` (`shop.quote.fields`), and in `prices` one entry per way asked, in the
   order asked: `{ provider, available: true, currency, unitPriceCents, subtotalCents, basePriceCents, coupon, totalCents,
-renewPriceCents }` (`shop.quote.priceFields`; version 4 removed the LDC fields `unitOriginalPriceCents`, `discountPercent` and
+  renewPriceCents }` (`shop.quote.priceFields`; version 4 removed the LDC fields `unitOriginalPriceCents`, `discountPercent` and
   `planDiscountCents`). `totalCents` is what the buyer pays now, `subtotalCents` is `quantity × unitPriceCents`, `basePriceCents` the
   price before a discount code (the same as `subtotalCents`) and `renewPriceCents` each later period for this quantity (`0` for a one-time purchase). `coupon`
   is `null` when none was sent, `{ valid: true, code, discountCents, firstPeriodOnly }` when it applies (`totalCents =
-basePriceCents − discountCents`) and `{ valid: false }` when it cannot be used, for every reason alike; the quote still answers
+  basePriceCents − discountCents`) and `{ valid: false }` when it cannot be used, for every reason alike; the quote still answers
   `200` with the total without the code. A fixed plan can be quoted too (`planKind: "fixed"`, the three quantities all 1). It
   reserves nothing: checkout prices the order again by the same rules and has the final say.
 - **A way of paying that cannot take the order** is `{ provider, available: false, refusal }` in its entry
@@ -620,7 +620,7 @@ basePriceCents − discountCents`) and `{ valid: false }` when it cannot be used
   are priced. When no way asked about can take the order the request itself is refused, with the first one's refusal.
 - Refusals of the whole request with a code: `400 seat_quantity_invalid`, `400 seat_quantity_out_of_range` (`min`, `max`),
   `409 product_unavailable` (the plan is not on sale) and, when it is so for every way asked about, `400
-seat_total_too_large` (`maxTotalCents`) or `409 product_unavailable`. Without one: `400` a malformed `productId`, `provider`
+  seat_total_too_large` (`maxTotalCents`) or `409 product_unavailable`. Without one: `400` a malformed `productId`, `provider`
   or `providers`, `403` wrong `Origin`, `413` / `415` body, `429` with `Retry-After` (60 quotes per 10 minutes per source IP,
   a request counting **once** however many ways of paying it prices; a quote that carries a code is also one guess against
   the limit on code guesses, 10 per 10 minutes per IP, likewise once per request). A mail before the endpoint
@@ -896,7 +896,7 @@ JSON POSTs, never cached). The client is `src/storefront/lib/domain-addresses.ts
 `addresses` answers a `404` without a code (a mail before address management).
 
 - **`addresses`** `{ id }` → `{ domain: { id, name }, editable, mailboxes, members, aliases, groups, catchAll, limits: { aliases,
-groups, members } }`. `mailboxes` are the buyer's mailboxes on this domain (what an alias or the catch-all can deliver to),
+  groups, members } }`. `mailboxes` are the buyer's mailboxes on this domain (what an alias or the catch-all can deliver to),
   `members` what a group can include (the same list: mail takes only mailboxes on this domain, since an address on a shared shop domain can later be someone else's). `editable: false` (the domain is suspended or its plan lapsed
   past grace) shows everything without the controls. `limits.aliases` and `limits.groups` are what is left for the buyer's own
   addresses (mail counts the records an admin set up on the domain against them), so the page compares `aliases.length` and
@@ -904,7 +904,7 @@ groups, members } }`. `mailboxes` are the buyer's mailboxes on this domain (what
 - **`aliases/add`** `{ id, username, target }` → `{ alias: { id, address, target, enabled } }`; **`aliases/remove`**
   `{ id, aliasId }`. `username` is the part before `@` (the page strips a pasted `@<domain>`, `normalizeLocalPart`).
 - **`groups/add`** `{ id, username, members, description? }` and **`groups/update`** `{ id, groupId, addMembers?,
-removeMembers?, description? }` → `{ group: { id, address, description, members } }`; **`groups/remove`** `{ id, groupId }`.
+  removeMembers?, description? }` → `{ group: { id, address, description, members } }`; **`groups/remove`** `{ id, groupId }`.
   The page edits a group's members as a list and sends only the difference (`memberChanges`).
 - **`catch-all`** `{ id, destination }` → `{ catchAll }`; `destination` is one of `mailboxes` or `null` (reject, the default).
 - mail's rules: aliases and the catch-all deliver only to the buyer's mailboxes on the domain, group members are only the

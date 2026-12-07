@@ -4,7 +4,7 @@
 
 The website development baseline is Node.js 26.14.0 (see `.node-version`) and pnpm 12.26.0 (the exact `packageManager` pin in both the root and `video/package.json`). The `engines` fields state the minimum the toolchain actually needs, Node.js 22.22.1 and pnpm 12; `tests/toolchain.test.ts` checks that the Node floor is not below any direct dependency's requirement. The toolchain also includes TypeScript, Prettier (print width 120), ESLint, husky, lint-staged and commitlint.
 
-Website type checking uses TypeScript 7's `tsc`. Dependencies follow [Microsoft's recommended dual-package aliasing](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/#running-side-by-side-with-typescript-6-0): `@typescript/native` points at TypeScript 7, and `typescript` points at the `@typescript/typescript6` compatibility package for the Next.js build and ESLint (typescript-eslint does not support TS 7 yet). Keep both aliases so the website can check with TypeScript 7 while Next.js and ESLint continue to use the TypeScript 6-compatible API. The isolated `video/` project keeps its own TypeScript 6 alias; its `pnpm typecheck` runs `tsc6 --noEmit`, not the website's TypeScript 7 checker. `tsconfig.json` sets `useDefineForClassFields: true` explicitly: tsc and `node --test` already use define semantics for class fields with an ES2022 target, but Next.js's SWC only honors an explicit value and compiles with assignment semantics otherwise, so the build would differ from the tests.
+Website type checking uses TypeScript 7's `tsc`. Dependencies follow [Microsoft's recommended dual-package aliasing](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/#running-side-by-side-with-typescript-6-0): `@typescript/native` points at TypeScript 7, and `typescript` points at the `@typescript/typescript6` compatibility package for the Next.js build. Keep both aliases so the website can check with TypeScript 7 while Next.js continues to use the TypeScript 6-compatible API. The isolated `video/` project keeps its own TypeScript 6 alias; its `pnpm typecheck` runs `tsc6 --noEmit`, not the website's TypeScript 7 checker. `tsconfig.json` sets `useDefineForClassFields: true` explicitly: tsc and `node --test` already use define semantics for class fields with an ES2022 target, but Next.js's SWC only honors an explicit value and compiles with assignment semantics otherwise, so the build would differ from the tests.
 
 ```sh
 pnpm install
@@ -21,17 +21,19 @@ The dev server is at `http://localhost:4320`, and the local workerd preview at `
 
 ```sh
 pnpm check         # lint + typecheck + test
-pnpm lint          # ESLint (eslint-config-next)
+pnpm lint          # Oxlint (eslint-config-next's rules, type-aware ones through oxlint-tsgolint), then the CSS theme check
 pnpm typecheck     # next typegen and TypeScript check
 pnpm test          # node --test (tests/*.test.ts: inquiry logic, pricing, copy, metadata, legal documents, agent entry points, language, old-domain redirects, cache, security headers, theme), then vitest (tests/storefront/)
-pnpm format:check  # format check
+pnpm format:check  # Oxfmt check (pnpm format rewrites)
 pnpm build         # next build
 pnpm cf:preview    # OpenNext build, previewed in local workerd (port 8786)
 pnpm cf:build      # full pre-release check: check, format:check, OpenNext build into .open-next/ and wrangler deploy --dry-run
 pnpm cf:deploy     # deploy the existing .open-next/ output
 ```
 
-`pnpm install` installs the git hooks through `prepare`: before a commit, lint-staged processes only staged files (code goes through `eslint --fix` and then `prettier --write`), and commitlint checks the commit message against Conventional Commits. Dependabot checks the website and isolated video npm roots and root GitHub Actions every Monday. pnpm 12's default two-document lockfile supports Dependabot version updates but does not populate GitHub's dependency graph for vulnerability alerts or security update PRs. The one-document `pmOnFail: ignore` workaround is pilot-only and is not adopted here because it disables pnpm's pinned-version enforcement and download behavior.
+`oxlint.config.ts` turns on the rules `eslint-config-next` (core-web-vitals and typescript) did, which Oxlint runs natively, the site's own restrictions, and the registry's `eslint/eslint-plugin-abnormal.mjs` as a JS plugin. Oxlint reads no CSS, so `pnpm lint` then runs `eslint/lint-css.mjs` (from the same registry item) for `abnormal/no-hardcoded-css`, with Tailwind's syntax and `--tolerant` for the `@keyframes` inside `@theme`, which that syntax does not read yet; it also hides other syntax errors, so the build's own CSS parse is what catches a missing brace. Oxfmt formats the repository with the options Prettier had (`.oxfmtrc.json`).
+
+`pnpm install` installs the git hooks through `prepare`: before a commit, lint-staged processes only staged files (code goes through `oxlint --fix` and then `oxfmt`, stylesheets through the CSS theme check), and commitlint checks the commit message against Conventional Commits. Dependabot checks the website and isolated video npm roots and root GitHub Actions every Monday. pnpm 12's default two-document lockfile supports Dependabot version updates but does not populate GitHub's dependency graph for vulnerability alerts or security update PRs. The one-document `pmOnFail: ignore` workaround is pilot-only and is not adopted here because it disables pnpm's pinned-version enforcement and download behavior.
 
 ## Project structure
 

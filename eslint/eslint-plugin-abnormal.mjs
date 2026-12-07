@@ -719,7 +719,8 @@ const noParentImports = {
       ExportNamedDeclaration: (node) => check(node.source),
       ExportAllDeclaration: (node) => check(node.source),
       ImportExpression: (node) => check(node.source),
-      TSImportType: (node) => check(node.argument),
+      // Oxlint's tree names the module `source`, typescript-eslint's `argument`.
+      TSImportType: (node) => check(node.source ?? node.argument),
       TSExternalModuleReference: (node) => check(node.expression),
       CallExpression(node) {
         if (MODULE_CALLS.has(calleeName(node.callee))) check(node.arguments[0]);

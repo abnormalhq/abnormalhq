@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "next dev -p 4320",
     "build": "next build",
-    "lint": "eslint",
+    "lint": "oxlint && node eslint/lint-css.mjs --tolerant --ignore \"src/styles/abnormal*.css\"",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "node --import ./scripts/alias.ts --test tests/*.test.ts && vitest run",
     "test:watch": "vitest",
@@ -16,8 +16,8 @@
     "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview --port 8786",
     "cf:deploy": "opennextjs-cloudflare deploy && node --import ./scripts/alias.ts scripts/indexnow.ts",
     "indexnow": "node --import ./scripts/alias.ts scripts/indexnow.ts",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
     "prepare": "husky"
   },
   "engines": {
@@ -52,7 +52,6 @@
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
-    "@eslint/compat": "^2.1.1",
     "@eslint/css": "^2.0.1",
     "@mdx-js/loader": "^3.1.1",
     "@mdx-js/mdx": "^3.1.1",
@@ -65,11 +64,11 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@typescript/native": "npm:typescript@^7.0.2",
-    "eslint": "^10.16.0",
-    "eslint-config-next": "^16.5.0",
     "husky": "^9.1.7",
     "lint-staged": "^17.6.3",
-    "prettier": "^3.10.2",
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0",
+    "oxlint-tsgolint": "^7.0.2009",
     "raw-loader": "^4.0.2",
     "rehype-slug": "^6.0.0",
     "remark-frontmatter": "^5.0.0",

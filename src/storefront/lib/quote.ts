@@ -45,7 +45,9 @@ export interface QuoteAsk {
 
 /** A discount code on a quote: null when none was sent, `valid: false` when it cannot be used for this order (one answer for every reason). */
 export type QuoteCoupon =
-  null | { valid: false } | { valid: true; code: string; discountCents: number; firstPeriodOnly: boolean };
+  | null
+  | { valid: false }
+  | { valid: true; code: string; discountCents: number; firstPeriodOnly: boolean };
 
 /**
  * One way of paying of mail's quote, with what the quote says for every way laid next to it: the figures one total on a

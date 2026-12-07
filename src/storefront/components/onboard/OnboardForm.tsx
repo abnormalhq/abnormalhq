@@ -8,7 +8,7 @@
  * While a request is in flight the whole form is frozen (fieldset disabled) and nothing can change until the result arrives.
  */
 import { Debouncer, useDebouncer } from "@tanstack/react-pacer";
-import { useEffect, useMemo, useReducer, useRef, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, type FormEvent } from "react";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
@@ -81,9 +81,13 @@ export function OnboardForm({ lang, apiBase, defaultDomain, supportEmail, homePa
   // The redeem code check came back with a site key, so activation requires Turnstile first.
   const check = useTurnstile(state.cdk?.turnstileSiteKey ?? null, REDEEM_TURNSTILE_ACTION, lang);
 
-  // Timer and request callbacks need the latest state, so a ref follows every render.
+  // Timer and request callbacks need the latest state, so a ref follows every commit. It is written in a layout effect,
+  // not during render: a render React throws away must not leak its state, and layout effects run before the effects
+  // below that read it.
   const stateRef = useRef(state);
-  stateRef.current = state;
+  useLayoutEffect(() => {
+    stateRef.current = state;
+  });
 
   // A complete code is verified once typing pauses; unmounting cancels the wait.
   const lookupLater = useDebouncer(() => void lookup(), { wait: LOOKUP_DELAY_MS });

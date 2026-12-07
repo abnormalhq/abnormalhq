@@ -58,7 +58,7 @@ The panel is not rendered when the backend has no buyer domains (the list answer
 ```text
 src/storefront/
   index.ts, content.ts,       The only modules the rest of the site imports (with the page components): catalog, address check and username
-    server.ts                 rules; copy and Markdown; live catalog and metadata. eslint.config.mjs keeps the rest private
+    server.ts                 rules; copy and Markdown; live catalog and metadata. oxlint.config.ts keeps the rest private
   i18n.ts, lib/shop-copy.ts   Copy of the redeem page and guide, and of the shop pages (both languages)
   config.ts, site.ts          Support email, default domain, webmail address; site address and the same-origin API prefix
   metadata.ts                 <head> of the storefront pages, through pageMetadata in src/lib/metadata.ts
