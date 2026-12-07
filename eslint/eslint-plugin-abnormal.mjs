@@ -627,13 +627,21 @@ function staticString(node) {
       return right === null ? null : left + right;
     }
     case "CallExpression": {
-      // "a".concat("b", "c") with every piece known is the text it builds.
+      // "a".concat("b", "c") and ["a", "b"].join(" ") with every piece known are the text they build.
       const { callee } = node;
       if (callee.type !== "MemberExpression") return null;
       const method = callee.computed ? staticString(callee.property) : callee.property.name;
-      if (method !== "concat") return null;
-      const pieces = [callee.object, ...node.arguments].map(staticString);
-      return pieces.every((piece) => piece !== null) ? pieces.join("") : null;
+      if (method === "concat") {
+        const pieces = [callee.object, ...node.arguments].map(staticString);
+        return pieces.every((piece) => piece !== null) ? pieces.join("") : null;
+      }
+      const receiver = unwrapped(callee.object);
+      if (method !== "join" || receiver.type !== "ArrayExpression" || node.arguments.length > 1) return null;
+      const separator = node.arguments.length > 0 ? staticString(node.arguments[0]) : ",";
+      const entries = receiver.elements.map((element) =>
+        element?.type === "SpreadElement" ? null : staticString(element),
+      );
+      return separator !== null && entries.every((entry) => entry !== null) ? entries.join(separator) : null;
     }
     default:
       return TS_WRAPPERS.has(node?.type) ? staticString(node.expression) : null;
@@ -678,6 +686,24 @@ function outside(node) {
 /** An expression without the type assertions around it. */
 function unwrapped(node) {
   return TS_WRAPPERS.has(node?.type) ? unwrapped(node.expression) : node;
+}
+
+/**
+ * The classes a list of class tokens may hold, for counting rivals: a token joined to run-time text (\u0000) may be
+ * whole either side of it ("p-2 " or "" before "bg-x"), so each known piece of it counts too. Counting a class that is
+ * not there only withholds a fix.
+ */
+function possibleClasses(tokens) {
+  return tokens.flatMap(([start, token]) => {
+    if (!token.includes("\u0000")) return [[start, token]];
+    const pieces = [];
+    let offset = 0;
+    for (const piece of token.split("\u0000")) {
+      if (piece) pieces.push([start + offset, piece]);
+      offset += piece.length + 1;
+    }
+    return pieces;
+  });
 }
 
 /**
@@ -828,7 +854,7 @@ const noDeprecatedColors = {
       // else every class of the text counts.
       const full = textBefore + text + textAfter;
       const shift = textBefore.length;
-      const known = [...classCandidates(full, 0, separators)].filter(([, other]) => !other.includes("\u0000"));
+      const known = possibleClasses([...classCandidates(full, 0, separators)]);
       const values = whole ? [] : classAttributeValues(full);
       const rivalsOf = (index) => {
         const at = shift + index;
@@ -839,7 +865,6 @@ const noDeprecatedColors = {
         ];
       };
       let collision;
-      let others;
       for (const [index, token] of candidates) {
         const end = index + token.length;
         // Text that starts inside an arbitrary variant's brackets starts with the rest of that class, never a whole one.
@@ -854,7 +879,7 @@ const noDeprecatedColors = {
         collision ??= collides();
         // The other strings of the same class list (the rest of a clsx() call, its other dictionary keys) put their
         // classes beside this one too; past what the rule reads, that list is unknown and the rename is held back.
-        others ??= emitted();
+        const others = emitted(index, end, text.length);
         const exact =
           !unsure &&
           !collision &&
@@ -1084,6 +1109,8 @@ const noDeprecatedColors = {
                 .join("");
         case "BinaryExpression":
           return node.operator === "+" ? knownText(node.left) + knownText(node.right) : "\u0000";
+        case "CallExpression":
+          return staticString(node) ?? "\u0000";
         case "ConditionalExpression": {
           // Which option runs is unknown, but whitespace both options start (or end) with is there either way, so a
           // class beside it (" bg-x" + (on ? " a" : " b")) is known to be whole.
@@ -1307,13 +1334,19 @@ const noDeprecatedColors = {
       const own = (literal) => {
         if (!opaque) produced.add(literal);
       };
-      const ownChain = (key) => {
+      // A string's edge joined to text outside its own + chain (["bg-x hover:", "underline"].join("")): a class at that
+      // edge is only part of one, so it is not fixed there; the rest of the string is.
+      const joinedEdges = new Map();
+      outputs.joined = joinedEdges;
+      const ownChain = (key, start = false, end = false) => {
         const inner = unwrapped(key);
-        if (inner.type === "Literal" || inner.type === "TemplateLiteral") own(inner);
-        else if (inner.type === "BinaryExpression" && inner.operator === "+") {
-          ownChain(inner.left);
-          ownChain(inner.right);
-        }
+        if (inner.type === "BinaryExpression" && inner.operator === "+") {
+          ownChain(inner.left, start, false);
+          ownChain(inner.right, false, end);
+        } else if (inner.type === "Literal" && !opaque) {
+          own(inner);
+          if (start || end) joinedEdges.set(inner, { start, end });
+        } else if (inner.type === "TemplateLiteral" && !start && !end) own(inner);
       };
       let length = 0;
       const emit = (text, path) => {
@@ -1321,7 +1354,7 @@ const noDeprecatedColors = {
         length += value.length;
         outputs.push({
           path,
-          tokens: [...classCandidates(value, 0, /[ \t\n\f\r]/)].filter(([, other]) => !other.includes("\u0000")),
+          tokens: possibleClasses([...classCandidates(value, 0, /[ \t\n\f\r]/)]),
         });
       };
       const around = (node, text) => {
@@ -1331,9 +1364,8 @@ const noDeprecatedColors = {
       };
       const branch = (path, node, first) => new Map(path).set(node, first);
       /**
-       * Known pieces joined into one text (a string's concat, a join of known entries): the text is one output, and a
-       * piece whose edges fall on whitespace there holds whole classes, so it can be fixed as it stands; one joined to
-       * its neighbour ("hover:".concat("bg-brand")) cannot.
+       * Known pieces joined into one text (a string's concat, a join of known entries): the text is one output, and each
+       * piece's strings are classes of their own except at an edge joined to its neighbour ("hover:".concat("bg-brand")).
        */
       const fold = (node, operands, pieces, separator, path) => {
         const before = chainText(node, "before");
@@ -1347,11 +1379,9 @@ const noDeprecatedColors = {
           const piece = pieces[index];
           const previous = (before + folded.slice(0, offset)).at(-1);
           const next = (folded.slice(offset + piece.length) + after)[0];
-          const whole =
-            (previous === undefined || space.test(previous) || space.test(piece[0] ?? "")) &&
-            (next === undefined || space.test(next) || space.test(piece.at(-1) ?? ""));
-          const literal = unwrapped(operand);
-          if (whole && (literal.type === "Literal" || literal.type === "TemplateLiteral")) own(literal);
+          const start = !(previous === undefined || space.test(previous) || space.test(piece[0] ?? ""));
+          const end = !(next === undefined || space.test(next) || space.test(piece.at(-1) ?? ""));
+          ownChain(operand, start, end);
           offset += piece.length + separator.length;
         });
       };
@@ -1467,7 +1497,7 @@ const noDeprecatedColors = {
      * The classes the rest of a string's class list can put beside it: every piece of class text of the class list it
      * is part of, except those on the other side of a ?:, || or ?? it sits on one side of.
      */
-    function emittedWith(node) {
+    function emittedWith(node, from, to, length) {
       // The outermost list inside the innermost property value holding the string, and the outermost list around that
       // property.
       let inner = null;
@@ -1510,6 +1540,8 @@ const noDeprecatedColors = {
       // A string under the list that is not one of its outputs (mode === "bg-brand" && "block") is not a class there:
       // renaming it would change what it is compared with, so it is reported without a fix.
       if (!outputs.produced.has(node)) return null;
+      const edge = outputs.joined.get(node);
+      if (edge && ((edge.start && from === 0) || (edge.end && to === length))) return null;
       const mine = new Map();
       child = node;
       for (let parent = node.parent; parent && child !== root; child = parent, parent = parent.parent) {
@@ -1551,7 +1583,7 @@ const noDeprecatedColors = {
           whole: goes === "class",
           collides: () => goes === "class" && keyCollides(node),
           around: [before, after],
-          emitted: () => (goes === "class" ? emittedWith(node) : []),
+          emitted: (...edge) => (goes === "class" ? emittedWith(node, ...edge) : []),
           // A backslash the text before ends in escapes this string's first character, which the scan would miss. A key
           // of an object whose use is unknown may be looked up elsewhere by its name (map["bg-brand"]), so it is not
           // renamed.
@@ -1612,7 +1644,7 @@ const noDeprecatedColors = {
           collides: () => goes === "class" && keyCollides(literal),
           unsure,
           around: [before + quasiText(literal, 0, slot, slot > 0), next + quasiText(literal, slot + 1) + after],
-          emitted: () => (goes === "class" ? emittedWith(literal) : []),
+          emitted: (...edge) => (goes === "class" ? emittedWith(literal, ...edge) : []),
         });
       },
     };
