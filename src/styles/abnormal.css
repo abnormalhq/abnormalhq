@@ -651,7 +651,7 @@
   --color-category-purple-ink: var(--category-purple-ink);
   /*
    * Deprecated: other names for colors above, the same in every theme. They stay so nothing breaks; the ESLint rule
-   * abnormal/no-deprecated-colors moves classes to the name that stays (brand → primary, surface and secondary →
+   * abnormal/no-deprecated-colors points classes to the name that stays (brand → primary, surface and secondary →
    * muted, secondary-foreground → foreground, info → indigo). The variables behind them (--brand, --surface) are the
    * theme's primitives and stay.
    */
