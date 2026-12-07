@@ -1075,6 +1075,14 @@ const noDeprecatedColors = {
                 .join("");
         case "BinaryExpression":
           return node.operator === "+" ? knownText(node.left) + knownText(node.right) : "\u0000";
+        case "ConditionalExpression": {
+          // Which option runs is unknown, but whitespace both options start (or end) with is there either way, so a
+          // class beside it (" bg-x" + (on ? " a" : " b")) is known to be whole.
+          const options = [knownText(node.consequent), knownText(node.alternate)];
+          const starts = options.every((option) => /^[ \t\n\f\r]/.test(option));
+          const ends = options.every((option) => /[ \t\n\f\r]$/.test(option));
+          return (starts ? " " : "") + "\u0000" + (ends ? " " : "");
+        }
         case "TSAsExpression":
         case "TSTypeAssertion":
         case "TSSatisfiesExpression":
@@ -1356,8 +1364,29 @@ const noDeprecatedColors = {
                   receiver.elements.every((element) => element && element.type !== "SpreadElement");
                 const bounds = node.arguments.map(staticNumber);
                 // "hover:".concat("bg-x") is one class, hover:bg-x: a string's concat is read as the text it builds.
-                if (method === "concat" && pieces.every((piece) => piece !== null))
-                  emit(around(node, pieces.join("")), path);
+                if (method === "concat" && pieces.every((piece) => piece !== null)) {
+                  const before = chainText(node, "before");
+                  const after = chainText(node, "after");
+                  if (before === null || after === null) return emit(null, path);
+                  const folded = pieces.join("");
+                  emit(before + folded + after, path);
+                  // A piece whose edges fall on whitespace holds whole classes of the text ("bg-brand ".concat("x")),
+                  // so it can be fixed as it stands; one joined to its neighbour ("hover:".concat("bg-brand")) cannot.
+                  const space = /[ \t\n\f\r]/;
+                  let offset = 0;
+                  [receiver, ...node.arguments].forEach((operand, index) => {
+                    const piece = pieces[index];
+                    const previous = (before + folded.slice(0, offset)).at(-1);
+                    const next = (folded.slice(offset + piece.length) + after)[0];
+                    const whole =
+                      (previous === undefined || space.test(previous) || space.test(piece[0] ?? "")) &&
+                      (next === undefined || space.test(next) || space.test(piece.at(-1) ?? ""));
+                    const literal = unwrapped(operand);
+                    if (whole && (literal.type === "Literal" || literal.type === "TemplateLiteral"))
+                      produced.add(literal);
+                    offset += piece.length;
+                  });
+                }
                 // ["a", "b", "c"].slice(1) puts out only the entries it keeps, when the array and the bounds are known.
                 else if (method === "slice" && literalArray && bounds.every((bound) => bound !== null))
                   for (const element of receiver.elements.slice(...bounds)) walk(element, path);
