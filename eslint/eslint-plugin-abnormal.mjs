@@ -640,6 +640,20 @@ function unwrapped(node) {
 }
 
 /**
+ * The quoted values of the class attributes in markup text (class="…", className='…'), each running to the quote that
+ * opened it, as HTML reads them.
+ */
+function classAttributeValues(text) {
+  const values = [];
+  for (const match of text.matchAll(/\bclass(?:Name)?\s*=\s*(["'])/g)) {
+    const start = match.index + match[0].length;
+    const end = text.indexOf(match[1], start);
+    values.push([start, end < 0 ? text.length : end]);
+  }
+  return values;
+}
+
+/**
  * The object (or array) whose entries a literal's entries end up as: its own, or the one it is spread into
  * ({ ...(on ? { a } : {}) }, [...[entry]]), outermost.
  */
@@ -743,16 +757,15 @@ const noDeprecatedColors = {
       // property just as this text's own do ("bg-brand " + "bg-destructive"). They are read from the whole text as
       // the chain builds it, so a fragment counts as the class it completes ("bg-no" + "ne" is bg-none), and a class
       // joined to a run-time part is not known, so it does not count. Outside a known class value the text may be
-      // markup, where only classes inside the same quoted value (one class attribute) compete.
+      // markup: a class inside a class attribute's quoted value competes with that value's classes only; anywhere
+      // else every class of the text counts.
       const full = textBefore + text + textAfter;
       const shift = textBefore.length;
       const known = [...classCandidates(full, 0, separators)].filter(([, other]) => !other.includes("\u0000"));
-      const segments = whole
-        ? [[0, full.length]]
-        : [...classCandidates(full, 0, /["'`]/)].map(([start, run]) => [start, start + run.length]);
+      const values = whole ? [] : classAttributeValues(full);
       const rivalsOf = (index) => {
         const at = shift + index;
-        const [from, to] = segments.find(([start, end]) => start <= at && at < end) ?? [at, at + 1];
+        const [from, to] = values.find(([start, end]) => start <= at && at < end) ?? [0, full.length];
         return [
           ...known.filter(([start]) => from <= start && start < to),
           ...candidates.filter(([start]) => from <= shift + start && shift + start < to),
@@ -1193,9 +1206,86 @@ const noDeprecatedColors = {
     }
     const emittedLists = new WeakMap();
     /**
-     * The classes a whole class list puts out, where one string is part of it: every string under the clsx() call
-     * (dictionary keys included) or the class attribute it sits in, each read with the + chain or template around it.
-     * cva and tv pick among their variants, so their strings are not one list. Null past what the rule reads.
+     * Each piece of class text a class list can put out, where one string is part of it, with the branches it sits in:
+     * the strings of the outermost clsx() call or class attribute around it, read with the + chain or template around
+     * each, through arrays, spreads, dictionary keys (not their values), the right of && (not its test), and either
+     * option of ?:, || and ?? (not a ?:'s test). cva and tv pick among their variants, so they are not read. Null past
+     * what the rule reads.
+     */
+    function classOutputs(root) {
+      const outputs = [];
+      let length = 0;
+      const emit = (text, path) => {
+        const value = text ?? "\u0000";
+        length += value.length;
+        outputs.push({
+          path,
+          tokens: [...classCandidates(value, 0, /[ \t\n\f\r]/)].filter(([, other]) => !other.includes("\u0000")),
+        });
+      };
+      const around = (node, text) => {
+        const before = chainText(node, "before");
+        const after = chainText(node, "after");
+        return before === null || after === null ? null : before + text + after;
+      };
+      const branch = (path, node, first) => new Map(path).set(node, first);
+      const walk = (node, path) => {
+        if (!node || length > 20000) return;
+        switch (node.type) {
+          case "Literal":
+            if (typeof node.value === "string") emit(around(node, node.value), path);
+            return;
+          case "TemplateLiteral":
+            emit(around(node, quasiText(node, 0)), path);
+            for (const expression of node.expressions) walk(expression, path);
+            return;
+          case "BinaryExpression":
+            if (node.operator === "+") for (const side of [node.left, node.right]) walk(side, path);
+            return;
+          case "ConditionalExpression":
+            walk(node.consequent, branch(path, node, true));
+            walk(node.alternate, branch(path, node, false));
+            return;
+          case "LogicalExpression":
+            if (node.operator === "&&") return walk(node.right, path);
+            walk(node.left, branch(path, node, true));
+            walk(node.right, branch(path, node, false));
+            return;
+          case "SequenceExpression":
+            return walk(node.expressions.at(-1), path);
+          case "AssignmentExpression":
+            if (node.operator === "=") walk(node.right, path);
+            return;
+          case "ArrayExpression":
+            for (const element of node.elements) walk(element, path);
+            return;
+          case "SpreadElement":
+          case "JSXSpreadChild":
+            return walk(node.argument ?? node.expression, path);
+          case "JSXExpressionContainer":
+            return walk(node.expression, path);
+          case "ObjectExpression":
+            for (const property of node.properties) {
+              if (property.type === "SpreadElement") walk(property.argument, path);
+              else if (property.computed) walk(property.key, path);
+              else emit(String(property.key.name ?? property.key.value), path);
+            }
+            return;
+          case "CallExpression":
+            if (node.callee.type === "Identifier" && DICTIONARY_HELPERS.test(node.callee.name))
+              for (const argument of node.arguments) walk(argument, path);
+            return;
+          default:
+            if (TS_WRAPPERS.has(node.type)) walk(node.expression, path);
+        }
+      };
+      if (root.type === "CallExpression") for (const argument of root.arguments) walk(argument, new Map());
+      else walk(root, new Map());
+      return length > 20000 ? null : outputs;
+    }
+    /**
+     * The classes the rest of a string's class list can put beside it: every piece of class text of the class list it
+     * is part of, except those on the other side of a ?:, || or ?? it sits on one side of.
      */
     function emittedWith(node) {
       let root = null;
@@ -1206,48 +1296,26 @@ const noDeprecatedColors = {
           break;
         }
         if (type.includes("Function") || type === "JSXElement" || type === "JSXFragment") break;
-        if (
-          type === "CallExpression" &&
-          ancestor.callee.type === "Identifier" &&
-          DICTIONARY_HELPERS.test(ancestor.callee.name)
-        ) {
-          root = ancestor;
-          break;
+        if (type === "CallExpression" && ancestor.callee.type === "Identifier") {
+          if (DICTIONARY_HELPERS.test(ancestor.callee.name)) root = ancestor;
+          // A clsx() inside cva()'s config is one of cva's pieces, not a list cva puts out whole.
+          else if (CLASS_HELPERS.test(ancestor.callee.name)) break;
         }
       }
       if (!root) return [];
-      if (!emittedLists.has(root)) {
-        const texts = [];
-        let length = 0;
-        const visit = (child) => {
-          if (!child || typeof child.type !== "string" || length > 20000) return;
-          if (child.type.includes("Function") || child.type === "JSXElement" || child.type === "JSXFragment") return;
-          const parts =
-            child.type === "Literal" && typeof child.value === "string"
-              ? [chainText(child, "before"), child.value, chainText(child, "after")]
-              : child.type === "TemplateLiteral" && child.parent?.type !== "TaggedTemplateExpression"
-                ? [chainText(child, "before"), quasiText(child, 0), chainText(child, "after")]
-                : null;
-          if (parts) {
-            const whole = parts.includes(null) ? "\u0000" : parts.join("");
-            texts.push(whole);
-            length += whole.length;
-          }
-          for (const key of sourceCode.visitorKeys[child.type] ?? []) {
-            const value = child[key];
-            for (const item of Array.isArray(value) ? value : [value]) visit(item);
-          }
-        };
-        if (root.type === "CallExpression") root.arguments.forEach(visit);
-        else visit(root);
-        emittedLists.set(
-          root,
-          length > 20000
-            ? null
-            : [...classCandidates(texts.join(" "), 0, /[ \t\n\f\r]/)].filter(([, other]) => !other.includes("\u0000")),
-        );
+      if (!emittedLists.has(root)) emittedLists.set(root, classOutputs(root));
+      const outputs = emittedLists.get(root);
+      if (outputs === null) return null;
+      const mine = new Map();
+      let child = node;
+      for (let parent = node.parent; parent && child !== root; child = parent, parent = parent.parent) {
+        if (parent.type === "ConditionalExpression" && parent.test !== child)
+          mine.set(parent, parent.consequent === child);
+        if (parent.type === "LogicalExpression" && parent.operator !== "&&") mine.set(parent, parent.left === child);
       }
-      return emittedLists.get(root);
+      return outputs
+        .filter(({ path }) => [...path].every(([branch, first]) => !mine.has(branch) || mine.get(branch) === first))
+        .flatMap(({ tokens }) => tokens);
     }
     const tooLong = new WeakMap();
     /** Whether a template's text is past what the rule reads, measured once per template rather than once per quasi. */
