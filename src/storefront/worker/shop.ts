@@ -81,9 +81,9 @@ export const SHOP_ROUTES: Readonly<Record<string, readonly ShopMethod[]>> = {
  * Routes of SHOP_ROUTES the contract no longer lists, still forwarded for the cutover. `notify` is Linux DO Credit's payment
  * callback, retired with LDC in contract version 4. This site deploys before mail, so while mail is still at version 3 a
  * buyer can be on an LDC payment page mail opened earlier (mail holds such an order for 25 hours once its payment page is
- * open), and Credit's confirmation of that payment must still reach mail, or the buyer pays and gets no code. A mail at
- * version 4 answers its own 404 here, which the proxy passes on. Remove the route once mail at version 4 has been live for
- * a day.
+ * open), and Credit's confirmation of that payment must still reach mail, or the buyer pays and gets no code. mail at
+ * version 4 keeps the callback for the same day; a mail without it answers its own 404 page, which the proxy passes on as
+ * a plain 404 so that Credit stops retrying. Remove the route once mail at version 4 has been live for a day.
  */
 export const RETIRED_SHOP_ROUTES: readonly string[] = ["notify"];
 /** One route under /api/shop/, with or without a trailing slash; whether it is proxied is SHOP_ROUTES' to say. */
@@ -432,6 +432,11 @@ async function forward(
       // A mail before the feature answers its own 404 page. mail's JSON 404 ("not a seat subscription of this account") is an answer and passes below.
       await upstream.body?.cancel();
       return failure(404, localizer(request)("接口不存在。", "Endpoint not found."));
+    }
+    if (notify && upstream.status === 404 && mediaType(upstream.headers) !== "text/plain") {
+      // A mail that no longer has the retired callback answers its own 404 page: the endpoint is gone, which is not an outage.
+      await upstream.body?.cancel();
+      return failure(404, unavailable, true);
     }
     if (mediaType(upstream.headers) !== (notify ? "text/plain" : "application/json")) {
       await upstream.body?.cancel();

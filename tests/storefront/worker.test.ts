@@ -876,6 +876,25 @@ test("shop proxy: rejects HTML or wrong content types, keeps JSON business error
   }
 });
 
+test("shop proxy: a mail without the retired notify callback answers a plain 404, not an outage", async () => {
+  const log = vi.spyOn(console, "error").mockImplementation(() => {});
+  const response = await worker.fetch(
+    shopRequest("notify?sign=private"),
+    bindings(
+      async () =>
+        new Response("<html>private page</html>", {
+          status: 404,
+          headers: { "Content-Type": "text/html; charset=utf-8" },
+        }),
+    ),
+  );
+  expect(response.status).toBe(404);
+  expect(await response.text()).toBe("fail");
+  expect(response.headers.get("content-type") ?? "").toMatch(/^text\/plain/);
+  expectShopHeaders(response);
+  expect(log).not.toHaveBeenCalled();
+});
+
 test("shop proxy: notify always answers with text, and network failures neither retry nor log parameters or exception content", async () => {
   const log = vi.spyOn(console, "error").mockImplementation(() => {});
   for (const route of ["checkout?secret=private", "notify?sign=private&trade_no=private"]) {
