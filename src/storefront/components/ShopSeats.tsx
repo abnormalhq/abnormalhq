@@ -202,10 +202,12 @@ export function ShopSeats({
         </div>
       )}
 
-      {mode === "add" && (
+      {/* Also closed when a refreshed list shows the subscription without a card price while the form was open. */}
+      {mode === "add" && !unpriced && (
         <form
           onSubmit={(event) => {
             event.preventDefault();
+            if (unpriced) return;
             if (!quote) return void askQuote();
             void run("add", async () => {
               const result = await addSeats(orderId, quote.add, lang);
