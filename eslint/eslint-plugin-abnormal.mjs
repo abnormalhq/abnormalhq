@@ -368,27 +368,33 @@ export function decodeString(raw) {
   let text = "";
   const at = [];
   let index = 0;
+  const hexDigits = (from, to) => {
+    const digits = raw.slice(index + from, index + to);
+    return digits.length === to - from && /^[\da-f]+$/i.test(digits) ? parseInt(digits, 16) : NaN;
+  };
   while (index < raw.length) {
     let length = 1;
     let chars = raw[index];
     if (chars === "\\") {
       const next = raw[index + 1] ?? "";
-      const hex = (from, to) => parseInt(raw.slice(index + from, index + to), 16);
+      const close = next === "u" && raw[index + 2] === "{" ? raw.indexOf("}", index + 3) : -1;
+      // Only a tagged template can hold a malformed escape (\u{41 or \u{110000}). The rule skips those, and any that
+      // still arrive read as the escaped letter, so the decoder always moves on and never throws.
       length = 2;
       if (next === "\r" && raw[index + 2] === "\n") {
         // A line continuation adds nothing to the value.
         length = 3;
         chars = "";
       } else if (/[\n\r\u2028\u2029]/.test(next)) chars = "";
-      else if (next === "x") {
+      else if (next === "x" && hexDigits(2, 4) >= 0) {
         length = 4;
-        chars = String.fromCharCode(hex(2, 4));
-      } else if (next === "u" && raw[index + 2] === "{") {
-        length = raw.indexOf("}", index) - index + 1;
-        chars = String.fromCodePoint(hex(3, length - 1));
-      } else if (next === "u") {
+        chars = String.fromCharCode(hexDigits(2, 4));
+      } else if (close > 0 && hexDigits(3, close - index) <= 0x10ffff) {
+        chars = String.fromCodePoint(hexDigits(3, close - index));
+        length = close - index + 1;
+      } else if (next === "u" && raw[index + 2] !== "{" && hexDigits(2, 6) >= 0) {
         length = 6;
-        chars = String.fromCharCode(hex(2, 6));
+        chars = String.fromCharCode(hexDigits(2, 6));
       } else if (/[0-7]/.test(next)) {
         const digits = raw.slice(index + 1).match(/^[0-3]?[0-7]{1,2}/)[0];
         length = 1 + digits.length;
@@ -403,6 +409,9 @@ export function decodeString(raw) {
   at.push(raw.length);
   return { text, at };
 }
+
+/** Calls whose string arguments are classes, wherever the call sits. */
+const CLASS_HELPERS = /^(?:cn|cx|clsx|classnames|classNames|cva|tv|twMerge|twJoin)$/;
 
 const MODULE_SOURCES = new Set([
   "ImportDeclaration",
@@ -424,12 +433,15 @@ const noDeprecatedColors = {
   create(context) {
     const sourceCode = context.sourceCode;
     /**
-     * Reports each deprecated class in a string's source text. A class that runs into the string's start or end where
-     * an interpolation or a + joins it to something else is not whole (bg-secondary${"-foreground"}), so it is left
-     * alone; a class whose source spells a character with an escape is reported without a fix.
+     * Reports each deprecated class in a string's text. A class that runs into the string's start or end where an
+     * interpolation or a + may join it to something else is not whole (bg-secondary${"-foreground"}), so it is left
+     * alone; a class whose source spells a character with an escape is reported without a fix. JSX attribute text
+     * reads backslashes as written, so it is not decoded.
      */
-    function check(node, raw, offset, { joinedBefore = false, joinedAfter = false } = {}) {
-      const { text, at } = decodeString(raw);
+    function check(node, raw, offset, { joinedBefore = false, joinedAfter = false } = {}, decode = true) {
+      const { text, at } = decode
+        ? decodeString(raw)
+        : { text: raw, at: Array.from({ length: raw.length + 1 }, (_, i) => i) };
       if (text.length > 4000 || !text.includes("-")) return;
       for (const [index, token] of classCandidates(text)) {
         const end = index + token.length;
@@ -447,46 +459,122 @@ const noDeprecatedColors = {
       }
     }
     /**
-     * Strings handed straight to a JSX attribute are only classes when the attribute is a class one (className,
-     * contentClassName, class): an id or href that happens to read bg-brand stays as written.
+     * Whether a string sits in a JSX attribute that is not a class one (an id or href that happens to read bg-brand).
+     * The search stops where the value stops being the attribute's own: inside a function, a child element, a class
+     * helper's call (cn, clsx, cva) or an object key that names classes (toastOptions={{ classNames: … }}).
      */
     function inOtherAttribute(node) {
       for (const ancestor of sourceCode.getAncestors(node).reverse()) {
-        if (ancestor.type === "JSXAttribute")
+        const { type } = ancestor;
+        if (type === "JSXAttribute")
           return !/class(?:name)?$/i.test(ancestor.name?.name?.name ?? ancestor.name?.name ?? "");
+        if (type.includes("Function") || type === "JSXElement" || type === "JSXFragment") return false;
         if (
-          ancestor.type === "CallExpression" ||
-          ancestor.type.startsWith("Function") ||
-          ancestor.type.startsWith("JSXElement")
+          type === "CallExpression" &&
+          CLASS_HELPERS.test(ancestor.callee.name ?? ancestor.callee.property?.name ?? "")
         )
           return false;
+        if (type === "Property" && /class/i.test(ancestor.key?.name ?? ancestor.key?.value ?? "")) return false;
       }
       return false;
     }
-    /** Whether a + joins this string to something before or after it. */
-    function joins(node) {
+    /** Whether an expression's value is known to start (or end) with whitespace: true, false, or null when unknown. */
+    function spaced(node, side) {
+      switch (node?.type) {
+        case "Literal": {
+          if (typeof node.value !== "string" || node.value === "") return null;
+          return /\s/.test(side === "start" ? node.value[0] : node.value.at(-1));
+        }
+        case "TemplateLiteral": {
+          const first = side === "start";
+          const quasi = node.quasis[first ? 0 : node.quasis.length - 1].value.cooked;
+          if (quasi == null || node.parent?.type === "TaggedTemplateExpression") return null;
+          if (quasi !== "") return /\s/.test(first ? quasi[0] : quasi.at(-1));
+          return node.expressions.length
+            ? spaced(node.expressions[first ? 0 : node.expressions.length - 1], side)
+            : null;
+        }
+        case "BinaryExpression":
+          return node.operator === "+" ? spaced(side === "start" ? node.left : node.right, side) : null;
+        case "ConditionalExpression": {
+          const one = spaced(node.consequent, side);
+          return one === spaced(node.alternate, side) ? one : null;
+        }
+        case "TSAsExpression":
+        case "TSSatisfiesExpression":
+        case "TSNonNullExpression":
+          return spaced(node.expression, side);
+        default:
+          return null;
+      }
+    }
+    /**
+     * Whether whatever the value of this expression lands beside on one side ("before" or "after") may join a class at
+     * that edge into a longer one. A + or an interpolation joins unless the neighbouring text is known to be
+     * whitespace; a value that only passes through (a ?:, &&, a type assertion) takes its parent's neighbours.
+     */
+    function joined(node, side) {
       const parent = node.parent;
-      if (parent?.type !== "BinaryExpression" || parent.operator !== "+") return {};
-      return { joinedBefore: parent.right === node, joinedAfter: parent.left === node };
+      const before = side === "before";
+      switch (parent?.type) {
+        case "BinaryExpression": {
+          if (parent.operator !== "+") return false;
+          if ((before ? parent.right : parent.left) === node)
+            return spaced(before ? parent.left : parent.right, before ? "end" : "start") !== true;
+          return joined(parent, side);
+        }
+        case "TemplateLiteral": {
+          if (parent.parent?.type === "TaggedTemplateExpression") return true;
+          const slot = parent.expressions.indexOf(node);
+          if (slot < 0) return false;
+          const quasi = parent.quasis[before ? slot : slot + 1].value.cooked ?? "";
+          if (quasi !== "") return !/\s/.test(before ? quasi.at(-1) : quasi[0]);
+          const neighbour = parent.expressions[before ? slot - 1 : slot + 1];
+          return neighbour ? spaced(neighbour, before ? "end" : "start") !== true : joined(parent, side);
+        }
+        case "ConditionalExpression":
+          return parent.test !== node && joined(parent, side);
+        case "LogicalExpression":
+        case "TSAsExpression":
+        case "TSSatisfiesExpression":
+        case "TSNonNullExpression":
+          return joined(parent, side);
+        default:
+          return false;
+      }
+    }
+    function isModuleSource(node) {
+      const parent = node.parent;
+      return (
+        MODULE_SOURCES.has(parent?.type) ||
+        (parent?.type === "CallExpression" && parent.callee.name === "require" && parent.arguments[0] === node)
+      );
     }
     return {
       Literal(node) {
-        if (typeof node.value !== "string") return;
-        if (MODULE_SOURCES.has(node.parent?.type)) return;
-        if (node.parent?.type === "CallExpression" && node.parent.callee.name === "require") return;
-        if (inOtherAttribute(node)) return;
+        if (typeof node.value !== "string" || isModuleSource(node) || inOtherAttribute(node)) return;
         // Drop the literal's own quotes; offsets stay in source coordinates for the fixer.
-        check(node, sourceCode.getText(node).slice(1, -1), node.range[0] + 1, joins(node));
+        const raw = sourceCode.getText(node).slice(1, -1);
+        if (node.parent?.type === "JSXAttribute") return check(node, raw, node.range[0] + 1, {}, false);
+        check(node, raw, node.range[0] + 1, {
+          joinedBefore: joined(node, "before"),
+          joinedAfter: joined(node, "after"),
+        });
       },
       TemplateElement(node) {
         const literal = node.parent;
-        if (inOtherAttribute(literal)) return;
+        // A template literal type (type Key = `bg-${Tone}`) names types, not classes. A tag may read the raw text or
+        // the cooked one, and the cooked one may not exist (String.raw`\u{41`), so a tagged template's text is not
+        // read as classes at all.
+        if (literal.type !== "TemplateLiteral" || literal.parent?.type === "TaggedTemplateExpression") return;
+        if (node.value.cooked == null) return;
+        if (isModuleSource(literal) || inOtherAttribute(literal)) return;
+        const slot = literal.quasis.indexOf(node);
         // A quasi's source text starts with ` or } and ends with ` or ${.
         const text = sourceCode.getText(node);
-        const outer = joins(literal);
         check(node, text.slice(1, node.tail ? -1 : -2), node.range[0] + 1, {
-          joinedBefore: literal.quasis[0] !== node || Boolean(outer.joinedBefore),
-          joinedAfter: !node.tail || Boolean(outer.joinedAfter),
+          joinedBefore: slot === 0 ? joined(literal, "before") : spaced(literal.expressions[slot - 1], "end") !== true,
+          joinedAfter: node.tail ? joined(literal, "after") : spaced(literal.expressions[slot], "start") !== true,
         });
       },
     };
