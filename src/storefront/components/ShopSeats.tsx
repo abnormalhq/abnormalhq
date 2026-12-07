@@ -86,6 +86,9 @@ export function ShopSeats({
   // A manual subscription without a card price cannot take seats online: a mail at contract version 4 refuses, and one before it
   // (whose LDC subscription is read as manual with no price) would open an order in the retired currency that no page can pay.
   const unpriced = seats.provider === "manual" && !seats.currency;
+  // A refreshed list can show the subscription unpriced while the add form is open: the panel then reads as closed, so its
+  // actions and the reason it cannot take seats show again (the next open() resets the rest).
+  const shown = mode === "add" && unpriced ? null : mode;
   const removable = seats.seats - seats.min;
   const pending = seats.seatsNext !== null;
   // Once the count the bank was asked about is there, the notice has done its job.
@@ -202,8 +205,7 @@ export function ShopSeats({
         </div>
       )}
 
-      {/* Also closed when a refreshed list shows the subscription without a card price while the form was open. */}
-      {mode === "add" && !unpriced && (
+      {shown === "add" && (
         <form
           onSubmit={(event) => {
             event.preventDefault();
@@ -289,7 +291,7 @@ export function ShopSeats({
         </form>
       )}
 
-      {mode === "remove" && (
+      {shown === "remove" && (
         <form
           onSubmit={(event) => {
             event.preventDefault();
@@ -362,7 +364,7 @@ export function ShopSeats({
         </form>
       )}
 
-      {mode === null && !locked && (
+      {shown === null && !locked && (
         <>
           <ShopActions>
             {pending ? (
