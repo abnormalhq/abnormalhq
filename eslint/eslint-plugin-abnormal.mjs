@@ -765,9 +765,14 @@ const noDeprecatedColors = {
         // the interpolation right after counts with its own text when it is written in place.
         const next = node.tail ? "" : (staticText(literal.expressions[slot]) ?? "\u0000");
         const closesLater = bracketBalance(next + quasiText(literal, slot + 1)).stray > 0;
-        // A bracket this text closes that nothing before it opened was opened where the rule cannot see (an
-        // interpolation's run-time value), so where its selector ends is unknown: report, but do not rewrite.
-        const unsure = bracketBalance(quasiText(literal, 0, slot + 1)).stray > 0;
+        // A value only known at run time before this text may open a bracket or a quote, and the template shows it did
+        // when its known text does not balance (a closer with no opener, a quote or bracket left open): then where this
+        // text's selector starts and ends is unknown, so report, but do not rewrite. Known text alone, such as markup's
+        // "1)", leaves fixes on.
+        const whole = bracketBalance(quasiText(literal, 0));
+        const unsure =
+          literal.expressions.slice(0, slot).some((expression) => staticText(expression) === null) &&
+          (whole.stray > 0 || whole.open > 0 || whole.quote !== "");
         check(node, text.slice(1, node.tail ? -1 : -2), node.range[0] + 1, {
           joinedBefore:
             slot === 0 ? joined(literal, "before") : depth > 0 || spaced(literal.expressions[slot - 1], "end") !== true,
