@@ -40,7 +40,7 @@ export function ClaudeConnector({ lang }: { lang: Lang }) {
           aria-label={t.legal.relatedLabel}
         >
           <TextLink render={<Link href={path("/privacy/")} />}>
-            {c.policyLink} <Icon name="up-right" className="size-4" />
+            {c.policyLink} <Icon name="arrow" className="size-4" />
           </TextLink>
           <TextLink render={<Link href={path("/security/")} />}>
             {c.securityLink} <Icon name="arrow" className="size-4" />

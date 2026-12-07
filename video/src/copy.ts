@@ -49,6 +49,8 @@ export interface VideoCopy {
   statement: string;
   closingLines: readonly [string, string];
   custom: string;
+  /** The line under the title on the poster (Poster.tsx), beside the film's length. */
+  posterNote: string;
 }
 
 export const copies: Record<Lang, VideoCopy> = {
@@ -108,6 +110,7 @@ export const copies: Record<Lang, VideoCopy> = {
     statement: "私钥留在你的浏览器里，外站用马甲地址隔开，仿冒的发件人在你回复之前就会被标出。",
     closingLines: ["少一点噪音，", "多一点专注"],
     custom: "咨询配置协助",
+    posterNote: "Abnormal 邮箱服务短片",
   },
   en: {
     htmlLang: "en",
@@ -169,5 +172,6 @@ export const copies: Record<Lang, VideoCopy> = {
       "Private keys stay in your browser, masked addresses isolate every sign-up, and lookalike senders are flagged before you reply.",
     closingLines: ["Less noise,", "more room to focus"],
     custom: "Ask for setup help",
+    posterNote: "A short film about Abnormal Mail",
   },
 };

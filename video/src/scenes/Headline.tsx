@@ -11,8 +11,7 @@ const ANSWER_AFTER = 14;
 
 /**
  * The site's hero: the title, its lead, the two buttons and the trial line at the left, and on the lit panel at the right
- * the address check, where a name is typed and comes back available. The poster is taken from this scene (frame 220 of
- * the film), by which time the answer shows.
+ * the address check, where a name is typed and comes back available.
  */
 export function Headline({ t }: { t: VideoCopy }) {
   const frame = useCurrentFrame();

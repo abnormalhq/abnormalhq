@@ -6,13 +6,22 @@ import { useThemePreference } from "~/components/ui/use-theme-preference";
 import type { Copy } from "~/i18n/types";
 
 /** The theme button in the header: the registry's ThemePicker over the preference the registry's ThemeScript keeps in the head. */
-export function ThemePicker({ copy, onOpen }: { copy: Copy["theme"]; onOpen?: () => void }) {
+export function ThemePicker({
+  copy,
+  onOpen,
+  className,
+}: {
+  copy: Copy["theme"];
+  onOpen?: () => void;
+  className?: string;
+}) {
   const intl = useTranslations("marketing");
   const [preference, setPreference] = useThemePreference();
   const current = copy.options[preference ?? "system"];
 
   return (
     <BaseThemePicker
+      className={className}
       value={preference}
       onValueChange={setPreference}
       labels={copy.options}

@@ -12,7 +12,7 @@ import { getCopy } from "~/i18n";
 import { clientMessages } from "~/i18n/client-messages";
 import { BentoTile } from "~/components/ui/bento";
 import { BrandArrow } from "~/components/ui/brand-mark";
-import { linksFor } from "~/data/site";
+import { linksFor, type LinkKey } from "~/data/site";
 import { screens, screenSrc, screenSrcSet } from "~/lib/screens";
 import { Brand } from "./Brand";
 import { ThemedImage } from "./ThemedImage";
@@ -35,6 +35,10 @@ export function SiteLayout({ lang, children }: { lang: Lang; children: ReactNode
   preload("/fonts/Manrope-Variable.woff2", fontOptions);
   preload("/fonts/BricolageGrotesque-Variable.woff2", fontOptions);
   const inbox = screens.find(({ key }) => key === "inbox")!;
+  const footerLinks = (list: readonly { link: LinkKey; label: string }[], keys: readonly LinkKey[]) =>
+    keys.flatMap((key) =>
+      list.filter(({ link }) => link === key).map(({ link, label }) => ({ href: links[link], label })),
+    );
 
   return (
     // suppressHydrationWarning: ThemeScript rewrites data-theme and color-scheme on <html> before hydration.
@@ -68,9 +72,32 @@ export function SiteLayout({ lang, children }: { lang: Lang; children: ReactNode
                 themeCopy={t.theme}
                 langToggle={t.langToggle}
                 mega={{
+                  // Five links at most to a column, from the footer's words; the footer keeps the full lists.
                   columns: [
-                    { title: t.footer.productLabel, links: t.footer.productLinks },
-                    { title: t.footer.supportLabel, links: t.footer.supportLinks },
+                    {
+                      title: t.footer.productLabel,
+                      links: [
+                        { href: links.mail, label: t.products.items[0]!.action },
+                        ...footerLinks(t.footer.productLinks, ["shop", "pricing", "compare"]),
+                        { href: path("/download/"), label: t.download.navLabel },
+                      ],
+                    },
+                    {
+                      title: t.footer.supportLabel,
+                      links: [
+                        ...footerLinks(t.footer.supportLinks, ["help"]),
+                        ...footerLinks(t.footer.productLinks, ["guide"]),
+                        ...footerLinks(t.footer.supportLinks, ["status", "security"]),
+                        ...footerLinks(t.footer.productLinks, ["developers"]),
+                      ],
+                    },
+                    {
+                      title: t.header.accountsLabel,
+                      links: [
+                        { href: links.account, label: t.header.account, note: t.header.accountNote },
+                        { href: links.redeem, label: t.header.haveCode },
+                      ],
+                    },
                   ],
                 }}
                 megaCard={
@@ -80,6 +107,7 @@ export function SiteLayout({ lang, children }: { lang: Lang; children: ReactNode
                       {t.header.loginWebmail}
                       <BrandArrow className="size-3.5 text-muted-foreground" />
                     </span>
+                    <span className="mt-1 block text-sm text-muted-foreground">{t.header.webmailNote}</span>
                     <span className="-mb-px mt-5 block h-44 overflow-hidden rounded-t-panel border border-b-0 border-border">
                       <ThemedImage
                         className="block h-auto w-full"
