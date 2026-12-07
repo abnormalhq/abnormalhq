@@ -147,7 +147,7 @@ export function InquiryForm({
               onChange={(event) => setNotes(event.target.value)}
             />
           </label>
-          <div className="mt-5 rounded-mark border border-border bg-surface px-4 py-3.5">
+          <div className="mt-5 rounded-mark border border-border bg-muted px-4 py-3.5">
             <span className="inline-flex items-center gap-1.75 text-label/body font-medium text-muted-foreground">
               <Icon name="copy" className="size-3.5" />
               {copy.previewLabel}

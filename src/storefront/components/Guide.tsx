@@ -27,7 +27,7 @@ export function Guide({ lang }: { lang: Lang }) {
           <PageTitle className="mt-0 max-w-[13ch]">{t.heading}</PageTitle>
           <PageLead className="max-w-[66ch]">{t.lede}</PageLead>
         </header>
-        <aside className="sticky top-24 self-start pt-1 [grid-area:contents] max-guide:static max-guide:mb-7 max-guide:rounded-mark max-guide:border max-guide:border-border max-guide:bg-surface max-guide:p-5">
+        <aside className="sticky top-24 self-start pt-1 [grid-area:contents] max-guide:static max-guide:mb-7 max-guide:rounded-mark max-guide:border max-guide:border-border max-guide:bg-muted max-guide:p-5">
           <Toc label={t.contents} className="text-[length:inherit]">
             <p className="flex items-center justify-between gap-3 border-b border-border pr-3 pb-3.75 text-label/body font-medium tracking-caps text-muted-foreground uppercase max-guide:pr-0 max-guide:pb-3">
               {t.contents}

@@ -35,9 +35,9 @@ function CodeBlock({
     <div
       data-slot="code-block"
       className={cn(
-        "relative min-w-0 overflow-hidden rounded-control border border-border bg-surface",
+        "relative min-w-0 overflow-hidden rounded-control border border-border bg-muted",
         // The action is a direct child, so a CopyButton finds the code beside it; this puts it in the corner.
-        "[&>button]:absolute [&>button]:right-2 [&>button]:bg-surface",
+        "[&>button]:absolute [&>button]:right-2 [&>button]:bg-muted",
         title === undefined ? "[&>button]:top-2" : "[&>button]:top-1.5",
         className,
       )}

@@ -13,7 +13,7 @@ const palettes = {
     ink: "#111111",
     muted: "#666666",
     line: "#dddddd",
-    highlight: "#f4d939",
+    highlight: "#ffe14d",
     signal: "#111111",
   },
   dark: {
@@ -21,8 +21,8 @@ const palettes = {
     ink: "#f0f0ea",
     muted: "#a6a69c",
     line: "#2e2e29",
-    highlight: "#f4d939",
-    signal: "#f4d939",
+    highlight: "#ffe14d",
+    signal: "#ffe14d",
   },
 } as const satisfies Record<Theme, Record<string, string>>;
 

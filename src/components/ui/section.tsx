@@ -34,7 +34,7 @@ function Section({
       "data-tone": tone,
       className: cn(
         "relative flex min-h-[calc(var(--screens)*100svh)] flex-col pt-24 pb-12 sm:pt-30 sm:pb-18 max-sm:min-h-[calc(var(--screens)*100lvh)]",
-        tone === "surface" && "bg-surface",
+        tone === "surface" && "bg-muted",
         tone === "ink" && "ink bg-background text-foreground",
         className,
       ),

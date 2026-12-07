@@ -49,6 +49,13 @@
  * - border-radius in px above 2 and below 999 (a pill): var(--radius-*).
  * - z-index of 10 or more: var(--z-index-*).
  *
+ * no-deprecated-colors reports theme colors that are other names for one another in every theme (bg-brand is
+ * bg-primary, bg-surface and bg-secondary are bg-muted, info is indigo) and names the class to write instead. It has no
+ * autofix: a class can be built from pieces, and only a person can tell whether renaming one piece keeps the color
+ * meant. The old names still work; turn it on as "warn" while a project moves off them, then as "error":
+ *
+ *   { files: ["**\/*.{ts,tsx}"], plugins: { abnormal }, rules: { "abnormal/no-deprecated-colors": "warn" } },
+ *
  * Two rules keep every hint in the theme's tooltip, which opens where there is room and is never covered:
  *
  *   { files: ["**\/*.tsx"], plugins: { abnormal },
@@ -291,6 +298,140 @@ const noHardcodedClasses = {
           return;
         }
         checkString(node, text);
+      },
+    };
+  },
+};
+
+/**
+ * Theme colors that are other names for one another in every theme: each stays in abnormal.css for now, so nothing
+ * breaks, and no-deprecated-colors points classes to the name that stays. Names that only match in the light theme
+ * (signal, ink) are not on the list: they part in dark.
+ */
+export const DEPRECATED_COLORS = {
+  brand: "primary",
+  "brand-foreground": "primary-foreground",
+  surface: "muted",
+  secondary: "muted",
+  "secondary-foreground": "foreground",
+  info: "indigo",
+};
+const deprecatedColor = new RegExp(
+  `^(-?)(${COLOR_PROPS})-(${Object.keys(DEPRECATED_COLORS)
+    .sort((a, b) => b.length - a.length)
+    .join("|")})(${OPACITY})$`,
+);
+
+/**
+ * The class to use instead of one with a deprecated color, or undefined. "text-secondary" is left alone: it is also the
+ * name of the secondary text color's variable (--text-secondary), which code passes around as a string.
+ */
+export function deprecatedColorClass(token) {
+  const { utility } = split(token);
+  const match = utility.match(deprecatedColor);
+  if (!match) return undefined;
+  const [, minus, prop, name, opacity] = match;
+  if (prop === "text" && name === "secondary") return undefined;
+  const next = `${minus}${prop}-${DEPRECATED_COLORS[name]}${opacity}`;
+  const at = token.lastIndexOf(utility);
+  return { name, replacement: token.slice(0, at) + next + token.slice(at + utility.length) };
+}
+
+/**
+ * Each whole class in a string, with its index. Whitespace and quotes split classes only outside brackets and
+ * parentheses, so an arbitrary variant such as [&[data-token='bg-brand']]:block stays one class and the quoted value in
+ * its selector is never read as a class of its own.
+ */
+export function* classCandidates(text) {
+  let depth = 0;
+  let start = -1;
+  for (let index = 0; index <= text.length; index++) {
+    const char = text[index];
+    const separates = char === undefined || (depth === 0 && /[\s"'`]/.test(char));
+    if (separates) {
+      if (start >= 0) yield [start, text.slice(start, index)];
+      start = -1;
+      continue;
+    }
+    if (start < 0) start = index;
+    // An escaped character never opens, closes or splits anything.
+    if (char === "\\") index++;
+    else if (char === "[" || char === "(") depth++;
+    else if ((char === "]" || char === ")") && depth > 0) depth--;
+  }
+}
+
+/** Strings that name a module, not classes: import and export sources, import(), require() and require.resolve(). */
+function namesModule(node) {
+  const parent = node.parent;
+  if (!parent) return false;
+  if (parent.source === node) return true;
+  if (parent.type !== "CallExpression" || parent.arguments[0] !== node) return false;
+  const callee = parent.callee;
+  if (callee.type === "Identifier") return callee.name === "require";
+  return (
+    callee.type === "MemberExpression" &&
+    callee.object.type === "Identifier" &&
+    callee.object.name === "require" &&
+    callee.property.type === "Identifier" &&
+    callee.property.name === "resolve"
+  );
+}
+
+/** @type {import("eslint").Rule.RuleModule} */
+const noDeprecatedColors = {
+  meta: {
+    type: "suggestion",
+    docs: { description: "Use the theme color that stays rather than a deprecated other name for it." },
+    schema: [],
+  },
+  create(context) {
+    const sourceCode = context.sourceCode;
+    /**
+     * Reports each whole class with a deprecated color; offset is where the text starts in the source. joinedStart
+     * and joinedEnd say that run-time text (a `+` or an interpolation) touches that edge of the text: a class there may
+     * be only part of one (`bg-secondary${suffix}`), so it is left alone.
+     */
+    function check(node, text, offset, joinedStart, joinedEnd) {
+      if (text.length > 4000 || !text.includes("-")) return;
+      for (const [index, token] of classCandidates(text)) {
+        if ((joinedStart && index === 0) || (joinedEnd && index + token.length === text.length)) continue;
+        const problem = deprecatedColorClass(token);
+        if (!problem) continue;
+        const start = offset + index;
+        context.report({
+          node,
+          loc: { start: sourceCode.getLocFromIndex(start), end: sourceCode.getLocFromIndex(start + token.length) },
+          message: `"${token}": ${problem.name} is a deprecated name for ${DEPRECATED_COLORS[problem.name]}; use "${problem.replacement}".`,
+        });
+      }
+    }
+    /** Whether a `+` joins more text to the node's start or end. */
+    function joins(node) {
+      const parent = node.parent;
+      if (parent?.type !== "BinaryExpression" || parent.operator !== "+") return [false, false];
+      return [parent.right === node, parent.left === node];
+    }
+    return {
+      Literal(node) {
+        if (typeof node.value !== "string" || namesModule(node)) return;
+        check(node, sourceCode.getText(node).slice(1, -1), node.range[0] + 1, ...joins(node));
+      },
+      TemplateLiteral(node) {
+        // A tagged template (String.raw`…`, css`…`) is the tag's input, not a class list.
+        if (node.parent?.type === "TaggedTemplateExpression" || namesModule(node)) return;
+        const [joinedStart, joinedEnd] = joins(node);
+        node.quasis.forEach((quasi, index) => {
+          // A quasi's source text starts with ` or } and ends with ` or ${.
+          const text = sourceCode.getText(quasi);
+          check(
+            quasi,
+            text.slice(1, quasi.tail ? -1 : -2),
+            quasi.range[0] + 1,
+            index > 0 || joinedStart,
+            !quasi.tail || joinedEnd,
+          );
+        });
       },
     };
   },
@@ -734,6 +875,7 @@ const plugin = {
   rules: {
     "no-hardcoded-classes": noHardcodedClasses,
     "no-hardcoded-css": noHardcodedCss,
+    "no-deprecated-colors": noDeprecatedColors,
     "no-native-title": noNativeTitle,
     "icon-button-label": iconButtonLabel,
     "no-parent-imports": noParentImports,

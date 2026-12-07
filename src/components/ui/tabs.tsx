@@ -45,7 +45,7 @@ const TABS_TRIGGER_VARIANTS = {
   // The keyboard outline sits inside the tab, so on the active pill it takes the pill's own text color: indigo on the
   // dark theme's paper pill would be 2:1.
   pill: "h-8 rounded-button px-3 font-semibold data-selected:bg-primary data-selected:text-primary-foreground data-selected:hover:text-primary-foreground data-selected:focus-visible:outline-primary-foreground",
-  chip: "h-6 min-h-[24px] rounded-chip border border-input px-2 text-xs font-medium data-selected:border-transparent data-selected:bg-secondary data-selected:text-foreground",
+  chip: "h-6 min-h-[24px] rounded-chip border border-input px-2 text-xs font-medium data-selected:border-transparent data-selected:bg-muted data-selected:text-foreground",
 };
 
 const MOVE_KEYS = new Set(["ArrowLeft", "ArrowRight", "Home", "End", "PageUp", "PageDown"]);
