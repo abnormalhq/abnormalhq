@@ -520,8 +520,13 @@ const CLASS_KEY = /^class(?:Names?)?$|.ClassNames?$/;
 function isModuleCall(callee) {
   if (callee.type === "Identifier") return callee.name === "require";
   if (callee.type !== "MemberExpression") return false;
-  // require["resolve"] is require.resolve written as a computed member.
-  const property = callee.computed ? callee.property.value : callee.property.name;
+  // require["resolve"] and require[`resolve`] are require.resolve written as a computed member.
+  const { property: name } = callee;
+  const property = !callee.computed
+    ? name.name
+    : name.type === "TemplateLiteral" && name.expressions.length === 0
+      ? name.quasis[0].value.cooked
+      : name.value;
   if (property !== "resolve") return false;
   return callee.object.name === "require" || callee.object.type === "MetaProperty";
 }
@@ -577,7 +582,8 @@ const noDeprecatedColors = {
       // markup, so a quote ends a class there too.
       for (const [index, token] of classCandidates(text, depth, whole ? /[ \t\n\f\r]/ : undefined, quote)) {
         const end = index + token.length;
-        if ((joinedBefore && index === 0) || (joinedAfter && end === text.length)) continue;
+        // Text that starts inside an arbitrary variant's brackets starts with the rest of that class, never a whole one.
+        if (((joinedBefore || depth > 0) && index === 0) || (joinedAfter && end === text.length)) continue;
         const problem = deprecatedColorClass(token);
         if (!problem) continue;
         const range = [offset + at[index], offset + at[end]];
@@ -598,20 +604,52 @@ const noDeprecatedColors = {
       }
     }
     /**
+     * The outermost expression whose value carries this one's text: through +, ?:, &&, sequences, assignments, untagged
+     * templates and type assertions.
+     */
+    function valueRoot(node) {
+      let child = node;
+      for (let parent = node.parent; parent; child = parent, parent = parent.parent) {
+        const passes =
+          (parent.type === "BinaryExpression" && parent.operator === "+") ||
+          (parent.type === "ConditionalExpression" && parent.test !== child) ||
+          (parent.type === "SequenceExpression" && parent.expressions.at(-1) === child) ||
+          (parent.type === "AssignmentExpression" && parent.right === child) ||
+          (parent.type === "TemplateLiteral" && parent.parent?.type !== "TaggedTemplateExpression") ||
+          [
+            "LogicalExpression",
+            "TSAsExpression",
+            "TSTypeAssertion",
+            "TSSatisfiesExpression",
+            "TSNonNullExpression",
+          ].includes(parent.type);
+        if (!passes) return child;
+      }
+      return child;
+    }
+    /** The object property whose key this string is, or builds ({ ["bg-brand " + size]: on }), or null. */
+    function keyProperty(node) {
+      const root = valueRoot(node);
+      return root.parent?.type === "Property" && root.parent.key === root ? root.parent : null;
+    }
+    /**
      * Where a string's value goes: "class" in a class attribute, a class helper's call (cn, clsx, cva) or under an
      * object key that names classes (toastOptions={{ classNames: … }}); "other" in a JSX attribute that is not a class
      * one (an id or href that happens to read bg-brand); null when unknown. The search stops where the value stops
      * being the attribute's own: inside a function or a child element.
      */
     function destination(node) {
-      // A computed member's name (styles["bg-brand"]) looks something up; it is not a class.
-      if (node.parent?.type === "MemberExpression" && node.parent.property === node && node.parent.computed)
+      // A computed member's name (styles["bg-brand"], also built with + or asserted) looks something up; it is not a
+      // class.
+      const root = valueRoot(node);
+      if (root.parent?.type === "MemberExpression" && root.parent.property === root && root.parent.computed)
         return "other";
       // An object key is a class only in a dictionary a class helper reads (clsx({ "bg-brand": on }), also through an
       // array, a spread, && or ?:). Elsewhere it names a slot or a variant (classNames: { root: … }) or is data, and
       // renaming it would break the lookup, so it is left alone wherever its object's place is known.
-      if (node.parent?.type === "Property" && node.parent.key === node) {
-        let child = node.parent.parent;
+      const property = keyProperty(node);
+      if (property) {
+        let child = property.parent;
         let up = child?.parent;
         while (
           up?.type === "ArrayExpression" ||
@@ -626,7 +664,7 @@ const noDeprecatedColors = {
         }
         if (up?.type === "CallExpression" && up.callee.type === "Identifier" && DICTIONARY_HELPERS.test(up.callee.name))
           return "class";
-        const outer = destination(node.parent.parent);
+        const outer = destination(property.parent);
         return outer === "class" ? "other" : outer;
       }
       for (const ancestor of sourceCode.getAncestors(node).reverse()) {
@@ -842,24 +880,94 @@ const noDeprecatedColors = {
         if (other.includes("\u0000")) return fits(other, one);
         return one === other;
       };
-      if (node.parent?.type !== "Property" || node.parent.key !== node) return false;
+      const property = keyProperty(node);
+      if (!property) return false;
       const fixed = (name) =>
         name.replace(/[^ \t\n\f\r]+/g, (token) => deprecatedColorClass(token)?.replacement ?? token);
-      const own = fixed(knownText(node));
-      let object = node.parent.parent;
+      const names = (key, computed) => {
+        const name = computed
+          ? knownText(key)
+          : (key.name ?? (typeof key.value === "string" ? key.value : String(key.value)));
+        return [name, fixed(name), fixableKey(key, computed)];
+      };
+      // The key this fix helps make: what the rule's fixes can change in it, or the full migration's name.
+      const own = names(property.key, property.computed).slice(1);
+      let object = property.parent;
       while (object.parent?.type === "SpreadElement" && object.parent.parent?.type === "ObjectExpression")
         object = object.parent.parent;
       const collides = (expression) =>
-        expression.properties.some((property) => {
-          if (property.type === "SpreadElement")
-            return property.argument.type === "ObjectExpression" && collides(property.argument);
-          if (property.key === node) return false;
-          const name = property.computed
-            ? knownText(property.key)
-            : (property.key.name ?? (typeof property.key.value === "string" ? property.key.value : ""));
-          return mayEqual(name, own) || mayEqual(fixed(name), own);
+        expression.properties.some((other) => {
+          // An object spread in whose keys are not written out here (...flags) may hold the new name.
+          if (other.type === "SpreadElement")
+            return other.argument.type !== "ObjectExpression" || collides(other.argument);
+          if (other === property) return false;
+          return names(other.key, other.computed).some((name) => own.some((mine) => mayEqual(name, mine)));
         });
       return collides(object);
+    }
+    /**
+     * A key's text after the fixes this rule can make in it: a class is renamed only where one string spells it out
+     * character for character, so a class written with an escape (text-\u0069nfo) keeps its old name.
+     */
+    function fixableKey(key, computed) {
+      if (!computed && key.type === "Identifier") return key.name;
+      let text = "";
+      const owners = [];
+      const spelled = (owner, raw) => {
+        const decoded = decodeString(raw);
+        for (let index = 0; index < decoded.text.length; index++) {
+          const from = decoded.at[index];
+          owners.push(decoded.at[index + 1] - from === 1 && raw[from] === decoded.text[index] ? owner : null);
+        }
+        text += decoded.text;
+      };
+      const add = (expression) => {
+        switch (expression?.type) {
+          case "Literal":
+            if (typeof expression.value === "string")
+              return spelled(expression, sourceCode.getText(expression).slice(1, -1));
+            if (!computed) {
+              text += String(expression.value);
+              owners.push(...Array.from(String(expression.value), () => null));
+              return;
+            }
+            break;
+          case "TemplateLiteral":
+            if (expression.parent?.type === "TaggedTemplateExpression") break;
+            expression.quasis.forEach((quasi, index) => {
+              if (quasi.value.cooked == null) {
+                text += "\u0000";
+                owners.push(null);
+              } else spelled(quasi, sourceCode.getText(quasi).slice(1, quasi.tail ? -1 : -2));
+              if (!quasi.tail) add(expression.expressions[index]);
+            });
+            return;
+          case "BinaryExpression":
+            if (expression.operator !== "+") break;
+            add(expression.left);
+            add(expression.right);
+            return;
+          case "TSAsExpression":
+          case "TSTypeAssertion":
+          case "TSSatisfiesExpression":
+          case "TSNonNullExpression":
+            return add(expression.expression);
+        }
+        text += "\u0000";
+        owners.push(null);
+      };
+      add(key);
+      let result = "";
+      let last = 0;
+      for (const [index, token] of classCandidates(text, 0, /[ \t\n\f\r]/)) {
+        const owner = owners[index];
+        const whole = owner && owners.slice(index, index + token.length).every((one) => one === owner);
+        const problem = whole ? deprecatedColorClass(token) : undefined;
+        if (!problem) continue;
+        result += text.slice(last, index) + problem.replacement;
+        last = index + token.length;
+      }
+      return result + text.slice(last);
     }
     /** Whether text ends in a backslash that escapes whatever follows it. */
     function escapesNext(text) {
@@ -921,7 +1029,7 @@ const noDeprecatedColors = {
           // of an object whose use is unknown may be looked up elsewhere by its name (map["bg-brand"]), so it is not
           // renamed.
           unsure:
-            (goes === null && node.parent?.type === "Property" && node.parent.key === node) ||
+            (goes === null && keyProperty(node) !== null) ||
             escapesNext(before) ||
             (before.includes("\u0000") && unbalanced(bracketBalance(before + node.value + after))) ||
             (goes !== "class" && before.includes("\u0000") && after.includes("\u0000")),
@@ -959,7 +1067,9 @@ const noDeprecatedColors = {
         // (`${prefix}a bg-brand b${suffix}`), so a class there is reported without a fix too.
         const runTimeBefore = (before + quasiText(literal, 0, slot, slot > 0)).includes("\u0000");
         const runTimeAfter = (next + quasiText(literal, slot + 1) + after).includes("\u0000");
+        // A key of an object whose use is unknown may be looked up elsewhere by its name, so it is not renamed.
         const unsure =
+          (goes === null && keyProperty(literal) !== null) ||
           escapesNext(before + quasiText(literal, 0, slot, slot > 0)) ||
           (runTimeBefore && unbalanced(bracketBalance(before + quasiText(literal, 0) + after))) ||
           (goes !== "class" && runTimeBefore && runTimeAfter);
