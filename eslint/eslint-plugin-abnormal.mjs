@@ -508,7 +508,7 @@ function endsClass(text, side) {
 const CLASS_HELPERS = /^(?:cn|cx|clsx|classnames|classNames|cva|tv|twMerge|twJoin)$/;
 
 /** JSX attributes whose values are classes: class, className, classNames, contentClassName. Not data-classnames. */
-const CLASS_ATTRIBUTE = /^(?:class|className|classNames|[a-z][A-Za-z\d]*ClassNames?)$/;
+const CLASS_ATTRIBUTE = /^(?:class|className|classNames|[A-Za-z][A-Za-z\d]*ClassNames?)$/;
 
 /** Class helpers whose object arguments map classes (the keys) to whether they apply. cva and tv take variant names. */
 const DICTIONARY_HELPERS = /^(?:cn|cx|clsx|classnames|classNames)$/;
@@ -814,8 +814,8 @@ const noDeprecatedColors = {
       return text;
     }
     /**
-     * The classes the other keys of a dictionary key's object name, with objects spread into it or it into another, or
-     * an empty set for a string that is not a key.
+     * The classes the other keys of a dictionary key's object name or will name once fixed, with objects spread into it
+     * or it into another, or an empty set for a string that is not a key.
      */
     function siblingClasses(node) {
       const taken = new Set();
@@ -833,7 +833,12 @@ const noDeprecatedColors = {
           const name = property.computed
             ? knownText(property.key)
             : (property.key.name ?? (typeof property.key.value === "string" ? property.key.value : ""));
-          for (const token of name.split(/[ \t\n\f\r]+/)) taken.add(token);
+          // Two deprecated names for one color (bg-surface, bg-secondary) both become that color's key.
+          for (const token of name.split(/[ \t\n\f\r]+/)) {
+            taken.add(token);
+            const other = deprecatedColorClass(token);
+            if (other) taken.add(other.replacement);
+          }
         }
       };
       collect(object);
