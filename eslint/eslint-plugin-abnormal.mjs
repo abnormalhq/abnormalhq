@@ -761,7 +761,10 @@ const noDeprecatedColors = {
         // Brackets the earlier quasis leave open put this one inside an arbitrary variant's selector, and a quote they
         // leave open inside it puts this one inside the selector's quoted value.
         const { open: depth, quote } = bracketBalance(quasiText(literal, 0, slot, slot > 0));
-        const closesLater = bracketBalance(quasiText(literal, slot + 1)).stray > 0;
+        // A bracket the text after this one closes without opening it there means this text ends inside a selector;
+        // the interpolation right after counts with its own text when it is written in place.
+        const next = node.tail ? "" : (staticText(literal.expressions[slot]) ?? "\u0000");
+        const closesLater = bracketBalance(next + quasiText(literal, slot + 1)).stray > 0;
         // A bracket this text closes that nothing before it opened was opened where the rule cannot see (an
         // interpolation's run-time value), so where its selector ends is unknown: report, but do not rewrite.
         const unsure = bracketBalance(quasiText(literal, 0, slot + 1)).stray > 0;
