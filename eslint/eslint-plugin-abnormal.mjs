@@ -381,9 +381,11 @@ export function* classCandidates(text, depth = 0, separators = /[ \t\n\f\r"'`]/,
       continue;
     }
     if (start < 0) start = index;
-    // An escaped character never opens, closes or splits anything.
-    if (char === "\\") index++;
-    else if (char === "[" || char === "(") depth++;
+    // An escaped character never opens, closes or splits anything. A class attribute splits at whitespace whatever
+    // comes before it, so outside brackets a backslash does not hold whitespace in a class (custom\ bg-info).
+    if (char === "\\") {
+      if (depth > 0 || !/[ \t\n\f\r]/.test(text[index + 1] ?? "")) index++;
+    } else if (char === "[" || char === "(") depth++;
     else if ((char === "]" || char === ")") && depth > 0) depth--;
     else if (depth > 0) index = skipQuoted(text, index);
   }
@@ -500,6 +502,9 @@ function endsClass(text, side) {
 /** Calls whose string arguments are classes, wherever the call sits. */
 const CLASS_HELPERS = /^(?:cn|cx|clsx|classnames|classNames|cva|tv|twMerge|twJoin)$/;
 
+/** Class helpers whose object arguments map classes (the keys) to whether they apply. cva and tv take variant names. */
+const DICTIONARY_HELPERS = /^(?:cn|cx|clsx|classnames|classNames)$/;
+
 /** Object keys whose values are classes: class, className, classNames, contentClassName. Not classification. */
 const CLASS_KEY = /^class(?:Names?)?$|.ClassNames?$/;
 
@@ -583,6 +588,16 @@ const noDeprecatedColors = {
      * being the attribute's own: inside a function or a child element.
      */
     function destination(node) {
+      // An object key is a class only in a dictionary a class helper reads (clsx({ "bg-brand": on })). Elsewhere under
+      // a class destination it names a slot or a variant (classNames: { root: … }), and renaming it would break the
+      // lookup, so it is left alone there.
+      if (node.parent?.type === "Property" && node.parent.key === node) {
+        let up = node.parent.parent?.parent;
+        while (up?.type === "ArrayExpression") up = up.parent;
+        if (up?.type === "CallExpression" && up.callee.type === "Identifier" && DICTIONARY_HELPERS.test(up.callee.name))
+          return "class";
+        return destination(node.parent.parent) === "class" ? "other" : null;
+      }
       for (const ancestor of sourceCode.getAncestors(node).reverse()) {
         const { type } = ancestor;
         if (type === "JSXAttribute")
@@ -708,6 +723,67 @@ const noDeprecatedColors = {
         return node.quasis[0].value.cooked ?? null;
       return null;
     }
+    /**
+     * The text an expression produces where it is known: a string, a plain template, or a + of them; any value only
+     * known at run time stands in as one character.
+     */
+    function knownText(node) {
+      switch (node?.type) {
+        case "Literal":
+          return typeof node.value === "string" ? node.value : "\u0000";
+        case "TemplateLiteral":
+          return node.parent?.type === "TaggedTemplateExpression"
+            ? "\u0000"
+            : node.quasis
+                .map(
+                  (quasi, index) =>
+                    (quasi.value.cooked ?? "\u0000") + (quasi.tail ? "" : knownText(node.expressions[index])),
+                )
+                .join("");
+        case "BinaryExpression":
+          return node.operator === "+" ? knownText(node.left) + knownText(node.right) : "\u0000";
+        case "TSAsExpression":
+        case "TSTypeAssertion":
+        case "TSSatisfiesExpression":
+        case "TSNonNullExpression":
+          return knownText(node.expression);
+        default:
+          return "\u0000";
+      }
+    }
+    /**
+     * The text a + chain puts before ("before") or after ("after") an expression's value, as knownText reads it, with a
+     * run-time value standing in for whatever else the chain is joined to (an interpolation, +=).
+     */
+    function chainText(node, side) {
+      const before = side === "before";
+      let text = "";
+      let child = node;
+      for (let parent = child.parent; ; child = parent, parent = parent.parent) {
+        if (parent?.type === "BinaryExpression" && parent.operator === "+") {
+          if (before && parent.right === child) text = knownText(parent.left) + text;
+          if (!before && parent.left === child) text += knownText(parent.right);
+        } else if (!(
+          (parent?.type === "ConditionalExpression" && parent.test !== child) ||
+          (parent?.type === "SequenceExpression" && parent.expressions.at(-1) === child) ||
+          [
+            "LogicalExpression",
+            "TSAsExpression",
+            "TSTypeAssertion",
+            "TSSatisfiesExpression",
+            "TSNonNullExpression",
+          ].includes(parent?.type)
+        ))
+          break;
+        if (text.length > 4000) return null;
+      }
+      if (joined(child, side)) text = before ? "\u0000" + text : text + "\u0000";
+      return text;
+    }
+    /** Whether a piece of class text leaves a bracket or a quote open, or closes one it did not open. */
+    function unbalanced({ open, stray, quote }) {
+      return open > 0 || stray > 0 || quote !== "";
+    }
     /** Whether a string is, or builds, a module name: import's source, or require()'s first argument. */
     function isModuleSource(node) {
       let child = node;
@@ -739,13 +815,21 @@ const noDeprecatedColors = {
         // Drop the literal's own quotes; offsets stay in source coordinates for the fixer.
         const raw = sourceCode.getText(node).slice(1, -1);
         if (node.parent?.type === "JSXAttribute") return check(node, raw, node.range[0] + 1, { jsx: true });
-        const joinedBefore = joined(node, "before");
+        const before = chainText(node, "before");
+        const after = chainText(node, "after");
+        if (before === null || after === null) return;
+        // Brackets and a quote the text a + puts before this string leaves open put its start inside a selector
+        // ("[&[title='" + "x bg-brand']]:block"). When some of that text is only known at run time and the chain's
+        // known text does not balance (prefix + "'x']]:block"), where the selector starts is unknown: report, but do not
+        // rewrite.
+        const { open: depth, quote } = bracketBalance(before);
         check(node, raw, node.range[0] + 1, {
-          joinedBefore,
+          joinedBefore: joined(node, "before"),
           joinedAfter: joined(node, "after"),
+          depth,
+          quote,
           whole: goes === "class",
-          // A closer with no opener here was opened by whatever this string is joined to (prefix + "'x']]:block").
-          unsure: joinedBefore && bracketBalance(node.value).stray > 0,
+          unsure: before.includes("\u0000") && unbalanced(bracketBalance(before + node.value + after)),
         });
       },
       TemplateElement(node) {
@@ -761,23 +845,25 @@ const noDeprecatedColors = {
         const slot = literal.quasis.indexOf(node);
         // A quasi's source text starts with ` or } and ends with ` or ${.
         const text = sourceCode.getText(node);
+        // The text a + chain puts on either side of the template counts as the template's own.
+        const before = chainText(literal, "before");
+        const after = chainText(literal, "after");
+        if (before === null || after === null || quasiText(literal, 0).length > 4000) return;
         // Brackets the earlier quasis leave open put this one inside an arbitrary variant's selector, and a quote they
         // leave open inside it puts this one inside the selector's quoted value.
-        const { open: depth, quote } = bracketBalance(quasiText(literal, 0, slot, slot > 0));
+        const { open: depth, quote } = bracketBalance(before + quasiText(literal, 0, slot, slot > 0));
         // A bracket the text after this one closes without opening it there means this text ends inside a selector;
         // the interpolation right after counts with its own text when it is written in place.
         const next = node.tail ? "" : (staticText(literal.expressions[slot]) ?? "\u0000");
-        const closesLater = bracketBalance(next + quasiText(literal, slot + 1)).stray > 0;
+        const closesLater = bracketBalance(next + quasiText(literal, slot + 1) + after).stray > 0;
         // A value only known at run time before this text (an interpolation, or whatever the template is joined to) may
-        // open a bracket or a quote, and the template shows it did
-        // when its known text does not balance (a closer with no opener, a quote or bracket left open): then where this
-        // text's selector starts and ends is unknown, so report, but do not rewrite. Known text alone, such as markup's
-        // "1)", leaves fixes on.
-        const whole = bracketBalance(quasiText(literal, 0));
+        // open a bracket or a quote, and the template shows it did when its known text, with the + chain around it, does
+        // not balance (a closer with no opener, a quote or bracket left open): then where this text's selector starts and
+        // ends is unknown, so report, but do not rewrite. Known text alone, such as markup's "1)", leaves fixes on.
         const unsure =
-          (joined(literal, "before") ||
+          (before.includes("\u0000") ||
             literal.expressions.slice(0, slot).some((expression) => staticText(expression) === null)) &&
-          (whole.stray > 0 || whole.open > 0 || whole.quote !== "");
+          unbalanced(bracketBalance(before + quasiText(literal, 0) + after));
         check(node, text.slice(1, node.tail ? -1 : -2), node.range[0] + 1, {
           joinedBefore:
             slot === 0 ? joined(literal, "before") : depth > 0 || spaced(literal.expressions[slot - 1], "end") !== true,
