@@ -456,9 +456,14 @@ export function decodeJsxText(raw) {
     let chars = raw[index];
     const ref = chars === "&" ? raw.slice(index).match(/^&(?:#x([\dA-Fa-f]+)|#(\d+)|([A-Za-z][A-Za-z\d]*));/) : null;
     const point = ref?.[1] ? parseInt(ref[1], 16) : ref?.[2] ? parseInt(ref[2], 10) : NaN;
-    if (point <= 0x10ffff) chars = String.fromCodePoint(point);
-    else if (ref?.[3] && Object.hasOwn(JSX_ENTITIES, ref[3])) chars = JSX_ENTITIES[ref[3]];
-    if (chars !== raw[index]) length = ref[0].length;
+    // A reference can decode to the character it starts with (&amp;), so whether one was read is tracked, not compared.
+    if (point <= 0x10ffff) {
+      chars = String.fromCodePoint(point);
+      length = ref[0].length;
+    } else if (ref?.[3] && Object.hasOwn(JSX_ENTITIES, ref[3])) {
+      chars = JSX_ENTITIES[ref[3]];
+      length = ref[0].length;
+    }
     for (let unit = 0; unit < chars.length; unit++) at.push(index);
     text += chars;
     index += length;
@@ -511,7 +516,10 @@ const CLASS_KEY = /^class(?:Names?)?$|.ClassNames?$/;
 /** require(), require.resolve() and import.meta.resolve() take a module name first. */
 function isModuleCall(callee) {
   if (callee.type === "Identifier") return callee.name === "require";
-  if (callee.type !== "MemberExpression" || callee.property.name !== "resolve") return false;
+  if (callee.type !== "MemberExpression") return false;
+  // require["resolve"] is require.resolve written as a computed member.
+  const property = callee.computed ? callee.property.value : callee.property.name;
+  if (property !== "resolve") return false;
   return callee.object.name === "require" || callee.object.type === "MetaProperty";
 }
 
@@ -601,7 +609,7 @@ const noDeprecatedColors = {
       for (const ancestor of sourceCode.getAncestors(node).reverse()) {
         const { type } = ancestor;
         if (type === "JSXAttribute")
-          return /class(?:name)?$/i.test(ancestor.name?.name?.name ?? ancestor.name?.name ?? "") ? "class" : "other";
+          return /class(?:names?)?$/i.test(ancestor.name?.name?.name ?? ancestor.name?.name ?? "") ? "class" : "other";
         if (type.includes("Function") || type === "JSXElement" || type === "JSXFragment") return null;
         if (
           type === "CallExpression" &&
@@ -708,20 +716,9 @@ const noDeprecatedColors = {
       let text = "";
       for (let index = from; index < to; index++) {
         text += literal.quasis[index].value.cooked ?? "";
-        if (index < to - 1 || trailing) text += staticText(literal.expressions[index]) ?? "\u0000";
+        if (index < to - 1 || trailing) text += knownText(literal.expressions[index]);
       }
       return text;
-    }
-    /** A string literal's or a plain template's text, or null when the value is only known at run time. */
-    function staticText(node) {
-      if (node?.type === "Literal" && typeof node.value === "string") return node.value;
-      if (
-        node?.type === "TemplateLiteral" &&
-        node.expressions.length === 0 &&
-        node.parent?.type !== "TaggedTemplateExpression"
-      )
-        return node.quasis[0].value.cooked ?? null;
-      return null;
     }
     /**
      * The text an expression produces where it is known: a string, a plain template, or a + of them; any value only
@@ -777,6 +774,17 @@ const noDeprecatedColors = {
           break;
         if (text.length > 4000) return null;
       }
+      // A value interpolated into a template sits between the template's text on either side, and whatever the template
+      // is itself joined to (`[data-x=${"'bg-brand'"}]`).
+      const parent = child.parent;
+      if (parent?.type === "TemplateLiteral" && parent.parent?.type !== "TaggedTemplateExpression") {
+        const slot = parent.expressions.indexOf(child);
+        if (slot >= 0) {
+          const outer = chainText(parent, side);
+          if (outer === null) return null;
+          return before ? outer + quasiText(parent, 0, slot + 1) + text : text + quasiText(parent, slot + 1) + outer;
+        }
+      }
       if (joined(child, side)) text = before ? "\u0000" + text : text + "\u0000";
       return text;
     }
@@ -794,6 +802,8 @@ const noDeprecatedColors = {
           (parent.type === "BinaryExpression" && parent.operator === "+") ||
           (parent.type === "ConditionalExpression" && parent.test !== child) ||
           (parent.type === "SequenceExpression" && parent.expressions.at(-1) === child) ||
+          // import(name = "…") imports the value it assigns.
+          (parent.type === "AssignmentExpression" && parent.right === child) ||
           (parent.type === "TemplateLiteral" && parent.parent?.type !== "TaggedTemplateExpression") ||
           [
             "LogicalExpression",
@@ -829,7 +839,9 @@ const noDeprecatedColors = {
           depth,
           quote,
           whole: goes === "class",
-          unsure: before.includes("\u0000") && unbalanced(bracketBalance(before + node.value + after)),
+          unsure:
+            (before.includes("\u0000") && unbalanced(bracketBalance(before + node.value + after))) ||
+            (goes !== "class" && before.includes("\u0000") && after.includes("\u0000")),
         });
       },
       TemplateElement(node) {
@@ -854,16 +866,19 @@ const noDeprecatedColors = {
         const { open: depth, quote } = bracketBalance(before + quasiText(literal, 0, slot, slot > 0));
         // A bracket the text after this one closes without opening it there means this text ends inside a selector;
         // the interpolation right after counts with its own text when it is written in place.
-        const next = node.tail ? "" : (staticText(literal.expressions[slot]) ?? "\u0000");
+        const next = node.tail ? "" : knownText(literal.expressions[slot]);
         const closesLater = bracketBalance(next + quasiText(literal, slot + 1) + after).stray > 0;
         // A value only known at run time before this text (an interpolation, or whatever the template is joined to) may
         // open a bracket or a quote, and the template shows it did when its known text, with the + chain around it, does
         // not balance (a closer with no opener, a quote or bracket left open): then where this text's selector starts and
         // ends is unknown, so report, but do not rewrite. Known text alone, such as markup's "1)", leaves fixes on.
+        // Outside a known class value, run-time text on both sides can supply a selector's opener and closer alike
+        // (`${prefix}a bg-brand b${suffix}`), so a class there is reported without a fix too.
+        const runTimeBefore = (before + quasiText(literal, 0, slot, slot > 0)).includes("\u0000");
+        const runTimeAfter = (next + quasiText(literal, slot + 1) + after).includes("\u0000");
         const unsure =
-          (before.includes("\u0000") ||
-            literal.expressions.slice(0, slot).some((expression) => staticText(expression) === null)) &&
-          unbalanced(bracketBalance(before + quasiText(literal, 0) + after));
+          (runTimeBefore && unbalanced(bracketBalance(before + quasiText(literal, 0) + after))) ||
+          (goes !== "class" && runTimeBefore && runTimeAfter);
         check(node, text.slice(1, node.tail ? -1 : -2), node.range[0] + 1, {
           joinedBefore:
             slot === 0 ? joined(literal, "before") : depth > 0 || spaced(literal.expressions[slot - 1], "end") !== true,
