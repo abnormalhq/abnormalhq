@@ -1343,7 +1343,12 @@ const noDeprecatedColors = {
         if (inner.type === "BinaryExpression" && inner.operator === "+") {
           ownChain(inner.left, start, false);
           ownChain(inner.right, false, end);
-        } else if (inner.type === "Literal" && !opaque) {
+        } else if (inner.type === "ConditionalExpression") {
+          // Either option is the key, and the collision check reads each.
+          ownChain(inner.consequent, start, end);
+          ownChain(inner.alternate, start, end);
+        } else if (inner.type === "SequenceExpression") ownChain(inner.expressions.at(-1), start, end);
+        else if (inner.type === "Literal" && !opaque) {
           own(inner);
           if (start || end) joinedEdges.set(inner, { start, end });
         } else if (inner.type === "TemplateLiteral" && !start && !end) own(inner);
@@ -1456,31 +1461,52 @@ const noDeprecatedColors = {
                   receiver.elements.every((element) => element && element.type !== "SpreadElement");
                 const bounds = node.arguments.map(staticNumber);
                 const separator = node.arguments.length > 0 ? pieces[1] : ",";
+                // Text a + chain glues to a string result (list.join(" ") + "-x") runs into its first or last class, and
+                // an array in a + chain is written out with commas between its entries.
+                const before = chainText(node, "before");
+                const after = chainText(node, "after");
+                const chained = before !== "" || after !== "";
+                const glued =
+                  before === null || after === null || /[^ \t\n\f\r]$/.test(before) || /^[^ \t\n\f\r]/.test(after);
+                const loosely = (read) => {
+                  opaque++;
+                  read();
+                  opaque--;
+                };
                 // "hover:".concat("bg-x") is one class, hover:bg-x: a string's concat is read as the text it builds.
                 if (method === "concat" && pieces.every((piece) => piece !== null))
                   fold(node, [receiver, ...node.arguments], pieces, "", path);
-                // ["a", "b", "c"].slice(1) puts out only the entries it keeps, when the array and the bounds are known.
-                else if (method === "slice" && literalArray && bounds.every((bound) => bound !== null))
-                  for (const element of receiver.elements.slice(...bounds)) walk(element, path);
                 // Entries joined by whitespace are whole classes; joined by anything else they are read as the text the
                 // join builds when every entry is known, and otherwise count only as rivals.
-                else if (method === "join" && !(separator !== null && /^[ \t\n\f\r]+$/.test(separator))) {
+                else if (method === "join") {
                   const entries = literalArray ? receiver.elements.map(staticString) : [];
                   if (literalArray && separator !== null && entries.every((entry) => entry !== null))
                     fold(node, receiver.elements, entries, separator, path);
-                  else {
-                    opaque++;
-                    walk(callee.object, path);
-                    opaque--;
-                  }
+                  else if (glued || separator === null || !/^[ \t\n\f\r]+$/.test(separator))
+                    loosely(() => walk(callee.object, path));
+                  else walk(callee.object, path);
+                }
+                // ["a", "b", "c"].slice(1) puts out only the entries it keeps, when the array and the bounds are known.
+                else if (method === "slice" && literalArray && bounds.every((bound) => bound !== null)) {
+                  const kept = () => {
+                    for (const element of receiver.elements.slice(...bounds)) walk(element, path);
+                  };
+                  if (chained) loosely(kept);
+                  else kept();
                 } else {
-                  // What a slice keeps of a string, or what a concat with an unknown piece joins it to, is unknown:
-                  // its classes count as rivals, but no literal is taken as a class of its own.
-                  const unknown = method === "slice" || method === "concat";
-                  if (unknown) opaque++;
-                  walk(callee.object, path);
-                  if (method === "concat") for (const argument of node.arguments) walk(argument, path);
-                  if (unknown) opaque--;
+                  // An array method keeps its entries whole (["bg-x"].concat(more), list.slice(start)) unless the array is
+                  // then written out as text; a string's slice, or a concat with an unknown piece, may cut or join its
+                  // classes, which then count as rivals only.
+                  const read = () => {
+                    walk(callee.object, path);
+                    if (method === "concat") for (const argument of node.arguments) walk(argument, path);
+                  };
+                  const loose =
+                    receiver.type === "ArrayExpression"
+                      ? chained || method === "toString"
+                      : glued || method === "slice" || method === "concat";
+                  if (loose) loosely(read);
+                  else read();
                 }
               }
             }
