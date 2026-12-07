@@ -83,6 +83,9 @@ export function ShopSeats({
   const [shownAt] = useState(() => Date.now());
   const ended = Date.parse(seats.periodEnd) <= shownAt;
   const room = seats.max - seats.seats;
+  // A manual subscription without a card price cannot take seats online: a mail at contract version 4 refuses, and one before it
+  // (whose LDC subscription is read as manual with no price) would open an order in the retired currency that no page can pay.
+  const unpriced = seats.provider === "manual" && !seats.currency;
   const removable = seats.seats - seats.min;
   const pending = seats.seatsNext !== null;
   // Once the count the bank was asked about is there, the notice has done its job.
@@ -376,7 +379,7 @@ export function ShopSeats({
               </ShopButton>
             ) : (
               <>
-                {!ended && room > 0 && (
+                {!ended && !unpriced && room > 0 && (
                   <ShopButton variant="outline" type="button" disabled={disabled} onClick={() => open("add")}>
                     {t.seatsAdd}
                   </ShopButton>
@@ -389,10 +392,10 @@ export function ShopSeats({
               </>
             )}
           </ShopActions>
-          {!pending && (ended || room <= 0 || removable <= 0) && (
+          {!pending && (ended || unpriced || room <= 0 || removable <= 0) && (
             <p className={shopTextClass}>
               {[
-                ended ? t.seatsEnded : room <= 0 ? t.seatsAtMax(seats.max) : "",
+                ended ? t.seatsEnded : unpriced ? t.seatsUnpriced : room <= 0 ? t.seatsAtMax(seats.max) : "",
                 removable <= 0 ? t.seatsAtMin(seats.min) : "",
               ]
                 .filter(Boolean)

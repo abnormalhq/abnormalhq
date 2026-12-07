@@ -410,6 +410,7 @@ export const zh = {
   seatsAddRoom: "这个套餐最多还能加 {n} 个。",
   seatsAtMax: "已达这个套餐的上限（{max} 个席位）。",
   seatsEnded: "当前周期已结束，续费后才能增加席位。",
+  seatsUnpriced: "这个订阅有了银行卡价格后，才能在线增加席位。",
   seatsQuote: "查看价格",
   seatsQuoting: "正在计算…",
   seatsQuoteOrder: "增加 {n} 个席位，按本期剩余时间（到 {date}）计费：{price}。现在下单就是这个价格，时间越晚越少。",

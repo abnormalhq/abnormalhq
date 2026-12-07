@@ -454,6 +454,7 @@ export const en = {
   seatsAddRoom: "This plan has room for {n} more.",
   seatsAtMax: "This plan's limit of {max} seats is reached.",
   seatsEnded: "The current period has ended. Renew the subscription before adding seats.",
+  seatsUnpriced: "Seats can be added online once this subscription has a card price.",
   seatsQuote: "See the price",
   seatsQuoting: "Working it out…",
   seatsQuoteOrder:
