@@ -343,6 +343,10 @@ const deprecatedColor = new RegExp(
     .join("|")})(${OPACITY})$`,
 );
 
+/** text- utilities that set something other than the color: sizes, alignment and wrapping. */
+const NOT_COLORS =
+  /^text-(?:\d?xs|sm|base|lg|\d?xl|display(?:-[\w-]+)?|left|center|right|justify|start|end|wrap|nowrap|balance|pretty|ellipsis|clip|\[(?:length:)?\d)/;
+
 /**
  * The class to use instead of one with a deprecated color, or undefined. "text-secondary" is left alone: it is also the
  * name of the secondary text color's variable (--text-secondary), which code passes around as a string.
@@ -555,6 +559,29 @@ const noDeprecatedColors = {
   create(context) {
     const sourceCode = context.sourceCode;
     /**
+     * Whether renaming a class can change which of two classes for the same property wins. Tailwind orders utilities
+     * for one property by name, not by their place in the class list, so with bg-brand bg-destructive the destructive
+     * background wins (it sorts later), and after the rename bg-primary would. So a rename is held back when another class
+     * with the same variants and the same utility prefix sorts between the old and the new name, or when both would be
+     * renamed and their order flips. Font sizes, alignment and wrapping share text- but set other properties.
+     */
+    function reorders(token, replacement, candidates) {
+      const { variants, utility } = split(token);
+      const next = split(replacement).utility;
+      const prefix = utility.slice(0, utility.match(deprecatedColor).slice(1, 3).join("").length + 1);
+      const order = (one, other) => Math.sign(one < other ? -1 : one > other ? 1 : 0);
+      return candidates.some(([, other]) => {
+        const parts = split(other);
+        if (other === token || parts.variants.join(":") !== variants.join(":")) return false;
+        if (!parts.utility.startsWith(prefix) || NOT_COLORS.test(parts.utility)) return false;
+        const renamed = deprecatedColorClass(other) ? split(deprecatedColorClass(other).replacement).utility : null;
+        return (
+          order(utility, parts.utility) !== order(next, parts.utility) ||
+          (renamed !== null && order(utility, parts.utility) !== order(next, renamed))
+        );
+      });
+    }
+    /**
      * Reports each deprecated class in a string's text. A class that runs into the string's start or end where an
      * interpolation or a + may join it to something else is not whole (bg-secondary${"-foreground"}), so it is left
      * alone; a class whose source spells a character with an escape is reported without a fix. JSX attribute text
@@ -572,7 +599,7 @@ const noDeprecatedColors = {
         jsx = false,
         whole = jsx,
         unsure = false,
-        collides = false,
+        collides = () => false,
       } = {},
     ) {
       const { text, at } = jsx ? decodeJsxText(raw) : decodeString(raw);
@@ -580,7 +607,9 @@ const noDeprecatedColors = {
       // A known class value (JSX attribute text, a class attribute's expression, a class helper's argument) splits
       // classes at whitespace only: a quote there (&apos;s, bg-brand'x) is part of the class. Other strings may hold
       // markup, so a quote ends a class there too.
-      for (const [index, token] of classCandidates(text, depth, whole ? /[ \t\n\f\r]/ : undefined, quote)) {
+      const candidates = [...classCandidates(text, depth, whole ? /[ \t\n\f\r]/ : undefined, quote)];
+      let collision;
+      for (const [index, token] of candidates) {
         const end = index + token.length;
         // Text that starts inside an arbitrary variant's brackets starts with the rest of that class, never a whole one.
         if (((joinedBefore || depth > 0) && index === 0) || (joinedAfter && end === text.length)) continue;
@@ -590,9 +619,12 @@ const noDeprecatedColors = {
         // Parsers differ on some character references (&#X20;), so in JSX a class beside one is reported, not rewritten.
         const plain = (from) => from === undefined || sourceCode.text[offset + from] !== "&";
         // A dictionary key renamed to another key of its object would let one condition replace the other.
+        // The collision check reads every key of the object, so it runs once, and only for a key that has a class to fix.
+        collision ??= collides();
         const exact =
           !unsure &&
-          !collides &&
+          !collision &&
+          !reorders(token, problem.replacement, candidates) &&
           sourceCode.text.slice(...range) === token &&
           (!jsx || (plain(at[index - 1]) && plain(at[end])));
         context.report({
@@ -626,6 +658,22 @@ const noDeprecatedColors = {
         if (!passes) return child;
       }
       return child;
+    }
+    /**
+     * Whether a property picks a variant by name rather than holding classes: every key of cva's and tv's
+     * defaultVariants, and every key of a compoundVariants entry but its class and className. A variant may be named
+     * like a class key (iconClassName), and its selection must keep matching the variant's own key.
+     */
+    function variantSelection(property, key) {
+      const holder = property.parent?.parent;
+      const name = (node) => (node?.computed ? node.key?.value : (node?.key?.name ?? node?.key?.value));
+      if (holder?.type === "Property" && name(holder) === "defaultVariants") return true;
+      return (
+        holder?.type === "ArrayExpression" &&
+        holder.parent?.type === "Property" &&
+        name(holder.parent) === "compoundVariants" &&
+        !/^class(?:Name)?$/.test(key)
+      );
     }
     /** The object property whose key this string is, or builds ({ ["bg-brand " + size]: on }), or null. */
     function keyProperty(node) {
@@ -680,7 +728,8 @@ const noDeprecatedColors = {
           return "class";
         // A computed key ([name]) is a class key only when it is written out ("className"), not when a variable holds it.
         const key = ancestor.computed ? ancestor.key?.value : (ancestor.key?.name ?? ancestor.key?.value);
-        if (type === "Property" && typeof key === "string" && CLASS_KEY.test(key)) return "class";
+        if (type === "Property" && typeof key === "string" && CLASS_KEY.test(key))
+          return variantSelection(ancestor, key) ? "other" : "class";
         // cva's and tv's defaultVariants and compoundVariants name variants, except under their own class keys.
         if (type === "Property" && (key === "defaultVariants" || key === "compoundVariants")) return "other";
       }
@@ -826,6 +875,8 @@ const noDeprecatedColors = {
         } else if (!(
           (parent?.type === "ConditionalExpression" && parent.test !== child) ||
           (parent?.type === "SequenceExpression" && parent.expressions.at(-1) === child) ||
+          // (name = "…") is the value it assigns; name += "…" also holds what name held, which joined() counts.
+          (parent?.type === "AssignmentExpression" && parent.operator === "=" && parent.right === child) ||
           [
             "LogicalExpression",
             "TSAsExpression",
@@ -882,16 +933,27 @@ const noDeprecatedColors = {
       };
       const property = keyProperty(node);
       if (!property) return false;
-      const fixed = (name) =>
-        name.replace(/[^ \t\n\f\r]+/g, (token) => deprecatedColorClass(token)?.replacement ?? token);
+      // Classes are read as the check reads them, so a quoted space inside an arbitrary variant stays in its class.
+      const fixed = (name) => {
+        let result = "";
+        let last = 0;
+        for (const [index, token] of classCandidates(name, 0, /[ \t\n\f\r]/)) {
+          const problem = deprecatedColorClass(token);
+          if (!problem) continue;
+          result += name.slice(last, index) + problem.replacement;
+          last = index + token.length;
+        }
+        return result + name.slice(last);
+      };
       const names = (key, computed) => {
         const name = computed
           ? knownText(key)
           : (key.name ?? (typeof key.value === "string" ? key.value : String(key.value)));
         return [name, fixed(name), fixableKey(key, computed)];
       };
-      // The key this fix helps make: what the rule's fixes can change in it, or the full migration's name.
-      const own = names(property.key, property.computed).slice(1);
+      // The key before the fix (a sibling that can already replace it would stop doing so once it is renamed), what the
+      // rule's fixes can change in it, and the full migration's name.
+      const own = names(property.key, property.computed);
       let object = property.parent;
       while (object.parent?.type === "SpreadElement" && object.parent.parent?.type === "ObjectExpression")
         object = object.parent.parent;
@@ -1002,6 +1064,12 @@ const noDeprecatedColors = {
       }
       return false;
     }
+    const tooLong = new WeakMap();
+    /** Whether a template's text is past what the rule reads, measured once per template rather than once per quasi. */
+    function templateTooLong(literal) {
+      if (!tooLong.has(literal)) tooLong.set(literal, quasiText(literal, 0).length > 4000);
+      return tooLong.get(literal);
+    }
     return {
       Literal(node) {
         if (typeof node.value !== "string" || isModuleSource(node)) return;
@@ -1024,7 +1092,7 @@ const noDeprecatedColors = {
           depth,
           quote,
           whole: goes === "class",
-          collides: goes === "class" && keyCollides(node),
+          collides: () => goes === "class" && keyCollides(node),
           // A backslash the text before ends in escapes this string's first character, which the scan would miss. A key
           // of an object whose use is unknown may be looked up elsewhere by its name (map["bg-brand"]), so it is not
           // renamed.
@@ -1051,7 +1119,7 @@ const noDeprecatedColors = {
         // The text a + chain puts on either side of the template counts as the template's own.
         const before = chainText(literal, "before");
         const after = chainText(literal, "after");
-        if (before === null || after === null || quasiText(literal, 0).length > 4000) return;
+        if (before === null || after === null || templateTooLong(literal)) return;
         // Brackets the earlier quasis leave open put this one inside an arbitrary variant's selector, and a quote they
         // leave open inside it puts this one inside the selector's quoted value.
         const { open: depth, quote } = bracketBalance(before + quasiText(literal, 0, slot, slot > 0));
@@ -1082,7 +1150,7 @@ const noDeprecatedColors = {
           depth,
           quote,
           whole: goes === "class",
-          collides: goes === "class" && keyCollides(literal),
+          collides: () => goes === "class" && keyCollides(literal),
           unsure,
         });
       },
