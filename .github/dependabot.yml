@@ -25,7 +25,7 @@ updates:
         dependency-type: development
         update-types: [minor, patch]
     ignore:
-      # Next.js loads the TypeScript 6 API, so typescript stays on 6.x (aliased to @typescript/typescript6 in package.json).
+      # A TypeScript major changes what the type check accepts; take it on purpose rather than in a weekly PR.
       - dependency-name: typescript
         update-types: [version-update:semver-major]
 
