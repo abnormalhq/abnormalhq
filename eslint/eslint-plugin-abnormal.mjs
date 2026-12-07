@@ -343,9 +343,48 @@ const deprecatedColor = new RegExp(
     .join("|")})(${OPACITY})$`,
 );
 
-/** text- utilities that set something other than the color: sizes, alignment and wrapping. */
-const NOT_COLORS =
-  /^text-(?:\d?xs|sm|base|lg|\d?xl|display(?:-[\w-]+)?|left|center|right|justify|start|end|wrap|nowrap|balance|pretty|ellipsis|clip|\[(?:length:)?\d)/;
+/**
+ * The color a utility's value names, when it names one: a theme color (the registry's names, deprecated ones
+ * included), a palette shade, black, white, transparent, current or inherit, or an arbitrary value that is not a length,
+ * an image or a position. bg-cover, border-dashed or text-label set other properties and are not colors.
+ */
+const THEME_COLORS = [
+  "background",
+  "foreground",
+  "card(?:-foreground)?",
+  "popover(?:-foreground)?",
+  "primary(?:-foreground)?",
+  "muted(?:-foreground)?",
+  "accent(?:-foreground)?",
+  "destructive",
+  "success",
+  "warning",
+  "overlay",
+  "border(?:-strong)?",
+  "input(?:-hover)?",
+  "control",
+  "segment",
+  "ring",
+  "highlight(?:-foreground|-muted)?",
+  "selected",
+  "(?:indigo|clay|sage)(?:-soft|-ink)?",
+  "signal",
+  "badge-ink",
+  "sidebar(?:-foreground|-border|-accent)?",
+  "canvas",
+  "ink",
+  "chart-\\d+",
+  "category-[a-z]+(?:-soft|-ink)?",
+  "secondary(?:-foreground)?",
+  "info",
+  "brand(?:-foreground)?",
+  "surface",
+  `(?:${PALETTE})-\\d{2,3}`,
+  "black|white|transparent|current|inherit",
+].join("|");
+const ARBITRARY_COLOR =
+  "[\\[(](?!\\d|-\\d|\\.\\d|(?:length|url|image|size|position|line-width|number|percentage|family-name|weight):|url\\()";
+const colorValue = new RegExp(`^-?(?:${COLOR_PROPS})-(?:(?:${THEME_COLORS})${OPACITY}$|${ARBITRARY_COLOR})`);
 
 /**
  * The class to use instead of one with a deprecated color, or undefined. "text-secondary" is left alone: it is also the
@@ -563,7 +602,7 @@ const noDeprecatedColors = {
      * for one property by name, not by their place in the class list, so with bg-brand bg-destructive the destructive
      * background wins (it sorts later), and after the rename bg-primary would. So a rename is held back when another class
      * with the same variants and the same utility prefix sorts between the old and the new name, or when both would be
-     * renamed and their order flips. Font sizes, alignment and wrapping share text- but set other properties.
+     * renamed and their order flips. Only classes that name a color count: bg-cover or text-label set other properties.
      */
     function reorders(token, replacement, candidates) {
       const { variants, utility } = split(token);
@@ -573,8 +612,11 @@ const noDeprecatedColors = {
       return candidates.some(([, other]) => {
         const parts = split(other);
         if (other === token || parts.variants.join(":") !== variants.join(":")) return false;
-        if (!parts.utility.startsWith(prefix) || NOT_COLORS.test(parts.utility)) return false;
+        // Another class that sets the same color (bg-primary beside bg-brand) picks the same value either way.
+        if (!parts.utility.startsWith(prefix) || !colorValue.test(parts.utility) || parts.utility === next)
+          return false;
         const renamed = deprecatedColorClass(other) ? split(deprecatedColorClass(other).replacement).utility : null;
+        if (renamed === next) return false;
         return (
           order(utility, parts.utility) !== order(next, parts.utility) ||
           (renamed !== null && order(utility, parts.utility) !== order(next, renamed))
