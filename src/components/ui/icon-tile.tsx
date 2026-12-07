@@ -6,7 +6,7 @@ import { cn } from "~/lib/utils";
 const iconTileVariants = cva("grid shrink-0 place-items-center rounded-control", {
   variants: {
     variant: {
-      default: "bg-surface text-foreground",
+      default: "bg-muted text-foreground",
       highlight: "bg-highlight text-highlight-foreground",
       outline: "border border-border bg-card text-foreground",
     },

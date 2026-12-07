@@ -101,7 +101,7 @@ export function PriceCalculator({
           </div>
         ) : (
           <p
-            className="rounded-mark border border-border bg-surface/60 px-4 py-3 text-sm/prose text-muted-foreground"
+            className="rounded-mark border border-border bg-muted/60 px-4 py-3 text-sm/prose text-muted-foreground"
             role="status"
           >
             {intl("pricing.calculator.none", { count: String(count) })}
@@ -113,7 +113,7 @@ export function PriceCalculator({
 
       {/* Right: receipt-style ledger pairing the live total, included facts and primary checkout action without dead space. */}
       {/* A flat surface, not the lit gradient: the total is the one thing to read here, and nothing behind it competes. */}
-      <div className="flex min-w-0 flex-col justify-between gap-8 border-border bg-surface p-6 max-lg:border-t md:p-8 lg:border-l">
+      <div className="flex min-w-0 flex-col justify-between gap-8 border-border bg-muted p-6 max-lg:border-t md:p-8 lg:border-l">
         {chosen ? (
           <>
             <div>

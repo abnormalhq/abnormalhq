@@ -49,6 +49,12 @@
  * - border-radius in px above 2 and below 999 (a pill): var(--radius-*).
  * - z-index of 10 or more: var(--z-index-*).
  *
+ * no-deprecated-colors reports theme colors that are other names for one another in every theme (bg-brand is
+ * bg-primary, bg-surface and bg-secondary are bg-muted, info is indigo) and `eslint --fix` moves them to the name that
+ * stays. The old names still work; turn it on as "warn" while a project moves off them, then as "error":
+ *
+ *   { files: ["**\/*.{ts,tsx}"], plugins: { abnormal }, rules: { "abnormal/no-deprecated-colors": "warn" } },
+ *
  * Two rules keep every hint in the theme's tooltip, which opens where there is room and is never covered:
  *
  *   { files: ["**\/*.tsx"], plugins: { abnormal },
@@ -291,6 +297,104 @@ const noHardcodedClasses = {
           return;
         }
         checkString(node, text);
+      },
+    };
+  },
+};
+
+/**
+ * Theme colors that are other names for one another in every theme: each stays in abnormal.css for now, so nothing
+ * breaks, and no-deprecated-colors moves classes to the name that stays. Names that only match in the light theme
+ * (signal, ink) are not on the list: they part in dark.
+ */
+export const DEPRECATED_COLORS = {
+  brand: "primary",
+  "brand-foreground": "primary-foreground",
+  surface: "muted",
+  secondary: "muted",
+  "secondary-foreground": "foreground",
+  info: "indigo",
+};
+const deprecatedColor = new RegExp(
+  `^(-?)(${COLOR_PROPS})-(${Object.keys(DEPRECATED_COLORS)
+    .sort((a, b) => b.length - a.length)
+    .join("|")})(${OPACITY})$`,
+);
+
+/**
+ * The class to use instead of one with a deprecated color, or undefined. "text-secondary" is left alone: it is also the
+ * name of the secondary text color's variable (--text-secondary), which code passes around as a string.
+ */
+export function deprecatedColorClass(token) {
+  const { utility } = split(token);
+  const match = utility.match(deprecatedColor);
+  if (!match) return undefined;
+  const [, minus, prop, name, opacity] = match;
+  if (prop === "text" && name === "secondary") return undefined;
+  const next = `${minus}${prop}-${DEPRECATED_COLORS[name]}${opacity}`;
+  const at = token.lastIndexOf(utility);
+  return { name, replacement: token.slice(0, at) + next + token.slice(at + utility.length) };
+}
+
+/**
+ * Each whole class in a string, with its index. Whitespace and quotes split classes only outside brackets and
+ * parentheses, so an arbitrary variant such as [&[data-token='bg-brand']]:block stays one class and the quoted value in
+ * its selector is never read as a class of its own.
+ */
+export function* classCandidates(text) {
+  let depth = 0;
+  let start = -1;
+  for (let index = 0; index <= text.length; index++) {
+    const char = text[index];
+    const separates = char === undefined || (depth === 0 && /[\s"'`]/.test(char));
+    if (separates) {
+      if (start >= 0) yield [start, text.slice(start, index)];
+      start = -1;
+      continue;
+    }
+    if (start < 0) start = index;
+    // An escaped character never opens, closes or splits anything.
+    if (char === "\\") index++;
+    else if (char === "[" || char === "(") depth++;
+    else if ((char === "]" || char === ")") && depth > 0) depth--;
+  }
+}
+
+/** @type {import("eslint").Rule.RuleModule} */
+const noDeprecatedColors = {
+  meta: {
+    type: "suggestion",
+    fixable: "code",
+    docs: { description: "Use the theme color that stays rather than a deprecated other name for it." },
+    schema: [],
+  },
+  create(context) {
+    const sourceCode = context.sourceCode;
+    function check(node, text, offset) {
+      if (text.length > 4000 || !text.includes("-")) return;
+      for (const [index, token] of classCandidates(text)) {
+        const problem = deprecatedColorClass(token);
+        if (!problem) continue;
+        const start = offset + index;
+        const range = [start, start + token.length];
+        context.report({
+          node,
+          message: `"${token}": ${problem.name} is a deprecated name for ${DEPRECATED_COLORS[problem.name]}; use "${problem.replacement}".`,
+          fix: (fixer) => fixer.replaceTextRange(range, problem.replacement),
+        });
+      }
+    }
+    return {
+      Literal(node) {
+        if (typeof node.value !== "string") return;
+        if (node.parent?.type === "ImportDeclaration" || node.parent?.type === "ExportNamedDeclaration") return;
+        // Drop the literal's own quotes; offsets stay in source coordinates for the fixer.
+        check(node, sourceCode.getText(node).slice(1, -1), node.range[0] + 1);
+      },
+      TemplateElement(node) {
+        // A quasi's source text starts with ` or } and ends with ` or ${.
+        const text = sourceCode.getText(node);
+        check(node, text.slice(1, text.endsWith("${") ? -2 : -1), node.range[0] + 1);
       },
     };
   },
@@ -734,6 +838,7 @@ const plugin = {
   rules: {
     "no-hardcoded-classes": noHardcodedClasses,
     "no-hardcoded-css": noHardcodedCss,
+    "no-deprecated-colors": noDeprecatedColors,
     "no-native-title": noNativeTitle,
     "icon-button-label": iconButtonLabel,
     "no-parent-imports": noParentImports,

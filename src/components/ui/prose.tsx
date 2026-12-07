@@ -22,7 +22,7 @@ function Prose({ className, ...props }: React.ComponentProps<"div">) {
         "[&_li]:marker:text-muted-foreground [&_li>p]:m-0",
         "[&_strong]:font-semibold [&_strong]:text-foreground",
         "[&_a]:wrap-anywhere [&_a]:text-foreground [&_a]:underline [&_a]:decoration-input [&_a]:underline-offset-4 [&_a]:transition-[text-decoration-color] [&_a]:duration-100 [&_a:hover]:decoration-current",
-        "[&_code]:rounded-control [&_code]:bg-surface [&_code]:px-[0.4em] [&_code]:py-[0.1em] [&_code]:font-mono [&_code]:text-sm/[inherit] [&_code]:text-foreground",
+        "[&_code]:rounded-control [&_code]:bg-muted [&_code]:px-[0.4em] [&_code]:py-[0.1em] [&_code]:font-mono [&_code]:text-sm/[inherit] [&_code]:text-foreground",
         // A long inline path or identifier wraps rather than widen the page on a phone.
         "[&_:not(pre)>code]:wrap-anywhere",
         // A CodeBlock draws its own frame, so only a bare <pre> from Markdown gets this one; the block keeps the spacing.

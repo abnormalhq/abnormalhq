@@ -8,9 +8,9 @@
  *
  * The palette is ink #111111 on warm paper #f9f8f5, the editorial look of the website; dark mode is the ink itself.
  * - The primary color is the ink: light #111111 with white text (18.9:1), dark #f0f0ea with ink text (16.1:1).
- * - Highlighter yellow #f4d939 is the brand's one loud color. It marks the one thing on a screen that is new or that the
+ * - Highlighter yellow #ffe14d is the brand's one loud color. It marks the one thing on a screen that is new or that the
  *   person should act on (a count waiting for them, the 2px mark on the selected row, the lead action of a marketing
- *   page), always carries ink text (13.3:1), and is never text on a light background nor the background of long text.
+ *   page), always carries ink text (14.5:1), and is the same yellow as the logo, and is never text on a light background nor the background of long text.
  * - Selection is ink, not yellow: a selected row, a pressed toggle and the current page of a pager take `selected`, a
  *   quiet ink tint one step deeper than hover. The current navigation item sits on the canvas, so it takes the paper
  *   (`sidebar-accent`), as the open card in a list does.
@@ -84,7 +84,7 @@
 :root {
   --brand: #111111;
   --brand-foreground: #ffffff;
-  --highlight: #f4d939;
+  --highlight: #ffe14d;
   --highlight-foreground: #111111;
   /* Soft yellow surface for something the person turned on or that matched (a search hit, an enabled mode): text
      16.5:1, secondary text 5.0:1. Selected rows use --selected. */
@@ -195,7 +195,7 @@
   --highlight-muted: #34311b;
   /* Text 12.9:1, secondary text 6.3:1. */
   --selected: #242420;
-  --signal: #f4d939;
+  --signal: #ffe14d;
   --bg: #141412;
   --surface: #252520;
   --text: #f0f0ea;
@@ -275,7 +275,7 @@
     --brand-foreground: #141412;
     --highlight-muted: #34311b;
     --selected: #242420;
-    --signal: #f4d939;
+    --signal: #ffe14d;
     --bg: #141412;
     --surface: #252520;
     --text: #f0f0ea;
@@ -376,7 +376,7 @@
   --highlight-muted: #34311b;
   /* One step above the dark selected, since the shell is the darkest surface there is. */
   --selected: #262622;
-  --signal: #f4d939;
+  --signal: #ffe14d;
   --surface: #252520;
   --text: #f0f0ea;
   --text-secondary: #a6a69c;
@@ -585,8 +585,6 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
@@ -594,7 +592,6 @@
   --color-destructive: var(--destructive);
   --color-success: var(--success);
   --color-warning: var(--warning);
-  --color-info: var(--info);
   --color-overlay: var(--overlay);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
@@ -603,8 +600,6 @@
   --color-control: var(--control);
   --color-segment: var(--segment);
   --color-ring: var(--ring);
-  --color-brand: var(--brand);
-  --color-brand-foreground: var(--brand-foreground);
   --color-highlight: var(--highlight);
   --color-highlight-foreground: var(--highlight-foreground);
   --color-highlight-muted: var(--highlight-muted);
@@ -619,7 +614,6 @@
   --color-sage-soft: var(--sage-soft);
   --color-sage-ink: var(--sage-ink);
   --color-signal: var(--signal);
-  --color-surface: var(--surface);
   --color-badge-ink: var(--badge-ink);
   --color-sidebar: var(--sidebar);
   --color-canvas: var(--canvas);
@@ -655,6 +649,18 @@
   --color-category-purple: var(--category-purple);
   --color-category-purple-soft: var(--category-purple-soft);
   --color-category-purple-ink: var(--category-purple-ink);
+  /*
+   * Deprecated: other names for colors above, the same in every theme. They stay so nothing breaks; the ESLint rule
+   * abnormal/no-deprecated-colors moves classes to the name that stays (brand → primary, surface and secondary →
+   * muted, secondary-foreground → foreground, info → indigo). The variables behind them (--brand, --surface) are the
+   * theme's primitives and stay.
+   */
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-info: var(--info);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-surface: var(--surface);
   --shadow-control: var(--control-shadow);
   --shadow-sheet: var(--sheet-shadow);
   --shadow-panel: var(--panel-shadow);

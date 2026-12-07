@@ -54,6 +54,7 @@ const themeRules = [
     ignores: ["**/*.test.{ts,tsx}", "**/tests/**", "**/__tests__/**", "**/e2e/**"],
     rules: {
       "abnormal/no-hardcoded-classes": "error",
+      "abnormal/no-deprecated-colors": "error",
       "abnormal/no-native-title": "error",
       "abnormal/icon-button-label": "error",
     },
