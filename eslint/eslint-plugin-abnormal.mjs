@@ -360,7 +360,7 @@ function settled(text) {
 /**
  * Utilities that share a color utility's prefix but set another property: background size, position, repeat and
  * images; border, ring, outline, divide and stroke widths and styles; the theme's font sizes and text alignment,
- * wrapping and shadows; box shadow sizes; gradient stop positions; and arbitrary values that are lengths, images or
+ * wrapping and shadows (a font size may carry a line height, text-lg/6); box shadow sizes; gradient stop positions; and arbitrary values that are lengths, images or
  * positions. Anything else under the prefix may name a color (a theme color, any palette, fill-none), so it counts.
  */
 const NOT_A_COLOR = new RegExp(
@@ -370,7 +370,7 @@ const NOT_A_COLOR = new RegExp(
       "border(?:-[trblxyse])?(?:-\\d+)?",
       "border(?:-[trblxyse])?-(?:solid|dashed|dotted|double|hidden|none)",
       "border-(?:collapse|separate|spacing(?:-.+)?)",
-      "text-(?:\\d?xs|sm|md|base|lg|\\d?xl|display(?:-[\\w-]+)?|hero|label|lead|section|subhead|left|center|right|justify|start|end|wrap|nowrap|balance|pretty|ellipsis|clip|shadow(?:-.+)?)",
+      "text-(?:(?:\\d?xs|sm|md|base|lg|\\d?xl|display(?:-[\\w-]+)?|hero|label|lead|section|subhead)(?:/\\S+)?|left|center|right|justify|start|end|wrap|nowrap|balance|pretty|ellipsis|clip|shadow(?:-.+)?)",
       "ring(?:-offset)?-\\d+|ring-inset",
       "outline(?:-\\d+|-none|-dashed|-dotted|-double|-solid|-hidden|-offset-.+)?",
       "decoration-(?:solid|double|dotted|dashed|wavy|auto|from-font|clone|slice|\\d+)",
