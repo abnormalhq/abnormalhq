@@ -304,7 +304,7 @@ The payment endpoint is handled as form and redirect, and the remaining endpoint
   `pay` is a full-page form submission, so any failure of it (destination not allowed, a JSON error from mail, a non-JSON response, a failed internal call, a cross-site or malformed request) is turned by the Worker into a
   `303` back to `/shop/orders/?id=<order id>&error=payment` in the form language (without `id` when the order id is invalid), and the page uses this to say the payment did not open, instead of stopping on a page of JSON.
 - The browser return and its query parameters by themselves cannot confirm payment; when Stripe's webhook is delayed, `reconcile` has the backend query Stripe to fill in the status.
-  Contract version 4 retired LDC and with it `notify`, its payment callback, and `https://credit.linux.do/paying` is no longer a destination `pay` may send a buyer to. The Worker still forwards `notify` for the cutover (`RETIRED_SHOP_ROUTES`): this site deploys before mail, and a payment made on an LDC page mail opened earlier must still reach mail. mail at version 4 keeps the callback for the same reason; a mail without it answers `404` (a plain-text `fail`, never `503`). Both go together, two days after mail at version 4 deploys: its last LDC order is held for 25 hours from then. An order of the retired method that is still awaiting payment keeps its "Check payment" button, which asks mail to reconcile.
+  Contract version 4 retired LDC and with it `notify`, its payment callback, and `https://credit.linux.do/paying` is no longer a destination `pay` may send a buyer to. The Worker still forwards `notify` for the cutover (`RETIRED_SHOP_ROUTES`): this site deploys before mail, and a payment made on an LDC page mail opened earlier must still reach mail. mail at version 4 keeps the callback for the same reason; a mail without it answers `404` (a plain-text `fail`, never `503`). Both go together, two days after mail at version 4 deploys: its last LDC order is held for 25 hours from then. An order of the retired method that is still awaiting payment keeps its "Check payment" button, which asks mail to reconcile, and the order page keeps reading it at the card pace so a payment mail confirms shows up by itself.
 
 ### USDT payments
 
@@ -582,9 +582,9 @@ section.
 
 **Catalog.** `GET /api/shop/catalog` gains `seatProducts`, present only while a seat plan is on sale. `products` keeps listing
 fixed plans only, so a page that knows nothing of seats sells none of them wrongly. A seat product has every field of a product
-plus `kind: "seat"`, `seatMin` and `seatMax` (1 to 1000, `seatMin` ≤ `seatMax`); `originalPriceCents`, `discountPercent`,
-`priceCents`, `renewPriceCents` and `fiatPriceMinor` are **for one seat** (per period for a subscription), and `mailboxCount`
-equals `seatMin`. Since contract version 3 an entry also says what a buyer page needs outright (`shop.seats.planFields`):
+plus `kind: "seat"`, `seatMin` and `seatMax` (1 to 1000, `seatMin` ≤ `seatMax`); `fiatPriceMinor` and `usdtPriceMinor` are
+**for one seat** (per period for a subscription), as are the LDC price fields a mail before version 4 still sends, and
+`mailboxCount` equals `seatMin`. A seat order costs the quantity times one seat's price, with no discount for the plan. Since contract version 3 an entry also says what a buyer page needs outright (`shop.seats.planFields`):
 `planKind: "seats"` (one of `shop.planKinds`; the same word, `shop.planKindField`, is on every entry of `products` as
 `planKind: "fixed"` and on a quote, while the older `kind: "seat"` is mail's stored word and nothing new reads it), `minQuantity` and `maxQuantity` (the range of the quantity field),
 and `unitFiatPriceMinor` (one seat by card; `0` when the plan cannot be bought by card); a plan sold in USDT also carries
@@ -739,8 +739,9 @@ periods itself and `renew` has the final say.
   sent for a fixed plan. The document only says a fixed plan takes none.
 - A mail before contract version 3 answered `{ valid: false }` (not `400`) from the preview when a seat order's total was above
   the payable limit; the page never asks the preview about such a total, in either case.
-- The quote's `unitPriceCents` and the catalog's are one seat's discounted price (rounded per seat), while an order's discount
-  is rounded once on the whole order: `quantity × unitPriceCents` is not the total, which is why the page shows `totalCents`.
+- A mail before contract version 4 also gave LDC seat orders the plan's discount, rounded once on the whole order, so
+  `quantity × unitPriceCents` was not an LDC order's total. Version 4 has no such discount (`subtotalCents` is
+  `quantity × unitPriceCents`), and the page still shows `totalCents`, which is the amount a discount code leaves.
 - A mail before `index` does not say which entry of the preview's `products` a seat refusal is about: with one seat plan on
   the page the range is taken for that plan, otherwise the page only shows the numbers and lets the quotes say which plan
   they are for.

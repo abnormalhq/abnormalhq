@@ -102,8 +102,9 @@ function cardPollInterval(
   start: { at: number; reads: number },
 ): number | false {
   const order = query.state.data?.order;
-  // A USDT order's panel asks by itself; a legacy order cannot be paid any more.
-  if (order?.status !== "pending" || order.provider !== "stripe") return false;
+  // A USDT order's panel asks by itself. A legacy order cannot be paid any more, but one paid just before the retirement
+  // is still confirmed by mail, so the page keeps looking for that too.
+  if (order?.status !== "pending" || order.provider === "usdt") return false;
   const reads = query.state.dataUpdateCount + query.state.errorUpdateCount;
   // The first read that finds the order pending starts the first round; the page starts the later ones.
   if (!start.at) Object.assign(start, { at: Date.now(), reads });
@@ -128,7 +129,8 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
     // The order can hold a redeem code and may be the account's alone: once the page is left it is not kept, so coming
     // back (through the browser's history after signing out, say) reads it again instead of showing the copy.
     gcTime: 0,
-    // A card payment is confirmed by mail's webhook a little after the bank's page: look again at the pace
+    // A card payment (or a legacy one made just before its retirement) is confirmed by mail's webhook a little after the
+    // payment page: look again at the pace
     // of cardPollDelay while the tab is visible, until the round runs out. The USDT panel asks pay/usdt instead, which also
     // has mail look at the chain.
     refetchInterval: (query) => cardPollInterval(query, pollStart.current),
@@ -163,7 +165,7 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
   // An order paid in a way the shop no longer offers (or one from before providers were published): shown, never paid.
   const legacy = Boolean(order && (order.provider === LEGACY_PROVIDER || order.provider === undefined));
   const [usdtWatching, setUsdtWatching] = useState(false);
-  const watching = pending && !legacy && (usdt ? usdtWatching : pollEnded !== pollRound);
+  const watching = pending && (usdt ? usdtWatching : pollEnded !== pollRound);
   const status = order?.status;
   // The discount code of this order: mail's own fields once it publishes them, until then what the shop page remembered at
   // checkout, as text so the store's value is stable (src/storefront/lib/coupon.ts).
@@ -177,7 +179,7 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
 
   // Each round of looking starts when the order is first seen pending, again after a payment made on this page (pollRound),
   // and again, with a look at once, each time the buyer comes back to the tab, also when this round had already run out.
-  const cardPolling = pending && order?.provider === "stripe";
+  const cardPolling = pending && !usdt;
   useEffect(() => {
     if (!cardPolling) return;
     const restart = () => {
