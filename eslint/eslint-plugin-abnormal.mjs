@@ -728,7 +728,8 @@ const noDeprecatedColors = {
         whole = jsx,
         unsure = false,
         collides = () => false,
-        rivals = "",
+        around: [textBefore, textAfter] = ["", ""],
+        emitted = () => [],
       } = {},
     ) {
       const { text, at } = jsx ? decodeJsxText(raw) : decodeString(raw);
@@ -736,16 +737,29 @@ const noDeprecatedColors = {
       // A known class value (JSX attribute text, a class attribute's expression, a class helper's argument) splits
       // classes at whitespace only: a quote there (&apos;s, bg-brand'x) is part of the class. Other strings may hold
       // markup, so a quote ends a class there too.
-      const candidates = [...classCandidates(text, depth, whole ? /[ \t\n\f\r]/ : undefined, quote)];
+      const separators = whole ? /[ \t\n\f\r]/ : undefined;
+      const candidates = [...classCandidates(text, depth, separators, quote)];
       // Classes the + chain or the template around this text puts in the same class list compete for the same
-      // property just as this text's own do ("bg-brand " + "bg-destructive"). A class joined to a run-time part is
-      // not known, so it does not count.
-      const around = rivals
-        ? [...classCandidates(rivals, 0, whole ? /[ \t\n\f\r]/ : undefined)].filter(
-            ([, other]) => !other.includes("\u0000"),
-          )
-        : [];
+      // property just as this text's own do ("bg-brand " + "bg-destructive"). They are read from the whole text as
+      // the chain builds it, so a fragment counts as the class it completes ("bg-no" + "ne" is bg-none), and a class
+      // joined to a run-time part is not known, so it does not count. Outside a known class value the text may be
+      // markup, where only classes inside the same quoted value (one class attribute) compete.
+      const full = textBefore + text + textAfter;
+      const shift = textBefore.length;
+      const known = [...classCandidates(full, 0, separators)].filter(([, other]) => !other.includes("\u0000"));
+      const segments = whole
+        ? [[0, full.length]]
+        : [...classCandidates(full, 0, /["'`]/)].map(([start, run]) => [start, start + run.length]);
+      const rivalsOf = (index) => {
+        const at = shift + index;
+        const [from, to] = segments.find(([start, end]) => start <= at && at < end) ?? [at, at + 1];
+        return [
+          ...known.filter(([start]) => from <= start && start < to),
+          ...candidates.filter(([start]) => from <= shift + start && shift + start < to),
+        ];
+      };
       let collision;
+      let others;
       for (const [index, token] of candidates) {
         const end = index + token.length;
         // Text that starts inside an arbitrary variant's brackets starts with the rest of that class, never a whole one.
@@ -758,10 +772,14 @@ const noDeprecatedColors = {
         // A dictionary key renamed to another key of its object would let one condition replace the other.
         // The collision check reads every key of the object, so it runs once, and only for a key that has a class to fix.
         collision ??= collides();
+        // The other strings of the same class list (the rest of a clsx() call, its other dictionary keys) put their
+        // classes beside this one too; past what the rule reads, that list is unknown and the rename is held back.
+        others ??= emitted();
         const exact =
           !unsure &&
           !collision &&
-          !reorders(token, problem.replacement, [...candidates, ...around]) &&
+          others !== null &&
+          !reorders(token, problem.replacement, [...rivalsOf(index), ...others]) &&
           sourceCode.text.slice(...range) === token &&
           (!jsx || (plain(at[index - 1]) && plain(at[end])));
         context.report({
@@ -1162,6 +1180,64 @@ const noDeprecatedColors = {
       }
       return false;
     }
+    const emittedLists = new WeakMap();
+    /**
+     * The classes a whole class list puts out, where one string is part of it: every string under the clsx() call
+     * (dictionary keys included) or the class attribute it sits in, each read with the + chain or template around it.
+     * cva and tv pick among their variants, so their strings are not one list. Null past what the rule reads.
+     */
+    function emittedWith(node) {
+      let root = null;
+      for (const ancestor of sourceCode.getAncestors(node).reverse()) {
+        const { type } = ancestor;
+        if (type === "JSXAttribute") {
+          if (CLASS_ATTRIBUTE.test(ancestor.name?.name?.name ?? ancestor.name?.name ?? "")) root = ancestor.value;
+          break;
+        }
+        if (type.includes("Function") || type === "JSXElement" || type === "JSXFragment") break;
+        if (
+          type === "CallExpression" &&
+          ancestor.callee.type === "Identifier" &&
+          DICTIONARY_HELPERS.test(ancestor.callee.name)
+        ) {
+          root = ancestor;
+          break;
+        }
+      }
+      if (!root) return [];
+      if (!emittedLists.has(root)) {
+        const texts = [];
+        let length = 0;
+        const visit = (child) => {
+          if (!child || typeof child.type !== "string" || length > 20000) return;
+          if (child.type.includes("Function") || child.type === "JSXElement" || child.type === "JSXFragment") return;
+          const parts =
+            child.type === "Literal" && typeof child.value === "string"
+              ? [chainText(child, "before"), child.value, chainText(child, "after")]
+              : child.type === "TemplateLiteral" && child.parent?.type !== "TaggedTemplateExpression"
+                ? [chainText(child, "before"), quasiText(child, 0), chainText(child, "after")]
+                : null;
+          if (parts) {
+            const whole = parts.includes(null) ? "\u0000" : parts.join("");
+            texts.push(whole);
+            length += whole.length;
+          }
+          for (const key of sourceCode.visitorKeys[child.type] ?? []) {
+            const value = child[key];
+            for (const item of Array.isArray(value) ? value : [value]) visit(item);
+          }
+        };
+        if (root.type === "CallExpression") root.arguments.forEach(visit);
+        else visit(root);
+        emittedLists.set(
+          root,
+          length > 20000
+            ? null
+            : [...classCandidates(texts.join(" "), 0, /[ \t\n\f\r]/)].filter(([, other]) => !other.includes("\u0000")),
+        );
+      }
+      return emittedLists.get(root);
+    }
     const tooLong = new WeakMap();
     /** Whether a template's text is past what the rule reads, measured once per template rather than once per quasi. */
     function templateTooLong(literal) {
@@ -1191,7 +1267,8 @@ const noDeprecatedColors = {
           quote,
           whole: goes === "class",
           collides: () => goes === "class" && keyCollides(node),
-          rivals: `${before} ${after}`,
+          around: [before, after],
+          emitted: () => (goes === "class" ? emittedWith(node) : []),
           // A backslash the text before ends in escapes this string's first character, which the scan would miss. A key
           // of an object whose use is unknown may be looked up elsewhere by its name (map["bg-brand"]), so it is not
           // renamed.
@@ -1251,7 +1328,8 @@ const noDeprecatedColors = {
           whole: goes === "class",
           collides: () => goes === "class" && keyCollides(literal),
           unsure,
-          rivals: `${before} ${quasiText(literal, 0)} ${after}`,
+          around: [before + quasiText(literal, 0, slot, slot > 0), next + quasiText(literal, slot + 1) + after],
+          emitted: () => (goes === "class" ? emittedWith(literal) : []),
         });
       },
     };
