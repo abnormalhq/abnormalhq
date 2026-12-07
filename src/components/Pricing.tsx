@@ -15,12 +15,12 @@ import { Icon } from "./Icon";
 import { Included } from "./Included";
 import { JsonLd } from "~/components/ui/json-ld";
 import { PageHeader } from "./PageHeader";
-import { PlanCards, PlanComparison, PlanNotice } from "./PlanCards";
+import { PlanComparison, PlanNotice } from "./PlanCards";
 import { PriceCalculator } from "./PriceCalculator";
 import { TrialNote } from "./TrialNote";
 
 /**
- * The pricing page (/pricing/, /zh/pricing/): every plan on sale with its live price, the comparison table, the address check and what
+ * The pricing page (/pricing/, /zh/pricing/): the price calculator, every plan on sale in the comparison table, the address check and what
  * every mailbox gets. `catalog` is read on the Worker for each request (src/storefront/lib/catalog-server.ts), so the page is not
  * prerendered and the HTML, the Markdown version and the structured data all carry the shop's prices of that moment.
  * null means the catalog could not be read: the page says so and still shows everything that does not depend on it.
@@ -81,13 +81,15 @@ export function Pricing({ lang, catalog }: { lang: Lang; catalog: ShopCatalog | 
                 </h2>
                 <p className="mt-2 mb-6 text-base/prose text-muted-foreground">{p.calculator.intro}</p>
                 <PriceCalculator catalog={catalog} lang={lang} copy={p} shop={links.shop} />
+                {/* Every plan once, as the comparison: the calculator above already answers "what does it cost me". */}
                 <h2
                   className="mt-16 font-display text-subhead font-medium tracking-title max-md:mt-12"
-                  id="pricing-plans-title"
+                  id="pricing-compare-title"
                 >
-                  {p.plansTitle}
+                  {p.compare.title}
                 </h2>
-                <PlanCards className="mt-6" plans={plans} copy={p} heading="h3" />
+                <p className="mt-2 mb-6 text-base/prose text-muted-foreground">{p.compare.intro}</p>
+                <PlanComparison plans={plans} copy={p} labelledBy="pricing-compare-title" />
                 <p className="mt-6 max-w-3xl text-label/[1.9] text-muted-foreground">{p.priceNote}</p>
               </>
             )}
@@ -96,16 +98,6 @@ export function Pricing({ lang, catalog }: { lang: Lang; catalog: ShopCatalog | 
               <TrialNote className="mt-8" trial={catalog.trial} copy={p.trial} account={links.account} intl={intl} />
             )}
           </div>
-
-          {plans.length > 1 && (
-            <div className="mt-16 max-md:mt-12">
-              <h2 className="font-display text-subhead font-medium tracking-title" id="pricing-compare-title">
-                {p.compare.title}
-              </h2>
-              <p className="mt-2 mb-6 text-base/prose text-muted-foreground">{p.compare.intro}</p>
-              <PlanComparison plans={plans} copy={p} labelledBy="pricing-compare-title" />
-            </div>
-          )}
 
           <div className="mt-16 max-md:mt-12">
             <Included lang={lang} heading="h2" id="pricing-included-title" />

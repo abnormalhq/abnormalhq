@@ -6,6 +6,7 @@ import { claimTrial, getTrial, type TrialOffer } from "~/storefront/lib/trial";
 import { describeShopError } from "~/storefront/lib/shop-error";
 import { useShopCopy } from "./copy/hooks";
 import { ShopAlert, ShopButton, ShopPanel, shopHeadingClass, shopTextClass } from "./ShopParts";
+import { sizeLabel } from "~/storefront/lib/plan-text";
 
 export function ShopTrial({ lang, onClaimed }: { lang: Lang; onClaimed: () => void }) {
   const shopT = useShopCopy();
@@ -50,7 +51,7 @@ export function ShopTrial({ lang, onClaimed }: { lang: Lang; onClaimed: () => vo
         <p className={shopTextClass}>{t.claimed}</p>
       ) : offer ? (
         <>
-          <p className={shopTextClass}>{t.description(offer.days, offer.quotaMb)}</p>
+          <p className={shopTextClass}>{t.description(offer.days, sizeLabel(offer.quotaMb))}</p>
           <p className={shopTextClass}>{offer.domains.map((domain) => `@${domain}`).join(" · ")}</p>
           <p className={shopTextClass}>{t.expiry}</p>
           <ShopButton type="button" disabled={claiming} onClick={() => void claim()}>

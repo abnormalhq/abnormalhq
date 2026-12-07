@@ -22,6 +22,7 @@ import {
   formatAmount,
   formatLegacyAmount,
   LEGACY_PROVIDER,
+  ShopApiError,
   formatDateTime,
   formatMoney,
 } from "~/storefront/lib/shop";
@@ -39,6 +40,7 @@ import { describeShopError } from "~/storefront/lib/shop-error";
 import { useShopCopy } from "./copy/hooks";
 import { cn } from "~/lib/utils";
 import { withBase } from "~/storefront/site";
+import { supportEmail } from "~/storefront/config";
 import { celebrate } from "./onboard/celebrate";
 import { ShopDetails } from "./ShopDetails";
 import {
@@ -67,6 +69,7 @@ import {
 import { ShopSession } from "./ShopSession";
 import { ShopStripeCheckout } from "./ShopStripeCheckout";
 import { ShopUsdtCheckout } from "./ShopUsdtCheckout";
+import { planName } from "~/storefront/lib/plan-text";
 
 export function ShopOrder({ lang }: { lang: Lang }) {
   const searchParams = useSearchParams();
@@ -143,6 +146,8 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
   const [error, setError] = useState("");
   const loadError =
     !result && orderQuery.error ? describeShopError(orderQuery.error, lang, t, { notFound: t.notFound }) : "";
+  // No order with this number in this browser (or the account it is signed in to): trying again finds nothing, signing in may.
+  const missing = Boolean(loadError) && orderQuery.error instanceof ShopApiError && orderQuery.error.status === 404;
   const [notice, setNotice] = useState("");
   const [checking, setChecking] = useState(false);
   const checkLock = useRef(false);
@@ -288,40 +293,47 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
         }
         eyebrow={order?.trialUpgrade ? t.trial.upgradeOrder : renewal ? t.renewalLabel : t.orderLabel}
         title={
-          order?.trialUpgrade
-            ? paid
-              ? t.trial.upgradePaid
-              : t.trial.upgradeConfirm
-            : order?.trial
-              ? t.trial.title
-              : renewal
-                ? paid
-                  ? t.renewalPaidTitle
-                  : t.renewalOrderTitle
-                : paid
-                  ? t.paidTitle
-                  : t.orderTitle
+          // Without an order to show (the lookup form, or a number that finds none) the page is the lookup page, not an order's.
+          !validId || loadError
+            ? t.lookupTitle
+            : order?.trialUpgrade
+              ? paid
+                ? t.trial.upgradePaid
+                : t.trial.upgradeConfirm
+              : order?.trial
+                ? t.trial.title
+                : renewal
+                  ? paid
+                    ? t.renewalPaidTitle
+                    : t.renewalOrderTitle
+                  : paid
+                    ? t.paidTitle
+                    : t.orderTitle
         }
       >
-        {order?.trialUpgrade
-          ? paid
-            ? t.trial.upgradePaidDescription
-            : t.trial.upgradeCheck
-          : order?.trial
-            ? t.trial.expiry
-            : renewal
+        {!validId || loadError
+          ? t.lookupDescription
+          : !order
+            ? null
+            : order.trialUpgrade
               ? paid
-                ? t.renewalPaidDescription
-                : t.renewalOrderDescription
-              : paid
-                ? t.paidDescription
-                : order?.provider === "stripe"
-                  ? hostedCard
-                    ? t.orderDescriptionStripeHosted
-                    : t.orderDescriptionStripe
-                  : order?.provider === "usdt"
-                    ? t.orderDescriptionUsdt
-                    : t.orderDescriptionLegacy}
+                ? t.trial.upgradePaidDescription
+                : t.trial.upgradeCheck
+              : order?.trial
+                ? t.trial.expiry
+                : renewal
+                  ? paid
+                    ? t.renewalPaidDescription
+                    : t.renewalOrderDescription
+                  : paid
+                    ? t.paidDescription
+                    : order?.provider === "stripe"
+                      ? hostedCard
+                        ? t.orderDescriptionStripeHosted
+                        : t.orderDescriptionStripe
+                      : order?.provider === "usdt"
+                        ? t.orderDescriptionUsdt
+                        : t.orderDescriptionLegacy}
       </ShopHero>
       {!validId ? (
         <ShopPanel>
@@ -352,9 +364,26 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
             {loadError}
           </EmptyStateDescription>
           <EmptyStateActions className="mt-4.5">
-            <ShopButton variant="outline" onClick={() => void orderQuery.refetch()}>
-              {t.retry}
-            </ShopButton>
+            {missing ? (
+              <>
+                <ShopButton render={<Link href={`/${LANG_PATHS[lang]}shop/account/`} />}>
+                  {t.notFoundSignIn}
+                  <span aria-hidden="true">→</span>
+                </ShopButton>
+                <ShopButton
+                  variant="outline"
+                  render={
+                    <a href={`mailto:${supportEmail}?subject=${encodeURIComponent(t.notFoundSubject(orderId))}`} />
+                  }
+                >
+                  {t.notFoundSupport}
+                </ShopButton>
+              </>
+            ) : (
+              <ShopButton variant="outline" onClick={() => void orderQuery.refetch()}>
+                {t.retry}
+              </ShopButton>
+            )}
           </EmptyStateActions>
         </EmptyState>
       ) : !result ? (
@@ -405,7 +434,7 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
           )}
           <ShopPanel>
             <div className={shopHeadingRowClass}>
-              <h2 className={shopHeadingClass}>{order.productName}</h2>
+              <h2 className={shopHeadingClass}>{planName(order.productName)}</h2>
               {/* Not StatusLabel: this badge draws its own indicator, a tick that pops or a beating dot. */}
               <Badge className={cn(shopChipClass, paid && "text-success")}>
                 {/* A paid order ticks; one that is being watched for its payment shows a beating dot. */}
@@ -517,11 +546,11 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
                       <>
                         <ShopButton render={<Link href={`/${LANG_PATHS[lang]}shop/account/`} />}>
                           {t.setUpInAccount}
-                          <span aria-hidden="true">↗</span>
+                          <span aria-hidden="true">→</span>
                         </ShopButton>
                         <ShopButton variant="outline" render={<Link href={storePath(lang)} />}>
                           {t.redeem}
-                          <span aria-hidden="true">↗</span>
+                          <span aria-hidden="true">→</span>
                         </ShopButton>
                       </>
                     )}
@@ -657,7 +686,7 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
                   <ShopActions>
                     <ShopButton variant="outline" render={<Link href={`/${LANG_PATHS[lang]}shop/account/`} />}>
                       {t.manageInAccount}
-                      <span aria-hidden="true">↗</span>
+                      <span aria-hidden="true">→</span>
                     </ShopButton>
                   </ShopActions>
                 </>
@@ -674,7 +703,7 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
                       }
                     >
                       {t.renewLink}
-                      <span aria-hidden="true">↗</span>
+                      <span aria-hidden="true">→</span>
                     </ShopButton>
                   </ShopActions>
                 </>

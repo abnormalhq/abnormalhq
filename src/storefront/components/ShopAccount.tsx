@@ -67,6 +67,7 @@ import { ShopTrial } from "./ShopTrial";
 import { ShopDomains } from "./ShopDomains";
 import { ShopMailboxManager } from "./ShopMailboxManager";
 import { useTurnstile } from "./Turnstile";
+import { planName } from "~/storefront/lib/plan-text";
 
 /** What stops a new password typed twice from being sent: its length (counted in characters), then the two entries differing; the empty string when nothing does. */
 function newPasswordProblem(password: string, again: string, t: ShopCopy): string {
@@ -133,6 +134,13 @@ export function ShopAccount({ lang }: { lang: Lang }) {
   const turnstileSiteKey =
     useQuery({ ...shopCatalogQuery(lang), enabled: showsLoginForm }).data?.turnstileSiteKey ?? null;
   const check = useTurnstile(showsLoginForm ? turnstileSiteKey : null, LOGIN_TURNSTILE_ACTION, lang);
+  // A press while the human check still runs is kept and goes through once the check is done, rather than greying the
+  // button out without saying why.
+  const [queued, setQueued] = useState(false);
+  const loginForm = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (queued && !check.waiting) loginForm.current?.requestSubmit();
+  }, [queued, check.waiting]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -365,8 +373,11 @@ export function ShopAccount({ lang }: { lang: Lang }) {
           </p>
           {/* The form and the Turnstile widget stay mounted: switching modes or sending an email never re-renders the widget. */}
           <form
+            ref={loginForm}
             onSubmit={(event) => {
               event.preventDefault();
+              if (check.waiting) return setQueued(true);
+              setQueued(false);
               void (method === "link"
                 ? sendLink()
                 : method === "register"
@@ -436,22 +447,24 @@ export function ShopAccount({ lang }: { lang: Lang }) {
             {check.widget}
             {!sentMessage && (
               <ShopActions>
-                <ShopButton type="submit" disabled={sending || check.waiting}>
-                  {method === "link"
-                    ? sending
-                      ? t.loginSending
-                      : t.loginButton
-                    : method === "forgot"
+                <ShopButton type="submit" disabled={sending} loading={queued}>
+                  {queued
+                    ? t.humanCheck
+                    : method === "link"
                       ? sending
-                        ? t.forgotSending
-                        : t.forgotButton
-                      : method === "register"
+                        ? t.loginSending
+                        : t.loginButton
+                      : method === "forgot"
                         ? sending
-                          ? t.registering
-                          : t.registerButton
-                        : sending
-                          ? t.verifying
-                          : t.passwordLoginButton}
+                          ? t.forgotSending
+                          : t.forgotButton
+                        : method === "register"
+                          ? sending
+                            ? t.registering
+                            : t.registerButton
+                          : sending
+                            ? t.verifying
+                            : t.passwordLoginButton}
                 </ShopButton>
               </ShopActions>
             )}
@@ -570,7 +583,7 @@ export function ShopAccount({ lang }: { lang: Lang }) {
               account.subscriptions.map((subscription) => (
                 <div key={subscription.id} className={shopAccountItemClass}>
                   <div className={shopHeadingRowClass}>
-                    <h3 className="text-md/[1.2]">{subscription.productName}</h3>
+                    <h3 className="text-md/[1.2]">{planName(subscription.productName)}</h3>
                     <ShopStatus active={subscription.state === "active"}>
                       {subscription.trial ? `${t.trial.title} · ` : ""}
                       {t.subscriptionStates[subscription.state]}
@@ -643,7 +656,7 @@ export function ShopAccount({ lang }: { lang: Lang }) {
                         }
                       >
                         {subscription.trial ? t.trial.teamUpgrade : t.renewLink}
-                        <span aria-hidden="true">↗</span>
+                        <span aria-hidden="true">→</span>
                       </ShopButton>
                     </ShopActions>
                   )}
@@ -710,7 +723,7 @@ export function ShopAccount({ lang }: { lang: Lang }) {
                       render={<Link href={`/${LANG_PATHS[lang]}shop/orders/?id=${encodeURIComponent(order.id)}`} />}
                     >
                       {order.status === "pending" ? t.payOrder : t.viewOrder}
-                      <span aria-hidden="true">↗</span>
+                      <span aria-hidden="true">→</span>
                     </ShopButton>
                   </ShopActions>
                 </div>

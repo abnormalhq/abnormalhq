@@ -561,7 +561,7 @@ export function OnboardForm({ lang, apiBase, defaultDomain, supportEmail, homePa
                 <Spinner />
               ) : (
                 <span className="text-lg/none font-normal" aria-hidden="true">
-                  ↗
+                  →
                 </span>
               )}
             </Button>

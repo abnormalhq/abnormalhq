@@ -44,7 +44,8 @@ export function Onboard({ lang }: { lang: Lang }) {
           <p className="mt-5.5 max-w-125 text-md/prose text-pretty text-muted-foreground max-narrow:mt-4 max-narrow:max-w-[40ch] max-narrow:text-sm/[1.85]">
             {t.tagline}
           </p>
-          <ul className="mt-5.5 flex flex-wrap gap-x-5.5 gap-y-2.5 max-narrow:mt-4.5 max-narrow:gap-x-3.25 max-narrow:gap-y-2">
+          {/* On a phone the form comes first: the features are left out there, and the tagline already says what they say. */}
+          <ul className="mt-5.5 flex flex-wrap gap-x-5.5 gap-y-2.5 max-narrow:hidden">
             {t.ui.features.map((feature) => (
               <li
                 className="inline-flex items-center gap-1.5 text-label/body text-muted-foreground max-narrow:gap-1"
@@ -60,89 +61,92 @@ export function Onboard({ lang }: { lang: Lang }) {
             ))}
           </ul>
         </div>
-        <MailArtwork />
+        <MailArtwork labels={t.ui.artwork} />
       </section>
 
-      <section
-        className="mb-7 flex flex-wrap items-center justify-between gap-5 rounded-mark border border-border bg-surface px-6 py-5"
-        aria-labelledby="shop-entry-title"
-      >
-        <div>
-          <h2 className="text-lg" id="shop-entry-title">
-            {shopCopy[lang].entryTitle}
-          </h2>
-          <p className={cn("mt-1", asideTextClass)}>{shopCopy[lang].entryDescription}</p>
-        </div>
-        <Button
-          size="lg"
-          className="h-auto min-h-10 gap-3 py-2 whitespace-normal"
-          render={<Link href={`/${LANG_PATHS[lang]}shop/`} />}
+      {/* The way to the shop sits above the form, and below it on a phone, where the form would otherwise start a screen down. */}
+      <div className="flex flex-col">
+        <section
+          className="mb-7 flex flex-wrap items-center justify-between gap-5 rounded-mark border border-border bg-surface px-6 py-5 max-narrow:order-last max-narrow:mt-7 max-narrow:mb-0"
+          aria-labelledby="shop-entry-title"
         >
-          {shopCopy[lang].entryButton}
-          <span aria-hidden="true">↗</span>
-        </Button>
-      </section>
-
-      <div className="grid grid-cols-[minmax(0,1fr)_280px] items-start gap-7 max-desk:grid-cols-[minmax(0,1fr)_240px] max-desk:gap-5.5 max-tablet:grid-cols-[minmax(0,1fr)]">
-        <div className="min-w-0">
-          <OnboardForm
-            lang={lang}
-            apiBase={apiBase}
-            defaultDomain={defaultDomain}
-            supportEmail={supportEmail}
-            homePath={homePath}
-          />
-        </div>
-        <aside
-          className="grid gap-4.5 max-tablet:grid-cols-[1fr_1fr] max-narrow:mt-1 max-narrow:grid-cols-[1fr] max-narrow:gap-4"
-          aria-label={t.ui.supportTitle}
-        >
-          <Card
-            className="block bg-surface px-5.5 pt-6 pb-5 max-desk:px-5 max-desk:py-5.75 max-tablet:row-span-2 max-narrow:relative max-narrow:row-auto max-narrow:p-5.5"
-            render={<div />}
+          <div>
+            <h2 className="text-lg" id="shop-entry-title">
+              {shopCopy[lang].entryTitle}
+            </h2>
+            <p className={cn("mt-1", asideTextClass)}>{shopCopy[lang].entryDescription}</p>
+          </div>
+          <Button
+            size="lg"
+            className="h-auto min-h-10 gap-3 py-2 whitespace-normal"
+            render={<Link href={`/${LANG_PATHS[lang]}shop/`} />}
           >
-            <IconTile
-              variant="outline"
-              className="mb-5 size-10 max-narrow:mb-4.5 max-narrow:size-9.5"
-              aria-hidden="true"
+            {shopCopy[lang].entryButton}
+            <span aria-hidden="true">→</span>
+          </Button>
+        </section>
+
+        <div className="grid grid-cols-[minmax(0,1fr)_280px] items-start gap-7 max-desk:grid-cols-[minmax(0,1fr)_240px] max-desk:gap-5.5 max-tablet:grid-cols-[minmax(0,1fr)]">
+          <div className="min-w-0">
+            <OnboardForm
+              lang={lang}
+              apiBase={apiBase}
+              defaultDomain={defaultDomain}
+              supportEmail={supportEmail}
+              homePath={homePath}
+            />
+          </div>
+          <aside
+            className="grid gap-4.5 max-tablet:grid-cols-[1fr_1fr] max-narrow:mt-1 max-narrow:grid-cols-[1fr] max-narrow:gap-4"
+            aria-label={t.ui.supportTitle}
+          >
+            <Card
+              className="block bg-surface px-5.5 pt-6 pb-5 max-desk:px-5 max-desk:py-5.75 max-tablet:row-span-2 max-narrow:relative max-narrow:row-auto max-narrow:p-5.5"
+              render={<div />}
             >
-              <BookOpenIcon className="size-6.25" strokeWidth={1.5} />
-            </IconTile>
-            <h2 className="text-xl/[1.35]">{t.ui.guideTitle}</h2>
-            <p className={cn("mt-2.5 max-narrow:max-w-[44ch]", asideTextClass)}>{t.ui.guideDescription}</p>
-            <Link
-              href={`/${LANG_PATHS[lang]}guide/`}
-              className="group mt-5.75 flex min-h-11 items-center justify-between gap-3 border-t border-border pt-3.75 text-sm/body font-medium max-narrow:mt-4.5"
-            >
-              {t.ui.guideLink}
               <IconTile
-                variant="highlight"
-                className="size-6.5 rounded-chip text-md transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                variant="outline"
+                className="mb-5 size-10 max-narrow:mb-4.5 max-narrow:size-9.5"
                 aria-hidden="true"
               >
-                ↗
+                <BookOpenIcon className="size-6.25" strokeWidth={1.5} />
               </IconTile>
-            </Link>
-          </Card>
-          <div className="grid grid-cols-[20px_minmax(0,1fr)] gap-x-2.5 gap-y-2 rounded-mark border border-border p-5">
-            <span className="text-muted-foreground" aria-hidden="true">
-              <LockIcon className="size-5" strokeWidth={1.5} />
-            </span>
-            <h3 className={cn("self-center", asideTitleClass)}>{t.ui.reminderTitle}</h3>
-            <p className={cn("col-start-2", asideTextClass)}>{t.ui.reminderDescription}</p>
-          </div>
-          <div className="px-2 pt-2 max-tablet:px-2.5 max-tablet:pt-0 max-narrow:p-1.5">
-            <h3 className={asideTitleClass}>{t.ui.supportTitle}</h3>
-            <p className={cn("mt-1.25", asideTextClass)}>{t.ui.supportDescription}</p>
-            <a
-              className="flex min-h-11 items-center justify-between text-sm/body hover:underline hover:underline-offset-4"
-              href={`mailto:${supportEmail}`}
-            >
-              {supportEmail}
-              <span aria-hidden="true">↗</span>
-            </a>
-          </div>
-        </aside>
+              <h2 className="text-xl/[1.35]">{t.ui.guideTitle}</h2>
+              <p className={cn("mt-2.5 max-narrow:max-w-[44ch]", asideTextClass)}>{t.ui.guideDescription}</p>
+              <Link
+                href={`/${LANG_PATHS[lang]}guide/`}
+                className="group mt-5.75 flex min-h-11 items-center justify-between gap-3 border-t border-border pt-3.75 text-sm/body font-medium max-narrow:mt-4.5"
+              >
+                {t.ui.guideLink}
+                <IconTile
+                  variant="highlight"
+                  className="size-6.5 rounded-chip text-md transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  aria-hidden="true"
+                >
+                  →
+                </IconTile>
+              </Link>
+            </Card>
+            <div className="grid grid-cols-[20px_minmax(0,1fr)] gap-x-2.5 gap-y-2 rounded-mark border border-border p-5">
+              <span className="text-muted-foreground" aria-hidden="true">
+                <LockIcon className="size-5" strokeWidth={1.5} />
+              </span>
+              <h3 className={cn("self-center", asideTitleClass)}>{t.ui.reminderTitle}</h3>
+              <p className={cn("col-start-2", asideTextClass)}>{t.ui.reminderDescription}</p>
+            </div>
+            <div className="px-2 pt-2 max-tablet:px-2.5 max-tablet:pt-0 max-narrow:p-1.5">
+              <h3 className={asideTitleClass}>{t.ui.supportTitle}</h3>
+              <p className={cn("mt-1.25", asideTextClass)}>{t.ui.supportDescription}</p>
+              <a
+                className="flex min-h-11 items-center justify-between text-sm/body hover:underline hover:underline-offset-4"
+                href={`mailto:${supportEmail}`}
+              >
+                {supportEmail}
+                <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </aside>
+        </div>
       </div>
 
       <section
@@ -205,7 +209,7 @@ const mailCardClass = "absolute h-61 w-63.5 rounded-mark border border-border";
 const mailCardRowClass = "flex items-center justify-between text-[8px] tracking-[0.12em] text-muted-foreground";
 
 /** Decorative stationery, kept in the page's own theme tokens. */
-function MailArtwork() {
+function MailArtwork({ labels }: { labels: readonly [string, string] }) {
   return (
     <div
       className="relative h-72.5 w-87.5 justify-self-end max-desk:origin-right max-desk:scale-[0.84] max-tablet:scale-[0.64] max-narrow:hidden"
@@ -222,7 +226,7 @@ function MailArtwork() {
         <div className={mailCardRowClass}>
           {/* abnormal-allow: a glyph of the drawing, sized to the drawing rather than the type scale. */}
           <span className="text-[22px] leading-none font-medium tracking-[-0.04em] text-foreground">a↗</span>
-          <span>YOUR NEXT CHAPTER</span>
+          <span>{labels[0]}</span>
         </div>
         <svg
           className="mx-auto mt-5.5 mb-4.25 text-foreground"
@@ -242,7 +246,7 @@ function MailArtwork() {
           you<span className="text-muted-foreground">@{defaultDomain}</span>
         </span>
         <div className={cn(mailCardRowClass, "mt-4.25 border-t border-border pt-2.25")}>
-          <span>MADE FOR YOU.</span>
+          <span>{labels[1]}</span>
           {/* abnormal-allow: a glyph of the drawing, sized to the drawing rather than the type scale. */}
           <span className="text-[17px] leading-none">↗</span>
         </div>

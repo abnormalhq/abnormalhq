@@ -62,6 +62,9 @@ function homeMarkdown(lang: Lang): string {
 function guideBlock(block: GuideBlock, lang: Lang): string {
   if ("p" in block) return withAbsoluteLinks(block.p, lang);
   if ("ol" in block) return numbered(block.ol.map((item) => withAbsoluteLinks(item, lang)));
+  // The settings table reads as a list of "label: value" lines, host names in code so they copy cleanly.
+  if ("settings" in block)
+    return bullets(block.settings.map((row) => `${row.label}: ${row.copy ? `\`${row.value}\`` : row.value}`));
   return bullets(block.ul.map((item) => withAbsoluteLinks(item, lang)));
 }
 

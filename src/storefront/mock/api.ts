@@ -276,7 +276,7 @@ export class MockStore {
     const username = normalizeUsername(text(raw));
     const problem = usernameProblem(username);
     if (problem === "required") return fail("username_invalid", `${prefix}${m.usernameRequired}`, "username", index);
-    if (problem === "invalid") return fail("username_invalid", `${prefix}${m.usernameRule}`, "username", index);
+    if (problem) return fail("username_invalid", `${prefix}${m.usernameRule}`, "username", index);
     return username;
   }
 

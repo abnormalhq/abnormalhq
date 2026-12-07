@@ -47,6 +47,7 @@ import {
   shopTextClass,
 } from "./ShopParts";
 import { ShopSeats } from "./ShopSeats";
+import { planName, sizeLabel } from "~/storefront/lib/plan-text";
 
 /** The action open on one mailbox: only one at a time on the page. */
 type Open = { mailboxId: string; kind: "password" | "delete" } | { orderId: string; kind: "create" } | null;
@@ -292,7 +293,7 @@ function MailboxGroup({
   return (
     <div className={shopAccountItemClass}>
       <div className={shopHeadingRowClass}>
-        <h3 className="text-md/[1.2]">{group.productName}</h3>
+        <h3 className="text-md/[1.2]">{planName(group.productName)}</h3>
         <ShopStatus active={!group.locked}>
           {group.locked ? t.mailboxesLocked : t.mailboxesUsed(group.mailboxes.length, group.mailboxLimit)}
         </ShopStatus>
@@ -377,10 +378,9 @@ function MailboxGroup({
 }
 
 function usage(t: ShopCopy, mailbox: AccountMailbox): string {
-  const mb = (value: number) => (value >= 1024 ? `${(value / 1024).toFixed(1)} GB` : `${Math.round(value)} MB`);
   if (mailbox.usageMb === null) return t.mailboxUsageUnknown;
-  if (mailbox.quotaMb === null || mailbox.quotaMb === 0) return mb(mailbox.usageMb);
-  return `${mb(mailbox.usageMb)} / ${mb(mailbox.quotaMb)}`;
+  if (mailbox.quotaMb === null || mailbox.quotaMb === 0) return sizeLabel(mailbox.usageMb);
+  return `${sizeLabel(mailbox.usageMb)} / ${sizeLabel(mailbox.quotaMb)}`;
 }
 
 function MailboxRow({

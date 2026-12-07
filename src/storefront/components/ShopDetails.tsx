@@ -9,6 +9,7 @@ import type { Lang } from "~/storefront/i18n";
 import { useShopCopy } from "./copy/hooks";
 import type { ReactNode } from "react";
 import { formatMoney, formatUsdt, type ShopProduct } from "~/storefront/lib/shop";
+import { sizeLabel } from "~/storefront/lib/plan-text";
 
 export function ShopDetails({
   item,
@@ -47,9 +48,7 @@ export function ShopDetails({
         ? t.mixedQuota
         : item.quotaMb === 0
           ? t.unlimitedQuota
-          : item.quotaMb >= 1024
-            ? `${Number((item.quotaMb / 1024).toFixed(2))} GB`
-            : `${item.quotaMb} MB`;
+          : sizeLabel(item.quotaMb);
   const renewCents = item.renewPriceCents || item.priceCents || 0;
   return (
     <DescriptionList variant="spread" className="border-t border-border text-sm/body">

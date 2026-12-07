@@ -14,6 +14,7 @@ import {
   passwordChecks,
   passwordMissing,
   passwordProblem,
+  usernameCharacters,
   usernameProblem,
 } from "~/storefront/lib/onboard";
 
@@ -50,9 +51,23 @@ test("username rules match mailhq: lower-case letters, digits and . _ -, letter 
   for (const ok of ["a", "kunish", "a.b", "a.b.c", "a_b-c9", "a._b", "x".repeat(64)]) {
     expect(usernameProblem(ok), ok).toBe(null);
   }
-  for (const bad of [".a", "a.", "-a", "a-", "a..b", "a...b", "Kunish", "a b", "中文", "a@b", "x".repeat(65)]) {
-    expect(usernameProblem(bad), bad).toBe("invalid");
+  const broken = {
+    ".a": "edge",
+    "a.": "edge",
+    "-a": "edge",
+    "a-": "edge",
+    "a..b": "dots",
+    "a...b": "dots",
+    Kunish: "characters",
+    "a b": "characters",
+    中文: "characters",
+    "a@b": "characters",
+    ["x".repeat(65)]: "too_long",
+  } as const;
+  for (const [bad, problem] of Object.entries(broken)) {
+    expect(usernameProblem(bad), bad).toBe(problem);
   }
+  expect(usernameCharacters("bad name!! 中")).toEqual([" ", "!", "中"]);
 });
 
 test("password rules match the mail server backend: 8 to 128 characters, no whitespace, no required character mix", () => {

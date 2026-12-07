@@ -3,9 +3,9 @@ import type { en } from "./shop-copy.en.ts";
 export type ShopCopyMessages = typeof en;
 
 type TrialCopyMethods = {
-  planSummary: (mb: number, domains: number) => string;
+  planSummary: (size: string, domains: number) => string;
   paidPeriods: (count: number, days: number) => string;
-  description: (days: number, mb: number) => string;
+  description: (days: number, size: string) => string;
 };
 
 type ShopCopyMethods = {
@@ -14,6 +14,7 @@ type ShopCopyMethods = {
   carriedAddress: (email: string) => string;
   planWithoutDomain: (domain: string) => string;
   couponApplied: (code: string) => string;
+  notFoundSubject: (id: string) => string;
   couponWith: (code: string, price: string) => string;
   couponPriceCard: (price: string) => string;
   orderCoupon: (code: string) => string;
@@ -98,14 +99,15 @@ export type ShopCopy = Omit<ShopCopyMessages, keyof ShopCopyMethods | "trial"> &
   };
 
 export const shopCopyArgumentNames = {
-  "trial.planSummary": ["mb", "domains"],
+  "trial.planSummary": ["size", "domains"],
   "trial.paidPeriods": ["count", "days"],
-  "trial.description": ["days", "mb"],
+  "trial.description": ["days", "size"],
   quantity: ["n"],
   days: ["n"],
   carriedAddress: ["email"],
   planWithoutDomain: ["domain"],
   couponApplied: ["code"],
+  notFoundSubject: ["id"],
   couponWith: ["code", "price"],
   couponPriceCard: ["price"],
   orderCoupon: ["code"],

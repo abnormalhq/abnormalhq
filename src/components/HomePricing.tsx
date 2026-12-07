@@ -6,7 +6,7 @@ import type { Lang } from "~/data/site";
 import type { Copy } from "~/i18n/types";
 import { planViews, trialText, type PlanView } from "~/lib/pricing";
 import { useQuery } from "@tanstack/react-query";
-import { shopCatalogQuery } from "~/storefront";
+import { planName, shopCatalogQuery } from "~/storefront";
 import { Icon } from "./Icon";
 import type { PlanCopy } from "./PlanCards";
 
@@ -116,7 +116,7 @@ export function HomePricing({
 }
 
 /**
- * The cards, one per plan, in the catalog's order. The first is the featured one, as on the pricing page (PlanCards):
+ * The cards, one per plan, in the catalog's order. The first is the featured one:
  * outlined in ink, with the section's one highlighter button; the others choose their plan with the outline button. The
  * cards are not choices themselves, so they draw no selection.
  */
@@ -126,7 +126,7 @@ function Plans({ plans, copy }: { plans: readonly PlanView[]; copy: HomePricingC
       {plans.map((plan, index) => (
         <article className="j-plan-card" data-featured={index === 0 || undefined} key={plan.id}>
           <div>
-            <h3 className="j-plan-name">{plan.name}</h3>
+            <h3 className="j-plan-name">{planName(plan.name)}</h3>
             <p className="j-plan-desc">
               {plan.rows.mailboxes} · {plan.rows.storage}
             </p>

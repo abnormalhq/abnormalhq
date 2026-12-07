@@ -27,8 +27,16 @@ export function storePath(lang: Lang, page: string = REDEEM_PATH): string {
   return `/${LANG_PATHS[lang]}${page}`;
 }
 
-/** One block of guide body: a paragraph, an ordered or an unordered list. Text may contain [text](link) and **bold**, rendered by RichText; links may be paths relative to the language root. */
-export type GuideBlock = { p: string } | { ol: readonly string[] } | { ul: readonly string[] };
+/**
+ * One block of guide body: a paragraph, an ordered or an unordered list, or a table of mail server settings. Text may contain
+ * [text](link) and **bold**, rendered by RichText; links may be paths relative to the language root. In a settings table, a row
+ * with `copy` gets a button that copies its value, for the host names people otherwise retype into a mail app.
+ */
+export type GuideBlock =
+  | { p: string }
+  | { ol: readonly string[] }
+  | { ul: readonly string[] }
+  | { settings: readonly { label: string; value: string; copy?: boolean }[] };
 
 export interface GuideCopy {
   title: string;
@@ -41,6 +49,8 @@ export interface GuideCopy {
   /** Name of the table of contents. */
   contents: string;
   backToTop: string;
+  /** The copy buttons of a settings table: their name, and what they say once pressed. */
+  copy: { label: string; copied: string; failed: string };
   sections: readonly { title: string; blocks: readonly GuideBlock[] }[];
 }
 
@@ -60,6 +70,8 @@ export interface Copy {
     password: string;
     passwordPlaceholder: string;
     features: readonly string[];
+    /** The two lines of small print on the hero's decorative card, in the page language. */
+    artwork: readonly [string, string];
     guideTitle: string;
     guideDescription: string;
     guideLink: string;
@@ -122,7 +134,10 @@ export interface Copy {
     unknownError: string;
   };
   problem: {
-    username: Record<"required" | "invalid", string>;
+    username: Record<"required" | "too_long" | "edge" | "dots", string> & {
+      /** The characters a username cannot hold, as typed (lower-cased): each is named in the sentence. */
+      characters: (chars: readonly string[]) => string;
+    };
     password: Record<"required" | "too_long" | "whitespace" | "weak", string>;
     notify: Record<"invalid" | "too_long", string>;
   };

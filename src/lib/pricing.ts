@@ -12,6 +12,7 @@ import {
   formatMoney,
   formatUsdt,
   isSeatProduct,
+  sizeLabel,
   type SeatProduct,
   type ShopCatalog,
   type ShopProduct,
@@ -24,10 +25,8 @@ type CompareCopy = Copy["pricing"]["compare"];
 
 export type PlanRow = keyof CompareCopy["rows"];
 
-/** A mailbox size as the plans write it: GB from 1024 MB up, MB below. */
-export function sizeLabel(quotaMb: number): string {
-  return quotaMb >= 1024 ? `${Number((quotaMb / 1024).toFixed(2))} GB` : `${quotaMb} MB`;
-}
+/** A mailbox size as the plans write it (src/storefront/lib/plan-text.ts). */
+export { sizeLabel };
 
 /**
  * The free trial's heading and terms, filled from the catalog, or undefined while the shop offers no trial. The trial strip and the

@@ -40,13 +40,24 @@ export function normalizeUsername(raw: string): string {
   return at === -1 ? value : value.slice(0, at);
 }
 
-export type UsernameProblem = "required" | "invalid";
+export type UsernameProblem = "required" | "too_long" | "characters" | "edge" | "dots";
 
-/** What is wrong with a normalised username; null when nothing is. */
+/**
+ * What is wrong with a normalised username, one rule at a time so the message names the one broken; null when nothing is.
+ * Together the checks are LOCAL_PART_PATTERN and the length limit.
+ */
 export function usernameProblem(username: string): UsernameProblem | null {
   if (!username) return "required";
-  if (username.length > MAX_LOCAL_PART_LENGTH || !LOCAL_PART_PATTERN.test(username)) return "invalid";
-  return null;
+  if (username.length > MAX_LOCAL_PART_LENGTH) return "too_long";
+  if (usernameCharacters(username).length > 0) return "characters";
+  if (!/^[a-z0-9]/.test(username) || !/[a-z0-9]$/.test(username)) return "edge";
+  if (username.includes("..")) return "dots";
+  return LOCAL_PART_PATTERN.test(username) ? null : "characters";
+}
+
+/** The characters a normalised username may not hold, each once, in the order they first appear. */
+export function usernameCharacters(username: string): string[] {
+  return [...new Set(username.match(/[^a-z0-9._-]/gu) ?? [])];
 }
 
 /** Password rules of a mailbox on the mail server: 8 to 128 characters, no whitespace. */
