@@ -11,12 +11,13 @@
  * --ignore takes a glob relative to the working folder and may repeat; leave out the theme (abnormal.css), where the
  * literal values live. Without file names it checks the tracked and untracked CSS files git does not ignore, so build
  * output and node_modules stay out. An argument with a glob character (* ? [ {) narrows the files, named or found, to
- * those it matches. --tolerant lets the parser skip what Tailwind's syntax cannot read yet (a @keyframes
+ * those it matches, unless a file has that very name (src/app/[slug]/page.css). --tolerant lets the parser skip what Tailwind's syntax cannot read yet (a @keyframes
  * inside @theme), at the cost of also letting other syntax errors (a missing brace) through. A value that has to stay
- * takes an `abnormal-allow:` comment, as in scripts. Exits with 1 when anything is reported.
+ * takes an `abnormal-allow:` comment, as in scripts, and ESLint's disable comments in CSS (`eslint-disable-next-line
+ * abnormal/no-hardcoded-css -- reason`) work as they did under ESLint. Exits with 1 when anything is reported.
  */
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { matchesGlob, relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { CSSLanguage } from "@eslint/css";
@@ -31,7 +32,7 @@ const { values, positionals } = parseArgs({
 });
 
 const cwd = process.cwd();
-const isGlob = (arg) => /[*?[{]/.test(arg);
+const isGlob = (arg) => /[*?[{]/.test(arg) && !existsSync(resolve(cwd, arg));
 const globs = positionals.filter(isGlob);
 const named = positionals.filter((arg) => !isGlob(arg));
 const listed =
@@ -41,7 +42,8 @@ const listed =
         encoding: "utf8",
       })
         .split("\0")
-        .filter(Boolean);
+        // A tracked file deleted but not yet staged is still listed: there is nothing left to check in it.
+        .filter((file) => file && existsSync(resolve(cwd, file)));
 const files = listed
   .map((file) => relative(cwd, resolve(cwd, file)).replaceAll("\\", "/"))
   .filter(
@@ -63,6 +65,26 @@ function* walk(node) {
   }
 }
 
+/**
+ * Whether one of ESLint's disable comments covers a report of `ruleId` at `loc`, as ESLint would apply them: the
+ * comment's line (disable-line), the line after it (disable-next-line), or everything after a disable until an enable.
+ */
+function disabled(directives, ruleId, loc) {
+  const before = (a, b) => a.line < b.line || (a.line === b.line && a.column <= b.column);
+  let off = false;
+  for (const { type, value, node } of directives) {
+    const rules = value
+      .split(",")
+      .map((name) => name.trim())
+      .filter(Boolean);
+    if (rules.length > 0 && !rules.includes(ruleId)) continue;
+    if (type === "disable-line" && node.loc.start.line === loc.line) return true;
+    if (type === "disable-next-line" && node.loc.end.line + 1 === loc.line) return true;
+    if ((type === "disable" || type === "enable") && before(node.loc.end, loc)) off = type === "disable";
+  }
+  return off;
+}
+
 let problems = 0;
 const print = (file, loc, message, rule) => {
   problems++;
@@ -78,6 +100,7 @@ for (const file of files) {
     continue;
   }
   const sourceCode = language.createSourceCode({ body, path: file }, parsed);
+  const { directives } = sourceCode.getDisableDirectives();
   const listeners = RULES.map((rule) => {
     const context = {
       id: `abnormal/${rule}`,
@@ -86,7 +109,10 @@ for (const file of files) {
       cwd,
       options: [],
       sourceCode,
-      report: ({ node, loc, message }) => print(file, (loc ?? node.loc).start, message, rule),
+      report: ({ node, loc, message }) => {
+        const start = (loc ?? node.loc).start;
+        if (!disabled(directives, `abnormal/${rule}`, start)) print(file, start, message, rule);
+      },
     };
     return abnormal.rules[rule].create(context);
   });

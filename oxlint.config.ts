@@ -43,6 +43,7 @@ export default defineConfig({
     "react/no-is-mounted": "error",
     "react/no-render-return-value": "error",
     "react/no-string-refs": "error",
+    "react/require-render-return": "error",
     "react/no-unescaped-entities": "error",
     "react/rules-of-hooks": "error",
     "react/exhaustive-deps": "warn",
