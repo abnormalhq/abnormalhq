@@ -199,14 +199,22 @@ export function Header({
                   key={href}
                   onPointerEnter={(event) => event.pointerType === "mouse" && openMegaSoon()}
                   onPointerLeave={(event) => event.pointerType === "mouse" && closeMegaSoon()}
+                  // Tab into the open panel cancels a close the pointer leaving scheduled, without opening a closed one.
+                  onFocus={() => window.clearTimeout(megaTimer.current)}
                   onBlur={(event) => {
                     if (!event.currentTarget.contains(event.relatedTarget)) setMegaOpen(false);
                   }}
                 >
+                  {/* Without script the disclosure cannot open: the plain link to the Mail section takes its place. */}
+                  <noscript>
+                    <a href={href} className={navLinkClassName}>
+                      {label}
+                    </a>
+                  </noscript>
                   <button
                     ref={megaTrigger}
                     type="button"
-                    className={navLinkClassName}
+                    className={cn(navLinkClassName, "[@media(scripting:none)]:hidden")}
                     aria-expanded={megaOpen}
                     aria-controls="nav-mega"
                     onClick={(event) => {

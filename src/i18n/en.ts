@@ -51,7 +51,7 @@ export const en: CopyMessages = {
         "An @abnormalhq.com address with a calendar, contacts and end-to-end encryption when you want it. Use it on the web, on your desktop and in the mail apps you already have.",
       buy: "Buy a mailbox",
       explore: "Try the demo",
-      fact: "Try a 1 GB mailbox free for 7 days. No card needed.",
+      fact: "Try a {size} mailbox free for {days} days. No card needed.",
       trialAction: "Start your free trial",
     },
     loginPrompt: "Have an account?",

@@ -2,7 +2,7 @@ import type { Lang } from "~/data/site";
 import { Button } from "~/components/ui/button";
 import { getCopy } from "~/i18n";
 import { AddressCheck } from "./AddressCheck";
-import { Icon } from "./Icon";
+import { HeroTrial } from "./HeroTrial";
 
 /**
  * The mark's nine cells in its 48×48 grid, as BrandMark draws them (src/components/ui/brand-mark.tsx): three rows of three
@@ -69,14 +69,13 @@ export function Hero({ lang }: { lang: Lang }) {
               {h.mail.explore}
             </Button>
           </div>
-          {/* The free trial is an offer of its own, so the line says so and leads to where it is claimed. */}
-          <p className="j-hero-trial">
-            {h.mail.fact}
-            {t.space}
-            <a className="j-hero-trial-link" href={links.register}>
-              {h.mail.trialAction} <Icon name="arrow" className="inline size-3.5" />
-            </a>
-          </p>
+          {/* The free trial is an offer of its own, so the line says so and leads to where it is claimed: only while the shop
+              offers one, with its terms. */}
+          <HeroTrial
+            lang={lang}
+            copy={{ fact: h.mail.fact, action: h.mail.trialAction, defaultSize: t.pricing.trial.defaultSize }}
+            register={links.register}
+          />
         </div>
 
         {/* Without a check to offer (the shop says so) the form renders nothing, and its box goes with it. */}

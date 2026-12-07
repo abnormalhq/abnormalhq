@@ -146,7 +146,8 @@ export interface Copy {
       description: string;
       buy: string;
       explore: string;
-      fact: string;
+      /** The free trial's terms, filled from the shop's catalog (HeroTrial). */
+      fact: Template<"size" | "days">;
       /** The link at the end of the trial line, to the sign-up form where the free trial is claimed. */
       trialAction: string;
     };

@@ -51,7 +51,7 @@ export const zh: CopyMessages = {
         "一个 @abnormalhq.com 地址，自带日历和通讯录，需要时还能端到端加密。网页、桌面和你手边的邮件应用都能用。",
       buy: "购买邮箱",
       explore: "试用演示",
-      fact: "1 GB 邮箱可免费试用 7 天，无需绑卡。",
+      fact: "邮箱可免费试用 {days} 天（{size}），无需绑卡。",
       trialAction: "开始免费试用",
     },
     loginPrompt: "已有账户？",
