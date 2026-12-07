@@ -617,11 +617,21 @@ function propertyName(property) {
   return property.computed ? (staticString(key) ?? undefined) : (key.name ?? key.value);
 }
 
-/** The node a value lands in, past the type assertions around it. */
+/**
+ * The node a value lands in, past what passes it through unchanged: type assertions, either branch of ?:, either side of
+ * && and ||, and the last expression of a sequence.
+ */
 function outside(node) {
   let child = node;
-  while (TS_WRAPPERS.has(child.parent?.type)) child = child.parent;
-  return child.parent;
+  for (let parent = child.parent; parent; child = parent, parent = parent.parent) {
+    const passes =
+      TS_WRAPPERS.has(parent.type) ||
+      parent.type === "LogicalExpression" ||
+      (parent.type === "ConditionalExpression" && parent.test !== child) ||
+      (parent.type === "SequenceExpression" && parent.expressions.at(-1) === child);
+    if (!passes) return parent;
+  }
+  return undefined;
 }
 
 /** An expression without the type assertions around it. */
@@ -629,14 +639,15 @@ function unwrapped(node) {
   return TS_WRAPPERS.has(node?.type) ? unwrapped(node.expression) : node;
 }
 
-/** The object a property's keys end up in: its own, or the one it is spread into ({ ...({ a } as const) }), outermost. */
-function enclosingObject(property) {
-  let object = property.parent;
-  for (let up = outside(object); up?.type === "SpreadElement" && up.parent?.type === "ObjectExpression";) {
-    object = up.parent;
-    up = outside(object);
-  }
-  return object;
+/**
+ * The object (or array) whose entries a literal's entries end up as: its own, or the one it is spread into
+ * ({ ...(on ? { a } : {}) }, [...[entry]]), outermost.
+ */
+function enclosing(container) {
+  let outer = container;
+  for (let up = outside(outer); up?.type === "SpreadElement" && up.parent?.type === container.type; up = outside(outer))
+    outer = up.parent;
+  return outer;
 }
 
 /** require(), require.resolve() and import.meta.resolve() take a module name first. */
@@ -791,11 +802,12 @@ const noDeprecatedColors = {
      * like a class key (iconClassName), and its selection must keep matching the variant's own key.
      */
     function variantSelection(property, key) {
-      // The selection may sit in an object spread into defaultVariants or an entry ({ ...{ size: "sm" } }), and the
-      // holder's name may be computed ([`defaultVariants`]).
-      const holder = outside(enclosingObject(property));
+      // The selection may sit in an object spread into defaultVariants or an entry ({ ...{ size: "sm" } }), behind ?:,
+      // && or an assertion, in an entry spread into compoundVariants, and the holder's name may be computed
+      // ([`defaultVariants`]).
+      const holder = outside(enclosing(property.parent));
       if (holder?.type === "Property" && propertyName(holder) === "defaultVariants") return true;
-      const list = holder?.type === "ArrayExpression" ? outside(holder) : null;
+      const list = holder?.type === "ArrayExpression" ? outside(enclosing(holder)) : null;
       return list?.type === "Property" && propertyName(list) === "compoundVariants" && !/^class(?:Name)?$/.test(key);
     }
     /** The object property whose key this string is, or builds ({ ["bg-brand " + size]: on }), or null. */
@@ -1090,17 +1102,32 @@ const noDeprecatedColors = {
         return [...new Set(texts.flatMap((text) => [text, renamed(text), settled(text)]))];
       };
       const own = names(property.key, property.computed);
+      // An object spread in whose keys are not written out here (...flags) may hold the new name. One picked by ?: or
+      // || is either of its options; && spreads its right side or a falsy value, which has no keys.
+      const spreadCollides = (node) => {
+        const value = unwrapped(node);
+        switch (value?.type) {
+          case "ObjectExpression":
+            return collides(value);
+          case "ConditionalExpression":
+            return spreadCollides(value.consequent) || spreadCollides(value.alternate);
+          case "LogicalExpression":
+            return (value.operator !== "&&" && spreadCollides(value.left)) || spreadCollides(value.right);
+          case "SequenceExpression":
+            return spreadCollides(value.expressions.at(-1));
+          case "Literal":
+            return false;
+          default:
+            return !(value?.type === "Identifier" && value.name === "undefined");
+        }
+      };
       const collides = (expression) =>
         expression.properties.some((other) => {
-          // An object spread in whose keys are not written out here (...flags) may hold the new name.
-          if (other.type === "SpreadElement") {
-            const spread = unwrapped(other.argument);
-            return spread.type !== "ObjectExpression" || collides(spread);
-          }
+          if (other.type === "SpreadElement") return spreadCollides(other.argument);
           if (other === property) return false;
           return names(other.key, other.computed).some((name) => own.some((mine) => mayEqual(name, mine)));
         });
-      return collides(enclosingObject(property));
+      return collides(enclosing(property.parent));
     }
     /** Whether text ends in a backslash that escapes whatever follows it. */
     function escapesNext(text) {
