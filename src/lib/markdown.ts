@@ -55,7 +55,8 @@ export function homeMarkdown(lang: Lang, video: PromoVideo | null = configuredVi
   return `${paragraphs([
     `# ${t.meta.title}`,
     t.meta.description,
-    // The same order as the page: Mail's stage, the demo, what Mail does, the film, the plans and where to start.
+    // The same order as the page: Mail's stage, the demo, what Mail does, the plans and the film; then where to start, which
+    // the page leaves to its header and footer.
     `## ${t.hero.mail.titleLines.join(t.space)}`,
     t.hero.mail.description,
     `[${t.hero.mail.buy}](${links.shop}) · [${t.hero.mail.explore}](${links.demo}) · [${t.hero.loginLink}](${links.account}) · [${t.hero.webmailLink}](${links.webmail})`,
@@ -76,6 +77,12 @@ export function homeMarkdown(lang: Lang, video: PromoVideo | null = configuredVi
       ),
     ),
     `[${t.products.status}](${links.status})`,
+    // Prices are live and this page is prerendered, so they are on the pricing page's own Markdown, linked here.
+    `## ${t.pricing.calculator.title}`,
+    `${t.pricing.intro.join(t.space)} [${t.pricing.compareLink}](${links.pricing})`,
+    `### ${t.pricing.included.title}`,
+    t.pricing.included.intro,
+    list(t.pricing.included.items.map((item) => `${item.title}: ${item.description}`)),
     // The promo video appears only when an address is configured (promoVideos in src/data/site.ts).
     ...(video
       ? [
@@ -85,12 +92,6 @@ export function homeMarkdown(lang: Lang, video: PromoVideo | null = configuredVi
           ...t.video.transcript,
         ]
       : []),
-    // Prices are live and this page is prerendered, so they are on the pricing page's own Markdown, linked here.
-    `## ${t.pricing.calculator.title}`,
-    `${t.pricing.intro.join(t.space)} [${t.pricing.compareLink}](${links.pricing})`,
-    `### ${t.pricing.included.title}`,
-    t.pricing.included.intro,
-    list(t.pricing.included.items.map((item) => `${item.title}: ${item.description}`)),
     `## ${t.start.title}`,
     list([
       ...t.start.entries.map((entry) => `[${entry.title}](${links[entry.link]}): ${entry.description}`),
