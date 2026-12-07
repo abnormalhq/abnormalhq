@@ -25,7 +25,7 @@ export function PromoVideo({ lang, video = configuredVideo(lang) }: { lang: Lang
         <p className="j-chapter-intro">{v.description}</p>
         <div className="j-film-links">
           <a className="j-start-link text-(--j-band-ink)" href={film.src} download>
-            {v.download} <Icon name="up-right" className="size-3.5" />
+            {v.download} <Icon name="download" className="size-3.5" />
           </a>
           {/* The film has music and no voice; its words, for a visitor who cannot watch it, in a native <details> so it
               opens without JavaScript too. Open, it takes a row of its own under the download link. */}
@@ -40,9 +40,12 @@ export function PromoVideo({ lang, video = configuredVideo(lang) }: { lang: Lang
         </div>
       </div>
       <div className="j-film-wrap">
-        {/* The film at its own 16:9 in the design's rounded frame; its poster is the film's own first frame. */}
+        {/* The film at its own 16:9 in the design's rounded frame; its poster is a title card of its own
+            (video/src/Poster.tsx) that leaves the middle clear for the play button. */}
         <figure className="j-film-box">
+          {/* The player stands on the film's own ground, so no paper shows at the edge of a poster scaled to a fraction of a pixel. */}
           <VideoPlayer
+            className="bg-(--j-film-ground)"
             src={film.src}
             type={type}
             poster={film.poster || undefined}

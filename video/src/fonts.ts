@@ -14,6 +14,12 @@ export function loadFonts() {
   const text = JSON.stringify(copies);
   const handle = delayRender("Loading the fonts");
   return Promise.all([
+    // The poster's title is in the site's text face as it is now (Poster.tsx).
+    loadFont({
+      family: "Manrope Variable",
+      url: staticFile("fonts/Manrope-Variable.woff2"),
+      weight: "200 800",
+    }),
     loadFont({
       family: "Bricolage Grotesque",
       url: staticFile("fonts/BricolageGrotesque-Variable.woff2"),
