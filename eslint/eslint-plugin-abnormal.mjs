@@ -596,15 +596,27 @@ const noDeprecatedColors = {
      * being the attribute's own: inside a function or a child element.
      */
     function destination(node) {
-      // An object key is a class only in a dictionary a class helper reads (clsx({ "bg-brand": on })). Elsewhere under
-      // a class destination it names a slot or a variant (classNames: { root: … }), and renaming it would break the
-      // lookup, so it is left alone there.
+      // An object key is a class only in a dictionary a class helper reads (clsx({ "bg-brand": on }), also through an
+      // array, a spread, && or ?:). Elsewhere it names a slot or a variant (classNames: { root: … }) or is data, and
+      // renaming it would break the lookup, so it is left alone wherever its object's place is known.
       if (node.parent?.type === "Property" && node.parent.key === node) {
-        let up = node.parent.parent?.parent;
-        while (up?.type === "ArrayExpression") up = up.parent;
+        let child = node.parent.parent;
+        let up = child?.parent;
+        while (
+          up?.type === "ArrayExpression" ||
+          up?.type === "SpreadElement" ||
+          (up?.type === "ObjectExpression" && child.type === "SpreadElement") ||
+          (up?.type === "LogicalExpression" && up.right === child) ||
+          (up?.type === "ConditionalExpression" && up.test !== child) ||
+          ["TSAsExpression", "TSTypeAssertion", "TSSatisfiesExpression", "TSNonNullExpression"].includes(up?.type)
+        ) {
+          child = up;
+          up = up.parent;
+        }
         if (up?.type === "CallExpression" && up.callee.type === "Identifier" && DICTIONARY_HELPERS.test(up.callee.name))
           return "class";
-        return destination(node.parent.parent) === "class" ? "other" : null;
+        const outer = destination(node.parent.parent);
+        return outer === "class" ? "other" : outer;
       }
       for (const ancestor of sourceCode.getAncestors(node).reverse()) {
         const { type } = ancestor;
@@ -620,6 +632,8 @@ const noDeprecatedColors = {
         // A computed key ([name]) is a class key only when it is written out ("className"), not when a variable holds it.
         const key = ancestor.computed ? ancestor.key?.value : (ancestor.key?.name ?? ancestor.key?.value);
         if (type === "Property" && typeof key === "string" && CLASS_KEY.test(key)) return "class";
+        // cva's and tv's defaultVariants and compoundVariants name variants, except under their own class keys.
+        if (type === "Property" && (key === "defaultVariants" || key === "compoundVariants")) return "other";
       }
       return null;
     }
@@ -788,6 +802,10 @@ const noDeprecatedColors = {
       if (joined(child, side)) text = before ? "\u0000" + text : text + "\u0000";
       return text;
     }
+    /** Whether text ends in a backslash that escapes whatever follows it. */
+    function escapesNext(text) {
+      return /(?:^|[^\\])(?:\\\\)*\\$/.test(text);
+    }
     /** Whether a piece of class text leaves a bracket or a quote open, or closes one it did not open. */
     function unbalanced({ open, stray, quote }) {
       return open > 0 || stray > 0 || quote !== "";
@@ -839,7 +857,9 @@ const noDeprecatedColors = {
           depth,
           quote,
           whole: goes === "class",
+          // A backslash the text before ends in escapes this string's first character, which the scan would miss.
           unsure:
+            escapesNext(before) ||
             (before.includes("\u0000") && unbalanced(bracketBalance(before + node.value + after))) ||
             (goes !== "class" && before.includes("\u0000") && after.includes("\u0000")),
         });
@@ -877,6 +897,7 @@ const noDeprecatedColors = {
         const runTimeBefore = (before + quasiText(literal, 0, slot, slot > 0)).includes("\u0000");
         const runTimeAfter = (next + quasiText(literal, slot + 1) + after).includes("\u0000");
         const unsure =
+          escapesNext(before + quasiText(literal, 0, slot, slot > 0)) ||
           (runTimeBefore && unbalanced(bracketBalance(before + quasiText(literal, 0) + after))) ||
           (goes !== "class" && runTimeBefore && runTimeAfter);
         check(node, text.slice(1, node.tail ? -1 : -2), node.range[0] + 1, {
