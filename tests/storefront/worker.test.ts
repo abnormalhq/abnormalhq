@@ -15,7 +15,6 @@ import {
   ORDER_ID,
   ORDER_PAGE,
   paymentLocation,
-  RETIRED_SHOP_ROUTES,
   SHOP_ROUTES,
 } from "~/storefront/worker/shop";
 
@@ -343,7 +342,7 @@ function expectShopHeaders(response: Response) {
   expect(response.headers.get("Referrer-Policy")).toBe("same-origin");
 }
 
-test("shop proxy: English pages get English errors, notify (retired with LDC, forwarded for the cutover) always returns plain fail", async () => {
+test("shop proxy: English pages get English errors", async () => {
   vi.spyOn(console, "error").mockImplementation(() => {});
   const englishHeaders = { "Accept-Language": "en" };
   const cases = [
@@ -382,10 +381,6 @@ test("shop proxy: English pages get English errors, notify (retired with LDC, fo
     expect(await response.json()).toStrictEqual({ error });
     expectShopHeaders(response);
   }
-  const notify = await worker.fetch(shopRequest("notify", { method: "POST", headers: englishHeaders }), bindings());
-  expect(notify.status).toBe(405);
-  expect(await notify.text()).toBe("fail");
-  expect(notify.headers.get("content-type") ?? "").toMatch(/^text\/plain/);
 });
 
 test("shop proxy: allowlisted routes, methods and request formats; browser writes with cross-site or missing Origin are refused", async () => {
@@ -418,7 +413,7 @@ test("shop proxy: allowlisted routes, methods and request formats; browser write
     expect(response.status).toBe(405);
     expect(response.headers.get("Allow")).toBe("POST");
   }
-  for (const route of ["catalog", "orders", "notify"]) {
+  for (const route of ["catalog", "orders"]) {
     for (const method of ["POST", "PUT", "OPTIONS", "HEAD"]) {
       const response = await worker.fetch(shopRequest(route, { method }), bindings());
       expect(response.status).toBe(405);
@@ -511,12 +506,10 @@ test("shop proxy: forwards only a single valid lower-case hex buyer cookie", asy
   }
 });
 
-test("shop proxy: public catalog requests drop arbitrary parameters, orders carry only id, the notify signature query keeps its original order and encoding", async () => {
-  const notificationQuery = "?name=hello%20world&sign=a%2Fb%2Bc&money=20.00&empty=&name=second+value";
+test("shop proxy: public catalog requests drop arbitrary parameters, orders carry only id", async () => {
   for (const [route, expectedQuery] of [
     ["catalog/?admin=1&secret=private", ""],
     ["orders/?id=order123&secret=private&admin=1", "?id=order123"],
-    [`notify/${notificationQuery}`, notificationQuery],
   ] as const) {
     const response = await worker.fetch(
       shopRequest(route, {
@@ -532,13 +525,6 @@ test("shop proxy: public catalog requests drop arbitrary parameters, orders carr
         expect(upstreamUrl.pathname.endsWith("/")).toBe(false);
         expect(upstream.method).toBe("GET");
         expect(upstream.headers.get("accept-language")).toBe("zh-CN,zh;q=0.9,en;q=0.8");
-        if (route.startsWith("notify")) {
-          expect(upstream.headers.get("origin")).toBe(null);
-          expect(upstream.headers.get("cookie")).toBe(null);
-          return new Response("success", {
-            headers: { "Content-Type": "text/plain; charset=utf-8" },
-          });
-        }
         return Response.json({ ok: true });
       }),
     );
@@ -605,18 +591,17 @@ test("shop proxy: checkout rejects invalid or duplicate upstream cookies; a fail
     ["orders", 200],
     ["reconcile", 200],
     ["pay", 303],
-    ["notify", 200],
     ["checkout", 400],
   ] as const) {
     const response = await worker.fetch(
       shopRequest(route),
       bindings(
         async () =>
-          new Response(route === "notify" ? "success" : "{}", {
+          new Response("{}", {
             // A JSON business error (400) from pay is turned by the proxy into a 303 back to the order page.
             status: route === "pay" ? 400 : status,
             headers: {
-              "Content-Type": route === "notify" ? "text/plain" : "application/json",
+              "Content-Type": "application/json",
               "Set-Cookie": `mailhq_shop=${buyerToken}; Path=/`,
             },
           }),
@@ -733,7 +718,6 @@ test("shop proxy: refuses payment redirects to external sites, the admin, LDC's 
     ["checkout", 303],
     ["catalog", 303],
     ["orders", 303],
-    ["notify", 303],
     ["pay", 302],
     ["pay", 307],
     ["pay", 308],
@@ -818,7 +802,6 @@ test("shop proxy: rejects HTML or wrong content types, keeps JSON business error
     ["catalog", "text/html"],
     ["checkout", "application/jsonp"],
     ["pay", "text/html; charset=utf-8"],
-    ["notify", "application/json"],
   ] as const) {
     let calls = 0;
     const response = await worker.fetch(
@@ -843,7 +826,7 @@ test("shop proxy: rejects HTML or wrong content types, keeps JSON business error
     expectShopHeaders(response);
   }
   expect(log.mock.calls.map(([entry]) => entry)).toStrictEqual(
-    ["catalog", "checkout", "pay", "notify"].map((route) => ({
+    ["catalog", "checkout", "pay"].map((route) => ({
       event: "mail_shop_invalid_response",
       route,
       status: 500,
@@ -876,28 +859,9 @@ test("shop proxy: rejects HTML or wrong content types, keeps JSON business error
   }
 });
 
-test("shop proxy: a mail without the retired notify callback answers a plain 404, not an outage", async () => {
+test("shop proxy: network failures neither retry nor log parameters or exception content", async () => {
   const log = vi.spyOn(console, "error").mockImplementation(() => {});
-  const response = await worker.fetch(
-    shopRequest("notify?sign=private"),
-    bindings(
-      async () =>
-        new Response("<html>private page</html>", {
-          status: 404,
-          headers: { "Content-Type": "text/html; charset=utf-8" },
-        }),
-    ),
-  );
-  expect(response.status).toBe(404);
-  expect(await response.text()).toBe("fail");
-  expect(response.headers.get("content-type") ?? "").toMatch(/^text\/plain/);
-  expectShopHeaders(response);
-  expect(log).not.toHaveBeenCalled();
-});
-
-test("shop proxy: notify always answers with text, and network failures neither retry nor log parameters or exception content", async () => {
-  const log = vi.spyOn(console, "error").mockImplementation(() => {});
-  for (const route of ["checkout?secret=private", "notify?sign=private&trade_no=private"]) {
+  for (const route of ["checkout?secret=private", "catalog?sign=private&trade_no=private"]) {
     let calls = 0;
     const response = await worker.fetch(
       shopRequest(route),
@@ -909,17 +873,12 @@ test("shop proxy: notify always answers with text, and network failures neither 
     expect(calls).toBe(1);
     expect(response.status).toBe(503);
     expectShopHeaders(response);
-    if (route.startsWith("notify")) {
-      expect(await response.text()).toBe("fail");
-      expect(response.headers.get("content-type") ?? "").toMatch(/^text\/plain/);
-    } else {
-      expect(await response.text()).not.toMatch(/private|internal/);
-    }
+    expect(await response.text()).not.toMatch(/private|internal/);
   }
   expect(log).toHaveBeenCalledTimes(2);
   expect(log.mock.calls).toStrictEqual([
     [{ event: "mail_shop_unavailable", route: "checkout" }],
-    [{ event: "mail_shop_unavailable", route: "notify" }],
+    [{ event: "mail_shop_unavailable", route: "catalog" }],
   ]);
 });
 
@@ -1205,17 +1164,10 @@ test("contract: the redeem and shop routes and methods the Worker forwards match
   expect(new Set(listed).size).toBe(listed.length);
   const routes: Record<string, ("GET" | "POST")[]> = Object.assign({}, ...lists);
   expect(Object.keys(contract.shop.quote.routes)).toStrictEqual(["quote"]);
-  // The Worker's own table names exactly these routes and methods, besides the retired routes it still forwards for a
-  // cutover (each of them one the contract no longer lists): a route added to either side alone fails here.
-  for (const route of RETIRED_SHOP_ROUTES) {
-    expect(SHOP_ROUTES, route).toHaveProperty(route);
-    expect(routes, route).not.toHaveProperty(route);
-  }
-  expect(RETIRED_SHOP_ROUTES).toStrictEqual(["notify"]);
+  // The Worker's own table names exactly these routes and methods: a route added to either side alone fails here.
   expect(
     Object.fromEntries(
       Object.entries(SHOP_ROUTES)
-        .filter(([route]) => !RETIRED_SHOP_ROUTES.includes(route))
         .map(([route, methods]) => [route, [...methods]] as const)
         .toSorted(([a], [b]) => a.localeCompare(b)),
     ),
@@ -1238,9 +1190,7 @@ test("contract: the redeem and shop routes and methods the Worker forwards match
         expect([new URL(forwarded.url).pathname, forwarded.method], route).toEqual([`/api/shop/${route}`, method]);
         return form
           ? new Response(null, { status: 303, headers: { Location: `${siteOrigin}/shop/orders/?id=abcdefghijklmno` } })
-          : route === "notify"
-            ? new Response("success", { headers: { "Content-Type": "text/plain" } })
-            : Response.json({});
+          : Response.json({});
       });
       const response = await worker.fetch(request(method), bindings(mail));
       expect(mail, route).toHaveBeenCalledOnce();
@@ -1255,9 +1205,10 @@ test("contract: the redeem and shop routes and methods the Worker forwards match
       expect([wrong.status, wrong.headers.get("Allow")], `${verb} ${route}`).toEqual([405, methods.join(", ")]);
     }
   }
-  // Stripe calls its webhook on mail's own host; the storefront never proxies it.
+  // Stripe calls its webhook on mail's own host; the storefront never proxies it. LDC's payment callback is gone with LDC.
   for (const route of [
     "stripe/webhook",
+    "notify",
     "account/delete",
     "admin",
     "quote/extra",

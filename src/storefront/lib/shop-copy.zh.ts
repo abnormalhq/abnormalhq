@@ -92,8 +92,7 @@ export const zh = {
   orderTitle: "确认订单，准备开通。",
   orderDescriptionLegacy: "这笔订单使用的是本店已停用的支付方式。",
   legacyPayment: "原支付方式",
-  legacyOrderNote:
-    "这笔订单已无法支付：创建它时使用的支付方式已停用。如果你已经付过款，请点「刷新支付结果」，兑换码会显示在这里；否则请重新下单购买该套餐。",
+  legacyOrderNote: "这笔订单已无法支付：创建它时使用的支付方式已停用。如需购买该套餐，请重新下单。",
   paidTitle: "支付完成，你的新邮箱在等你。",
   paidDescription: "在「我的账户」里直接开通邮箱，或复制下方兑换码到开通页设置邮箱名和密码。",
   backToShop: "返回商店",

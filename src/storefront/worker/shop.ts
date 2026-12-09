@@ -17,14 +17,12 @@ type ShopMethod = "GET" | "POST";
  * JSON 404 and never reaches mail (Stripe's webhook, for one, is called on mail's own host). The table is what
  * docs/onboard-contract.json lists, in six places: `shop.routes`, and the routes mail added later under `shop.seats.routes`,
  * `shop.quote.routes`, `shop.buyerDomains.routes`, `shop.trials.routes` and `shop.usdt.routes`, each route with the list of
- * its methods as here; tests/storefront/worker.test.ts checks that the table (less RETIRED_SHOP_ROUTES) and the lists name the same routes and methods, as mail's
+ * its methods as here; tests/storefront/worker.test.ts checks that the table and the lists name the same routes and methods, as mail's
  * contract test does for its own routes.
  */
 export const SHOP_ROUTES: Readonly<Record<string, readonly ShopMethod[]>> = {
   catalog: ["GET"],
   orders: ["GET"],
-  // LDC's payment callback, which contract version 4 retired: see RETIRED_SHOP_ROUTES.
-  notify: ["GET"],
   account: ["GET"],
   checkout: ["POST"],
   pay: ["POST"],
@@ -77,16 +75,6 @@ export const SHOP_ROUTES: Readonly<Record<string, readonly ShopMethod[]>> = {
   "account/trial": ["GET", "POST"],
 };
 
-/**
- * Routes of SHOP_ROUTES the contract no longer lists, still forwarded for the cutover. `notify` is Linux DO Credit's payment
- * callback, retired with LDC in contract version 4. This site deploys before mail, so while mail is still at version 3 a
- * buyer can be on an LDC payment page mail opened earlier (mail holds such an order for 25 hours once its payment page is
- * open), and Credit's confirmation of that payment must still reach mail, or the buyer pays and gets no code. mail at
- * version 4 keeps the callback for the same reason; a mail without it answers its own 404 page, which the proxy passes on
- * as a plain 404 so that Credit stops retrying. Remove the route together with mail's, two days after mail at version 4
- * deploys (its last LDC order is held for 25 hours from then).
- */
-export const RETIRED_SHOP_ROUTES: readonly string[] = ["notify"];
 /** One route under /api/shop/, with or without a trailing slash; whether it is proxied is SHOP_ROUTES' to say. */
 const SHOP_PATH = /^\/api\/shop\/(.+?)\/?$/;
 /**
@@ -200,17 +188,7 @@ const SHOP_HEADERS = {
   "X-Robots-Tag": "noindex, nofollow",
 };
 
-function failure(status: number, error: string, notify = false, headers: Record<string, string> = {}): Response {
-  if (notify) {
-    return new Response("fail", {
-      status,
-      headers: {
-        ...headers,
-        ...SHOP_HEADERS,
-        "Content-Type": "text/plain; charset=utf-8",
-      },
-    });
-  }
+function failure(status: number, error: string, headers: Record<string, string> = {}): Response {
   return Response.json({ error }, { status, headers: { ...headers, ...SHOP_HEADERS } });
 }
 
@@ -316,11 +294,10 @@ export async function proxyShop(request: Request, env: StorefrontEnv): Promise<R
   const route = SHOP_PATH.exec(url.pathname)?.[1];
   const methods = route !== undefined && Object.hasOwn(SHOP_ROUTES, route) ? SHOP_ROUTES[route] : undefined;
   if (route === undefined || !methods) return failure(404, localize("接口不存在。", "Endpoint not found."));
-  const notify = route === "notify";
   const method = methods.find((allowed) => allowed === request.method);
   if (!method) {
     const allowed = methods.join(", ");
-    return failure(405, localize(`只接受 ${allowed}。`, `Only ${allowed} is accepted.`), notify, { Allow: allowed });
+    return failure(405, localize(`只接受 ${allowed}。`, `Only ${allowed} is accepted.`), { Allow: allowed });
   }
   const secure = url.protocol === "https:";
   // Without a session cookie that the Worker would forward, all mail can answer is "not signed in": answer that here, so
@@ -391,18 +368,14 @@ async function forward(
   unavailable: string,
   body: string | undefined,
 ): Promise<Response> {
-  const notify = route === "notify";
   try {
     const headers = forwardedHeaders(request);
     const cookie = shopCookies(request, route);
-    if (cookie && !notify) headers.set("cookie", cookie);
+    if (cookie) headers.set("cookie", cookie);
     // Keep mail's own origin for OpenNext, while preserving the browser Origin
     // for the backend's configured storefront-origin check.
     const upstreamUrl = new URL(`/api/shop/${route}`, env.MAIL_ORIGIN);
-    if (notify) {
-      // Preserve the signed query verbatim, including ordering and encoding.
-      upstreamUrl.search = url.search;
-    } else if (route === "orders") {
+    if (route === "orders") {
       for (const id of url.searchParams.getAll("id")) {
         upstreamUrl.searchParams.append("id", id);
       }
@@ -420,7 +393,7 @@ async function forward(
           status: upstream.status,
           target: redirectTarget(location, url.origin),
         });
-        return failure(503, unavailable, notify);
+        return failure(503, unavailable);
       }
       return new Response(null, { status: 303, headers: { ...SHOP_HEADERS, Location: allowed } });
     }
@@ -434,15 +407,10 @@ async function forward(
       await upstream.body?.cancel();
       return failure(404, localizer(request)("接口不存在。", "Endpoint not found."));
     }
-    if (notify && upstream.status === 404 && mediaType(upstream.headers) !== "text/plain") {
-      // A mail that no longer has the retired callback answers its own 404 page: the endpoint is gone, which is not an outage.
-      await upstream.body?.cancel();
-      return failure(404, unavailable, true);
-    }
-    if (mediaType(upstream.headers) !== (notify ? "text/plain" : "application/json")) {
+    if (mediaType(upstream.headers) !== "application/json") {
       await upstream.body?.cancel();
       console.error({ event: "mail_shop_invalid_response", route, status: upstream.status });
-      return failure(503, unavailable, notify);
+      return failure(503, unavailable);
     }
     const out = responseHeaders(upstream, SHOP_HEADERS);
     const secure = url.protocol === "https:";
@@ -470,6 +438,6 @@ async function forward(
     return new Response(upstream.body, { status: upstream.status, headers: out });
   } catch {
     console.error({ event: "mail_shop_unavailable", route });
-    return failure(503, unavailable, notify);
+    return failure(503, unavailable);
   }
 }
