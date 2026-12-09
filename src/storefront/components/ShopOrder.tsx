@@ -99,15 +99,19 @@ class OrderStillPending extends Error {
   }
 }
 
+/** An order paid in a way the shop no longer offers (or one from before providers were published): shown, never paid. */
+function isLegacy(order: PublicShopOrder["order"]): boolean {
+  return order.provider === LEGACY_PROVIDER || order.provider === undefined;
+}
+
 /** The wait before the next look at a pending card order in this round, or false: not a pending card order, or the round ran out. */
 function cardPollInterval(
   query: Query<PublicShopOrder, Error, PublicShopOrder, OrderKey>,
   start: { at: number; reads: number },
 ): number | false {
   const order = query.state.data?.order;
-  // A USDT order's panel asks by itself. A legacy order cannot be paid any more, but one paid just before the retirement
-  // is still confirmed by mail, so the page keeps looking for that too.
-  if (order?.status !== "pending" || order.provider === "usdt") return false;
+  // A USDT order's panel asks by itself, and a legacy order can no longer be paid.
+  if (order?.status !== "pending" || order.provider === "usdt" || isLegacy(order)) return false;
   const reads = query.state.dataUpdateCount + query.state.errorUpdateCount;
   // The first read that finds the order pending starts the first round; the page starts the later ones.
   if (!start.at) Object.assign(start, { at: Date.now(), reads });
@@ -132,9 +136,7 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
     // The order can hold a redeem code and may be the account's alone: once the page is left it is not kept, so coming
     // back (through the browser's history after signing out, say) reads it again instead of showing the copy.
     gcTime: 0,
-    // A card payment (or a legacy one made just before its retirement) is confirmed by mail's webhook a little after the
-    // payment page: look again at the pace
-    // of cardPollDelay while the tab is visible, until the round runs out. The USDT panel asks pay/usdt instead, which also
+    // A card payment is confirmed by mail's webhook a little after the payment page: look again at the pace of cardPollDelay while the tab is visible, until the round runs out. The USDT panel asks pay/usdt instead, which also
     // has mail look at the chain.
     refetchInterval: (query) => cardPollInterval(query, pollStart.current),
     refetchIntervalInBackground: false,
@@ -167,10 +169,9 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
   const embeddedCard = order?.provider === "stripe" && !hostedCard;
   // A USDT order is paid to its own address on this page: its panel asks mail (pay/usdt) by itself, and says when it does.
   const usdt = order?.provider === "usdt";
-  // An order paid in a way the shop no longer offers (or one from before providers were published): shown, never paid.
-  const legacy = Boolean(order && (order.provider === LEGACY_PROVIDER || order.provider === undefined));
+  const legacy = Boolean(order && isLegacy(order));
   const [usdtWatching, setUsdtWatching] = useState(false);
-  const watching = pending && (usdt ? usdtWatching : pollEnded !== pollRound);
+  const watching = pending && !legacy && (usdt ? usdtWatching : pollEnded !== pollRound);
   const status = order?.status;
   // The discount code of this order: mail's own fields once it publishes them, until then what the shop page remembered at
   // checkout, as text so the store's value is stable (src/storefront/lib/coupon.ts).
@@ -184,7 +185,7 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
 
   // Each round of looking starts when the order is first seen pending, again after a payment made on this page (pollRound),
   // and again, with a look at once, each time the buyer comes back to the tab, also when this round had already run out.
-  const cardPolling = pending && !usdt;
+  const cardPolling = pending && !usdt && !legacy;
   useEffect(() => {
     if (!cardPolling) return;
     const restart = () => {
@@ -573,19 +574,11 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
             <ShopPanel key="legacy">
               <p className={shopTextClass}>{t.legacyOrderNote}</p>
               <ShopActions>
-                {/* A payment made just before the retirement can still be confirmed: mail asks the provider on reconcile. */}
-                <ShopButton variant="outline" type="button" loading={checking} onClick={() => void reconcile()}>
-                  {checking ? t.refreshing : t.refresh}
-                </ShopButton>
                 <ShopButton render={<Link href={`/${LANG_PATHS[lang]}shop/`} />}>
                   {t.backToShop}
                   <span aria-hidden="true">→</span>
                 </ShopButton>
               </ShopActions>
-              {error && <ShopAlert className={shopArriveClass}>{error}</ShopAlert>}
-              <p className={shopTextClass} role="status">
-                {notice}
-              </p>
             </ShopPanel>
           ) : usdt ? (
             <ShopPanel key="usdt">

@@ -103,7 +103,7 @@ export const en = {
   orderDescriptionLegacy: "This order was placed with a payment method the shop no longer offers.",
   legacyPayment: "earlier payment method",
   legacyOrderNote:
-    "This order can no longer be paid: the payment method it was created with has been retired. If you already paid it, check the payment and your code appears here; otherwise place a new order to buy this plan.",
+    "This order can no longer be paid: the payment method it was created with has been retired. To buy this plan, place a new order.",
   paidTitle: "Payment complete. Your mailbox awaits.",
   paidDescription:
     "Set up your mailboxes in My account, or copy the code below and redeem it to pick a name and password.",
