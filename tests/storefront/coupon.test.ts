@@ -24,7 +24,7 @@ import {
   previewCoupons,
   type CouponAsk,
 } from "~/storefront/lib/shop";
-import { shopCopy } from "~/storefront/lib/shop-copy";
+import { shopCopy, shopIntl } from "~/storefront/lib/shop-copy";
 import { MockShopStore, MOCK_COUPONS } from "~/storefront/mock/shop";
 import { storefrontApi as worker, type StorefrontEnv } from "~/storefront/worker/index";
 import { catalogResponse, orderResponse } from "./fixtures/shop-contract";
@@ -484,12 +484,15 @@ test("order page: once mail publishes the code with the order, its fields win ov
 test("copy: both languages say that a code cannot be used without giving a reason, and name the code on the order", () => {
   for (const lang of ["zh", "en"] as const) {
     const t = shopCopy[lang];
+    const intl = shopIntl[lang];
     expect(t.couponInvalid).not.toMatch(/expired|used up|过期|用完|不存在|unknown/i);
     expect(t.couponUnchecked).not.toMatch(/expired|used up|过期|用完|不存在|unknown/i);
     expect(t.couponUnchecked).not.toBe(t.couponInvalid);
-    expect(t.orderCoupon("WELCOME")).toContain("WELCOME");
-    expect(t.orderCoupon("")).not.toMatch(/\s$/);
-    expect(t.couponWith("WELCOME", t.couponPriceUsdt("6.00 USDT"))).toContain("6.00 USDT");
+    expect(intl("orderCoupon", { code: "WELCOME", codeForm: "withCode" })).toContain("WELCOME");
+    expect(intl("orderCoupon", { code: "", codeForm: "withoutCode" })).not.toMatch(/\s$/);
+    expect(intl("couponWith", { code: "WELCOME", price: intl("couponPriceUsdt", { price: "6.00 USDT" }) })).toContain(
+      "6.00 USDT",
+    );
   }
 });
 
@@ -889,9 +892,10 @@ test("dev shop: the account's order list carries each order's code and what it t
   // The list shows the code and the amount off only for an order that has one, labelled in both languages.
   const page = readFileSync("src/storefront/components/ShopAccount.tsx", "utf8");
   expect(page).toMatch(/Boolean\(order\.couponDiscountCents\) &&/);
-  expect(page).toMatch(/<ShopMetaRow label=\{t\.orderCoupon\(""\)\}>/);
+  expect(page).toMatch(/<ShopMetaRow label=\{intl\("orderCoupon", \{ code: "", codeForm: "withoutCode" \}\)\}>/);
   expect(page).not.toMatch(/recallCoupon|sessionStorage/);
-  for (const lang of ["en", "zh"] as const) expect(shopCopy[lang].orderCoupon("")).not.toBe("");
+  for (const lang of ["en", "zh"] as const)
+    expect(shopIntl[lang]("orderCoupon", { code: "", codeForm: "withoutCode" })).not.toBe("");
 });
 
 test("dev shop: with discount codes off it behaves like a mail before them: a 404 preview, and checkout ignores the field", async () => {

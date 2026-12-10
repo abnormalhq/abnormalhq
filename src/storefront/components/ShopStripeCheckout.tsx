@@ -82,7 +82,7 @@ export function ShopStripeCheckout({
   /** This order goes to Stripe's hosted page (no publishable key, or an endpoint too old): the parent renders the "Pay" form instead. */
   onHosted: () => void;
 }) {
-  const t = useShopCopy();
+  const { t, intl } = useShopCopy();
   const resolvedTheme = useDocumentTheme();
   const [phase, setPhase] = useState<Phase>("loading");
   const [error, setError] = useState("");
@@ -156,7 +156,9 @@ export function ShopStripeCheckout({
     })().catch((cause: unknown) => {
       if (cancelled) return;
       // Backend answers such as "order not found" or a rate limit are shown as they are; when Stripe.js cannot load, only that the form cannot open.
-      setError(cause instanceof Error && cause.name === "ShopApiError" ? describeShopError(cause, lang, t) : "");
+      setError(
+        cause instanceof Error && cause.name === "ShopApiError" ? describeShopError(cause, lang, { t, intl }) : "",
+      );
       setPhase("unavailable");
     });
     return () => {
@@ -165,7 +167,7 @@ export function ShopStripeCheckout({
       checkoutRef.current = null;
       actionsRef.current = null;
     };
-  }, [orderId, lang, t]);
+  }, [orderId, lang, t, intl]);
 
   async function pay() {
     const actions = actionsRef.current;
@@ -232,7 +234,7 @@ export function ShopStripeCheckout({
         <ShopActions>
           <ShopButton type="button" onClick={() => void pay()} disabled={phase !== "ready" || !canConfirm}>
             {(phase === "paying" || phase === "paid") && <Spinner />}
-            {phase === "paying" ? t.cardPaying : phase === "paid" ? t.cardPaid : t.cardPay(total)}
+            {phase === "paying" ? t.cardPaying : phase === "paid" ? t.cardPaid : intl("cardPay", { amount: total })}
           </ShopButton>
         </ShopActions>
       )}

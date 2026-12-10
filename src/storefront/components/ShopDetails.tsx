@@ -39,7 +39,7 @@ export function ShopDetails({
   /** A seat plan on the shop page: the buyer chooses how many mailboxes, and every price is for one of them. */
   seatRange?: { min: number; max: number };
 }) {
-  const t = useShopCopy();
+  const { t, intl } = useShopCopy();
   const noQuotaDomains = item.domains.filter((domain) => item.quotaSupportedByDomain?.[domain] === false);
   const quota =
     noQuotaDomains.length > 0 && noQuotaDomains.length === item.domains.length
@@ -53,7 +53,9 @@ export function ShopDetails({
   return (
     <DescriptionList variant="spread" className="border-t border-border text-sm/body">
       <Row label={t.count}>
-        {seatRange ? t.seatCountValue(seatRange.min, seatRange.max) : t.quantity(item.mailboxCount)}
+        {seatRange
+          ? intl("seatCountValue", { min: seatRange.min, max: seatRange.max })
+          : intl("quantity", { n: item.mailboxCount })}
       </Row>
       <Row label={t.quota}>{quota}</Row>
       {item.periodDays !== undefined && !item.trial && (
@@ -61,16 +63,16 @@ export function ShopDetails({
           <>
             {item.periodDays > 0 ? (
               <>
-                {t.periodValue(item.periodDays)}
+                {intl("periodValue", { days: item.periodDays })}
                 {renewCents > 0 && usdt ? (
                   <>
                     <br />
-                    {t.usdtPrice(formatUsdt(renewCents), item.periodDays)}
+                    {intl("usdtPrice", { price: formatUsdt(renewCents), days: item.periodDays })}
                   </>
                 ) : renewCents > 0 && stripeCurrency ? (
                   <>
                     <br />
-                    {t.cardPrice(formatMoney(renewCents, stripeCurrency, lang), item.periodDays)}
+                    {intl("cardPrice", { price: formatMoney(renewCents, stripeCurrency, lang), days: item.periodDays })}
                   </>
                 ) : null}
               </>
@@ -80,8 +82,8 @@ export function ShopDetails({
           </>
         </Row>
       )}
-      <Row label={t.expiry}>{item.codeExpiresDays ? t.days(item.codeExpiresDays) : t.unlimited}</Row>
-      {item.customDomains ? <Row label={t.ownDomains}>{t.ownDomainsValue(item.customDomains)}</Row> : null}
+      <Row label={t.expiry}>{item.codeExpiresDays ? intl("days", { n: item.codeExpiresDays }) : t.unlimited}</Row>
+      {item.customDomains ? <Row label={t.ownDomains}>{intl("ownDomainsValue", { n: item.customDomains })}</Row> : null}
       <div className="py-2">
         <DescriptionTerm>{t.domains}</DescriptionTerm>
         <DescriptionDetails className="mt-2.5 flex flex-wrap gap-2">

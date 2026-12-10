@@ -4,6 +4,7 @@
  */
 
 import { localDate } from "~/lib/dates.ts";
+import type { useTranslations } from "next-intl";
 import type { MessageTree } from "~/i18n/message-types.ts";
 
 export type Lang = "zh" | "en";
@@ -186,7 +187,16 @@ export interface Copy {
   };
 }
 
+/**
+ * The redeem page's message tree. Copy describes it; an entry typed as a function there is an ICU message here, formatted with
+ * the translator: `intl("msg.partial", { ok, failed })`, its values named in the message.
+ */
 export type CopyMessages = MessageTree<Copy>;
+
+export type RedeemTranslator = ReturnType<typeof useTranslations<"storefront.redeem">>;
+
+/** The message tree and its translator, as useOnboardCopy returns them and the redeem helpers take them. */
+export type RedeemText = { t: CopyMessages; intl: RedeemTranslator; lang: Lang };
 
 /** The server's reason ends in a full stop; drop it when embedding mid-sentence, so two punctuation marks do not touch. */
 export function withoutPeriod(reason: string): string {
@@ -196,4 +206,17 @@ export function withoutPeriod(reason: string): string {
 /** Display of a redeem code's expiry: "2026-11-14", as every date on the site is written. */
 export function formatDate(iso: string): string | null {
   return localDate(iso);
+}
+
+/** A list inside a sentence: "a, b" in English, "a、b" in Chinese; `or` joins English alternatives with "or" instead. */
+export function joinList(lang: Lang, items: readonly string[], or = false): string {
+  return items.join(lang === "zh" ? "、" : or ? " or " : ", ");
+}
+
+/** The characters a username cannot hold, each named: quoted, or "spaces" for white space. */
+export function namedCharacters(lang: Lang, chars: readonly string[]): string {
+  return joinList(
+    lang,
+    chars.map((char) => (/\s/u.test(char) ? (lang === "en" ? "spaces" : "空格") : `“${char}”`)),
+  );
 }

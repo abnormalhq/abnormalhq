@@ -19,7 +19,7 @@ import {
 } from "~/storefront/lib/shop";
 import { QuoteBoard, upgradeCardCents, viewOf } from "~/storefront/lib/quote";
 import { describeShopError } from "~/storefront/lib/shop-error";
-import type { ShopCopy } from "~/storefront/lib/shop-copy.types";
+import type { ShopText } from "~/storefront/lib/shop-copy.types";
 import { useShopCopy } from "./copy/hooks";
 import { cn } from "~/lib/utils";
 import {
@@ -59,12 +59,12 @@ export function ShopRenew({ lang }: { lang: Lang }) {
 }
 
 /** When the renewal link cannot be opened (404) and the backend gives no explanation, say the link is no longer valid. */
-function renewalError(error: unknown, lang: Lang, t: ShopCopy): string {
-  return describeShopError(error, lang, t, { notFound: t.renewInvalid });
+function renewalError(error: unknown, lang: Lang, text: ShopText): string {
+  return describeShopError(error, lang, text, { notFound: text.t.renewInvalid });
 }
 
 function ShopRenewContent({ lang, token }: { lang: Lang; token: string }) {
-  const t = useShopCopy();
+  const { t, intl } = useShopCopy();
   const router = useRouter();
   const [summary, setSummary] = useState<RenewalSummary | null>(null);
   const [loadError, setLoadError] = useState(token ? "" : t.renewInvalid);
@@ -122,10 +122,10 @@ function ShopRenewContent({ lang, token }: { lang: Lang; token: string }) {
     getRenewal(token, controller.signal, lang)
       .then(setSummary)
       .catch((cause: unknown) => {
-        if (!controller.signal.aborted) setLoadError(renewalError(cause, lang, t));
+        if (!controller.signal.aborted) setLoadError(renewalError(cause, lang, { t, intl }));
       });
     return () => controller.abort();
-  }, [token, lang, t]);
+  }, [token, lang, t, intl]);
 
   async function submit(provider: ShopPaymentProvider) {
     if (lock.current) return;
@@ -144,7 +144,7 @@ function ShopRenewContent({ lang, token }: { lang: Lang; token: string }) {
       );
       router.push(`/${LANG_PATHS[lang]}shop/orders/?id=${encodeURIComponent(id)}`);
     } catch (cause) {
-      setError(renewalError(cause, lang, t));
+      setError(renewalError(cause, lang, { t, intl }));
       setCreating(false);
       lock.current = false;
     }
@@ -183,12 +183,12 @@ function ShopRenewContent({ lang, token }: { lang: Lang; token: string }) {
             <ShopMeta>
               <ShopMetaRow label={t.subscriptionEnds}>{date(summary.currentPeriodEnd)}</ShopMetaRow>
               <ShopMetaRow label={summary.trial ? trial.paidPeriod : t.period}>
-                {t.periodValue(summary.periodDays)}
+                {intl("periodValue", { days: summary.periodDays })}
                 <br />
                 {usdtRenewal
-                  ? t.usdtRenewAt(formatUsdt(summary.renewPriceCents))
+                  ? intl("usdtRenewAt", { price: formatUsdt(summary.renewPriceCents) })
                   : !summary.trial && summary.renewPriceCents > 0 && currency
-                    ? t.renewAt(formatMoney(summary.renewPriceCents, currency, lang))
+                    ? intl("renewAt", { price: formatMoney(summary.renewPriceCents, currency, lang) })
                     : null}
               </ShopMetaRow>
               <ShopMetaRow label={t.renewMailboxes}>
@@ -251,7 +251,10 @@ function ShopRenewContent({ lang, token }: { lang: Lang; token: string }) {
                     {selected && (
                       <>
                         <p className={shopTextClass}>
-                          {trial.planSummary(sizeLabel(selected.quotaMb), selected.customDomains)}
+                          {intl("trial.planSummary", {
+                            size: sizeLabel(selected.quotaMb),
+                            domains: selected.customDomains,
+                          })}
                         </p>
                         <ShopField htmlFor="shop-upgrade-seats" label={trial.seats}>
                           {/* The stepper keeps what is typed until the field loses focus: bringing each keystroke into the range turned
@@ -285,7 +288,7 @@ function ShopRenewContent({ lang, token }: { lang: Lang; token: string }) {
                   >
                     {Array.from({ length: Math.max(1, maxPeriods) }, (_, index) => index + 1).map((count) => (
                       <option key={count} value={count}>
-                        {t.periodsOption(count, periodDays)}
+                        {intl("periodsOption", { periods: count, totalDays: count * periodDays })}
                       </option>
                     ))}
                   </NativeSelect>
@@ -341,7 +344,7 @@ function ShopRenewContent({ lang, token }: { lang: Lang; token: string }) {
                 )}
                 {selected && currency && cardPeriod > 0 && (
                   <p className={shopTextClass}>
-                    {trial.regularRenewal} {t.renewAt(formatMoney(cardPeriod, currency, lang))}
+                    {trial.regularRenewal} {intl("renewAt", { price: formatMoney(cardPeriod, currency, lang) })}
                   </p>
                 )}
                 {error && <ShopAlert>{error}</ShopAlert>}

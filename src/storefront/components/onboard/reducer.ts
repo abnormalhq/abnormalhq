@@ -4,7 +4,7 @@
  * and is ignored on arrival if the input has changed since. Activation results are matched to the rows as submitted (submitted), not to the rows' current positions. tests/reducer.test.ts runs this directly, so no
  * TypeScript syntax Node cannot run directly (enum, parameter properties).
  */
-import type { Copy } from "~/storefront/i18n";
+import { joinList, namedCharacters, type RedeemText } from "~/storefront/i18n";
 import type { CdkInfo, ErrorField, RedeemNotification, RedeemResult, ServerEndpoint } from "~/storefront/lib/api";
 import {
   REDEEM_MAX_MAILBOXES,
@@ -227,23 +227,24 @@ export function rowEmail(state: State, row: Row): string {
 }
 
 /** The sentence for a broken username rule: the characters that cannot be used are named, the rest say the one rule broken. */
-export function usernameProblemText(t: Copy, username: string, problem: UsernameProblem): string {
+export function usernameProblemText({ t, intl, lang }: RedeemText, username: string, problem: UsernameProblem): string {
   return problem === "characters"
-    ? t.problem.username.characters(usernameCharacters(username))
+    ? intl("problem.username.characters", { chars: namedCharacters(lang, usernameCharacters(username)) })
     : t.problem.username[problem];
 }
 
-export function createReducer(t: Copy) {
+export function createReducer(text: RedeemText) {
+  const { t, intl, lang } = text;
   /** Once the local rules pass, the full address goes below the field first; one confirmed available says "available". */
   function usernameNoteFor(rows: readonly Row[], row: Row, domain: string): Note {
     const username = normalizeUsername(row.username);
     if (!username) return NO_NOTE;
     const problem = usernameProblem(username);
-    if (problem) return note(usernameProblemText(t, username, problem), "error");
+    if (problem) return note(usernameProblemText(text, username, problem), "error");
     const duplicate = duplicateOf(rows, row);
-    if (duplicate) return note(t.msg.duplicateUsername(duplicate), "error");
+    if (duplicate) return note(intl("msg.duplicateUsername", { n: duplicate }), "error");
     const email = emailAddress(username, domain);
-    if (row.availableEmail === email) return note(t.msg.usernameOk(email), "ok");
+    if (row.availableEmail === email) return note(intl("msg.usernameOk", { email }), "ok");
     return note(email);
   }
 
@@ -279,7 +280,15 @@ export function createReducer(t: Copy) {
     const problem = passwordProblem(password);
     if (problem === "too_long" || problem === "whitespace") return note(t.problem.password[problem], "error");
     const missing = passwordMissing(password);
-    if (missing.length > 0) return note(t.msg.passwordMissing(missing.map((rule) => t.rules[rule])));
+    if (missing.length > 0)
+      return note(
+        intl("msg.passwordMissing", {
+          labels: joinList(
+            lang,
+            missing.map((rule) => t.rules[rule]),
+          ),
+        }),
+      );
     return note(t.msg.passwordOk, "ok");
   }
 
@@ -434,7 +443,9 @@ export function createReducer(t: Copy) {
       ...next,
       cdk: null,
       formNote: note(
-        succeeded.length > 0 ? t.msg.partial(succeeded.length, failed.length) : describeItem(failed[0]),
+        succeeded.length > 0
+          ? intl("msg.partial", { ok: succeeded.length, failed: failed.length })
+          : describeItem(failed[0]),
         "error",
       ),
     };
@@ -473,14 +484,26 @@ export function createReducer(t: Copy) {
           cdkCode: action.code,
           codeInvalid: false,
           countError: null,
-          codeNote: note(t.msg.codeOk(info.domains, action.expires, info.usesLeft), "ok"),
+          codeNote: note(
+            intl("msg.codeOk", {
+              domains: joinList(
+                lang,
+                info.domains.map((domain) => `@${domain}`),
+                true,
+              ),
+              expires: action.expires ?? "",
+              expiry: action.expires ? "with" : "without",
+              left: info.usesLeft,
+            }),
+            "ok",
+          ),
         };
         // Rows only grow or shrink with the quota once verified; before that keep what was entered, so one typo does not wipe the whole form.
         // When the quota shrinks drop the extra rows at the end; if any of them had content, say so at the count instead of deleting silently.
         const allowed = allowedCount(next);
         const dropped = next.rows.slice(allowed).filter(rowFilled).length;
         next = resizeRows(next, Math.min(next.rows.length, allowed));
-        if (dropped > 0) next = { ...next, countError: t.msg.rowsTrimmed(allowed, dropped) };
+        if (dropped > 0) next = { ...next, countError: intl("msg.rowsTrimmed", { allowed, dropped }) };
         return {
           ...next,
           // Same redeem code re-verified (after a partial activation failure): the rows' check results stay, the component re-checks afterwards.
@@ -558,7 +581,7 @@ export function createReducer(t: Copy) {
           return updateRow(state, row.id, (r) => ({
             ...r,
             availableEmail: action.email,
-            usernameNote: note(t.msg.usernameOk(action.email), "ok"),
+            usernameNote: note(intl("msg.usernameOk", { email: action.email }), "ok"),
             usernameInvalid: false,
           }));
         return updateRow(state, row.id, (r) => ({

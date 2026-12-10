@@ -17,7 +17,7 @@ import {
   seatTotals,
   ShopApiError,
 } from "~/storefront/lib/shop";
-import { shopCopy, shopError } from "~/storefront/lib/shop-copy";
+import { shopCopy, shopError, shopIntl } from "~/storefront/lib/shop-copy";
 import {
   MOCK_SEATS_CARD_DECLINED,
   MOCK_SEATS_PAYMENT_REQUIRED,
@@ -392,8 +392,10 @@ test("a rate limit says how long to wait, from Retry-After, in the page language
   expect(limited).toMatchObject({ status: 429, retryAfter: 540 });
   expect(shopError(limited, "en")).toBe("Too many requests. Try again in 9 minutes.");
   expect(shopError(limited, "zh")).toBe("操作过于频繁，请在 9 分钟后重试。");
-  expect(shopCopy.en.rateLimitedWait(1)).toBe("Too many requests. Try again in 1 second.");
-  expect(shopCopy.en.rateLimitedWait(7200)).toBe("Too many requests. Try again in 2 hours.");
+  expect(shopIntl.en("rateLimitedWait", { wait: 1, unit: "seconds" })).toBe(
+    "Too many requests. Try again in 1 second.",
+  );
+  expect(shopIntl.en("rateLimitedWait", { wait: 2, unit: "hours" })).toBe("Too many requests. Try again in 2 hours.");
   // Without the header mail's own sentence stands.
   respond({ error: "Too many requests. Please try again later." }, 429);
   const plain: unknown = await quoteSeats("abcdefghijklmno", 2).catch((cause: unknown) => cause);

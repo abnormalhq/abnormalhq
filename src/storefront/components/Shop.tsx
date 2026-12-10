@@ -103,7 +103,7 @@ function sold(figure: SeatFigure | null): figure is Extract<SeatFigure, { kind: 
 }
 
 export function Shop({ lang }: { lang: Lang }) {
-  const t = useShopCopy();
+  const { t, intl } = useShopCopy();
   const router = useRouter();
   const [catalog, setCatalog] = useState<ShopCatalog | null>(null);
   const [loadError, setLoadError] = useState("");
@@ -239,10 +239,10 @@ export function Shop({ lang }: { lang: Lang }) {
         if (!controller.signal.aborted) setCatalog(value);
       })
       .catch((error: unknown) => {
-        if (!controller.signal.aborted) setLoadError(describeShopError(error, lang, t));
+        if (!controller.signal.aborted) setLoadError(describeShopError(error, lang, { t, intl }));
       });
     return () => controller.abort();
-  }, [attempt, lang, t]);
+  }, [attempt, lang, t, intl]);
 
   // mail's catalog says whether to offer discount codes: `coupons: false` hides the field without a request. A mail before the
   // flag sends none: the field is then offered, and goes away when the preview answers 404.
@@ -321,14 +321,18 @@ export function Shop({ lang }: { lang: Lang }) {
         const cardCurrency = about?.provider === "usdt" ? undefined : catalog?.payment.stripe?.currency;
         setCouponError(
           refusal.code === "seat_quantity_out_of_range"
-            ? t.couponSeatRange(refusal.min, refusal.max)
-            : t.couponSeatTotal(
-                cardCurrency
+            ? intl("couponSeatRange", {
+                min: refusal.min,
+                max: refusal.max,
+                rangeForm: refusal.min === refusal.max ? "exact" : "range",
+              })
+            : intl("couponSeatTotal", {
+                amount: cardCurrency
                   ? formatMoney(refusal.maxTotalCents, cardCurrency, lang)
                   : formatUsdt(refusal.maxTotalCents),
-              ),
+              }),
         );
-      } else setCouponError(describeShopError(result.error, lang, t));
+      } else setCouponError(describeShopError(result.error, lang, { t, intl }));
     }
     // What was answered before a failure still stands: the plans it covers show their price.
     if (Object.keys(quotes).length > 0) setApplied({ code, quotes, offered: offered.length });
@@ -368,7 +372,7 @@ export function Shop({ lang }: { lang: Lang }) {
       // mail's refusal in the page language. One about the quantity (the plan's range changed, the total is too large)
       // also corrects the card: the board takes its numbers and asks for the totals again.
       board.learn(error, productId);
-      setCheckoutError(describeShopError(error, lang, t));
+      setCheckoutError(describeShopError(error, lang, { t, intl }));
       setBuying(null);
       checkoutLock.current = false;
     }
@@ -392,7 +396,9 @@ export function Shop({ lang }: { lang: Lang }) {
         <Card className="mb-12 flex-row flex-wrap items-center justify-between gap-x-8 gap-y-5 p-7 max-narrow:mb-10 max-narrow:px-5 max-narrow:py-5.5">
           <div className="max-w-160 min-w-0 flex-[1_1_320px]">
             <h2 className={shopHeadingClass}>{t.trial.title}</h2>
-            <p className={shopTextClass}>{t.trial.description(catalog.trial.days, sizeLabel(catalog.trial.quotaMb))}</p>
+            <p className={shopTextClass}>
+              {intl("trial.description", { days: catalog.trial.days, size: sizeLabel(catalog.trial.quotaMb) })}
+            </p>
           </div>
           <ShopButton
             className="shrink-0 max-narrow:w-full"
@@ -457,7 +463,7 @@ export function Shop({ lang }: { lang: Lang }) {
           {carried && (
             <Alert className="mt-5 max-w-160">
               <AlertDescription className="text-foreground">
-                {t.carriedAddress(`${carried.username}@${carried.domain}`)}
+                {intl("carriedAddress", { email: `${carried.username}@${carried.domain}` })}
               </AlertDescription>
               <div>
                 <Button variant="link" className="text-sm" type="button" onClick={dismissAddress}>
@@ -556,7 +562,7 @@ export function Shop({ lang }: { lang: Lang }) {
                       {/* "Can't be used" only once every plan on offer was asked: an unchecked plan may still take the code. */}
                       {applied &&
                         {
-                          applied: t.couponApplied(applied.code),
+                          applied: intl("couponApplied", { code: applied.code }),
                           refused: t.couponInvalid,
                           unchecked: t.couponUnchecked,
                         }[couponVerdict(applied.quotes, applied.offered)]}
@@ -611,14 +617,21 @@ export function Shop({ lang }: { lang: Lang }) {
                 : [
                     ...(cardQuote
                       ? [
-                          t.couponWith(
-                            applied.code,
-                            t.couponPriceCard(formatMoney(cardQuote.priceCents, cardQuote.currency, lang)),
-                          ),
+                          intl("couponWith", {
+                            code: applied.code,
+                            price: intl("couponPriceCard", {
+                              price: formatMoney(cardQuote.priceCents, cardQuote.currency, lang),
+                            }),
+                          }),
                         ]
                       : []),
                     ...(usdtQuote
-                      ? [t.couponWith(applied.code, t.couponPriceUsdt(formatUsdt(usdtQuote.priceCents)))]
+                      ? [
+                          intl("couponWith", {
+                            code: applied.code,
+                            price: intl("couponPriceUsdt", { price: formatUsdt(usdtQuote.priceCents) }),
+                          }),
+                        ]
                       : []),
                     ...(cardQuote?.firstPeriodOnly || usdtQuote?.firstPeriodOnly ? [t.couponFirstPeriod] : []),
                     ...(ways > 0 && refused === ways
@@ -666,7 +679,9 @@ export function Shop({ lang }: { lang: Lang }) {
                   <div className="flex flex-col py-6.5">
                     {cardPrice ? (
                       <p className="text-sm/body font-medium">
-                        {seatPlan ? t.seatCardEach(cardPrice, days) : t.cardPrice(cardPrice, days)}
+                        {seatPlan
+                          ? intl("seatCardEach", { price: cardPrice, days })
+                          : intl("cardPrice", { price: cardPrice, days })}
                       </p>
                     ) : null}
                     {usdtPrice ? (
@@ -676,7 +691,11 @@ export function Shop({ lang }: { lang: Lang }) {
                           cardPrice ? "pt-1 text-muted-foreground" : "font-medium",
                         )}
                       >
-                        <span>{seatPlan ? t.seatUsdtEach(usdtPrice, days) : t.usdtPrice(usdtPrice, days)}</span>
+                        <span>
+                          {seatPlan
+                            ? intl("seatUsdtEach", { price: usdtPrice, days })
+                            : intl("usdtPrice", { price: usdtPrice, days })}
+                        </span>
                         {usdtPayment?.network === "nile" && <ShopTestnetBadge>{t.usdtTestnet}</ShopTestnetBadge>}
                       </p>
                     ) : null}
@@ -705,7 +724,7 @@ export function Shop({ lang }: { lang: Lang }) {
                     />
                     {carried && !product.domains.includes(carried.domain) && (
                       <p className="mt-3 text-label/body text-muted-foreground">
-                        {t.planWithoutDomain(carried.domain)}
+                        {intl("planWithoutDomain", { domain: carried.domain })}
                       </p>
                     )}
                   </div>
@@ -718,7 +737,11 @@ export function Shop({ lang }: { lang: Lang }) {
                         <ShopField
                           htmlFor={`shop-seats-${product.id}`}
                           label={t.seatQuantity}
-                          hint={t.seatRange(range.minQuantity, range.maxQuantity)}
+                          hint={intl("seatRange", {
+                            min: range.minQuantity,
+                            max: range.maxQuantity,
+                            rangeForm: range.minQuantity === range.maxQuantity ? "exact" : "range",
+                          })}
                           hintId={`shop-seats-${product.id}-hint`}
                         >
                           <ShopSeatStepper
@@ -745,10 +768,10 @@ export function Shop({ lang }: { lang: Lang }) {
                               {sold(cardFigure) && cardTerms?.currency && (
                                 // Keyed by the amount: a new total rises in, so a change of quantity is seen to land.
                                 <p className="animate-arrive font-medium" key={cardFigure.totalCents}>
-                                  {t.seatTotalCard(
-                                    formatMoney(cardFigure.totalCents, cardTerms.currency, lang),
-                                    cardTerms.periodDays,
-                                  )}
+                                  {intl("seatTotalCard", {
+                                    price: formatMoney(cardFigure.totalCents, cardTerms.currency, lang),
+                                    days: cardTerms.periodDays,
+                                  })}
                                 </p>
                               )}
                               {sold(usdtFigure) && usdtTerms && (
@@ -759,7 +782,10 @@ export function Shop({ lang }: { lang: Lang }) {
                                   )}
                                   key={`usdt:${usdtFigure.totalCents}`}
                                 >
-                                  {t.seatTotalUsdt(formatUsdt(usdtFigure.totalCents), usdtTerms.periodDays)}
+                                  {intl("seatTotalUsdt", {
+                                    price: formatUsdt(usdtFigure.totalCents),
+                                    days: usdtTerms.periodDays,
+                                  })}
                                 </p>
                               )}
                               {/* Only the way of paying that cannot take this quantity is closed, and says why. */}

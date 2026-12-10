@@ -26,7 +26,7 @@ import {
   ShopApiError,
 } from "~/storefront/lib/shop";
 import { describeShopError } from "~/storefront/lib/shop-error";
-import type { ShopCopy } from "~/storefront/lib/shop-copy.types";
+import type { ShopText } from "~/storefront/lib/shop-copy.types";
 import { useShopCopy } from "./copy/hooks";
 import { cn } from "~/lib/utils";
 import { inputActionClass } from "./onboard/AccountRow";
@@ -75,7 +75,7 @@ export function ShopMailboxManager({
   /** A mailbox was created, changed or deleted: what the domain cards offer as destinations is read again. */
   onChanged?: () => void;
 }) {
-  const t = useShopCopy();
+  const { t, intl } = useShopCopy();
   // undefined: still loading; null: unavailable (logged out or old backend), this block is hidden.
   const [data, setData] = useState<AccountMailboxes | null | undefined>(undefined);
   const [reload, setReload] = useState(0);
@@ -106,10 +106,10 @@ export function ShopMailboxManager({
         if (controller.signal.aborted) return;
         // Old backends without this endpoint (404) hide this block; other failures show the reason and a retry, over the list read before if there is one.
         if (cause instanceof ShopApiError && cause.status === 404) setData(null);
-        else setLoadError(describeShopError(cause, lang, t));
+        else setLoadError(describeShopError(cause, lang, { t, intl }));
       });
     return () => controller.abort();
-  }, [lang, reload, refresh, t]);
+  }, [lang, reload, refresh, t, intl]);
 
   // The password of a mailbox just created is shown only once: ask before a reload or closed tab drops it.
   useEffect(() => {
@@ -150,7 +150,7 @@ export function ShopMailboxManager({
       onChanged?.();
       return true;
     } catch (cause) {
-      if (mounted.current) setError(describeShopError(cause, lang, t));
+      if (mounted.current) setError(describeShopError(cause, lang, { t, intl }));
       return false;
     } finally {
       if (mounted.current) setBusy(false);
@@ -234,20 +234,22 @@ export function ShopMailboxManager({
               onPassword={(mailbox, password) =>
                 act(async () => {
                   await setAccountMailboxPassword(mailbox.id, password, lang);
-                  return t.mailboxPasswordSaved(mailbox.email);
+                  return intl("mailboxPasswordSaved", { email: mailbox.email });
                 })
               }
               onStatus={(mailbox) =>
                 act(async () => {
                   const next = mailbox.status === "active" ? "disabled" : "active";
                   await setAccountMailboxStatus(mailbox.id, next, lang);
-                  return next === "active" ? t.mailboxEnabled(mailbox.email) : t.mailboxDisabled(mailbox.email);
+                  return next === "active"
+                    ? intl("mailboxEnabled", { email: mailbox.email })
+                    : intl("mailboxDisabled", { email: mailbox.email });
                 })
               }
               onDelete={(mailbox, confirm) =>
                 act(async () => {
                   await deleteAccountMailbox(mailbox.id, confirm, lang);
-                  return t.mailboxDeleted(mailbox.email);
+                  return intl("mailboxDeleted", { email: mailbox.email });
                 })
               }
             />
@@ -287,7 +289,7 @@ function MailboxGroup({
   onStatus: (mailbox: AccountMailbox) => Promise<boolean>;
   onDelete: (mailbox: AccountMailbox, confirm: string) => Promise<boolean>;
 }) {
-  const t = useShopCopy();
+  const { t, intl } = useShopCopy();
   const canCreate = !group.locked && group.usesLeft > 0 && group.domains.length > 0;
   const creating = open?.kind === "create" && open.orderId === group.orderId;
   return (
@@ -295,14 +297,16 @@ function MailboxGroup({
       <div className={shopHeadingRowClass}>
         <h3 className="text-md/[1.2]">{planName(group.productName)}</h3>
         <ShopStatus active={!group.locked}>
-          {group.locked ? t.mailboxesLocked : t.mailboxesUsed(group.mailboxes.length, group.mailboxLimit)}
+          {group.locked
+            ? t.mailboxesLocked
+            : intl("mailboxesUsed", { n: group.mailboxes.length, max: group.mailboxLimit })}
         </ShopStatus>
       </div>
       <ShopMeta>
         <ShopMetaRow label={t.codeTitle}>
           <ShopOrderCode>{group.code}</ShopOrderCode> · {t.statuses[group.codeStatus]}
         </ShopMetaRow>
-        <ShopMetaRow label={t.mailboxesLeft}>{t.mailboxesLeftValue(group.usesLeft)}</ShopMetaRow>
+        <ShopMetaRow label={t.mailboxesLeft}>{intl("mailboxesLeftValue", { n: group.usesLeft })}</ShopMetaRow>
       </ShopMeta>
       {group.locked && <p className={shopTextClass}>{t.mailboxesLockedHint}</p>}
       {/* A seat subscription: seats used, adding seats and removing them at renewal. Absent for every other order and on a backend without seat plans. */}
@@ -337,7 +341,7 @@ function MailboxGroup({
       )}
       {created && (
         <div className="mt-5 rounded-control border border-border p-4" role="status">
-          <p className="text-sm/[1.7]">{t.mailboxCreated(created.email)}</p>
+          <p className="text-sm/[1.7]">{intl("mailboxCreated", { email: created.email })}</p>
           <InputGroup size="lg" className="mt-3 max-w-105">
             <InputGroupInput readOnly value={created.password} aria-label={t.mailboxCreatedPassword} />
             <CopyButton
@@ -377,7 +381,7 @@ function MailboxGroup({
   );
 }
 
-function usage(t: ShopCopy, mailbox: AccountMailbox): string {
+function usage(t: ShopText["t"], mailbox: AccountMailbox): string {
   if (mailbox.usageMb === null) return t.mailboxUsageUnknown;
   if (mailbox.quotaMb === null || mailbox.quotaMb === 0) return sizeLabel(mailbox.usageMb);
   return `${sizeLabel(mailbox.usageMb)} / ${sizeLabel(mailbox.quotaMb)}`;
@@ -405,7 +409,7 @@ function MailboxRow({
   onStatus: () => Promise<boolean>;
   onDelete: (confirm: string) => Promise<boolean>;
 }) {
-  const t = useShopCopy();
+  const { t, intl } = useShopCopy();
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
   const [confirm, setConfirm] = useState("");
@@ -432,7 +436,11 @@ function MailboxRow({
           </p>
         </div>
         {!locked && open === null && (
-          <div className="flex flex-wrap gap-2" role="group" aria-label={t.mailboxActions(mailbox.email)}>
+          <div
+            className="flex flex-wrap gap-2"
+            role="group"
+            aria-label={intl("mailboxActions", { email: mailbox.email })}
+          >
             <Button size="sm" variant="outline" type="button" disabled={busy} onClick={() => onOpen("password")}>
               {t.mailboxResetPassword}
             </Button>
@@ -515,8 +523,10 @@ function MailboxRow({
             void onDelete(confirm).then((ok) => ok && close());
           }}
         >
-          <p className="mt-4 text-sm/[1.7] text-destructive">{t.mailboxDeleteWarning(mailbox.email)}</p>
-          <ShopField htmlFor={`${id}-confirm`} label={t.mailboxDeleteConfirm(mailbox.email)}>
+          <p className="mt-4 text-sm/[1.7] text-destructive">
+            {intl("mailboxDeleteWarning", { email: mailbox.email })}
+          </p>
+          <ShopField htmlFor={`${id}-confirm`} label={intl("mailboxDeleteConfirm", { email: mailbox.email })}>
             <Input
               className={cn(shopInputClass, "max-w-105 font-mono")}
               id={`${id}-confirm`}
@@ -557,7 +567,7 @@ function CreateMailboxForm({
   onCancel: () => void;
   onSubmit: (input: { domain: string; username: string; password: string }) => Promise<boolean>;
 }) {
-  const t = useShopCopy();
+  const { t } = useShopCopy();
   // The address picked in the address check before buying, when this order can create it (src/storefront/lib/address.ts).
   // The form only opens on a click, in the browser, so reading the tab's storage here cannot differ from a prerender.
   const [carried] = useState(() => {
@@ -686,7 +696,7 @@ function CreateMailboxForm({
 
 /** Incoming and outgoing servers to enter in a mail client: listed per domain, collapsed at the end. */
 function MailServers({ servers }: { servers: AccountMailboxes["servers"] }) {
-  const t = useShopCopy();
+  const { t, intl } = useShopCopy();
   const entries = Object.entries(servers).filter(([, value]) => value.imap || value.smtp);
   if (entries.length === 0) return null;
   const security = (value: string) => (value === "tls" ? "SSL/TLS" : value === "starttls" ? "STARTTLS" : value);
@@ -704,10 +714,24 @@ function MailServers({ servers }: { servers: AccountMailboxes["servers"] }) {
           <ShopMeta key={domain}>
             <ShopMetaRow label={domain}>
               {imap && (
-                <span className="block">{t.mailServerLine("IMAP", imap.host, imap.port, security(imap.security))}</span>
+                <span className="block">
+                  {intl("mailServerLine", {
+                    kind: "IMAP",
+                    host: imap.host,
+                    port: imap.port,
+                    security: security(imap.security),
+                  })}
+                </span>
               )}
               {smtp && (
-                <span className="block">{t.mailServerLine("SMTP", smtp.host, smtp.port, security(smtp.security))}</span>
+                <span className="block">
+                  {intl("mailServerLine", {
+                    kind: "SMTP",
+                    host: smtp.host,
+                    port: smtp.port,
+                    security: security(smtp.security),
+                  })}
+                </span>
               )}
             </ShopMetaRow>
           </ShopMeta>

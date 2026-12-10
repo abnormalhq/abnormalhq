@@ -4,7 +4,7 @@
  * The rows' ids and usernames are recorded at submit time (submitted); results and errors are matched to that, not to the rows' current positions.
  * When the backend has human verification on, the activation request carries the Turnstile token; a token can be used once, so a new one is fetched after the request whether it succeeded or not.
  */
-import type { Copy, Lang } from "~/storefront/i18n";
+import type { CopyMessages, Lang, RedeemTranslator } from "~/storefront/i18n";
 import { forgetCreatedAddress } from "~/storefront/lib/address";
 import { ApiError, type CdkInfo, type RedeemInput, type RedeemResult } from "~/storefront/lib/api";
 import {
@@ -20,7 +20,8 @@ import {
 import { currentDomain, duplicateOf, usernameProblemText, type Action, type State, type SubmittedRow } from "./reducer";
 
 export interface SubmitDeps {
-  t: Copy;
+  t: CopyMessages;
+  intl: RedeemTranslator;
   lang: Lang;
   defaultDomain: string;
   /** The latest form state. */
@@ -36,7 +37,7 @@ export interface SubmitDeps {
 }
 
 export async function submitRedeem(deps: SubmitDeps): Promise<void> {
-  const { t, dispatch } = deps;
+  const { t, intl, dispatch } = deps;
   const current = deps.state();
   dispatch({ type: "submit/start" });
   if (!isCdkComplete(current.code)) {
@@ -55,9 +56,10 @@ export async function submitRedeem(deps: SubmitDeps): Promise<void> {
     const fail = (field: "username" | "password", text: string) =>
       dispatch({ type: "field/error", field, index, submitted, text });
     const usernameIssue = usernameProblem(row.username);
-    if (usernameIssue) return fail("username", usernameProblemText(t, row.username, usernameIssue));
+    if (usernameIssue)
+      return fail("username", usernameProblemText({ t, intl, lang: deps.lang }, row.username, usernameIssue));
     const duplicate = duplicateOf(rows, row);
-    if (duplicate) return fail("username", t.msg.duplicateUsername(duplicate));
+    if (duplicate) return fail("username", intl("msg.duplicateUsername", { n: duplicate }));
     const passwordIssue = passwordProblem(row.password);
     if (passwordIssue) return fail("password", t.problem.password[passwordIssue]);
     mailboxes.push({ username: row.username, password: row.password });
@@ -101,7 +103,7 @@ export async function submitRedeem(deps: SubmitDeps): Promise<void> {
     const domain = info.domains.includes(chosen) ? chosen : (info.domains[0] ?? deps.defaultDomain);
     if (!checked && domain !== currentDomain(current)) {
       // The rows showed another domain while they were filled in, and the addresses only just changed: say so and let the user check them rather than activating on a domain never seen.
-      dispatch({ type: "form/error", text: t.msg.domainChanged(domain) });
+      dispatch({ type: "form/error", text: intl("msg.domainChanged", { domain }) });
       return;
     }
     const turnstileToken = deps.challenge.token();

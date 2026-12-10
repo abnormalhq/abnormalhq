@@ -31,7 +31,7 @@ import {
 import { TRON_ADDRESS, USDT_CHAINS, USDT_NETWORKS } from "~/storefront/lib/catalog";
 import { orderCoupon } from "~/storefront/lib/coupon";
 import { parsePurchaseQuote, quotePurchase, type QuoteAsk } from "~/storefront/lib/quote";
-import { shopCopy } from "~/storefront/lib/shop-copy";
+import { shopCopy, shopIntl } from "~/storefront/lib/shop-copy";
 import {
   MOCK_USDT_ADDRESS,
   MOCK_USDT_CONTRACT,
@@ -558,7 +558,9 @@ test("order page: pay/usdt is asked every 5 seconds while visible, for up to two
   // Only while the tab is shown, and the QR code is the library's matrix drawn as inline SVG of the address alone.
   expect(panel).toMatch(/document\.visibilityState === "visible"/);
   // The QR code is the registry's QrCode: drawn from uqr's matrix as an image named by the label, never injected markup.
-  expect(panel).toMatch(/<QrCode value=\{payment\.address\} label=\{t\.usdtQr\(payment\.address\)\}/);
+  expect(panel).toMatch(
+    /<QrCode value=\{payment\.address\} label=\{intl\("usdtQr", \{ address: payment\.address \}\)\}/,
+  );
   const qr = readFileSync("src/components/ui/qr-code.tsx", "utf8");
   expect(qr).toMatch(/encode\(value, \{/);
   expect(qr).not.toMatch(/dangerouslySetInnerHTML/);
@@ -581,15 +583,18 @@ test("order page: pay/usdt is asked every 5 seconds while visible, for up to two
   expect(TRON_ADDRESS.test(MOCK_USDT_ADDRESS)).toBe(true);
   for (const lang of ["zh", "en"] as const) {
     const t = shopCopy[lang];
-    expect(t.usdtWarning("12.34 USDT", "BNB Smart Chain (BEP-20)")).toContain("12.34 USDT");
-    expect(t.usdtWarning("12.34 USDT", "BNB Smart Chain (BEP-20)")).toMatch(/BNB Smart Chain \(BEP-20\)/);
-    expect(t.usdtNetwork("TRON", "TRC-20")).toBe("TRON · TRC-20");
-    expect(t.usdtChainOption("Ethereum", "ERC-20")).toMatch(/Ethereum.*ERC-20/);
-    expect(t.usdtPartial("5.00", "12.34", "7.34")).toContain("7.34");
+    const intl = shopIntl[lang];
+    expect(intl("usdtWarning", { amount: "12.34 USDT", network: "BNB Smart Chain (BEP-20)" })).toContain("12.34 USDT");
+    expect(intl("usdtWarning", { amount: "12.34 USDT", network: "BNB Smart Chain (BEP-20)" })).toMatch(
+      /BNB Smart Chain \(BEP-20\)/,
+    );
+    expect(intl("usdtNetwork", { name: "TRON", standard: "TRC-20" })).toBe("TRON · TRC-20");
+    expect(intl("usdtChainOption", { name: "Ethereum", standard: "ERC-20" })).toMatch(/Ethereum.*ERC-20/);
+    expect(intl("usdtPartial", { received: "5.00", amount: "12.34", remaining: "7.34" })).toContain("7.34");
     expect(new Set([t.usdtWaiting, t.usdtConfirming, t.usdtPaid, t.usdtStopped]).size).toBe(4);
     expect(t.usdtTestnet).toMatch(/Nile/);
   }
-  expect(shopCopy.en.usdtWarning("12.34 USDT", "TRON (TRC-20)")).toBe(
+  expect(shopIntl.en("usdtWarning", { amount: "12.34 USDT", network: "TRON (TRC-20)" })).toBe(
     "Send USDT on the TRON (TRC-20) network only. Other tokens or networks are lost. Exchanges that deduct a withdrawal fee from the amount: make sure the amount that arrives is at least 12.34 USDT.",
   );
 });

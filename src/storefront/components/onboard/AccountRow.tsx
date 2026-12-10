@@ -4,7 +4,7 @@ import { useId } from "react";
 import { InputGroup, InputGroupButton, InputGroupInput, InputGroupSuffix } from "~/components/ui/input-group";
 import { Label } from "~/components/ui/label";
 import { PasswordInput } from "~/components/ui/password-input";
-import type { Copy } from "~/storefront/i18n";
+import type { CopyMessages, RedeemTranslator } from "~/storefront/i18n";
 import { cn } from "~/lib/utils";
 import { Msg } from "./Msg";
 import type { Row } from "./reducer";
@@ -21,7 +21,8 @@ export interface RowInputs {
 }
 
 interface Props {
-  t: Copy;
+  t: CopyMessages;
+  intl: RedeemTranslator;
   row: Row;
   /** 1-based ordinal. */
   ordinal: number;
@@ -40,6 +41,7 @@ interface Props {
 /** One row of the form: one mailbox's username and password, each on a full line with a hint line below. */
 export function AccountRow({
   t,
+  intl,
   row,
   ordinal,
   multiple,
@@ -60,7 +62,7 @@ export function AccountRow({
   return (
     <div>
       <p className="mb-3 text-sm/body font-medium text-muted-foreground" hidden={!multiple}>
-        {t.steps.accounts.ordinal(ordinal)}
+        {intl("steps.accounts.ordinal", { n: ordinal })}
       </p>
       <div className="grid gap-4">
         <div className="min-w-0">
@@ -77,7 +79,7 @@ export function AccountRow({
               spellCheck={false}
               placeholder={t.steps.accounts.placeholder}
               maxLength={64}
-              aria-label={t.steps.accounts.usernameLabel(ordinal)}
+              aria-label={intl("steps.accounts.usernameLabel", { n: ordinal })}
               aria-describedby={usernameNoteId}
               aria-invalid={row.usernameInvalid || undefined}
               value={row.username}
@@ -115,7 +117,7 @@ export function AccountRow({
             autoComplete="new-password"
             placeholder={t.ui.passwordPlaceholder}
             maxLength={128}
-            aria-label={t.steps.accounts.passwordLabel(ordinal)}
+            aria-label={intl("steps.accounts.passwordLabel", { n: ordinal })}
             aria-describedby={passwordNoteId}
             aria-invalid={row.passwordInvalid || undefined}
             value={row.password}

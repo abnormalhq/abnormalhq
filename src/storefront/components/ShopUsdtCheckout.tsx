@@ -97,7 +97,7 @@ export function ShopUsdtCheckout({
   onWatching?: (watching: boolean) => void;
 }) {
   // The page language's copy from its provider: the bundle carries one language (copy/hooks.tsx).
-  const t = useShopCopy();
+  const { t, intl } = useShopCopy();
   const [phase, setPhase] = useState<Phase>("loading");
   const [payment, setPayment] = useState<Open | null>(null);
   const [error, setError] = useState("");
@@ -201,7 +201,9 @@ export function ShopUsdtCheckout({
             if (cause.status !== 503) setPayment(null);
             setPhase("unavailable");
             setError(
-              cause.status === 404 && !cause.message.trim() ? t.usdtUnavailable : describeShopError(cause, lang, t),
+              cause.status === 404 && !cause.message.trim()
+                ? t.usdtUnavailable
+                : describeShopError(cause, lang, { t, intl }),
             );
             return stop();
           } else if (!shown) {
@@ -209,7 +211,7 @@ export function ShopUsdtCheckout({
             setPhase("unavailable");
             setError(
               cause instanceof ShopApiError && cause.message.trim()
-                ? describeShopError(cause, lang, t)
+                ? describeShopError(cause, lang, { t, intl })
                 : t.usdtUnavailable,
             );
           }
@@ -236,7 +238,7 @@ export function ShopUsdtCheckout({
       window.clearTimeout(timer);
       document.removeEventListener("visibilitychange", resume);
     };
-  }, [orderId, lang, round, t, choice.ready, chosen]);
+  }, [orderId, lang, round, t, intl, choice.ready, chosen]);
 
   function checkAgain() {
     setError("");
@@ -257,7 +259,7 @@ export function ShopUsdtCheckout({
           <ShopActions>
             {choice.options.map((option) => (
               <ShopButton key={option.chain} variant="outline" type="button" onClick={() => setPicked(option.chain)}>
-                {t.usdtChainOption(option.name, option.standard)}
+                {intl("usdtChainOption", { name: option.name, standard: option.standard })}
               </ShopButton>
             ))}
           </ShopActions>
@@ -311,12 +313,14 @@ export function ShopUsdtCheckout({
   return (
     <div className="mt-6">
       <div className="flex flex-wrap items-center gap-2">
-        <Badge className="h-auto w-auto py-0.75 text-label/body">{t.usdtNetwork(chainName, payment.standard)}</Badge>
+        <Badge className="h-auto w-auto py-0.75 text-label/body">
+          {intl("usdtNetwork", { name: chainName, standard: payment.standard })}
+        </Badge>
         {payment.network === "nile" && <ShopTestnetBadge>{t.usdtTestnet}</ShopTestnetBadge>}
       </div>
       <div className="mt-5 flex flex-wrap items-start gap-x-7 gap-y-5">
         <figure className="shrink-0">
-          <QrCode value={payment.address} label={t.usdtQr(payment.address)} className="size-44" />
+          <QrCode value={payment.address} label={intl("usdtQr", { address: payment.address })} className="size-44" />
           <figcaption className="mt-2 max-w-44 text-label/[1.6] text-muted-foreground">{t.usdtQrHint}</figcaption>
         </figure>
         <DescriptionList variant="stacked" className="min-w-0 flex-1 basis-65 gap-y-5">
@@ -345,7 +349,7 @@ export function ShopUsdtCheckout({
       <Alert role="note" className="my-5 px-4.5">
         <TriangleAlertIcon />
         <AlertDescription className="text-sm/[1.7] text-foreground">
-          {t.usdtWarning(amountText, `${chainName} (${payment.standard})`)}
+          {intl("usdtWarning", { amount: amountText, network: `${chainName} (${payment.standard})` })}
         </AlertDescription>
       </Alert>
       <div className="text-sm/[1.7]" role="status" aria-label={t.usdtStatus}>
@@ -358,7 +362,11 @@ export function ShopUsdtCheckout({
           <>
             {partial && (
               <p className="font-medium">
-                {t.usdtPartial(usdtDecimal(counted), payment.amount, usdtDecimal(amount - counted))}
+                {intl("usdtPartial", {
+                  received: usdtDecimal(counted),
+                  amount: payment.amount,
+                  remaining: usdtDecimal(amount - counted),
+                })}
               </p>
             )}
             {confirming > 0 ? (

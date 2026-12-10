@@ -1,32 +1,31 @@
 /**
- * The shop copy facade for server code and tests, formatted from the shared next-intl message sources.
+ * The shop's copy for server code and tests: the message tree (shopCopy) and next-intl's translator for it (shopIntl).
  */
 import { createTranslator } from "use-intl/core";
-import type { MessageTranslator } from "~/i18n/translation-facade.ts";
 import type { Lang } from "~/storefront/i18n.ts";
 import { describeShopError } from "./shop-error.ts";
-import { createShopCopyFacade } from "~/storefront/copy-facade.ts";
-import type { ShopCopy } from "./shop-copy.types.ts";
+import type { ShopCopyMessages, ShopTranslator } from "./shop-copy.types.ts";
 import { storefrontMessages } from "~/storefront/messages.ts";
 
-export type { ShopCopy };
-
-function shopCopyFor(locale: Lang): ShopCopy {
-  const messages = { storefront: storefrontMessages[locale] };
-  const translator = createTranslator({
+function shopIntlFor(locale: Lang): ShopTranslator {
+  return createTranslator({
     locale,
-    messages,
+    messages: { storefront: storefrontMessages[locale] },
     namespace: "storefront.shop",
   });
-  return createShopCopyFacade(translator as unknown as MessageTranslator, messages.storefront.shop);
 }
 
-export const shopCopy: Record<Lang, ShopCopy> = {
-  en: shopCopyFor("en"),
-  zh: shopCopyFor("zh"),
+export const shopCopy: Record<Lang, ShopCopyMessages> = {
+  en: storefrontMessages.en.shop,
+  zh: storefrontMessages.zh.shop,
+};
+
+export const shopIntl: Record<Lang, ShopTranslator> = {
+  en: shopIntlFor("en"),
+  zh: shopIntlFor("zh"),
 };
 
 /** describeShopError with the language's copy looked up here (see shop-error.ts). */
 export function shopError(error: unknown, lang: Lang, fallback: { notFound?: string } = {}): string {
-  return describeShopError(error, lang, shopCopy[lang], fallback);
+  return describeShopError(error, lang, { t: shopCopy[lang], intl: shopIntl[lang] }, fallback);
 }

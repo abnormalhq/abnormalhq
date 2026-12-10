@@ -52,7 +52,7 @@ export function ShopSeats({
   /** The seats changed (or may have): read the list again. */
   onChanged: () => void;
 }) {
-  const t = useShopCopy();
+  const { t, intl } = useShopCopy();
   const router = useRouter();
   const [mode, setMode] = useState<"add" | "remove" | null>(null);
   const [count, setCount] = useState(1);
@@ -129,7 +129,7 @@ export function ShopSeats({
       if (message) setNotice(message);
       onChanged();
     } catch (cause) {
-      if (mounted.current) setError(describeShopError(cause, lang, t));
+      if (mounted.current) setError(describeShopError(cause, lang, { t, intl }));
     } finally {
       if (mounted.current) setBusy(null);
     }
@@ -146,7 +146,7 @@ export function ShopSeats({
       const next = await quoteSeats(orderId, count, controller.signal, lang);
       if (!controller.signal.aborted) setQuote(next);
     } catch (cause) {
-      if (!controller.signal.aborted) setError(describeShopError(cause, lang, t));
+      if (!controller.signal.aborted) setError(describeShopError(cause, lang, { t, intl }));
     } finally {
       if (mounted.current && quoteRequest.current === controller) setBusy(null);
     }
@@ -157,26 +157,28 @@ export function ShopSeats({
   const picked = need === 0 ? [] : chosen;
   const removeProblem =
     picked.length < need
-      ? t.seatsRemoveChooseMore(need - chosen.length)
+      ? intl("seatsRemoveChooseMore", { n: need - chosen.length })
       : picked.length > count
-        ? t.seatsRemoveChooseFewer(count)
+        ? intl("seatsRemoveChooseFewer", { n: count })
         : "";
 
   return (
     <div className="mt-5 rounded-control border border-border p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h4 className="text-sm/normal font-medium">{t.seatsTitle}</h4>
-        <p className="text-sm/normal">{t.seatsUsed(mailboxes.length, seats.seats)}</p>
+        <p className="text-sm/normal">{intl("seatsUsed", { used: mailboxes.length, total: seats.seats })}</p>
       </div>
       <ShopMeta>
         {/* The length of the period comes from mail (`seats.periodDays`); a mail before the field says "per period". */}
         <ShopMetaRow label={t.seatsPriceLabel}>
-          {t.seatsPriceValue(money(seats.seatPriceCents), seats.periodDays)}
+          {intl("seatsPriceValue", { price: money(seats.seatPriceCents), days: seats.periodDays ?? 0 })}
         </ShopMetaRow>
         <ShopMetaRow label={t.seatsPeriodEnd}>{periodEnd}</ShopMetaRow>
         {pending && (
           <>
-            <ShopMetaRow label={t.seatsRemove}>{t.seatsPending(seats.seatsNext!, periodEnd)}</ShopMetaRow>
+            <ShopMetaRow label={t.seatsRemove}>
+              {intl("seatsPending", { next: seats.seatsNext!, date: periodEnd })}
+            </ShopMetaRow>
             <ShopMetaRow label={t.seatsPendingMailboxes}>
               {leaving.length > 0 ? (
                 <ul className="grid gap-0.5 text-right">
@@ -234,14 +236,14 @@ export function ShopSeats({
                 return;
               }
               setAwaiting(null);
-              return t.seatsApplied(result.seats);
+              return intl("seatsApplied", { n: result.seats });
             });
           }}
         >
           <ShopField
             htmlFor={`${id}-add`}
             label={t.seatsAddCount}
-            hint={t.seatsAddRoom(room)}
+            hint={intl("seatsAddRoom", { n: room })}
             hintId={`${id}-add-hint`}
           >
             <ShopSeatStepper
@@ -265,21 +267,29 @@ export function ShopSeats({
             <div className="rounded-control bg-highlight-muted p-4 text-sm/[1.7]" role="status">
               <p>
                 {quote.provider === "usdt"
-                  ? t.seatsQuoteOrder(quote.add, formatUsdt(quote.priceCents), formatDateTime(quote.periodEnd))
+                  ? intl("seatsQuoteOrder", {
+                      n: quote.add,
+                      price: formatUsdt(quote.priceCents),
+                      date: formatDateTime(quote.periodEnd),
+                    })
                   : quote.exact
-                    ? t.seatsQuoteOrder(
-                        quote.add,
-                        formatMoney(quote.priceCents, quote.currency, lang),
-                        formatDateTime(quote.periodEnd),
-                      )
-                    : t.seatsQuoteCard(
-                        quote.add,
-                        formatMoney(quote.priceCents, quote.currency, lang),
-                        formatDateTime(quote.periodEnd),
-                      )}
+                    ? intl("seatsQuoteOrder", {
+                        n: quote.add,
+                        price: formatMoney(quote.priceCents, quote.currency, lang),
+                        date: formatDateTime(quote.periodEnd),
+                      })
+                    : intl("seatsQuoteCard", {
+                        n: quote.add,
+                        price: formatMoney(quote.priceCents, quote.currency, lang),
+                        date: formatDateTime(quote.periodEnd),
+                      })}
               </p>
               <p className="mt-1 text-muted-foreground">
-                {t.seatsQuoteAfter(quote.seats, money(seats.seatPriceCents * quote.seats), seats.periodDays)}
+                {intl("seatsQuoteAfter", {
+                  total: quote.seats,
+                  renew: money(seats.seatPriceCents * quote.seats),
+                  days: seats.periodDays ?? 0,
+                })}
               </p>
             </div>
           )}
@@ -309,14 +319,17 @@ export function ShopSeats({
             if (removeProblem) return setError(removeProblem);
             void run("remove", async () => {
               const result = await removeSeats(orderId, count, picked, lang);
-              return t.seatsRemovalScheduled(result.seatsNext ?? seats.seats - count, formatDateTime(result.effective));
+              return intl("seatsRemovalScheduled", {
+                next: result.seatsNext ?? seats.seats - count,
+                date: formatDateTime(result.effective),
+              });
             });
           }}
         >
           <ShopField
             htmlFor={`${id}-remove`}
             label={t.seatsRemoveCount}
-            hint={t.seatsRemoveRoom(removable)}
+            hint={intl("seatsRemoveRoom", { n: removable })}
             hintId={`${id}-remove-hint`}
           >
             <ShopSeatStepper
@@ -334,12 +347,12 @@ export function ShopSeats({
               }}
             />
           </ShopField>
-          <p className="text-sm/[1.7] text-muted-foreground">{t.seatsRemoveHint(periodEnd)}</p>
+          <p className="text-sm/[1.7] text-muted-foreground">{intl("seatsRemoveHint", { date: periodEnd })}</p>
           {need === 0 ? (
             <p className="mt-3 text-sm/[1.7]">{t.seatsRemoveChooseNone}</p>
           ) : (
             <fieldset className="mt-4" aria-describedby={`${id}-remove-warning`}>
-              <legend className="text-sm/body">{t.seatsRemoveChoose(need)}</legend>
+              <legend className="text-sm/body">{intl("seatsRemoveChoose", { n: need })}</legend>
               <ul className="mt-2 grid gap-1.5">
                 {mailboxes.map((mailbox) => (
                   <li key={mailbox.id}>
@@ -410,8 +423,14 @@ export function ShopSeats({
           {!pending && (ended || unpriced || room <= 0 || removable <= 0) && (
             <p className={shopTextClass}>
               {[
-                ended ? t.seatsEnded : unpriced ? t.seatsUnpriced : room <= 0 ? t.seatsAtMax(seats.max) : "",
-                removable <= 0 ? t.seatsAtMin(seats.min) : "",
+                ended
+                  ? t.seatsEnded
+                  : unpriced
+                    ? t.seatsUnpriced
+                    : room <= 0
+                      ? intl("seatsAtMax", { max: seats.max })
+                      : "",
+                removable <= 0 ? intl("seatsAtMin", { min: seats.min }) : "",
               ]
                 .filter(Boolean)
                 .join(" ")}

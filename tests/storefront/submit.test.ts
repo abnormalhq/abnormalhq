@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { copy } from "~/storefront/copy";
+import { copy, redeemIntl } from "~/storefront/copy";
 import { ADDRESS_STORAGE_KEY } from "~/storefront/lib/address";
 import { ApiError, type CdkInfo, type RedeemInput, type RedeemResult } from "~/storefront/lib/api";
 import { normalizeCdk } from "~/storefront/lib/onboard";
@@ -7,7 +7,8 @@ import { createReducer, initialState, type Action } from "~/storefront/component
 import { submitRedeem } from "~/storefront/components/onboard/submit";
 
 const t = copy.zh;
-const reduce = createReducer(t);
+const intl = redeemIntl.zh;
+const reduce = createReducer({ t, intl, lang: "zh" });
 const CODE_A = "MULT23456789ABCD";
 const CODE_B = "ABCDEFGHJKLMNPQR";
 
@@ -46,6 +47,7 @@ function harness(
   const submit = () =>
     submitRedeem({
       t,
+      intl,
       lang: "zh",
       defaultDomain: "abnormal.bid",
       state: () => state,
@@ -135,7 +137,7 @@ test("submit: when local validation fails no request is sent and the error goes 
   await filled(h, CODE_A, ["alice", "alice"]);
   await h.submit();
   expect(h.redeemed).toHaveLength(0);
-  expect(h.state.rows[1]!.usernameNote.text).toBe(t.msg.duplicateUsername(1));
+  expect(h.state.rows[1]!.usernameNote.text).toBe(intl("msg.duplicateUsername", { n: 1 }));
   expect(h.state.focus).toMatchObject({ target: "username", id: h.state.rows[1]!.id });
   expect(h.busy).toStrictEqual([]);
 });
@@ -151,7 +153,7 @@ test("submit: when a just-pasted, unverified redeem code has a smaller quota, th
   await h.submit();
   expect(h.redeemed, "no activation request is sent").toHaveLength(0);
   expect(h.state.rows.map((row) => row.username)).toStrictEqual(["alice"]);
-  expect(h.state.countError).toBe(t.msg.rowsTrimmed(1, 2));
+  expect(h.state.countError).toBe(intl("msg.rowsTrimmed", { allowed: 1, dropped: 2 }));
   expect(h.state.focus).toMatchObject({ target: "count" });
   expect(h.state.busy).toBe(false);
   // Submitting after verification activates the remaining row under the new quota.
@@ -167,7 +169,10 @@ test("submit: when a just-pasted, unverified redeem code activates on another do
   h.dispatch({ type: "code/input", value: CODE_B });
   await h.submit();
   expect(h.redeemed, "no activation request is sent").toHaveLength(0);
-  expect(h.state.formNote).toStrictEqual({ text: t.msg.domainChanged("mail.abnormal.bid"), state: "error" });
+  expect(h.state.formNote).toStrictEqual({
+    text: intl("msg.domainChanged", { domain: "mail.abnormal.bid" }),
+    state: "error",
+  });
   expect(h.state.focus).toMatchObject({ target: "submit" });
   expect(h.state.busy).toBe(false);
   expect(h.challenge.resets).toBe(0);
@@ -194,7 +199,7 @@ test("submit: on partial failure the failed rows stay and the redeem code is re-
   await h.submit();
   // The failed row stays in the form (after re-verification the component re-checks its username).
   expect(h.state.rows.map((row) => row.id)).toStrictEqual([admin]);
-  expect(h.state.formNote.text).toBe(t.msg.partial(2, 1));
+  expect(h.state.formNote.text).toBe(intl("msg.partial", { ok: 2, failed: 1 }));
   expect(h.lookups.at(-1), "quota changed, re-verification forced").toStrictEqual({ code: CODE_A, force: true });
 
   const rejected = harness({ [CODE_A]: three }, () => new ApiError("已被占用", 409, "username_taken", "username", 1));
@@ -232,7 +237,7 @@ test("submit: the address carried from the address check is forgotten once a red
   const partial = harness({ [CODE_A]: three }, (input) => succeeded(input, (index) => index !== 1));
   await filled(partial, CODE_A, ["alice", "admin", "carol"]);
   await partial.submit();
-  expect(partial.state.formNote.text).toBe(t.msg.partial(2, 1));
+  expect(partial.state.formNote.text).toBe(intl("msg.partial", { ok: 2, failed: 1 }));
   expect(items.has(ADDRESS_STORAGE_KEY)).toBe(false);
 });
 

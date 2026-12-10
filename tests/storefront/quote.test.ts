@@ -41,7 +41,7 @@ import {
   previewCouponPlans,
   ShopApiError,
 } from "~/storefront/lib/shop";
-import { shopCopy, shopError } from "~/storefront/lib/shop-copy";
+import { shopCopy, shopError, shopIntl } from "~/storefront/lib/shop-copy";
 import { MOCK_USDT_PRICES, MockShopStore, SEAT_PRODUCT } from "~/storefront/mock/shop";
 import { storefrontApi as worker, type StorefrontEnv } from "~/storefront/worker/index";
 import { QUOTE_ROUTE } from "~/storefront/worker/shop";
@@ -694,16 +694,22 @@ test("coupon preview: a seat quantity mail does not sell is its own refusal, nev
     // What the shop page says: its own sentence, with the numbers mail sent.
     const seats = seatRefusal(result.error)!;
     const t = shopCopy[lang];
+    const intl = shopIntl[lang];
     expect(
       seats.code === "seat_quantity_out_of_range"
-        ? t.couponSeatRange(seats.min, seats.max)
-        : t.couponSeatTotal((seats.maxTotalCents / 100).toFixed(2)),
+        ? intl("couponSeatRange", {
+            min: seats.min,
+            max: seats.max,
+            rangeForm: seats.min === seats.max ? "exact" : "range",
+          })
+        : intl("couponSeatTotal", { amount: (seats.maxTotalCents / 100).toFixed(2) }),
     ).toBe(text);
     // And never "this code can't be used": the code was not judged.
     expect(text).not.toBe(t.couponInvalid);
   }
-  for (const lang of LANGS) expect(shopCopy[lang].couponSeatRange(3, 3)).toMatch(/3/);
-  expect(shopCopy.en.couponSeatRange(1, 1)).toBe(
+  for (const lang of LANGS)
+    expect(shopIntl[lang]("couponSeatRange", { min: 3, max: 3, rangeForm: "exact" })).toMatch(/3/);
+  expect(shopIntl.en("couponSeatRange", { min: 1, max: 1, rangeForm: "exact" })).toBe(
     "This plan sells exactly 1 mailbox. Adjust the quantity, then apply the code again.",
   );
 
@@ -716,8 +722,8 @@ test("coupon preview: a seat quantity mail does not sell is its own refusal, nev
   // The page wires it: a seat refusal of the preview is shown with its numbers and handed to the board.
   const source = readFileSync("src/storefront/components/Shop.tsx", "utf8");
   expect(source).toMatch(/const refusal = seatRefusal\(result\.error\);/);
-  expect(source).toMatch(/t\.couponSeatRange\(refusal\.min, refusal\.max\)/);
-  expect(source).toMatch(/t\.couponSeatTotal\(/);
+  expect(source).toMatch(/intl\("couponSeatRange", \{\s*min: refusal\.min,\s*max: refusal\.max,/);
+  expect(source).toMatch(/intl\("couponSeatTotal", \{/);
   // The entry mail refused (`index`) names the plan the range is for, and the unit the cap is counted in.
   expect(source).toMatch(/const about = result\.errorAt === undefined \? undefined : offered\[result\.errorAt\];/);
   expect(source).toMatch(/board\.learn\(result\.error, about \? about\.product\.id :/);
@@ -1172,13 +1178,14 @@ test("figure: mail's quote is shown as it is; without one the page's estimate st
   // The card says which it is in both languages, and says what later periods cost only with mail's number.
   for (const lang of LANGS) {
     const t = shopCopy[lang];
+    const intl = shopIntl[lang];
     expect(t.seatQuoted).not.toBe(t.seatEstimate);
     expect(t.seatLimited).not.toBe(t.seatEstimate);
-    expect(t.seatRenewsAt("21.00 USDT", 30)).toContain("21.00 USDT");
-    expect(t.seatRenewsAt("21.00 USDT", 30)).toContain("30");
+    expect(intl("seatRenewsAt", { price: "21.00 USDT", days: 30 })).toContain("21.00 USDT");
+    expect(intl("seatRenewsAt", { price: "21.00 USDT", days: 30 })).toContain("30");
   }
-  expect(shopCopy.en.seatRenewsAt("21.00 USDT", 30)).toBe("Then 21.00 USDT every 30 days");
-  expect(shopCopy.zh.seatRenewsAt("21.00 USDT", 30)).toBe("之后每 30 天续费 21.00 USDT");
+  expect(shopIntl.en("seatRenewsAt", { price: "21.00 USDT", days: 30 })).toBe("Then 21.00 USDT every 30 days");
+  expect(shopIntl.zh("seatRenewsAt", { price: "21.00 USDT", days: 30 })).toBe("之后每 30 天续费 21.00 USDT");
   const source = readFileSync("src/storefront/components/Shop.tsx", "utf8");
   // The page asks for quotes without a discount code (each one with a code is a guess against mail's limit).
   // One slot, and so one request per settled change, per plan: every way of paying on offer goes in the same ask.
@@ -1479,22 +1486,22 @@ test("dev shop: a subscription's seats say how long their period is", async () =
     const [group] = (await getAccountMailboxes())!.groups;
     expect(group!.seats?.periodDays).toBe(periodDays);
     // The page says the length when mail sends it, and "per period" against a mail that does not.
-    expect(shopCopy.en.seatsPriceValue("3.00 USDT", group!.seats?.periodDays)).toBe(
+    expect(shopIntl.en("seatsPriceValue", { price: "3.00 USDT", days: group!.seats?.periodDays ?? 0 })).toBe(
       periodDays ? "3.00 USDT every 30 days" : "3.00 USDT per period",
     );
-    expect(shopCopy.zh.seatsPriceValue("3.00 USDT", group!.seats?.periodDays)).toBe(
+    expect(shopIntl.zh("seatsPriceValue", { price: "3.00 USDT", days: group!.seats?.periodDays ?? 0 })).toBe(
       periodDays ? "3.00 USDT / 30 天" : "3.00 USDT / 周期",
     );
-    expect(shopCopy.en.seatsQuoteAfter(5, "15.00 USDT", group!.seats?.periodDays)).toBe(
+    expect(shopIntl.en("seatsQuoteAfter", { total: 5, renew: "15.00 USDT", days: group!.seats?.periodDays ?? 0 })).toBe(
       periodDays
         ? "You will then have 5 seats, renewing at 15.00 USDT every 30 days."
         : "You will then have 5 seats, renewing at 15.00 USDT per period.",
     );
-    expect(shopCopy.zh.seatsQuoteAfter(5, "15.00 USDT", group!.seats?.periodDays)).toBe(
+    expect(shopIntl.zh("seatsQuoteAfter", { total: 5, renew: "15.00 USDT", days: group!.seats?.periodDays ?? 0 })).toBe(
       periodDays ? "增加后共 5 个席位，之后每 30 天续费 15.00 USDT。" : "增加后共 5 个席位，之后每期续费 15.00 USDT。",
     );
   }
-  expect(shopCopy.en.seatsPriceValue("3.00 USDT", 1)).toBe("3.00 USDT every 1 day");
+  expect(shopIntl.en("seatsPriceValue", { price: "3.00 USDT", days: 1 })).toBe("3.00 USDT every 1 day");
   // A period of no days is no subscription's.
   respond({
     groups: [
@@ -1770,6 +1777,10 @@ test("seat totals: a quoted total is labelled with the quote's currency and peri
 
   // The plan card labels every seat total through these terms, never with the catalog's values directly.
   const page = readFileSync("src/storefront/components/Shop.tsx", "utf8");
-  expect(page).toMatch(/t\.seatTotalUsdt\(formatUsdt\(usdtFigure\.totalCents\), usdtTerms\.periodDays\)/);
-  expect(page).toMatch(/formatMoney\(cardFigure\.totalCents, cardTerms\.currency, lang\),\s*cardTerms\.periodDays/);
+  expect(page).toMatch(
+    /intl\("seatTotalUsdt", \{\s*price: formatUsdt\(usdtFigure\.totalCents\),\s*days: usdtTerms\.periodDays,/,
+  );
+  expect(page).toMatch(
+    /price: formatMoney\(cardFigure\.totalCents, cardTerms\.currency, lang\),\s*days: cardTerms\.periodDays,/,
+  );
 });

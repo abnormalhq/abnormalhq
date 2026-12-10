@@ -61,7 +61,7 @@ export function ShopDomains({
   /** A domain went live: "My mailboxes" offers it now, so its list is read again. */
   onLive: () => void;
 }) {
-  const t = useShopCopy();
+  const { t, intl } = useShopCopy();
   // undefined: still loading; null: not offered (signed out, or a backend without buyer domains).
   const [data, setData] = useState<AccountDomains | null | undefined>(undefined);
   const [reload, setReload] = useState(0);
@@ -83,10 +83,10 @@ export function ShopDomains({
         setLoadError("");
       })
       .catch((cause: unknown) => {
-        if (!controller.signal.aborted) setLoadError(describeShopError(cause, lang, t));
+        if (!controller.signal.aborted) setLoadError(describeShopError(cause, lang, { t, intl }));
       });
     return () => controller.abort();
-  }, [lang, reload, t]);
+  }, [lang, reload, t, intl]);
 
   if (data === null) return null;
   // Nothing to say to an account whose plans include no own domain and that has none.
@@ -110,10 +110,10 @@ export function ShopDomains({
       const added = await addAccountDomain(domain, lang);
       setData((current) => (current ? { ...current, domains: [...current.domains, added] } : current));
       setName("");
-      setNotice(t.domainAdded(added.name));
+      setNotice(intl("domainAdded", { name: added.name }));
     } catch (cause) {
       // The field reads out mail's reason: not a domain name, a public suffix, the provider's own, already in use, or the limit.
-      setError(describeShopError(cause, lang, t));
+      setError(describeShopError(cause, lang, { t, intl }));
       input.current?.focus();
     } finally {
       setAdding(false);
@@ -125,7 +125,7 @@ export function ShopDomains({
       <div className={shopHeadingRowClass}>
         <h2 className={shopHeadingClass}>{t.domainsTitle}</h2>
         {data && data.limit > 0 && (
-          <Badge className={shopChipClass}>{t.domainsCount(data.domains.length, data.limit)}</Badge>
+          <Badge className={shopChipClass}>{intl("domainsCount", { n: data.domains.length, limit: data.limit })}</Badge>
         )}
       </div>
       <p className={shopTextClass}>{data && data.limit === 0 ? t.domainsNotIncluded : t.domainsHint}</p>
@@ -164,7 +164,7 @@ export function ShopDomains({
                 setData((current) =>
                   current ? { ...current, domains: current.domains.filter((item) => item.id !== domain.id) } : current,
                 );
-                setNotice(t.domainRemoved(domain.name));
+                setNotice(intl("domainRemoved", { name: domain.name }));
               }}
             />
           ))}
@@ -220,7 +220,7 @@ export function ShopDomains({
 
 /** A value to copy into a DNS panel: read-only, selectable, with a copy button named after what it copies. */
 function CopyField({ id, label, value, hint }: { id: string; label: string; value: string; hint?: string }) {
-  const t = useShopCopy();
+  const { t } = useShopCopy();
   return (
     <div className="grid gap-1.5">
       <label className="text-label/body text-muted-foreground" htmlFor={id}>
@@ -273,7 +273,7 @@ function DomainCard({
   onRemoved: () => void;
   onLive: () => void;
 }) {
-  const t = useShopCopy();
+  const { t, intl } = useShopCopy();
   const id = useId();
   // The records and their status as last checked; null until the first check (a reservation has none to check).
   const [check, setCheck] = useState<Pick<DomainCheck, "records" | "ready" | "checkedAt"> | null>(null);
@@ -335,7 +335,7 @@ function DomainCard({
     } catch (cause) {
       if (controller.signal.aborted) return;
       // A refusal (mail's rate limit says how long to wait) ends the automatic checks; "Check again" starts them over.
-      setError(describeShopError(cause, lang, t));
+      setError(describeShopError(cause, lang, { t, intl }));
       setAuto(false);
     } finally {
       if (mounted.current && request.current === controller) setBusy(null);
@@ -391,7 +391,7 @@ function DomainCard({
       // mail's reason, in the page language: the TXT record is not visible yet, wrong or expired; the wait of a rate limit;
       // the mail server not answering. Two of them say what to do next by their code (`shop.refusalCodes`).
       if (!mounted.current) return;
-      setError(describeShopError(cause, lang, t));
+      setError(describeShopError(cause, lang, { t, intl }));
       // The value ran out before it was verified: "Get a new value" becomes the way on, whatever this browser's clock says.
       if (isRefusal(cause, "domain_ownership_expired")) setExpiredValue(domain.ownership?.value ?? null);
       // Ownership was verified meanwhile (another tab, another device): read where the domain stands now.
@@ -443,7 +443,9 @@ function DomainCard({
             <CopyField id={`${id}-own-value`} label={t.domainRecordValue} value={ownership.value} />
           </div>
           <p className={cn("mt-3 text-label/[1.6]", expired ? "text-destructive" : "text-muted-foreground")}>
-            {expired ? t.domainOwnershipExpired : t.domainOwnershipExpires(formatDateTime(ownership.expiresAt))}
+            {expired
+              ? t.domainOwnershipExpired
+              : intl("domainOwnershipExpires", { date: formatDateTime(ownership.expiresAt) })}
           </p>
           <ShopActions>
             <ShopButton
@@ -515,7 +517,9 @@ function DomainCard({
               {/* Read out when a check changes the outcome. */}
               <p className="mt-4 text-sm/[1.7]" role="status">
                 {check.ready ? t.domainReady : t.domainNotReady}{" "}
-                <span className="text-muted-foreground">{t.domainCheckedAt(formatDateTime(check.checkedAt))}</span>
+                <span className="text-muted-foreground">
+                  {intl("domainCheckedAt", { date: formatDateTime(check.checkedAt) })}
+                </span>
               </p>
             </>
           )}
@@ -550,7 +554,7 @@ function DomainCard({
 }
 
 function RecordRow({ id, record, domain }: { id: string; record: DomainRecord; domain: string }) {
-  const t = useShopCopy();
+  const { t } = useShopCopy();
   const purpose = t.domainPurposes[record.purpose] ?? record.type;
   return (
     <li className="rounded-control border border-border p-4">

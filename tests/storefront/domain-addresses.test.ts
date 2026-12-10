@@ -12,7 +12,7 @@ import {
 } from "~/storefront/lib/domain-addresses";
 import { addAccountDomain, verifyAccountDomain } from "~/storefront/lib/domains";
 import { createShopOrder, ShopApiError } from "~/storefront/lib/shop";
-import { shopCopy } from "~/storefront/lib/shop-copy";
+import { shopCopy, shopIntl } from "~/storefront/lib/shop-copy";
 import { MockShopStore, SEAT_PRODUCT } from "~/storefront/mock/shop";
 import { DOMAIN_ROUTES, SHOP_ROUTES } from "~/storefront/worker/shop";
 
@@ -146,8 +146,8 @@ test("addresses: every message the panel shows has wording in both languages", (
   const keys = Object.keys(shopCopy.en).filter((key) => /^(address|alias|group|catchAll)/.test(key));
   expect(keys.length).toBeGreaterThan(30);
   for (const key of keys) expect(Object.keys(shopCopy.zh), key).toContain(key);
-  expect(shopCopy.en.addressAdded("team@example.org")).toBe("team@example.org is ready.");
-  expect(shopCopy.zh.groupSaved("team@example.org")).toBe("team@example.org 的成员已保存。");
+  expect(shopIntl.en("addressAdded", { address: "team@example.org" })).toBe("team@example.org is ready.");
+  expect(shopIntl.zh("groupSaved", { address: "team@example.org" })).toBe("team@example.org 的成员已保存。");
 });
 
 /* ---- The dev mock ---- */

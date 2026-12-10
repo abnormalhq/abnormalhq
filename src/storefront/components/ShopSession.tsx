@@ -14,7 +14,7 @@ import { useShopCopy } from "./copy/hooks";
  * a login that is not your own (say, from opening someone else's login link) is spotted here at a glance and logged out. Shows nothing when logged out or when the account cannot be read.
  */
 export function ShopSession({ lang, onSignedOut }: { lang: Lang; onSignedOut?: () => void }) {
-  const t = useShopCopy();
+  const { t, intl } = useShopCopy();
   const [email, setEmail] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -39,7 +39,7 @@ export function ShopSession({ lang, onSignedOut }: { lang: Lang; onSignedOut?: (
       setEmail(null);
       onSignedOut?.();
     } catch (cause) {
-      setError(describeShopError(cause, lang, t));
+      setError(describeShopError(cause, lang, { t, intl }));
     } finally {
       setBusy(false);
     }
@@ -50,7 +50,7 @@ export function ShopSession({ lang, onSignedOut }: { lang: Lang; onSignedOut?: (
     <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm/body text-muted-foreground">
       <span>
         <TextLink variant="inline" render={<Link href={`/${LANG_PATHS[lang]}shop/account/`} />}>
-          {t.signedInAs(email)}
+          {intl("signedInAs", { email })}
         </TextLink>
         {" · "}
         {t.sessionNote}
