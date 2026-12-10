@@ -1,4 +1,4 @@
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { isCurrentSection, langParam, switchHref } from "~/i18n/paths.ts";
 import { langCookie, langCookieFrom, langSetCookie, languageRedirect, negotiateLang } from "~/lib/lang.ts";

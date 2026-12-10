@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { test } from "node:test";
+import { test } from "vitest";
 import { localDate, localDateTime } from "~/lib/dates.ts";
 
 // In the runtime's own time zone, so only the shape is fixed here.

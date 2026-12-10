@@ -1,4 +1,4 @@
-import { test, type TestContext } from "node:test";
+import { test, vi } from "vitest";
 import assert from "node:assert/strict";
 import { desktopDownloads } from "~/data/site.ts";
 import {
@@ -94,10 +94,10 @@ test("a broken index is an error, not an empty list", () => {
 });
 
 /** Answers fetch with the given response (or error) per URL; any other URL is a test bug. */
-function mockFetch(t: TestContext, responses: Record<string, unknown>) {
+function mockFetch(responses: Record<string, unknown>) {
   const requested: string[] = [];
-  t.mock.method(console, "warn", () => {});
-  t.mock.method(globalThis, "fetch", async (input: string | URL | Request) => {
+  vi.spyOn(console, "warn").mockImplementation(() => {});
+  vi.spyOn(globalThis, "fetch").mockImplementation(async (input: string | URL | Request) => {
     const url = String(input);
     requested.push(url);
     if (!(url in responses)) throw new Error(`unexpected fetch ${url}`);
@@ -109,20 +109,20 @@ function mockFetch(t: TestContext, responses: Record<string, unknown>) {
   return requested;
 }
 
-test("the loader reads releases.json and does not need latest.json, which it asks for at the same time", async (t) => {
-  const requested = mockFetch(t, { [desktopDownloads.releases]: releaseIndex, [desktopDownloads.manifest]: 503 });
-  const warn = t.mock.method(console, "warn", () => {});
+test("the loader reads releases.json and does not need latest.json, which it asks for at the same time", async () => {
+  const requested = mockFetch({ [desktopDownloads.releases]: releaseIndex, [desktopDownloads.manifest]: 503 });
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
   const releases = await fetchDesktopReleases();
   assert.equal(releases?.current.version, "0.2.0");
   assert.deepEqual(requested.toSorted(), [desktopDownloads.manifest, desktopDownloads.releases].toSorted());
-  assert.equal(warn.mock.callCount(), 0, "an unused fallback that failed is not worth a warning");
+  assert.equal(warn.mock.calls.length, 0, "an unused fallback that failed is not worth a warning");
 });
 
-test("the loader waits for one timeout at most: latest.json is already requested while releases.json is still pending", async (t) => {
-  t.mock.method(console, "warn", () => {});
+test("the loader waits for one timeout at most: latest.json is already requested while releases.json is still pending", async () => {
+  vi.spyOn(console, "warn").mockImplementation(() => {});
   const requested: string[] = [];
   let failList: (error: Error) => void = () => {};
-  t.mock.method(globalThis, "fetch", async (input: string | URL | Request) => {
+  vi.spyOn(globalThis, "fetch").mockImplementation(async (input: string | URL | Request) => {
     const url = String(input);
     requested.push(url);
     if (url === desktopDownloads.manifest) return Response.json(releaseIndex.releases[1]);
@@ -139,31 +139,31 @@ for (const [why, answer] of [
   ["is broken", { latest: "0.9.0", releases: [] }],
   ["cannot be reached", new TypeError("fetch failed")],
 ] as const) {
-  test(`the loader falls back to latest.json when releases.json ${why}`, async (t) => {
-    mockFetch(t, { [desktopDownloads.releases]: answer, [desktopDownloads.manifest]: releaseIndex.releases[1] });
+  test(`the loader falls back to latest.json when releases.json ${why}`, async () => {
+    mockFetch({ [desktopDownloads.releases]: answer, [desktopDownloads.manifest]: releaseIndex.releases[1] });
     const releases = await fetchDesktopReleases();
     assert.equal(releases?.current.version, "0.1.0");
     assert.deepEqual(releases?.previous, []);
   });
 }
 
-test("the loader gives no versions, without throwing, when neither file can be read", async (t) => {
-  mockFetch(t, { [desktopDownloads.releases]: 503, [desktopDownloads.manifest]: new TypeError("fetch failed") });
+test("the loader gives no versions, without throwing, when neither file can be read", async () => {
+  mockFetch({ [desktopDownloads.releases]: 503, [desktopDownloads.manifest]: new TypeError("fetch failed") });
   assert.equal(await fetchDesktopReleases(), undefined);
 });
 
-test("the loader asks again on every call, so a long-lived Worker sees new releases", async (t) => {
-  const requested = mockFetch(t, { [desktopDownloads.releases]: releaseIndex, [desktopDownloads.manifest]: 503 });
+test("the loader asks again on every call, so a long-lived Worker sees new releases", async () => {
+  const requested = mockFetch({ [desktopDownloads.releases]: releaseIndex, [desktopDownloads.manifest]: 503 });
   await fetchDesktopReleases();
   await fetchDesktopReleases();
   assert.equal(requested.filter((url) => url === desktopDownloads.releases).length, 2);
 });
 
-test("the loader keeps Next.js from caching the list and lets the edge cache it for a minute", async (t) => {
-  t.mock.method(console, "warn", () => {});
-  const fetch = t.mock.method(globalThis, "fetch", async () => Response.json(releaseIndex));
+test("the loader keeps Next.js from caching the list and lets the edge cache it for a minute", async () => {
+  vi.spyOn(console, "warn").mockImplementation(() => {});
+  const fetch = vi.spyOn(globalThis, "fetch").mockImplementation(async () => Response.json(releaseIndex));
   await fetchDesktopReleases();
-  const init = fetch.mock.calls[0]!.arguments[1] as RequestInit & { cf?: { cacheTtl?: number } };
+  const init = fetch.mock.calls[0]![1] as RequestInit & { cf?: { cacheTtl?: number } };
   assert.equal(init.cache, "no-store");
   assert.equal(init.cf?.cacheTtl, 60);
 });

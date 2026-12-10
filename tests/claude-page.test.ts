@@ -1,4 +1,4 @@
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { claudeCodeAdd, claudeCodeRemove, claudeContent, connectorUrl } from "~/content/claude/index.ts";

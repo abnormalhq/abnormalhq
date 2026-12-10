@@ -9,7 +9,7 @@
     "build": "next build",
     "lint": "oxlint && node eslint/lint-css.mjs --tolerant --ignore \"src/styles/abnormal*.css\"",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "node --import ./scripts/alias.ts --test tests/*.test.ts && vitest run",
+    "test": "vitest run",
     "test:watch": "vitest",
     "knip": "knip",
     "check": "pnpm lint && pnpm knip && pnpm typecheck && pnpm test",

@@ -1,4 +1,4 @@
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { desktopAppName, desktopDownloads, site } from "~/data/site.ts";
 import { copies, marketingTranslator } from "~/i18n/index.ts";

@@ -1,4 +1,4 @@
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import config from "../next.config.ts";
 import { developersSite, linksFor } from "~/data/site.ts";
