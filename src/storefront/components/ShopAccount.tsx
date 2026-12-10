@@ -60,6 +60,7 @@ import {
   shopHeadingClass,
   shopHeadingRowClass,
   shopInputClass,
+  shopFillClass,
   shopOrderPageClass,
   shopTextClass,
 } from "./ShopParts";
@@ -319,8 +320,9 @@ export function ShopAccount({ lang }: { lang: Lang }) {
 
   const date = (value: string) => formatDateTime(value);
 
+  const waiting = !googleReturn && !resetToken && !loginToken && account === undefined;
   return (
-    <div className={shopOrderPageClass}>
+    <div className={cn(shopOrderPageClass, waiting && shopFillClass)}>
       <ShopTextLink href={`/${LANG_PATHS[lang]}shop/`}>← {t.backToShop}</ShopTextLink>
       <ShopHero eyebrow={t.accountEyebrow} title={t.accountTitle}>
         {t.accountDescription}
@@ -366,9 +368,7 @@ export function ShopAccount({ lang }: { lang: Lang }) {
           onRejected={setError}
         />
       ) : account === undefined ? (
-        <Card>
-          <LoadingState>{t.loading}</LoadingState>
-        </Card>
+        <LoadingState>{t.loading}</LoadingState>
       ) : account === null ? (
         <ShopPanel>
           <ToggleGroup

@@ -17,6 +17,12 @@ import { cn } from "~/lib/utils";
 
 export const shopPageClass = "pt-9 max-narrow:pt-5.5";
 export const shopOrderPageClass = cn(shopPageClass, "mx-auto max-w-195");
+/**
+ * A shop page while its content loads: the site's main is a plain block under a fixed header, so the page column has no height of its
+ * own. This gives it the viewport less the header and the column's paddings, as a column, so a LoadingState after the page's heading
+ * takes the rest and sits in the middle of what is left of the screen.
+ */
+export const shopFillClass = "flex min-h-[calc(100dvh-10.75rem)] flex-col sm:min-h-[calc(100dvh-12.25rem)]";
 export const shopHeadingClass = "text-xl max-narrow:text-lg max-narrow:leading-[1.4]";
 export const shopTextClass = "mt-2.5 text-sm/[1.7] text-muted-foreground";
 export const shopInputClass = "h-auto min-h-10 py-2 text-base/body disabled:cursor-default disabled:opacity-100";
@@ -198,7 +204,7 @@ export function ShopField({
  */
 export function ShopPageLoading({ children }: { children: ReactNode }) {
   return (
-    <div className={shopPageClass}>
+    <div className={cn(shopPageClass, shopFillClass)}>
       <LoadingState>{children}</LoadingState>
     </div>
   );

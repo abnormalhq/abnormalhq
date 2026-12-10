@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { EmptyState, EmptyStateDescription } from "~/components/ui/empty-state";
-import { Card } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
 import { NativeSelect } from "~/components/ui/native-select";
 import { LANG_PATHS, type Lang } from "~/storefront/i18n";
@@ -40,6 +39,7 @@ import {
   shopHeadingRowClass,
   shopInputClass,
   shopNoteClass,
+  shopFillClass,
   shopOrderPageClass,
   shopPriceAmountClass,
   shopPriceLineClass,
@@ -153,7 +153,7 @@ function ShopRenewContent({ lang, token }: { lang: Lang; token: string }) {
   const date = (value: string) => formatDateTime(value);
 
   return (
-    <div className={shopOrderPageClass}>
+    <div className={cn(shopOrderPageClass, !loadError && !summary && shopFillClass)}>
       <ShopTextLink href={`/${LANG_PATHS[lang]}shop/`}>← {t.backToShop}</ShopTextLink>
       <ShopSession lang={lang} />
       <ShopHero
@@ -169,9 +169,7 @@ function ShopRenewContent({ lang, token }: { lang: Lang; token: string }) {
           </EmptyStateDescription>
         </EmptyState>
       ) : !summary ? (
-        <Card>
-          <LoadingState>{t.loading}</LoadingState>
-        </Card>
+        <LoadingState>{t.loading}</LoadingState>
       ) : (
         <>
           <ShopPanel>
