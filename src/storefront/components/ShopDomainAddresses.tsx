@@ -23,6 +23,7 @@ import { describeShopError } from "~/storefront/lib/shop-error";
 import { useShopCopy } from "./copy/hooks";
 import { cn } from "~/lib/utils";
 import { ShopActions, ShopAlert, ShopButton, ShopField, shopChipClass, shopInputClass } from "./ShopParts";
+import { LoadingState } from "~/components/ui/spinner";
 
 type Busy = "alias" | "group" | "catch-all" | `remove:${string}` | `save:${string}` | null;
 
@@ -99,11 +100,7 @@ export function ShopDomainAddresses({
         {t.addressesTitle}
       </h4>
       <p className="mt-1.5 text-label/[1.7] text-muted-foreground">{t.addressesHint}</p>
-      {data === undefined && !loadError && (
-        <p className="mt-3 text-sm/[1.7] text-muted-foreground" role="status">
-          {t.addressesLoading}
-        </p>
-      )}
+      {data === undefined && !loadError && <LoadingState variant="compact">{t.addressesLoading}</LoadingState>}
       {loadError && (
         <>
           <ShopAlert className="mt-3 mb-0">{loadError}</ShopAlert>

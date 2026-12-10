@@ -34,7 +34,6 @@ import {
   ShopPanel,
   ShopStatus,
   ShopTextLink,
-  shopEmptyClass,
   shopEmptyStateClass,
   shopEmptyTextClass,
   shopHeadingClass,
@@ -52,6 +51,7 @@ import { paidPeriodLimit } from "~/storefront/lib/trial";
 import { ShopSeatStepper } from "./ShopSeatStepper";
 import { ShopSession } from "./ShopSession";
 import { planName, sizeLabel } from "~/storefront/lib/plan-text";
+import { LoadingState } from "~/components/ui/spinner";
 
 export function ShopRenew({ lang }: { lang: Lang }) {
   const token = useSearchParams().get("t") ?? "";
@@ -169,8 +169,8 @@ function ShopRenewContent({ lang, token }: { lang: Lang; token: string }) {
           </EmptyStateDescription>
         </EmptyState>
       ) : !summary ? (
-        <Card className={shopEmptyClass} render={<p role="status" />}>
-          {t.loading}
+        <Card>
+          <LoadingState>{t.loading}</LoadingState>
         </Card>
       ) : (
         <>

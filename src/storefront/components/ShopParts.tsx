@@ -9,7 +9,7 @@ import { FieldMessage } from "~/components/ui/field-message";
 import { Label } from "~/components/ui/label";
 import { DescriptionItem, DescriptionList } from "~/components/ui/description-list";
 import { Eyebrow, PageLead, PageTitle } from "~/components/ui/section-heading";
-import { Spinner } from "~/components/ui/spinner";
+import { LoadingState } from "~/components/ui/spinner";
 import { StatusLabel } from "~/components/ui/status-label";
 import { Stepper, StepperContent, StepperIndicator, StepperItem, StepperTitle } from "~/components/ui/stepper";
 import { TextLink } from "~/components/ui/text-link";
@@ -199,10 +199,7 @@ export function ShopField({
 export function ShopPageLoading({ children }: { children: ReactNode }) {
   return (
     <div className={shopPageClass}>
-      <p role="status" className="flex items-center gap-2.5">
-        <Spinner />
-        {children}
-      </p>
+      <LoadingState>{children}</LoadingState>
     </div>
   );
 }

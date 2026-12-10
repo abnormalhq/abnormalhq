@@ -68,6 +68,7 @@ import { ShopDomains } from "./ShopDomains";
 import { ShopMailboxManager } from "./ShopMailboxManager";
 import { useTurnstile } from "./Turnstile";
 import { planName } from "~/storefront/lib/plan-text";
+import { LoadingState } from "~/components/ui/spinner";
 
 /** What stops a new password typed twice from being sent: its length (counted in characters), then the two entries differing; the empty string when nothing does. */
 function newPasswordProblem(password: string, again: string, { t, intl }: ShopText): string {
@@ -365,8 +366,8 @@ export function ShopAccount({ lang }: { lang: Lang }) {
           onRejected={setError}
         />
       ) : account === undefined ? (
-        <Card className={shopEmptyClass} render={<p role="status" />}>
-          {t.loading}
+        <Card>
+          <LoadingState>{t.loading}</LoadingState>
         </Card>
       ) : account === null ? (
         <ShopPanel>

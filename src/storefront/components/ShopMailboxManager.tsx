@@ -48,6 +48,7 @@ import {
 } from "./ShopParts";
 import { ShopSeats } from "./ShopSeats";
 import { planName, sizeLabel } from "~/storefront/lib/plan-text";
+import { LoadingState } from "~/components/ui/spinner";
 
 /** The action open on one mailbox: only one at a time on the page. */
 type Open = { mailboxId: string; kind: "password" | "delete" } | { orderId: string; kind: "create" } | null;
@@ -193,11 +194,7 @@ export function ShopMailboxManager({
         </p>
       )}
       {data === undefined ? (
-        !loadError && (
-          <p className={shopTextClass} role="status">
-            {t.loading}
-          </p>
-        )
+        !loadError && <LoadingState variant="compact">{t.loading}</LoadingState>
       ) : data.groups.length === 0 ? (
         <p className={shopTextClass}>
           {t.mailboxesEmpty}{" "}
