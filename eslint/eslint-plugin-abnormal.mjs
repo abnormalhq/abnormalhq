@@ -201,10 +201,15 @@ function withoutLineHeight(value) {
 /** The utility a class names, without its variants (hover:, md:, dark:, group-data-[x]/name:) or the ! marker. */
 function split(token) {
   let depth = 0;
+  let quote = "";
   let cut = -1;
   for (let index = 0; index < token.length; index++) {
     const char = token[index];
-    if (char === "[" || char === "(") depth++;
+    // As in classCandidates, an escaped character and anything quoted inside brackets is content.
+    if (char === "\\") index++;
+    else if (quote) quote = char === quote ? "" : quote;
+    else if (depth > 0 && (char === "'" || char === '"')) quote = char;
+    else if (char === "[" || char === "(") depth++;
     else if (char === "]" || char === ")") depth--;
     else if (char === ":" && depth === 0) cut = index;
   }
@@ -350,10 +355,12 @@ export function deprecatedColorClass(token) {
 /**
  * Each whole class in a string, with its index. Whitespace and quotes split classes only outside brackets and
  * parentheses, so an arbitrary variant such as [&[data-token='bg-brand']]:block stays one class and the quoted value in
- * its selector is never read as a class of its own.
+ * its selector is never read as a class of its own. Inside brackets a quoted value is content, so the ( in
+ * content-['('] neither opens nor closes anything.
  */
 export function* classCandidates(text) {
   let depth = 0;
+  let quote = "";
   let start = -1;
   for (let index = 0; index <= text.length; index++) {
     const char = text[index];
@@ -366,9 +373,71 @@ export function* classCandidates(text) {
     if (start < 0) start = index;
     // An escaped character never opens, closes or splits anything.
     if (char === "\\") index++;
+    else if (quote) quote = char === quote ? "" : quote;
+    else if (char === "'" || char === '"') quote = char;
     else if (char === "[" || char === "(") depth++;
     else if ((char === "]" || char === ")") && depth > 0) depth--;
   }
+}
+
+const SIMPLE_ESCAPES = { b: "\b", f: "\f", n: "\n", r: "\r", t: "\t", v: "\v" };
+
+/**
+ * The value a string literal's or template part's source text stands for, with, for each of its characters, the index
+ * in the source text it came from (and one more entry for the end). The rule reads the value, since `\n` between two
+ * classes separates them, and reports at the source index. Returns undefined for a source it can't read, such as a
+ * legacy octal escape; the caller then reports on the whole node.
+ */
+function decodeSource(source, template) {
+  let text = "";
+  const at = [];
+  const push = (value, index) => {
+    text += value;
+    for (let unit = 0; unit < value.length; unit++) at.push(index);
+  };
+  for (let index = 0; index < source.length; index++) {
+    const char = source[index];
+    if (template && char === "\r") {
+      // A template's line break is always \n, whatever the file uses.
+      push("\n", index);
+      if (source[index + 1] === "\n") index++;
+      continue;
+    }
+    if (char !== "\\") {
+      push(char, index);
+      continue;
+    }
+    const next = source[index + 1];
+    if (next === undefined) return undefined;
+    // A backslash before a line break continues the string on the next line and stands for nothing.
+    if (next === "\r" || next === "\n" || next === "\u2028" || next === "\u2029") {
+      index += next === "\r" && source[index + 2] === "\n" ? 2 : 1;
+      continue;
+    }
+    const hex =
+      next === "x"
+        ? source.slice(index + 2, index + 4).match(/^[\da-f]{2}/i)?.[0]
+        : next === "u"
+          ? (source.slice(index + 2).match(/^\{[\da-f]+\}/i)?.[0] ??
+            source.slice(index + 2, index + 6).match(/^[\da-f]{4}/i)?.[0])
+          : undefined;
+    if (hex) {
+      const point = Number.parseInt(hex.replace(/[{}]/g, ""), 16);
+      if (point > 0x10ffff) return undefined;
+      push(String.fromCodePoint(point), index);
+      index += 1 + hex.length;
+    } else if (next === "x" || next === "u") return undefined;
+    else if (/[0-9]/.test(next)) {
+      if (next !== "0" || /[0-9]/.test(source[index + 2] ?? "")) return undefined;
+      push("\0", index);
+      index++;
+    } else {
+      push(SIMPLE_ESCAPES[next] ?? next, index);
+      index++;
+    }
+  }
+  at.push(source.length);
+  return { text, at };
 }
 
 /** Strings that name a module, not classes: import and export sources, import(), require() and require.resolve(). */
@@ -402,19 +471,36 @@ const noDeprecatedColors = {
      * and joinedEnd say that run-time text (a `+` or an interpolation) touches that edge of the text: a class there may
      * be only part of one (`bg-secondary${suffix}`), so it is left alone.
      */
-    function check(node, text, offset, joinedStart, joinedEnd) {
+    function check(node, text, offset, joinedStart, joinedEnd, at) {
       if (text.length > 4000 || !text.includes("-")) return;
       for (const [index, token] of classCandidates(text)) {
         if ((joinedStart && index === 0) || (joinedEnd && index + token.length === text.length)) continue;
         const problem = deprecatedColorClass(token);
         if (!problem) continue;
-        const start = offset + index;
+        const message = `"${token}": ${problem.name} is a deprecated name for ${DEPRECATED_COLORS[problem.name]}; use "${problem.replacement}".`;
+        if (at === null) {
+          context.report({ node, message });
+          continue;
+        }
+        const start = offset + (at ? at[index] : index);
+        const end = offset + (at ? at[index + token.length] : index + token.length);
         context.report({
           node,
-          loc: { start: sourceCode.getLocFromIndex(start), end: sourceCode.getLocFromIndex(start + token.length) },
-          message: `"${token}": ${problem.name} is a deprecated name for ${DEPRECATED_COLORS[problem.name]}; use "${problem.replacement}".`,
+          loc: { start: sourceCode.getLocFromIndex(start), end: sourceCode.getLocFromIndex(end) },
+          message,
         });
       }
+    }
+    /**
+     * Checks the value a string stands for. at maps it back to the source; when the source can't be read (or reads to
+     * something else than the parser's value) the report covers the whole node.
+     */
+    function checkValue(node, source, value, offset, joinedStart, joinedEnd, template) {
+      if (typeof value !== "string") return;
+      if (source === value) return check(node, value, offset, joinedStart, joinedEnd);
+      const decoded = decodeSource(source, template);
+      const at = decoded?.text === value ? decoded.at : null;
+      check(node, value, offset, joinedStart, joinedEnd, at);
     }
     /** Whether a `+` joins more text to the node's start or end. */
     function joins(node) {
@@ -425,7 +511,10 @@ const noDeprecatedColors = {
     return {
       Literal(node) {
         if (typeof node.value !== "string" || namesModule(node)) return;
-        check(node, sourceCode.getText(node).slice(1, -1), node.range[0] + 1, ...joins(node));
+        // A JSX attribute's string has no escapes: its source is its value.
+        const source = sourceCode.getText(node).slice(1, -1);
+        const value = node.parent?.type === "JSXAttribute" ? source : node.value;
+        checkValue(node, source, value, node.range[0] + 1, ...joins(node), false);
       },
       TemplateLiteral(node) {
         // A tagged template (String.raw`…`, css`…`) is the tag's input, not a class list.
@@ -434,12 +523,14 @@ const noDeprecatedColors = {
         node.quasis.forEach((quasi, index) => {
           // A quasi's source text starts with ` or } and ends with ` or ${.
           const text = sourceCode.getText(quasi);
-          check(
+          checkValue(
             quasi,
             text.slice(1, quasi.tail ? -1 : -2),
+            quasi.value.cooked,
             quasi.range[0] + 1,
             index > 0 || joinedStart,
             !quasi.tail || joinedEnd,
+            true,
           );
         });
       },
