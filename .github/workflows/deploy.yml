@@ -32,6 +32,13 @@ jobs:
     permissions:
       contents: read
       actions: read
+    # The same gate as the concurrency group above, so a failed or pull request CI run never reaches the call that receives the
+    # Cloudflare token, whatever the shared workflow checks itself.
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main'))
     uses: abnormalhq/.github/.github/workflows/deploy-worker.yml@main
     with:
       # CI has already run pnpm cf:build (checks, this build and a dry-run deploy) on this commit, so only the build is repeated.
