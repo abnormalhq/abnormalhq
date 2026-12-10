@@ -4,7 +4,7 @@ import { helpPath, helpSlugs, type HelpArticle, type HelpContent, type HelpSlug 
 import { helpZh } from "./zh.ts";
 
 export { helpCategoryIds, helpPath, helpSlugs } from "./types.ts";
-export type { DocBlock, DocSection, HelpArticle, HelpCategoryId, HelpContent, HelpSlug } from "./types.ts";
+export type { DocBlock, DocSection, HelpArticle, HelpContent, HelpSlug } from "./types.ts";
 
 export const helpContent: Record<Lang, HelpContent> = { en: helpEn, zh: helpZh };
 

@@ -312,14 +312,6 @@ export function isFiatCurrency(value: unknown): value is string {
 }
 
 /**
- * Currency of an amount: a card currency (isFiatCurrency), "usdt" for a USDT amount (hundredths of a USDT; not ISO 4217, hence
- * four letters), or the empty string for a legacy order's (LEGACY_PROVIDER), whose unit the shop no longer names.
- */
-export function isCurrency(value: unknown): value is string {
-  return value === "" || value === USDT_CURRENCY || isFiatCurrency(value);
-}
-
-/**
  * Whether an amount's currency is the one its way of paying counts in: a card currency for Stripe, "usdt" for USDT. An
  * amount whose currency says otherwise cannot be shown, so an answer carrying one is not used.
  */

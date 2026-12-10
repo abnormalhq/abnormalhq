@@ -37,7 +37,6 @@ import {
 
 export {
   catalogPlans,
-  checkAddress,
   clampSeats,
   currencyFits,
   formatAmount,
@@ -50,7 +49,6 @@ export {
   LEGACY_PROVIDER,
   PAYMENT_PROVIDERS,
   parseShopCatalog,
-  PLAN_KINDS,
   REFUSAL_CODES,
   seatCardPrice,
   seatTotals,
@@ -58,9 +56,6 @@ export {
   ShopApiError,
   shopApiRoot,
   USDT_CURRENCY,
-  type AddressAvailability,
-  type PlanKind,
-  type RefusalCode,
   type SeatProduct,
   type ShopCatalog,
   type OrderPrice,
@@ -71,7 +66,6 @@ export {
   type UsdtChain,
   type UsdtChainOption,
   type UsdtNetwork,
-  type UsdtPayment,
 } from "./catalog.ts";
 
 export interface PublicShopOrder {

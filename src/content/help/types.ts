@@ -128,15 +128,6 @@ export interface DevDocSection {
   slot?: "errors" | "reference";
 }
 
-/** The developer documentation (/developers/): one document of the security overview's shape, with code blocks. */
-export interface DevelopersContent {
-  title: string;
-  summary: string;
-  /** YYYY-MM-DD: when the statements were last checked against mail's docs/api.md, mcp.md and api-versioning.md. */
-  reviewed: string;
-  sections: readonly DevDocSection[];
-}
-
 /** The page path of an article, without the language prefix. */
 export function helpPath(slug: HelpSlug): `/help/${HelpSlug}/` {
   return `/help/${slug}/`;
