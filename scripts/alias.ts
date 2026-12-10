@@ -1,7 +1,7 @@
 /*
- * Resolves the `~` alias (tsconfig's `"~/*": ["./src/*"]`) for code Node runs directly: `node --test` on tests/*.test.ts
- * and the scripts here. Next, Vitest and Wrangler read the alias from their own configs; Node has no such setting, so the
- * test and script commands load this file first with `node --import ./scripts/alias.ts`.
+ * Resolves the `~` alias (tsconfig's `"~/*": ["./src/*"]`) for the scripts here, which Node runs directly. Next, Vitest
+ * and Wrangler read the alias from their own configs; Node has no such setting, so the script commands load this file
+ * first with `node --import ./scripts/alias.ts`.
  */
 import { existsSync, statSync } from "node:fs";
 import { registerHooks } from "node:module";

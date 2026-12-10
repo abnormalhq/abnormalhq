@@ -4,7 +4,7 @@
 
 The website development baseline is Node.js 26.14.0 (see `.node-version`) and pnpm 12.26.0 (the exact `packageManager` pin in both the root and `video/package.json`). The `engines` fields state the minimum the toolchain actually needs, Node.js 22.22.1 and pnpm 12; `tests/toolchain.test.ts` checks that the Node floor is not below any direct dependency's requirement. The toolchain also includes TypeScript, Prettier (print width 120), ESLint, husky, lint-staged and commitlint.
 
-Website type checking uses TypeScript 7 (`typescript`): `pnpm typecheck` runs its `tsc`, and `next build` type-checks through the same TypeScript 7 CLI. The isolated `video/` project keeps its own TypeScript 6 alias; its `pnpm typecheck` runs `tsc6 --noEmit`, not the website's TypeScript 7 checker. `tsconfig.json` sets `useDefineForClassFields: true` explicitly: tsc and `node --test` already use define semantics for class fields with an ES2022 target, but Next.js's SWC only honors an explicit value and compiles with assignment semantics otherwise, so the build would differ from the tests.
+Website type checking uses TypeScript 7 (`typescript`): `pnpm typecheck` runs its `tsc`, and `next build` type-checks through the same TypeScript 7 CLI. The isolated `video/` project keeps its own TypeScript 6 alias; its `pnpm typecheck` runs `tsc6 --noEmit`, not the website's TypeScript 7 checker. `tsconfig.json` sets `useDefineForClassFields: true` explicitly: tsc and Node's type stripping already use define semantics for class fields with an ES2022 target, but Next.js's SWC only honors an explicit value and compiles with assignment semantics otherwise, so the build would differ from the tests.
 
 ```sh
 pnpm install
@@ -23,7 +23,7 @@ The dev server is at `http://localhost:4320`, and the local workerd preview at `
 pnpm check         # lint + typecheck + test
 pnpm lint          # Oxlint (eslint-config-next's rules, type-aware ones through oxlint-tsgolint), then the CSS theme check
 pnpm typecheck     # next typegen and TypeScript check
-pnpm test          # node --test (tests/*.test.ts: inquiry logic, pricing, copy, metadata, legal documents, agent entry points, language, old-domain redirects, cache, security headers, theme), then vitest (tests/storefront/)
+pnpm test          # vitest: tests/*.test.ts (inquiry logic, pricing, copy, metadata, legal documents, agent entry points, language, old-domain redirects, cache, security headers, theme), tests/storefront/ and tests/bundled/
 pnpm format:check  # Oxfmt check (pnpm format rewrites)
 pnpm build         # next build
 pnpm cf:preview    # OpenNext build, previewed in local workerd (port 8786)

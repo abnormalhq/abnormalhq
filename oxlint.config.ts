@@ -135,10 +135,8 @@ export default defineConfig({
         "typescript/no-floating-promises": [
           "error",
           {
-            // node:test runs the tests it registers; the promise test() and describe() return needs no handling.
-            allowForKnownSafeCalls: [
-              { from: "package", package: "node:test", name: ["test", "it", "describe", "suite"] },
-            ],
+            // Vitest runs the tests it registers; what test() and describe() return needs no handling.
+            allowForKnownSafeCalls: [{ from: "package", package: "vitest", name: ["test", "it", "describe", "suite"] }],
           },
         ],
         "typescript/no-misused-promises": "error",

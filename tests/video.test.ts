@@ -1,4 +1,4 @@
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { absoluteUrl, configuredVideo, promoVideos, site, videoMimeType, type PromoVideo } from "~/data/site.ts";

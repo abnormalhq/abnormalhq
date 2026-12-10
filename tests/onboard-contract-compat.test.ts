@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import test from "node:test";
+import { onTestFinished, test } from "vitest";
 import { checkContracts, compatibilityErrors, verifyArtifact } from "../scripts/contract-compat.ts";
 
 const published = JSON.parse(readFileSync("docs/onboard-contract.json", "utf8"));
@@ -72,9 +72,9 @@ test("a substituted snapshot fails its pinned checksum", () => {
   assert.throws(() => verifyArtifact("{}", lock), /checksum/);
 });
 
-test("the PR base protects later additions even when the pinned snapshot still passes", async (t) => {
+test("the PR base protects later additions even when the pinned snapshot still passes", async () => {
   const directory = mkdtempSync(join(tmpdir(), "storefront-contract-"));
-  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  onTestFinished(() => rmSync(directory, { recursive: true, force: true }));
   const source = JSON.stringify(published);
   const lock = JSON.parse(readFileSync("docs/onboard-contract.lock.json", "utf8"));
   lock.sha256 = createHash("sha256").update(source).digest("hex");

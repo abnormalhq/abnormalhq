@@ -1,4 +1,4 @@
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { languageRedirect } from "~/lib/lang.ts";
 import { legacyPath, legacyRedirect } from "~/storefront/worker/legacy.ts";

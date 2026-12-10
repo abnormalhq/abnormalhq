@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { test } from "node:test";
+import { test } from "vitest";
 import { satisfies } from "./support/semver.ts";
 
 const manifest = JSON.parse(readFileSync("package.json", "utf8"));
@@ -12,8 +12,8 @@ test("engines.node is a floor every tool this website runs supports", () => {
   const floor = manifest.engines.node.match(/^>=(\d+\.\d+\.\d+)$/)?.[1];
   assert.ok(floor, `engines.node is a plain >= floor, not ${manifest.engines.node}`);
   const needs: [string, string][] = [
-    // `pnpm test` runs node --test on .ts sources: type stripping without a flag.
-    ["node --test on TypeScript", "^22.18.0 || >=23.6.0"],
+    // The scripts (`pnpm indexnow`, scripts/og-images.ts) run .ts sources on Node: type stripping without a flag.
+    ["node on TypeScript scripts", "^22.18.0 || >=23.6.0"],
   ];
   for (const name of Object.keys({ ...manifest.dependencies, ...manifest.devDependencies })) {
     const engines = JSON.parse(readFileSync(join("node_modules", name, "package.json"), "utf8")).engines?.node;
@@ -25,8 +25,8 @@ test("engines.node is a floor every tool this website runs supports", () => {
 });
 
 test("tsconfig pins the class-field semantics, so Next compiles fields as tsc and the tests do", () => {
-  // Next's SWC reads only an explicit useDefineForClassFields and compiles [[Set]] fields without it, while tsc, node
-  // --test (type stripping keeps fields as they are) use define semantics for an ES2022 target.
+  // Next's SWC reads only an explicit useDefineForClassFields and compiles [[Set]] fields without it, while tsc and Node's
+  // type stripping (which keeps fields as they are) use define semantics for an ES2022 target.
   const { compilerOptions } = JSON.parse(readFileSync("tsconfig.json", "utf8"));
   assert.equal(compilerOptions.target, "ES2022");
   assert.equal(compilerOptions.useDefineForClassFields, true);
