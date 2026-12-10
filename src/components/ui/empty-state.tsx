@@ -7,7 +7,8 @@ import { cn } from "~/lib/utils";
  * What a list, a search or a page shows when it has nothing to show: an icon, a title, a sentence and the next step
  * (create the first one, clear the filters, go back home).
  * `default` is the large block that stands in for a whole list or page: centered, with room around it and no box, so
- * it reads as the page saying something rather than one more card. `compact` is the dashed box that stands in for one panel or section among others (no logs yet, no domain to
+ * it reads as the page saying something rather than one more card. In a flex column it takes the height left
+ * (`flex-1`) and sits in its middle, as LoadingState does, so an empty list and a loading one sit in the same place. `compact` is the dashed box that stands in for one panel or section among others (no logs yet, no domain to
  * choose), left-aligned and in the text's own size, usually with a sentence and nothing else.
  * Every word comes in as children. The title is a paragraph unless `render` on EmptyStateTitle makes it the heading
  * the outline needs, such as the h1 of a not-found page.
@@ -15,7 +16,7 @@ import { cn } from "~/lib/utils";
 const emptyStateVariants = cva("group/empty-state flex min-w-0 flex-col text-muted-foreground", {
   variants: {
     variant: {
-      default: "items-center gap-3 px-6 py-16 text-center",
+      default: "flex-1 items-center justify-center gap-3 px-6 py-16 text-center",
       compact: "items-start gap-2 rounded-control border border-dashed border-border p-5 text-sm",
     },
   },

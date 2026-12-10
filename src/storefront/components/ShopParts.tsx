@@ -9,7 +9,7 @@ import { FieldMessage } from "~/components/ui/field-message";
 import { Label } from "~/components/ui/label";
 import { DescriptionItem, DescriptionList } from "~/components/ui/description-list";
 import { Eyebrow, PageLead, PageTitle } from "~/components/ui/section-heading";
-import { Spinner } from "~/components/ui/spinner";
+import { LoadingState } from "~/components/ui/spinner";
 import { StatusLabel } from "~/components/ui/status-label";
 import { Stepper, StepperContent, StepperIndicator, StepperItem, StepperTitle } from "~/components/ui/stepper";
 import { TextLink } from "~/components/ui/text-link";
@@ -17,6 +17,15 @@ import { cn } from "~/lib/utils";
 
 export const shopPageClass = "pt-9 max-narrow:pt-5.5";
 export const shopOrderPageClass = cn(shopPageClass, "mx-auto max-w-195");
+/**
+ * A shop page while its content loads: the site's main is a plain block under a fixed header, so the page column has no height of its
+ * own. This gives it the viewport less what sits outside it, as a column, so a LoadingState after the page's heading takes the rest
+ * and sits in the middle of what is left of the screen, with the footer just below the fold. Outside it: the header main is padded
+ * for (pt-19.75, pt-14 below sm) and StorePage's bottom padding (pb-20, pb-16 at tablet), in rem like them, so the sum follows the
+ * text size. Its own top padding is inside the min-height.
+ */
+export const shopFillClass =
+  "flex min-h-[calc(100dvh-9.9375rem)] flex-col max-tablet:min-h-[calc(100dvh-8.9375rem)] max-sm:min-h-[calc(100dvh-7.5rem)]";
 export const shopHeadingClass = "text-xl max-narrow:text-lg max-narrow:leading-[1.4]";
 export const shopTextClass = "mt-2.5 text-sm/[1.7] text-muted-foreground";
 export const shopInputClass = "h-auto min-h-10 py-2 text-base/body disabled:cursor-default disabled:opacity-100";
@@ -198,11 +207,8 @@ export function ShopField({
  */
 export function ShopPageLoading({ children }: { children: ReactNode }) {
   return (
-    <div className={shopPageClass}>
-      <p role="status" className="flex items-center gap-2.5">
-        <Spinner />
-        {children}
-      </p>
+    <div className={cn(shopPageClass, shopFillClass)}>
+      <LoadingState>{children}</LoadingState>
     </div>
   );
 }
