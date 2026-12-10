@@ -23,8 +23,6 @@ export const SEATS_PARAM = "seats";
 export const ADDRESS_PARAM = "address";
 /** A plan id as mail issues record ids: 15 lowercase letters and digits. */
 export const PLAN_ID = /^[a-z0-9]{15}$/;
-/** The rough shape of a carried address, for the language toggle's allowlist (src/i18n/paths.ts); parseAddress checks it properly. */
-export const ADDRESS_SHAPE = /^[a-z0-9._-]{1,64}@[a-z0-9.-]{1,253}$/;
 const DOMAIN = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
 export const ADDRESS_STORAGE_KEY = "abnormal-address";
 

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignoreExportsUsedInFile": true,
+  "entry": [
+    "open-next.config.ts",
+    // Run by hand to regenerate committed assets (docs/content-pages.md, docs/agents-and-seo.md).
+    "scripts/*.ts",
+  ],
+  // The promo video is a Remotion project of its own (video/package.json), not installed with the site.
+  "ignore": ["video/**"],
+  // Next's MDX loader takes the remark and rehype plugins as package-name strings (src/content/legal/mdx.ts), and
+  // src/content/legal/sources.ts names raw-loader in an import attribute, so knip sees no import of them.
+  "ignoreDependencies": [
+    "raw-loader",
+    "rehype-slug",
+    "@stefanprobst/rehype-extract-toc",
+    "remark-frontmatter",
+    "remark-gfm",
+    "remark-mdx-frontmatter",
+    "remark-smartypants",
+  ],
+  "ignoreIssues": {
+    // Copies installed from the @abnormal registry (abnormalhq/ui): items are installed whole, so they export more than the site uses.
+    "src/components/ui/**": ["exports", "types"],
+    "src/components/brand/**": ["exports", "types"],
+    "src/lib/utils.ts": ["exports", "types"],
+    // The registry's ESLint plugin; Oxlint loads it, so ESLint is never installed.
+    "eslint/**": ["unlisted"],
+  },
+}

@@ -9,10 +9,6 @@ import type { MessageTree } from "~/i18n/message-types.ts";
 export type Lang = "zh" | "en";
 export const LANGS: readonly Lang[] = ["en", "zh"];
 
-export function isLang(value: unknown): value is Lang {
-  return value === "zh" || value === "en";
-}
-
 /**
  * Language root of each language's pages, relative to the site root, as the rest of the site: English (the default) at the root, Chinese under /zh/.
  * Copy links such as [guide](guide/) are relative to it.
