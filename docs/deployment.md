@@ -11,7 +11,7 @@ The deploy uses the `abnormalhq` organization secret `CLOUDFLARE_API_TOKEN`, the
 ## Rolling back
 
 Every deployment is a Worker version. To go back to an earlier one, use **Workers & Pages → abnormalhq → Deployments → Rollback** in
-the Cloudflare dashboard (or `pnpm exec wrangler rollback`), then fix `main`: the next successful deployment replaces the rollback. Before rolling back, disable the Deploy workflow (**Actions → Deploy → ⋯ → Disable workflow**), cancel any queued Deploy run and let a running one finish: otherwise a deployment, including one that CI still running starts, replaces the rollback. Enable it again once `main` is fixed and CI has passed for the fix, then start Deploy by hand (**Actions → Deploy → Run workflow**): a CI run that finished while Deploy was disabled does not start one.
+the Cloudflare dashboard (or `pnpm exec wrangler rollback <version-id>`, with the ID of the last good version from `pnpm exec wrangler deployments list`), then fix `main`: the next successful deployment replaces the rollback. Before rolling back, disable the Deploy workflow (**Actions → Deploy → ⋯ → Disable workflow**), cancel any queued Deploy run and let a running one finish: otherwise a deployment, including one that CI still running starts, replaces the rollback. Enable it again once `main` is fixed and CI has passed for the fix, then start Deploy by hand (**Actions → Deploy → Run workflow**): a CI run that finished while Deploy was disabled does not start one.
 The Worker is not connected to Cloudflare Workers Builds, and must not be, or every push deploys twice.
 
 The Node.js version is set by `.node-version`, and the pnpm version by `packageManager` in `package.json`, which `pnpm/action-setup` reads.
