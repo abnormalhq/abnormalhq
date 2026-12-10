@@ -26,6 +26,8 @@ const COMPONENTS = [
 export default defineConfig({
   // eslint-config-next's rules, shared through the registry (eslint/oxlint-next.mjs); a rule set here replaces its value.
   extends: [next],
+  // Oxlint does not take `env` from an extended config, so the shared one's is set here.
+  env: next.env,
   options: { typeAware: true },
   overrides: [
     {
