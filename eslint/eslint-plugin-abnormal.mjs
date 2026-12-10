@@ -371,9 +371,11 @@ export function* classCandidates(text) {
       continue;
     }
     if (start < 0) start = index;
-    // An escaped character never opens, closes or splits anything.
-    if (char === "\\") index++;
-    else if (quote) quote = char === quote ? "" : quote;
+    // An escaped character never opens, closes or splits anything. Whitespace is never escaped: a class list splits on
+    // it whatever comes before, so a backslash before a space ends the class there.
+    if (char === "\\") {
+      if (!/\s/.test(text[index + 1] ?? "")) index++;
+    } else if (quote) quote = char === quote ? "" : quote;
     else if (char === "'" || char === '"') quote = char;
     else if (char === "[" || char === "(") depth++;
     else if ((char === "]" || char === ")") && depth > 0) depth--;
@@ -496,7 +498,8 @@ const noDeprecatedColors = {
      * something else than the parser's value) the report covers the whole node.
      */
     function checkValue(node, source, value, offset, joinedStart, joinedEnd, template) {
-      if (typeof value !== "string") return;
+      // The same guards as check's, before decoding, so a long string with an escape is not decoded only to be skipped.
+      if (typeof value !== "string" || value.length > 4000 || !value.includes("-")) return;
       if (source === value) return check(node, value, offset, joinedStart, joinedEnd);
       const decoded = decodeSource(source, template);
       const at = decoded?.text === value ? decoded.at : null;
