@@ -74,9 +74,10 @@ interface Props {
 }
 
 export function OnboardForm({ lang, apiBase, defaultDomain, supportEmail, homePath }: Props) {
-  const t = useOnboardCopy();
+  const text = useOnboardCopy();
+  const { t, intl } = text;
   const api = useMemo(() => createApi(apiBase, undefined, lang), [apiBase, lang]);
-  const reducer = useMemo(() => createReducer(t), [t]);
+  const reducer = useMemo(() => createReducer(text), [text]);
   const [state, dispatch] = useReducer(reducer, defaultDomain, initialState);
   // The redeem code check came back with a site key, so activation requires Turnstile first.
   const check = useTurnstile(state.cdk?.turnstileSiteKey ?? null, REDEEM_TURNSTILE_ACTION, lang);
@@ -343,6 +344,7 @@ export function OnboardForm({ lang, apiBase, defaultDomain, supportEmail, homePa
   async function submit(): Promise<void> {
     await submitRedeem({
       t,
+      intl,
       lang,
       defaultDomain,
       state: () => stateRef.current,
@@ -368,7 +370,13 @@ export function OnboardForm({ lang, apiBase, defaultDomain, supportEmail, homePa
     state.countError !== null
       ? note(state.countError, "error")
       : state.cdk && allowed > 1
-        ? note(t.msg.countHint(state.cdk.usesLeft, REDEEM_MAX_MAILBOXES))
+        ? note(
+            intl("msg.countHint", {
+              left: state.cdk.usesLeft,
+              max: REDEEM_MAX_MAILBOXES,
+              limit: state.cdk.usesLeft > REDEEM_MAX_MAILBOXES ? "exceeded" : "within",
+            }),
+          )
         : NO_NOTE;
   const multiple = state.rows.length > 1;
 
@@ -490,6 +498,7 @@ export function OnboardForm({ lang, apiBase, defaultDomain, supportEmail, homePa
                       <AccountRow
                         key={row.id}
                         t={t}
+                        intl={intl}
                         row={row}
                         ordinal={index + 1}
                         multiple={multiple}
@@ -560,7 +569,7 @@ export function OnboardForm({ lang, apiBase, defaultDomain, supportEmail, homePa
               className="h-auto min-h-10 gap-2.5 py-2 whitespace-normal disabled:cursor-progress"
               disabled={state.busy || check.waiting}
             >
-              {state.busy ? t.buttons.submitting : t.buttons.submit(state.rows.length)}
+              {state.busy ? t.buttons.submitting : intl("buttons.submit", { count: state.rows.length })}
               {state.busy ? (
                 <Spinner />
               ) : (
@@ -583,6 +592,7 @@ export function OnboardForm({ lang, apiBase, defaultDomain, supportEmail, homePa
       </div>
       <ResultPanel
         t={t}
+        intl={intl}
         issued={state.issued}
         outcome={state.outcome}
         supportEmail={supportEmail}

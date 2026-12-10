@@ -120,7 +120,7 @@ function cardPollInterval(
 }
 
 function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId: string; paymentError: boolean }) {
-  const t = useShopCopy();
+  const { t, intl } = useShopCopy();
   const validId = /^[a-z0-9]{15}$/.test(orderId);
   const queryClient = useQueryClient();
   const orderKey: OrderKey = ["shop-order", orderId, lang];
@@ -147,7 +147,7 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
   // Errors of what the buyer pressed (the manual check, a USDT payment's last reads); a failed first read is loadError.
   const [error, setError] = useState("");
   const loadError =
-    !result && orderQuery.error ? describeShopError(orderQuery.error, lang, t, { notFound: t.notFound }) : "";
+    !result && orderQuery.error ? describeShopError(orderQuery.error, lang, { t, intl }, { notFound: t.notFound }) : "";
   // No order with this number in this browser (or the account it is signed in to): trying again finds nothing, signing in may.
   const missing = Boolean(loadError) && orderQuery.error instanceof ShopApiError && orderQuery.error.status === 404;
   const [notice, setNotice] = useState("");
@@ -238,7 +238,7 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
       const { data: next } = await orderQuery.refetch({ throwOnError: true });
       if (next?.order.status !== "paid") setNotice(t.checked);
     } catch (cause) {
-      setError(describeShopError(cause, lang, t, { notFound: t.notFound }));
+      setError(describeShopError(cause, lang, { t, intl }, { notFound: t.notFound }));
     } finally {
       setChecking(false);
       checkLock.current = false;
@@ -265,7 +265,7 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
     } catch (cause) {
       // Still pending after every read: show what mail last said, as before the payment; any other failure is shown.
       if (cause instanceof OrderStillPending) queryClient.setQueryData(orderKey, cause.order);
-      else setError(describeShopError(cause, lang, t, { notFound: t.notFound }));
+      else setError(describeShopError(cause, lang, { t, intl }, { notFound: t.notFound }));
     }
   }
 
@@ -374,7 +374,9 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
                 <ShopButton
                   variant="outline"
                   render={
-                    <a href={`mailto:${supportEmail}?subject=${encodeURIComponent(t.notFoundSubject(orderId))}`} />
+                    <a
+                      href={`mailto:${supportEmail}?subject=${encodeURIComponent(intl("notFoundSubject", { id: orderId }))}`}
+                    />
                   }
                 >
                   {t.notFoundSupport}
@@ -482,7 +484,10 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
               // lower price (mail publishes such an order's original price as the price paid).
               <p className="mt-3 mb-6.5 flex flex-wrap items-center gap-x-2.5 gap-y-2 text-label/body text-muted-foreground">
                 <Badge variant="brand" className="h-auto border-0 py-0.75 text-label/body font-medium">
-                  {t.orderCoupon(couponUsed.code)}
+                  {intl("orderCoupon", {
+                    code: couponUsed.code,
+                    codeForm: couponUsed.code ? "withCode" : "withoutCode",
+                  })}
                 </Badge>
                 <span className="text-foreground">−{amount(couponUsed.discountCents)}</span>
                 <span>
@@ -495,8 +500,14 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
             {renewal ? (
               <p className={shopTextClass}>
                 {order.trialUpgrade
-                  ? t.trial.paidPeriods(order.periods ?? 1, order.periodDays ?? 0)
-                  : t.renewalPeriods(order.periods ?? 1, order.periodDays ?? 0)}
+                  ? intl("trial.paidPeriods", {
+                      count: order.periods ?? 1,
+                      totalDays: (order.periods ?? 1) * (order.periodDays ?? 0),
+                    })
+                  : intl("renewalPeriods", {
+                      periods: order.periods ?? 1,
+                      totalDays: (order.periods ?? 1) * (order.periodDays ?? 0),
+                    })}
               </p>
             ) : (
               <ShopDetails
@@ -507,7 +518,9 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
               />
             )}
             <ShopMeta>
-              {order.trialUpgrade && <ShopMetaRow label={t.trial.seats}>{t.quantity(order.mailboxCount)}</ShopMetaRow>}
+              {order.trialUpgrade && (
+                <ShopMetaRow label={t.trial.seats}>{intl("quantity", { n: order.mailboxCount })}</ShopMetaRow>
+              )}
               <ShopMetaRow label={t.orderId}>
                 <ShopOrderCode>{order.id}</ShopOrderCode>
               </ShopMetaRow>

@@ -8,8 +8,10 @@ import { getCopy, langs, localePath, marketingTranslator, type Lang } from "~/i1
 import { messagesFor } from "~/i18n/messages.ts";
 import { homeMarkdown } from "~/lib/markdown.ts";
 import { pageMetadata } from "~/lib/metadata.ts";
-import { copy as redeemCopy } from "~/storefront/copy.ts";
-import { shopCopy } from "~/storefront/lib/shop-copy.ts";
+import { redeemIntl } from "~/storefront/copy.ts";
+import { joinList, withoutPeriod } from "~/storefront/i18n.ts";
+import { rateLimitedWait } from "~/storefront/lib/shop-error.ts";
+import { shopIntl } from "~/storefront/lib/shop-copy.ts";
 
 const baselineCases = [
   {
@@ -1169,7 +1171,7 @@ const baselineCases = [
   },
 ] as const;
 
-/** The marketing copy's dynamic entries are ICU messages now, formatted by next-intl's translator with these arguments. */
+/** The marketing copy's dynamic entries are ICU messages, formatted by next-intl's translator with these arguments. */
 const marketingArgument: Record<string, string> = {
   "services.consultAria": "name",
   "footer.emailAria": "email",
@@ -1177,35 +1179,174 @@ const marketingArgument: Record<string, string> = {
   "legal.seeAlso": "label",
 };
 
-function facadeFor(group: string, locale: Lang): unknown {
+type Values = Record<string, string | number>;
+type Adapter = (locale: Lang, args: readonly unknown[]) => Values;
+
+/**
+ * The baseline rows keep the positional arguments the old copy functions took. These name them the way the
+ * components now pass them to `intl(key, values)`, including the values the callers work out themselves.
+ */
+const named =
+  (...names: string[]): Adapter =>
+  (_locale, args) =>
+    Object.fromEntries(names.map((name, index) => [name, args[index] as string | number]));
+
+const withTotalDays =
+  (count: string): Adapter =>
+  (_locale, [n, days]) => ({ [count]: n as number, days: days as number, totalDays: (n as number) * (days as number) });
+
+const withRange: Adapter = (_locale, [min, max]) => ({
+  min: min as number,
+  max: max as number,
+  rangeForm: min === max ? "exact" : "range",
+});
+
+const redeemAdapters: Record<string, Adapter> = {
+  "steps.accounts.ordinal": named("n"),
+  "steps.accounts.usernameLabel": named("n"),
+  "steps.accounts.passwordLabel": named("n"),
+  "buttons.submit": named("count"),
+  "msg.countHint": (_locale, [left, max]) => ({
+    left: left as number,
+    max: max as number,
+    limit: (left as number) > (max as number) ? "exceeded" : "within",
+  }),
+  "msg.rowsTrimmed": named("allowed", "dropped"),
+  "msg.usernameOk": named("email"),
+  "msg.duplicateUsername": named("n"),
+  "msg.partial": named("ok", "failed"),
+  "msg.domainChanged": named("domain"),
+  "msg.codeOk": (locale, [domains, expires, left]) => ({
+    domains: joinList(
+      locale,
+      (domains as readonly string[]).map((domain) => `@${domain}`),
+      true,
+    ),
+    expires: (expires as string | null) ?? "",
+    expiry: expires ? "with" : "without",
+    left: left as number,
+  }),
+  "msg.passwordMissing": (locale, [labels]) => ({ labels: joinList(locale, labels as readonly string[]) }),
+  "result.title": named("count"),
+  "result.notified": named("to"),
+  "result.notifyFailed": (_locale, [to, reason]) => ({
+    to: to as string,
+    reason: typeof reason === "string" ? withoutPeriod(reason) : "",
+    reasonForm: reason ? "withReason" : "withoutReason",
+  }),
+};
+
+const shopAdapters: Record<string, Adapter> = {
+  "trial.planSummary": named("size", "domains"),
+  "trial.paidPeriods": withTotalDays("count"),
+  "trial.description": named("days", "size"),
+  quantity: named("n"),
+  days: named("n"),
+  carriedAddress: named("email"),
+  planWithoutDomain: named("domain"),
+  couponApplied: named("code"),
+  couponWith: named("code", "price"),
+  couponPriceCard: named("price"),
+  orderCoupon: (_locale, [code]) => ({ code: code as string, codeForm: code ? "withCode" : "withoutCode" }),
+  periodValue: named("days"),
+  renewAt: named("price"),
+  renewalPeriods: withTotalDays("periods"),
+  periodsOption: withTotalDays("periods"),
+  loginSent: named("email"),
+  signedInAs: named("email"),
+  confirmLoginAs: named("email"),
+  confirmLoginSwitch: named("email"),
+  claimedNotice: named("n"),
+  passwordRule: named("min", "max"),
+  passwordLength: named("min", "max"),
+  registerSent: named("email"),
+  forgotSent: named("email"),
+  resetFor: named("email"),
+  googleLinked: named("email"),
+  confirmRegisterAs: named("email"),
+  mailboxesUsed: named("n", "max"),
+  mailboxesLeftValue: named("n"),
+  mailboxActions: named("email"),
+  mailboxPasswordSaved: named("email"),
+  mailboxEnabled: named("email"),
+  mailboxDisabled: named("email"),
+  mailboxDeleteWarning: named("email"),
+  mailboxDeleteConfirm: named("email"),
+  mailboxDeleted: named("email"),
+  mailboxCreated: named("email"),
+  mailServerLine: named("kind", "host", "port", "security"),
+  cardPrice: named("price", "days"),
+  cardPay: named("amount"),
+  usdtPrice: named("price", "days"),
+  seatUsdtEach: named("price", "days"),
+  seatTotalUsdt: named("price", "days"),
+  couponPriceUsdt: named("price"),
+  usdtNetwork: named("name", "standard"),
+  usdtChainOption: named("name", "standard"),
+  usdtQr: named("address"),
+  usdtWarning: named("amount", "network"),
+  usdtPartial: named("received", "amount", "remaining"),
+  usdtRenewAt: named("price"),
+  rateLimitedWait: (_locale, [seconds]) => rateLimitedWait(seconds as number),
+  seatCardEach: named("price", "days"),
+  seatRange: withRange,
+  seatTotalCard: named("price", "days"),
+  seatRenewsAt: named("price", "days"),
+  couponSeatRange: withRange,
+  couponSeatTotal: named("amount"),
+  seatCountValue: named("min", "max"),
+  ownDomainsValue: named("n"),
+  seatsUsed: named("used", "total"),
+  seatsPriceValue: (_locale, [price, days]) => ({ price: price as string, days: (days as number | undefined) ?? 0 }),
+  seatsAddRoom: named("n"),
+  seatsAtMax: named("max"),
+  seatsQuoteOrder: named("n", "price", "date"),
+  seatsQuoteCard: named("n", "price", "date"),
+  seatsQuoteAfter: (_locale, [total, renew, days]) => ({
+    total: total as number,
+    renew: renew as string,
+    days: (days as number | undefined) ?? 0,
+  }),
+  seatsApplied: named("n"),
+  seatsRemoveRoom: named("n"),
+  seatsAtMin: named("min"),
+  seatsRemoveHint: named("date"),
+  seatsRemoveChoose: named("n"),
+  seatsRemoveChooseMore: named("n"),
+  seatsRemoveChooseFewer: named("n"),
+  seatsRemovalScheduled: named("next", "date"),
+  seatsPending: named("next", "date"),
+  domainsCount: named("n", "limit"),
+  domainAdded: named("name"),
+  domainCopyName: named("what"),
+  domainOwnershipExpires: named("date"),
+  domainRemoved: named("name"),
+  domainCheckedAt: named("date"),
+};
+
+function format(group: string, path: string, locale: Lang, args: readonly unknown[]): string {
   if (group === "marketing") {
-    const intl = marketingTranslator(locale);
-    return Object.fromEntries(
-      Object.entries(marketingArgument).map(([path, name]) => [
-        path,
-        (value: string) => (intl as unknown as (key: string, values: object) => string)(path, { [name]: value }),
-      ]),
-    );
+    const intl = marketingTranslator(locale) as unknown as (key: string, values: Values) => string;
+    const name = marketingArgument[path];
+    assert.ok(name, "marketing." + path + " is not adapted");
+    return intl(path, { [name]: args[0] as string });
   }
-  if (group === "redeem") return redeemCopy[locale];
-  return shopCopy[locale];
+  const adapters = group === "redeem" ? redeemAdapters : shopAdapters;
+  const intl = (group === "redeem" ? redeemIntl[locale] : shopIntl[locale]) as unknown as (
+    key: string,
+    values: Values,
+  ) => string;
+  const adapter = adapters[path];
+  assert.ok(adapter, group + "." + path + " is not adapted");
+  return intl(path, adapter(locale, args));
 }
 
-function valueAt(source: unknown, path: string): unknown {
-  if (source && typeof source === "object" && Object.hasOwn(source, path))
-    return (source as Record<string, unknown>)[path];
-  return path.split(".").reduce<unknown>((value, key) => (value as Record<string, unknown>)[key], source);
-}
-
-test("ICU adapters preserve the pre-migration outputs of every dynamic copy entry", () => {
+test("ICU messages keep the pre-migration outputs of every dynamic copy entry", () => {
   assert.equal(new Set(baselineCases.map(({ group, path }) => group + ":" + path)).size, 100);
   for (const row of baselineCases) {
     for (const locale of langs) {
-      const value = valueAt(facadeFor(row.group, locale), row.path);
-      assert.equal(typeof value, "function", row.group + "." + row.path + " is not adapted");
-      const actual = (value as (...args: unknown[]) => string)(...row.args);
       assert.equal(
-        actual,
+        format(row.group, row.path, locale, row.args),
         row[locale],
         row.group + "." + row.path + " (" + locale + ", " + JSON.stringify(row.args) + ")",
       );

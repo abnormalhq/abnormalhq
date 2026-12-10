@@ -8,9 +8,9 @@ export const en = {
     chooseTeam:
       "Or choose a Team plan and its mailbox count. Your current mailbox counts as one seat; its address, password and mail stay the same.",
     seats: "Total mailboxes (including your current mailbox)",
-    planSummary: "{size} per mailbox · {domains} own domain{domainForm, select, one {} other {s}}",
+    planSummary: "{size} per mailbox · {domains} own domain{domains, plural, one {} other {s}}",
     paidPeriod: "Paid period",
-    paidPeriods: "{count} paid period{periodForm, select, one {} other {s}}, {totalDays} days in total",
+    paidPeriods: "{count} paid period{count, plural, one {} other {s}}, {totalDays} days in total",
     paymentNote:
       "After payment, return here to confirm your upgrade, then open My account to manage all seats. If the result has not updated, choose Refresh payment result.",
     upgradeTitle: "Upgrade your trial mailbox.",
@@ -156,7 +156,7 @@ export const en = {
   emailLabel: "Contact email",
   emailHint: "Renewal reminders for subscription plans go here. Leave it empty to receive them in your new mailbox.",
   period: "Billing",
-  periodValue: "Subscription · every {days} {dayForm, select, one {day} other {days}}",
+  periodValue: "Subscription · every {days} {days, plural, one {day} other {days}}",
   oneTime: "One-time purchase; mailboxes never expire",
   renewAt: "Renews at {price} per period",
   renewUnavailable:
@@ -178,7 +178,7 @@ export const en = {
   renewalOrderDescription: "Check the plan, periods and amount, then pay with your selected payment method.",
   renewalPaidTitle: "Renewed. Your mailboxes keep working.",
   renewalPaidDescription: "Your new expiry is below. Suspended mailboxes can sign in again within a few minutes.",
-  renewalPeriods: "{periods} {periodForm, select, one {period} other {periods}}, {totalDays} days in total",
+  renewalPeriods: "{periods} {periods, plural, one {period} other {periods}}, {totalDays} days in total",
   renewEyebrow: "Mailbox renewal",
   renewTitle: "Renew your mailboxes.",
   renewDescription:
@@ -188,7 +188,7 @@ export const en = {
   renewMailboxes: "Mailboxes included",
   noMailboxes: "No mailboxes set up with the code yet",
   periodsLabel: "Renew for",
-  periodsOption: "{periods} {periodForm, select, one {period} other {periods}} ({totalDays} days)",
+  periodsOption: "{periods} {periods, plural, one {period} other {periods}} ({totalDays} days)",
   total: "Total",
   renewButton: "Create renewal order",
   renewing: "Creating order…",
@@ -217,7 +217,7 @@ export const en = {
   confirmLoginButton: "Sign in",
   confirmLoginCancel: "Don't sign in",
   checkingLink: "Checking the sign-in link…",
-  claimedNotice: "Added {n} {orderForm, select, one {order} other {orders}} to your account.",
+  claimedNotice: "Added {n} {n, plural, one {order} other {orders}} to your account.",
   logout: "Sign out",
   loginMethods: "Sign-in method",
   passwordLoginHint: "If you've set a password for your account, sign in with your email and password.",
@@ -297,7 +297,7 @@ export const en = {
   openWebmail: "Open Abnormal Mail",
   mailboxesUsed: "{n} of {max} set up",
   mailboxesLeft: "Can still set up",
-  mailboxesLeftValue: "{n} {mailboxForm, select, one {mailbox} other {mailboxes}}",
+  mailboxesLeftValue: "{n} {n, plural, one {mailbox} other {mailboxes}}",
   mailboxesLocked: "Subscription suspended",
   mailboxesLockedHint:
     "This subscription is suspended, so its mailboxes can't sign in for now. Renew it to restore them and manage them again.",
@@ -353,7 +353,7 @@ export const en = {
   payOrder: "Complete payment",
   payCard: "Pay by card",
   cardPrice:
-    "{daysForm, select, active {Card {price} every {days} {dayForm, select, one {day} other {days}}, auto-renews} other {Card {price}}}",
+    "{days, plural, =0 {Card {price}} other {Card {price} every {days} {days, plural, one {day} other {days}}, auto-renews}}",
   payStripe: "Pay with Stripe",
   orderDescriptionStripe: "Check your plan details, then pay by card below.",
   orderDescriptionStripeHosted: "Check your plan details, then pay by card with Stripe.",
@@ -380,11 +380,10 @@ export const en = {
     "This subscription renews automatically through Stripe and can't be renewed here. Sign in to your account to resume auto-renewal or update your card.",
   portalOpening: "Opening…",
   payUsdt: "Pay with USDT",
-  usdtPrice:
-    "{daysForm, select, active {{price} every {days} {dayForm, select, one {day} other {days}}} other {{price}}}",
+  usdtPrice: "{days, plural, =0 {{price}} other {{price} every {days} {days, plural, one {day} other {days}}}}",
   usdtTestnet: "Testnet (Nile)",
-  seatUsdtEach: "{daysForm, select, active {{price} per mailbox every {days} days} other {{price} per mailbox}}",
-  seatTotalUsdt: "{daysForm, select, active {{price} every {days} days} other {{price}}}",
+  seatUsdtEach: "{days, plural, =0 {{price} per mailbox} other {{price} per mailbox every {days} days}}",
+  seatTotalUsdt: "{days, plural, =0 {{price}} other {{price} every {days} days}}",
   seatTooManyUsdt: "That many mailboxes cost more than one USDT order can charge. Pay another way, or choose fewer.",
   couponPriceUsdt: "{price}",
   couponNotForUsdt: "This code can't be used when paying with USDT.",
@@ -424,22 +423,22 @@ export const en = {
   renewalUsdtNote:
     "This subscription was bought with USDT and renews with USDT: create the renewal order, then pay it on the order page.",
   rateLimitedWait:
-    "Too many requests. Try again in {wait} {unitForm, select, second {second} seconds {seconds} minute {minute} minutes {minutes} hour {hour} hours {hours} other {seconds}}.",
+    "Too many requests. Try again in {wait} {unit, select, minutes {{wait, plural, one {minute} other {minutes}}} hours {{wait, plural, one {hour} other {hours}}} other {{wait, plural, one {second} other {seconds}}}}.",
   seatCardEach:
-    "{daysForm, select, active {{price} per mailbox every {days} days by card, renewing automatically} other {{price} per mailbox by card}}",
+    "{days, plural, =0 {{price} per mailbox by card} other {{price} per mailbox every {days} days by card, renewing automatically}}",
   seatQuantity: "Mailboxes",
   seatRange: "{rangeForm, select, exact {{min} exactly} other {{min} to {max}}}",
   seatFewer: "One mailbox fewer",
   seatMore: "One mailbox more",
   seatTotal: "Total",
-  seatTotalCard: "{daysForm, select, active {{price} every {days} days by card} other {{price} by card}}",
+  seatTotalCard: "{days, plural, =0 {{price} by card} other {{price} every {days} days by card}}",
   seatEstimate: "The total is an estimate; the shop confirms the price when you place the order.",
   seatLimited:
     "Price checks are briefly limited. The total shown is an estimate for now; try again in a moment, and the shop confirms the price when you place the order.",
   seatQuoted: "The total is the shop's price for this quantity.",
-  seatRenewsAt: "Then {price} every {days} {dayForm, select, one {day} other {days}}",
+  seatRenewsAt: "Then {price} every {days} {days, plural, one {day} other {days}}",
   couponSeatRange:
-    "{rangeForm, select, exact {This plan sells exactly {min} {mailboxForm, select, one {mailbox} other {mailboxes}}. Adjust the quantity, then apply the code again.} other {This plan sells {min} to {max} mailboxes. Adjust the quantity, then apply the code again.}}",
+    "{rangeForm, select, exact {This plan sells exactly {min} {min, plural, one {mailbox} other {mailboxes}}. Adjust the quantity, then apply the code again.} other {This plan sells {min} to {max} mailboxes. Adjust the quantity, then apply the code again.}}",
   couponSeatTotal:
     "That many mailboxes cost more than one order can charge ({amount} at most). Choose fewer, then apply the code again.",
   seatTooMany: "That many mailboxes cost more than one order can charge. Choose fewer.",
@@ -451,7 +450,7 @@ export const en = {
   seatsUsed: "{used} of {total} seats used",
   seatsPriceLabel: "Each seat",
   seatsPriceValue:
-    "{daysForm, select, active {{price} every {days} {dayForm, select, one {day} other {days}}} other {{price} per period}}",
+    "{days, plural, =0 {{price} per period} other {{price} every {days} {days, plural, one {day} other {days}}}}",
   seatsPeriodEnd: "Current period ends",
   seatsAdd: "Add seats",
   seatsAddCount: "Seats to add",
@@ -462,11 +461,11 @@ export const en = {
   seatsQuote: "See the price",
   seatsQuoting: "Working it out…",
   seatsQuoteOrder:
-    "{n} more {seatForm, select, one {seat} other {seats}} for the rest of this period (until {date}): {price}. That is the price if you order now; it falls as the period runs down.",
+    "{n} more {n, plural, one {seat} other {seats}} for the rest of this period (until {date}): {price}. That is the price if you order now; it falls as the period runs down.",
   seatsQuoteCard:
-    "{n} more {seatForm, select, one {seat} other {seats}} for the rest of this period (until {date}): about {price}. This is an estimate; Stripe works out the final amount and charges the card on the subscription.",
+    "{n} more {n, plural, one {seat} other {seats}} for the rest of this period (until {date}): about {price}. This is an estimate; Stripe works out the final amount and charges the card on the subscription.",
   seatsQuoteAfter:
-    "{daysForm, select, active {You will then have {total} seats, renewing at {renew} every {days} {dayForm, select, one {day} other {days}}.} other {You will then have {total} seats, renewing at {renew} per period.}}",
+    "{days, plural, =0 {You will then have {total} seats, renewing at {renew} per period.} other {You will then have {total} seats, renewing at {renew} every {days} {days, plural, one {day} other {days}}.}}",
   seatsConfirmOrder: "Create the order and pay",
   seatsConfirmCard: "Confirm and charge my card",
   seatsAdding: "Working…",
@@ -480,20 +479,19 @@ export const en = {
   seatsRemove: "Remove seats at renewal",
   seatsRemoveCount: "Seats to remove",
   seatsRemoveRoom: "You can remove up to {n}.",
-  seatsAtMin: "This plan's minimum of {min} {seatForm, select, one {seat} other {seats}} is reached.",
+  seatsAtMin: "This plan's minimum of {min} {min, plural, one {seat} other {seats}} is reached.",
   seatsRemoveHint:
     "The removal takes effect at the next renewal ({date}). Nothing is refunded for this period, and until then the seats and mailboxes keep working.",
   seatsRemoveChoose: "Choose the mailboxes that go with the seats (at least {n})",
   seatsRemoveChooseNone: "Your mailboxes already fit the seats that stay, so none has to go.",
-  seatsRemoveChooseMore: "Choose {n} more {mailboxForm, select, one {mailbox} other {mailboxes}}.",
+  seatsRemoveChooseMore: "Choose {n} more {n, plural, one {mailbox} other {mailboxes}}.",
   seatsRemoveChooseFewer:
-    "You can't choose more mailboxes than the {n} {seatForm, select, one {seat} other {seats}} you remove.",
+    "You can't choose more mailboxes than the {n} {n, plural, one {seat} other {seats}} you remove.",
   seatsRemoveWarning: "The mailboxes you choose are deleted at the renewal, with all the mail in them.",
   seatsRemoveSubmit: "Schedule the removal",
   seatsRemoving: "Scheduling…",
-  seatsRemovalScheduled:
-    "Scheduled: {next} {seatForm, select, one {seat} other {seats}} from the next renewal ({date}).",
-  seatsPending: "Down to {next} {seatForm, select, one {seat} other {seats}} from the next renewal ({date})",
+  seatsRemovalScheduled: "Scheduled: {next} {next, plural, one {seat} other {seats}} from the next renewal ({date}).",
+  seatsPending: "Down to {next} {next, plural, one {seat} other {seats}} from the next renewal ({date})",
   seatsPendingMailboxes: "Mailboxes removed then",
   seatsPendingNoMailboxes: "No mailbox is removed",
   seatsKeep: "Cancel the removal and keep all seats",
@@ -505,7 +503,7 @@ export const en = {
   domainsTitle: "Use my own domain",
   domainsHint:
     "Your plan lets you connect a domain you own: prove it is yours, then publish the DNS records listed below. Once the domain is live you can set up mailboxes on it under My mailboxes.",
-  domainsCount: "{n} of {limit} {domainForm, select, one {domain} other {domains}} connected",
+  domainsCount: "{n} of {limit} {limit, plural, one {domain} other {domains}} connected",
   domainsNotIncluded:
     "None of your current plans includes your own domain, so new mailboxes can't be set up on the domains below for now.",
   domainAddLabel: "Your domain",

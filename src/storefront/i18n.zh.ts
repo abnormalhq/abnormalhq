@@ -67,7 +67,7 @@ export const zh: CopyMessages = {
     show: "显示",
     hide: "隐藏",
     generate: "随机生成",
-    submit: "{form, select, many {开通 {count} 个邮箱} other {开通邮箱}}",
+    submit: "{count, plural, =0 {开通邮箱} =1 {开通邮箱} other {开通 {count} 个邮箱}}",
     submitting: "开通中…",
     copy: "复制",
     copied: "已复制",

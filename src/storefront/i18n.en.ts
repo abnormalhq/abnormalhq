@@ -70,7 +70,7 @@ export const en: CopyMessages = {
     show: "Show",
     hide: "Hide",
     generate: "Generate",
-    submit: "{form, select, many {Create {count} mailboxes} other {Create mailbox}}",
+    submit: "{count, plural, =0 {Create mailbox} =1 {Create mailbox} other {Create {count} mailboxes}}",
     submitting: "Creating…",
     copy: "Copy",
     copied: "Copied",
@@ -88,7 +88,7 @@ export const en: CopyMessages = {
     countHint:
       "{limit, select, exceeded {This code can create {left} more, up to {max} at a time.} other {This code can create {left} more.}}",
     rowsTrimmed:
-      "This code can create only {allowed} more, so {dropped} filled {entryForm, select, one {entry was} other {entries were}} removed. Check the form, then submit.",
+      "This code can create only {allowed} more, so {dropped} filled {dropped, plural, one {entry was} other {entries were}} removed. Check the form, then submit.",
     usernameChecking: "Checking availability…",
     usernameOk: "{email} is available.",
     duplicateUsername: "Same username as mailbox {n}.",

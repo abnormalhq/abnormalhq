@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { defaultDomain } from "~/storefront/config";
-import { copy } from "~/storefront/copy";
+import { copy, redeemIntl } from "~/storefront/copy";
+import { joinList } from "~/storefront/i18n";
 import type { RedeemResult } from "~/storefront/lib/api";
 import {
   allowedCount,
@@ -12,7 +13,8 @@ import {
 } from "~/storefront/components/onboard/reducer";
 
 const t = copy.zh;
-const reduce = createReducer(t);
+const intl = redeemIntl.zh;
+const reduce = createReducer({ t, intl, lang: "zh" });
 const CODE = "MULT23456789ABCD";
 
 function run(state: State, ...actions: Action[]): State {
@@ -143,7 +145,7 @@ test("username: a row repeating an earlier row's name gets the error; typing in 
   );
   expect(s.rows[0]!.usernameNote.text).toBe(t.kind.username_taken);
   expect(s.rows[0]!.usernameInvalid).toBe(true);
-  expect(s.rows[1]!.usernameNote.text).toBe(t.msg.duplicateUsername(1));
+  expect(s.rows[1]!.usernameNote.text).toBe(intl("msg.duplicateUsername", { n: 1 }));
 
   s = run(s, { type: "row/username", id: b!.id, value: "bob" });
   expect(s.rows[1]!.usernameNote.text).toBe("bob@abnormal.bid");
@@ -167,7 +169,7 @@ test("username: a duplicate error goes away when the earlier row is renamed, whi
     { type: "row/username", id: c!.id, value: "admin" },
     { type: "row/check-failed", id: c!.id, email: "admin@abnormal.bid", text: t.kind.username_taken },
   );
-  expect(s.rows[1]!.usernameNote).toEqual({ text: t.msg.duplicateUsername(1), state: "error" });
+  expect(s.rows[1]!.usernameNote).toEqual({ text: intl("msg.duplicateUsername", { n: 1 }), state: "error" });
 
   s = run(s, { type: "row/username", id: a!.id, value: "alice" });
   expect(s.rows[1]!.usernameNote, "no longer a duplicate: back to the plain address").toEqual({
@@ -182,7 +184,7 @@ test("username: a duplicate error goes away when the earlier row is renamed, whi
   s = run(
     s,
     { type: "row/username", id: a!.id, value: "bob" },
-    { type: "field/error", field: "username", index: 1, text: t.msg.duplicateUsername(1) },
+    { type: "field/error", field: "username", index: 1, text: intl("msg.duplicateUsername", { n: 1 }) },
   );
   expect(s.rows[1]!.usernameInvalid).toBe(true);
   s = run(s, { type: "row/username", id: a!.id, value: "alice" });
@@ -194,7 +196,7 @@ test("password: lists the missing rules live; after random generation the passwo
   let s = resolved();
   const id = s.rows[0]!.id;
   s = run(s, { type: "row/password", id, value: "abc" });
-  expect(s.rows[0]!.passwordNote.text).toBe(t.msg.passwordMissing([t.rules.length]));
+  expect(s.rows[0]!.passwordNote.text).toBe(intl("msg.passwordMissing", { labels: joinList("zh", [t.rules.length]) }));
   s = run(s, { type: "row/password", id, value: "abcdefgh" });
   expect(s.rows[0]!.passwordNote.text).toBe(t.msg.passwordOk);
   expect(s.rows[0]!.passwordNote.state).toBe("ok");
@@ -300,7 +302,7 @@ test("activation result: successes go to the result panel, failures stay in the 
   expect(s.rows.length).toBe(1);
   expect(s.rows[0]!.id, "the row left is the failed one").toBe(b!.id);
   expect(s.rows[0]!.usernameNote.text).toBe(t.kind.username_taken);
-  expect(s.formNote.text).toBe(t.msg.partial(2, 1));
+  expect(s.formNote.text).toBe(intl("msg.partial", { ok: 2, failed: 1 }));
   expect(s.formHidden).toBe(false);
   expect(s.cdk, "the quota changed, so the redeem code must be re-verified").toBe(null);
   expect(s.outcome?.imap?.port).toBe(993);
@@ -368,7 +370,11 @@ test("activation result: a failure the server did not explain reads as the page'
   const zh = run(s, { type: "outcome", result: failed, submitted: [{ id: 1, username: "alice" }] });
   expect(zh.rows[0]!.usernameNote).toStrictEqual({ text: t.msg.unknownError, state: "error" });
   expect(zh.formNote.text).toBe(t.msg.unknownError);
-  const en = createReducer(copy.en)(s, { type: "outcome", result: failed, submitted: [{ id: 1, username: "alice" }] });
+  const en = createReducer({ t: copy.en, intl: redeemIntl.en, lang: "en" })(s, {
+    type: "outcome",
+    result: failed,
+    submitted: [{ id: 1, username: "alice" }],
+  });
   expect(en.rows[0]!.usernameNote.text).toBe(copy.en.msg.unknownError);
 });
 
@@ -480,5 +486,5 @@ test("redeem code: when the quota shrinks the extra rows are dropped; if any had
   s = run(s, { type: "row/username", id: c!.id, value: "carol" });
   const trimmed = lower(s, 1);
   expect(trimmed.rows.length).toBe(1);
-  expect(trimmed.countError).toBe(t.msg.rowsTrimmed(1, 1));
+  expect(trimmed.countError).toBe(intl("msg.rowsTrimmed", { allowed: 1, dropped: 1 }));
 });

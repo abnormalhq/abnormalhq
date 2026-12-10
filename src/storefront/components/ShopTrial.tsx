@@ -9,8 +9,9 @@ import { ShopAlert, ShopButton, ShopPanel, shopHeadingClass, shopTextClass } fro
 import { sizeLabel } from "~/storefront/lib/plan-text";
 
 export function ShopTrial({ lang, onClaimed }: { lang: Lang; onClaimed: () => void }) {
-  const shopT = useShopCopy();
-  const t = shopT.trial;
+  const shopText = useShopCopy();
+  const { intl } = shopText;
+  const t = shopText.t.trial;
   const [offer, setOffer] = useState<TrialOffer | null>(null);
   const [error, setError] = useState("");
   const [claiming, setClaiming] = useState(false);
@@ -22,10 +23,10 @@ export function ShopTrial({ lang, onClaimed }: { lang: Lang; onClaimed: () => vo
         if (!controller.signal.aborted) setOffer(value);
       })
       .catch((cause) => {
-        if (!controller.signal.aborted) setError(describeShopError(cause, lang, shopT));
+        if (!controller.signal.aborted) setError(describeShopError(cause, lang, shopText));
       });
     return () => controller.abort();
-  }, [lang, shopT]);
+  }, [lang, shopText]);
   async function claim() {
     if (lock.current) return;
     lock.current = true;
@@ -36,7 +37,7 @@ export function ShopTrial({ lang, onClaimed }: { lang: Lang; onClaimed: () => vo
       setOffer({ claimed: true, orderId });
       onClaimed();
     } catch (cause) {
-      setError(describeShopError(cause, lang, shopT));
+      setError(describeShopError(cause, lang, shopText));
     } finally {
       setClaiming(false);
       lock.current = false;
@@ -51,7 +52,9 @@ export function ShopTrial({ lang, onClaimed }: { lang: Lang; onClaimed: () => vo
         <p className={shopTextClass}>{t.claimed}</p>
       ) : offer ? (
         <>
-          <p className={shopTextClass}>{t.description(offer.days, sizeLabel(offer.quotaMb))}</p>
+          <p className={shopTextClass}>
+            {intl("trial.description", { days: offer.days, size: sizeLabel(offer.quotaMb) })}
+          </p>
           <p className={shopTextClass}>{offer.domains.map((domain) => `@${domain}`).join(" · ")}</p>
           <p className={shopTextClass}>{t.expiry}</p>
           <ShopButton type="button" disabled={claiming} onClick={() => void claim()}>

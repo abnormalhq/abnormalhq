@@ -2,7 +2,7 @@
 
 import { CheckIcon } from "lucide-react";
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { REDEEM_PATH, type Copy } from "~/storefront/i18n";
+import { REDEEM_PATH, withoutPeriod, type CopyMessages, type RedeemTranslator } from "~/storefront/i18n";
 import type { ServerEndpoint } from "~/storefront/lib/api";
 import { cn } from "~/lib/utils";
 import { RichText } from "~/components/RichText";
@@ -35,7 +35,8 @@ export const panelClass =
   "block px-8 py-7.5 max-desk:px-6 max-desk:py-6.5 max-narrow:rounded-mark max-narrow:px-4.5 max-narrow:py-5.5";
 
 interface Props {
-  t: Copy;
+  t: CopyMessages;
+  intl: RedeemTranslator;
   issued: Issued[];
   outcome: Outcome | null;
   supportEmail: string;
@@ -45,7 +46,7 @@ interface Props {
 }
 
 /** The result after activation: the mailbox address as heading, then the list of activated mailboxes and a hairline-separated credentials table. */
-export function ResultPanel({ t, issued, outcome, supportEmail, homePath, titleRef }: Props) {
+export function ResultPanel({ t, intl, issued, outcome, supportEmail, homePath, titleRef }: Props) {
   const notification = outcome?.notification ?? null;
   // When the backend has no webmail configured the entry is not shown, so users are not sent to an unrelated mail service.
   const webmail = outcome?.webmail ?? null;
@@ -119,7 +120,11 @@ export function ResultPanel({ t, issued, outcome, supportEmail, homePath, titleR
             tabIndex={-1}
             ref={titleRef}
           >
-            {issued.length === 1 ? issued[0]!.email : issued.length > 1 ? t.result.title(issued.length) : null}
+            {issued.length === 1
+              ? issued[0]!.email
+              : issued.length > 1
+                ? intl("result.title", { count: issued.length })
+                : null}
           </h2>
           <p className="mt-2.5 text-sm/[1.7] text-muted-foreground">{t.submitNote}</p>
         </div>
@@ -147,8 +152,12 @@ export function ResultPanel({ t, issued, outcome, supportEmail, homePath, titleR
           notification
             ? note(
                 notification.sent
-                  ? t.result.notified(notification.to)
-                  : t.result.notifyFailed(notification.to, notification.error),
+                  ? intl("result.notified", { to: notification.to })
+                  : intl("result.notifyFailed", {
+                      to: notification.to,
+                      reason: notification.error ? withoutPeriod(notification.error) : "",
+                      reasonForm: notification.error ? "withReason" : "withoutReason",
+                    }),
                 notification.sent ? "ok" : "error",
               )
             : NO_NOTE
@@ -197,7 +206,7 @@ export function ResultPanel({ t, issued, outcome, supportEmail, homePath, titleR
   );
 }
 
-function Endpoint({ t, label, endpoint }: { t: Copy; label: string; endpoint: ServerEndpoint | null }) {
+function Endpoint({ t, label, endpoint }: { t: CopyMessages; label: string; endpoint: ServerEndpoint | null }) {
   return (
     <DescriptionItem hidden={!endpoint}>
       <DescriptionTerm className={credsLabelClass}>{label}</DescriptionTerm>
@@ -213,7 +222,7 @@ function Endpoint({ t, label, endpoint }: { t: Copy; label: string; endpoint: Se
 }
 
 /** One activated mailbox: the address can be copied, the password is hidden by default and can be shown or copied. */
-function IssuedItem({ t, item }: { t: Copy; item: Issued }) {
+function IssuedItem({ t, item }: { t: CopyMessages; item: Issued }) {
   const [masked, setMasked] = useState(true);
   return (
     <li className="grid gap-1.5 border-b border-border py-3.5">

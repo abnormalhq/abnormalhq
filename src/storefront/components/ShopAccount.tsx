@@ -38,7 +38,7 @@ import {
 } from "~/storefront/lib/shop";
 import { shopCatalogQuery } from "~/storefront/lib/catalog-query";
 import { describeShopError } from "~/storefront/lib/shop-error";
-import type { ShopCopy } from "~/storefront/lib/shop-copy.types";
+import type { ShopText } from "~/storefront/lib/shop-copy.types";
 import { useShopCopy } from "./copy/hooks";
 import { cn } from "~/lib/utils";
 import { withBase } from "~/storefront/site";
@@ -70,10 +70,10 @@ import { useTurnstile } from "./Turnstile";
 import { planName } from "~/storefront/lib/plan-text";
 
 /** What stops a new password typed twice from being sent: its length (counted in characters), then the two entries differing; the empty string when nothing does. */
-function newPasswordProblem(password: string, again: string, t: ShopCopy): string {
+function newPasswordProblem(password: string, again: string, { t, intl }: ShopText): string {
   const length = [...password].length;
   if (length < ACCOUNT_PASSWORD_MIN || length > ACCOUNT_PASSWORD_MAX)
-    return t.passwordLength(ACCOUNT_PASSWORD_MIN, ACCOUNT_PASSWORD_MAX);
+    return intl("passwordLength", { min: ACCOUNT_PASSWORD_MIN, max: ACCOUNT_PASSWORD_MAX });
   return password === again ? "" : t.passwordMismatch;
 }
 
@@ -95,7 +95,7 @@ function forgetLoginToken() {
 const inlineLinkButtonClass = "h-auto p-0 text-[length:inherit] leading-[inherit] whitespace-normal";
 
 export function ShopAccount({ lang }: { lang: Lang }) {
-  const t = useShopCopy();
+  const { t, intl } = useShopCopy();
   const params = useSearchParams();
   const loginToken = params.get("login") ?? "";
   const resetToken = params.get("reset") ?? "";
@@ -167,21 +167,21 @@ export function ShopAccount({ lang }: { lang: Lang }) {
       })
       .catch((cause: unknown) => {
         if (controller.signal.aborted) return;
-        setError(describeShopError(cause, lang, t));
+        setError(describeShopError(cause, lang, { t, intl }));
         setAccount(null);
       });
     return () => controller.abort();
-  }, [lang, reload, t]);
+  }, [lang, reload, t, intl]);
 
   /** Login confirmed: the token has been used, re-read the account. */
   const signedIn = useCallback(
     (claimed: number) => {
       setError("");
-      setNotice(claimed > 0 ? t.claimedNotice(claimed) : "");
+      setNotice(claimed > 0 ? intl("claimedNotice", { n: claimed }) : "");
       setAccount(undefined);
       setReload((value) => value + 1);
     },
-    [t],
+    [intl],
   );
 
   async function sendLink() {
@@ -192,7 +192,7 @@ export function ShopAccount({ lang }: { lang: Lang }) {
       await requestLogin(email.trim(), lang, check.token());
       setSentTo(email.trim());
     } catch (cause) {
-      setError(describeShopError(cause, lang, t));
+      setError(describeShopError(cause, lang, { t, intl }));
     } finally {
       // The token can only be used once.
       check.reset();
@@ -208,7 +208,7 @@ export function ShopAccount({ lang }: { lang: Lang }) {
       await requestPasswordReset(email.trim(), lang, check.token());
       setForgotTo(email.trim());
     } catch (cause) {
-      setError(describeShopError(cause, lang, t));
+      setError(describeShopError(cause, lang, { t, intl }));
     } finally {
       check.reset();
       setSending(false);
@@ -224,7 +224,7 @@ export function ShopAccount({ lang }: { lang: Lang }) {
       setPassword("");
       signedIn(result.claimed);
     } catch (cause) {
-      setError(describeShopError(cause, lang, t));
+      setError(describeShopError(cause, lang, { t, intl }));
     } finally {
       check.reset();
       setSending(false);
@@ -233,7 +233,7 @@ export function ShopAccount({ lang }: { lang: Lang }) {
 
   async function register() {
     if (sending) return;
-    const problem = newPasswordProblem(password, passwordAgain, t);
+    const problem = newPasswordProblem(password, passwordAgain, { t, intl });
     if (problem) return setError(problem);
     setSending(true);
     setError("");
@@ -243,7 +243,7 @@ export function ShopAccount({ lang }: { lang: Lang }) {
       setPasswordAgain("");
       setRegisteredTo(email.trim());
     } catch (cause) {
-      setError(describeShopError(cause, lang, t));
+      setError(describeShopError(cause, lang, { t, intl }));
     } finally {
       check.reset();
       setSending(false);
@@ -253,11 +253,11 @@ export function ShopAccount({ lang }: { lang: Lang }) {
   // After a login link or registration email has been sent, that mode shows only "sent"; switching to another mode shows the form as usual.
   const sentMessage =
     method === "link" && sentTo
-      ? t.loginSent(sentTo)
+      ? intl("loginSent", { email: sentTo })
       : method === "register" && registeredTo
-        ? t.registerSent(registeredTo)
+        ? intl("registerSent", { email: registeredTo })
         : method === "forgot" && forgotTo
-          ? t.forgotSent(forgotTo)
+          ? intl("forgotSent", { email: forgotTo })
           : "";
 
   const [googleStarting, setGoogleStarting] = useState(false);
@@ -272,7 +272,7 @@ export function ShopAccount({ lang }: { lang: Lang }) {
     try {
       window.location.assign(await startGoogleLogin(lang));
     } catch (cause) {
-      setError(describeShopError(cause, lang, t));
+      setError(describeShopError(cause, lang, { t, intl }));
       setGoogleStarting(false);
     }
   }
@@ -300,7 +300,7 @@ export function ShopAccount({ lang }: { lang: Lang }) {
     try {
       window.location.assign(await openBillingPortal(subscriptionId, lang));
     } catch (cause) {
-      setError(describeShopError(cause, lang, t));
+      setError(describeShopError(cause, lang, { t, intl }));
       setOpening(null);
     }
   }
@@ -312,7 +312,7 @@ export function ShopAccount({ lang }: { lang: Lang }) {
       setAccount(null);
       setNotice("");
     } catch (cause) {
-      setError(describeShopError(cause, lang, t));
+      setError(describeShopError(cause, lang, { t, intl }));
     }
   }
 
@@ -446,7 +446,9 @@ export function ShopAccount({ lang }: { lang: Lang }) {
                     htmlFor="shop-login-password"
                     label={t.loginPassword}
                     hint={
-                      method === "register" ? t.passwordLength(ACCOUNT_PASSWORD_MIN, ACCOUNT_PASSWORD_MAX) : undefined
+                      method === "register"
+                        ? intl("passwordLength", { min: ACCOUNT_PASSWORD_MIN, max: ACCOUNT_PASSWORD_MAX })
+                        : undefined
                     }
                   >
                     <Input
@@ -565,7 +567,7 @@ export function ShopAccount({ lang }: { lang: Lang }) {
         <>
           <ShopPanel>
             <div className={shopHeadingRowClass}>
-              <h2 className={shopHeadingClass}>{t.signedInAs(account.email)}</h2>
+              <h2 className={shopHeadingClass}>{intl("signedInAs", { email: account.email })}</h2>
               <ShopButton variant="outline" type="button" onClick={() => void signOut()}>
                 {t.logout}
               </ShopButton>
@@ -635,12 +637,12 @@ export function ShopAccount({ lang }: { lang: Lang }) {
                   <ShopMeta>
                     <ShopMetaRow label={t.subscriptionEnds}>{date(subscription.currentPeriodEnd)}</ShopMetaRow>
                     <ShopMetaRow label={subscription.trial ? t.trial.paidPeriod : t.period}>
-                      {t.periodValue(subscription.periodDays)}
+                      {intl("periodValue", { days: subscription.periodDays })}
                       {subscription.provider === "usdt" ? (
                         // Bought with USDT: renews with USDT, at a price in hundredths of a USDT, through the renewal link below.
                         <>
                           <br />
-                          {t.usdtRenewAt(formatUsdt(subscription.renewPriceCents))}
+                          {intl("usdtRenewAt", { price: formatUsdt(subscription.renewPriceCents) })}
                         </>
                       ) : subscription.provider !== "stripe" ? (
                         // Renewed by hand with a card, at the price in `currency`; none while it cannot be renewed online.
@@ -648,7 +650,9 @@ export function ShopAccount({ lang }: { lang: Lang }) {
                         subscription.currency && (
                           <>
                             <br />
-                            {t.renewAt(formatMoney(subscription.renewPriceCents, subscription.currency, lang))}
+                            {intl("renewAt", {
+                              price: formatMoney(subscription.renewPriceCents, subscription.currency, lang),
+                            })}
                           </>
                         )
                       ) : (
@@ -657,10 +661,10 @@ export function ShopAccount({ lang }: { lang: Lang }) {
                         subscription.currency && (
                           <>
                             <br />
-                            {t.cardPrice(
-                              formatMoney(subscription.fiatRenewMinor, subscription.currency, lang),
-                              subscription.periodDays,
-                            )}
+                            {intl("cardPrice", {
+                              price: formatMoney(subscription.fiatRenewMinor, subscription.currency, lang),
+                              days: subscription.periodDays,
+                            })}
                           </>
                         )
                       )}
@@ -734,13 +738,19 @@ export function ShopAccount({ lang }: { lang: Lang }) {
                     {order.kind === "renewal" && (
                       <ShopMetaRow label={t.period}>
                         {order.trialUpgrade
-                          ? t.trial.paidPeriods(order.periods, order.periodDays)
-                          : t.renewalPeriods(order.periods, order.periodDays)}
+                          ? intl("trial.paidPeriods", {
+                              count: order.periods,
+                              totalDays: order.periods * order.periodDays,
+                            })
+                          : intl("renewalPeriods", {
+                              periods: order.periods,
+                              totalDays: order.periods * order.periodDays,
+                            })}
                       </ShopMetaRow>
                     )}
                     {/* The order's discount code and what it took off the price above, as mail publishes them with the list. */}
                     {Boolean(order.couponDiscountCents) && (order.provider !== "stripe" || order.currency) && (
-                      <ShopMetaRow label={t.orderCoupon("")}>
+                      <ShopMetaRow label={intl("orderCoupon", { code: "", codeForm: "withoutCode" })}>
                         {order.couponCode && (
                           <>
                             <ShopOrderCode>{order.couponCode}</ShopOrderCode>
@@ -795,7 +805,7 @@ function ShopLoginConfirm({
   onSignedIn: (claimed: number) => void;
   onRejected: (message: string) => void;
 }) {
-  const t = useShopCopy();
+  const { t, intl } = useShopCopy();
   // undefined: still asking; null: the backend cannot say which mailbox.
   const [email, setEmail] = useState<string | null | undefined>(undefined);
   // Registration confirmation link: the copy says "complete registration" rather than "log in".
@@ -815,13 +825,13 @@ function ShopLoginConfirm({
         if (controller.signal.aborted) return;
         if (cause instanceof ShopApiError && cause.status === 400) {
           forgetLoginToken();
-          onRejected(describeShopError(cause, lang, t));
+          onRejected(describeShopError(cause, lang, { t, intl }));
         } else {
           setEmail(null);
         }
       });
     return () => controller.abort();
-  }, [token, lang, onRejected, t]);
+  }, [token, lang, onRejected, t, intl]);
 
   async function confirm() {
     if (busy) return;
@@ -835,10 +845,10 @@ function ShopLoginConfirm({
       setBusy(false);
       if (cause instanceof ShopApiError && cause.status === 400) {
         forgetLoginToken();
-        onRejected(describeShopError(cause, lang, t));
+        onRejected(describeShopError(cause, lang, { t, intl }));
       } else {
         // Temporary failure: the link has not been spent, keep it and try again.
-        setError(describeShopError(cause, lang, t));
+        setError(describeShopError(cause, lang, { t, intl }));
       }
     }
   }
@@ -853,10 +863,16 @@ function ShopLoginConfirm({
       ) : (
         <>
           <p className="mt-2.5 text-md/[1.6] wrap-anywhere">
-            {email ? (registers ? t.confirmRegisterAs(email) : t.confirmLoginAs(email)) : t.confirmLoginUnknown}
+            {email
+              ? registers
+                ? intl("confirmRegisterAs", { email })
+                : intl("confirmLoginAs", { email })
+              : t.confirmLoginUnknown}
           </p>
           <p className={shopTextClass}>{registers ? t.confirmRegisterHint : t.confirmLoginHint}</p>
-          {current && current !== email && <p className={shopTextClass}>{t.confirmLoginSwitch(current)}</p>}
+          {current && current !== email && (
+            <p className={shopTextClass}>{intl("confirmLoginSwitch", { email: current })}</p>
+          )}
           {error && <ShopAlert>{error}</ShopAlert>}
           <ShopActions>
             <ShopButton type="button" disabled={busy} onClick={() => void confirm()}>
@@ -877,7 +893,7 @@ function ShopLoginConfirm({
  * otherwise mail requires the current password and answers 403 with what to do when it is wrong. After saving, mail logs this account out in every other browser.
  */
 function ShopPasswordPanel({ lang, hasPassword, onSaved }: { lang: Lang; hasPassword: boolean; onSaved: () => void }) {
-  const t = useShopCopy();
+  const { t, intl } = useShopCopy();
   const [editing, setEditing] = useState(false);
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
@@ -903,7 +919,7 @@ function ShopPasswordPanel({ lang, hasPassword, onSaved }: { lang: Lang; hasPass
 
   async function save() {
     if (busy) return;
-    const problem = newPasswordProblem(next, again, t);
+    const problem = newPasswordProblem(next, again, { t, intl });
     if (problem) return setError(problem);
     setBusy(true);
     setError("");
@@ -913,7 +929,7 @@ function ShopPasswordPanel({ lang, hasPassword, onSaved }: { lang: Lang; hasPass
       close();
       onSaved();
     } catch (cause) {
-      if (mounted.current) setError(describeShopError(cause, lang, t));
+      if (mounted.current) setError(describeShopError(cause, lang, { t, intl }));
     } finally {
       if (mounted.current) setBusy(false);
     }
@@ -960,7 +976,7 @@ function ShopPasswordPanel({ lang, hasPassword, onSaved }: { lang: Lang; hasPass
           <ShopField
             htmlFor="shop-password-new"
             label={t.passwordNew}
-            hint={t.passwordRule(ACCOUNT_PASSWORD_MIN, ACCOUNT_PASSWORD_MAX)}
+            hint={intl("passwordRule", { min: ACCOUNT_PASSWORD_MIN, max: ACCOUNT_PASSWORD_MAX })}
             hintId="shop-password-new-hint"
           >
             <Input
@@ -1019,7 +1035,7 @@ function ShopPasswordReset({
   onReset: (claimed: number) => void;
   onRejected: (message: string) => void;
 }) {
-  const t = useShopCopy();
+  const { t, intl } = useShopCopy();
   // undefined: still asking; null: could not ask (temporary failure), submitting still works.
   const [email, setEmail] = useState<string | null | undefined>(undefined);
   const [password, setPassword] = useState("");
@@ -1043,17 +1059,17 @@ function ShopPasswordReset({
         if (controller.signal.aborted) return;
         if (cause instanceof ShopApiError && cause.status === 400) {
           forgetLoginToken();
-          onRejected(describeShopError(cause, lang, t));
+          onRejected(describeShopError(cause, lang, { t, intl }));
         } else {
           setEmail(null);
         }
       });
     return () => controller.abort();
-  }, [token, lang, onRejected, t]);
+  }, [token, lang, onRejected, t, intl]);
 
   async function submit() {
     if (busy) return;
-    const problem = newPasswordProblem(password, again, t);
+    const problem = newPasswordProblem(password, again, { t, intl });
     if (problem) return setError(problem);
     setBusy(true);
     setError("");
@@ -1066,9 +1082,9 @@ function ShopPasswordReset({
       // The form already checks the password, so a 400 means the link is used up, expired or not a reset link.
       if (cause instanceof ShopApiError && cause.status === 400) {
         forgetLoginToken();
-        onRejected(describeShopError(cause, lang, t));
+        onRejected(describeShopError(cause, lang, { t, intl }));
       } else {
-        setError(describeShopError(cause, lang, t));
+        setError(describeShopError(cause, lang, { t, intl }));
       }
     }
   }
@@ -1087,12 +1103,14 @@ function ShopPasswordReset({
             void submit();
           }}
         >
-          <p className="mt-2.5 text-md/[1.6] wrap-anywhere">{email ? t.resetFor(email) : t.resetForUnknown}</p>
+          <p className="mt-2.5 text-md/[1.6] wrap-anywhere">
+            {email ? intl("resetFor", { email }) : t.resetForUnknown}
+          </p>
           <p className={shopTextClass}>{t.resetHint}</p>
           <ShopField
             htmlFor="shop-reset-password"
             label={t.passwordNew}
-            hint={t.passwordLength(ACCOUNT_PASSWORD_MIN, ACCOUNT_PASSWORD_MAX)}
+            hint={intl("passwordLength", { min: ACCOUNT_PASSWORD_MIN, max: ACCOUNT_PASSWORD_MAX })}
           >
             <Input
               className={cn(shopInputClass, "max-w-105")}
@@ -1177,7 +1195,7 @@ function ShopGoogleFinish({
   onSignedIn: (claimed: number, created: boolean, linked: boolean) => void;
   onRejected: (message: string) => void;
 }) {
-  const t = useShopCopy();
+  const { t, intl } = useShopCopy();
   // In development the effect runs twice; the answer can only be handed over once, so the second run does nothing.
   const started = useRef(false);
 
@@ -1200,9 +1218,9 @@ function ShopGoogleFinish({
       })
       .catch((cause: unknown) => {
         forgetLoginToken();
-        onRejected(describeShopError(cause, lang, t));
+        onRejected(describeShopError(cause, lang, { t, intl }));
       });
-  }, [code, state, error, lang, onSignedIn, onRejected, t]);
+  }, [code, state, error, lang, onSignedIn, onRejected, t, intl]);
 
   return (
     <Card className={shopEmptyClass} render={<p role="status" />}>
@@ -1226,7 +1244,7 @@ function ShopGooglePanel({
   onUnlinked: () => void;
   onError: (message: string) => void;
 }) {
-  const t = useShopCopy();
+  const { t, intl } = useShopCopy();
   const [busy, setBusy] = useState(false);
 
   async function link() {
@@ -1235,7 +1253,7 @@ function ShopGooglePanel({
     try {
       window.location.assign(await startGoogleLogin(lang, true));
     } catch (cause) {
-      onError(describeShopError(cause, lang, t));
+      onError(describeShopError(cause, lang, { t, intl }));
       setBusy(false);
     }
   }
@@ -1247,7 +1265,7 @@ function ShopGooglePanel({
       await unlinkGoogle(lang);
       onUnlinked();
     } catch (cause) {
-      onError(describeShopError(cause, lang, t));
+      onError(describeShopError(cause, lang, { t, intl }));
     } finally {
       setBusy(false);
     }
@@ -1256,7 +1274,9 @@ function ShopGooglePanel({
   return (
     <ShopPanel>
       <h2 className={shopHeadingClass}>{t.googleTitle}</h2>
-      <p className={cn(shopTextClass, "wrap-anywhere")}>{google ? t.googleLinked(google.email) : t.googleNotLinked}</p>
+      <p className={cn(shopTextClass, "wrap-anywhere")}>
+        {google ? intl("googleLinked", { email: google.email }) : t.googleNotLinked}
+      </p>
       <ShopActions>
         {google ? (
           <ShopButton variant="outline" type="button" disabled={busy} onClick={() => void unlink()}>

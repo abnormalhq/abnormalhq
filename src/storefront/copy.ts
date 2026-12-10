@@ -1,23 +1,24 @@
 /**
- * The redeem copy facades for server components and tests, formatted from the shared next-intl message sources.
+ * The redeem page's copy for server components and tests: the message tree (copy) and next-intl's translator for it (redeemIntl).
  */
 import { createTranslator } from "use-intl/core";
-import type { Copy, Lang } from "./i18n.ts";
-import { createOnboardCopyFacade } from "./copy-facade.ts";
-import type { MessageTranslator } from "~/i18n/translation-facade.ts";
+import type { CopyMessages, Lang, RedeemTranslator } from "./i18n.ts";
 import { storefrontMessages } from "./messages.ts";
 
-function copyFor(locale: Lang): Copy {
-  const messages = { storefront: storefrontMessages[locale] };
-  const translator = createTranslator({
+function redeemIntlFor(locale: Lang): RedeemTranslator {
+  return createTranslator({
     locale,
-    messages,
+    messages: { storefront: storefrontMessages[locale] },
     namespace: "storefront.redeem",
   });
-  return createOnboardCopyFacade(translator as unknown as MessageTranslator, messages.storefront.redeem, locale);
 }
 
-export const copy: Record<Lang, Copy> = {
-  en: copyFor("en"),
-  zh: copyFor("zh"),
+export const copy: Record<Lang, CopyMessages> = {
+  en: storefrontMessages.en.redeem,
+  zh: storefrontMessages.zh.redeem,
+};
+
+export const redeemIntl: Record<Lang, RedeemTranslator> = {
+  en: redeemIntlFor("en"),
+  zh: redeemIntlFor("zh"),
 };

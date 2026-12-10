@@ -44,7 +44,7 @@ export function ShopDomainAddresses({
   /** Changes when the account's mailboxes changed (one created or deleted): the destinations are read again. */
   refresh?: number;
 }) {
-  const t = useShopCopy();
+  const { t, intl } = useShopCopy();
   const id = useId();
   // undefined: loading; null: not offered by this mail.
   const [data, setData] = useState<DomainAddresses | null | undefined>(undefined);
@@ -65,10 +65,10 @@ export function ShopDomainAddresses({
         setLoadError("");
       })
       .catch((cause: unknown) => {
-        if (!controller.signal.aborted) setLoadError(describeShopError(cause, lang, t));
+        if (!controller.signal.aborted) setLoadError(describeShopError(cause, lang, { t, intl }));
       });
     return () => controller.abort();
-  }, [domainId, lang, reload, refresh, t]);
+  }, [domainId, lang, reload, refresh, t, intl]);
 
   if (data === null) return null;
 
@@ -82,7 +82,7 @@ export function ShopDomainAddresses({
       if (message) setNotice(message);
       return true;
     } catch (cause) {
-      setError({ where, message: describeShopError(cause, lang, t) });
+      setError({ where, message: describeShopError(cause, lang, { t, intl }) });
       return false;
     } finally {
       setBusy(null);
@@ -161,7 +161,7 @@ export function ShopDomainAddresses({
                             ? { ...current, aliases: current.aliases.filter((item) => item.id !== alias.id) }
                             : current,
                         );
-                        return t.addressRemoved(alias.address);
+                        return intl("addressRemoved", { address: alias.address });
                       });
                     }}
                   />
@@ -187,7 +187,7 @@ export function ShopDomainAddresses({
                           }
                         : current,
                     );
-                    return t.addressAdded(alias.address);
+                    return intl("addressAdded", { address: alias.address });
                   })
                 }
               />
@@ -222,7 +222,7 @@ export function ShopDomainAddresses({
                             ? { ...current, groups: current.groups.filter((item) => item.id !== group.id) }
                             : current,
                         );
-                        return t.addressRemoved(group.address);
+                        return intl("addressRemoved", { address: group.address });
                       });
                     }}
                     onSave={(members) =>
@@ -236,7 +236,7 @@ export function ShopDomainAddresses({
                               }
                             : current,
                         );
-                        return t.groupSaved(saved.address);
+                        return intl("groupSaved", { address: saved.address });
                       })
                     }
                   />
@@ -263,7 +263,7 @@ export function ShopDomainAddresses({
                           }
                         : current,
                     );
-                    return t.addressAdded(group.address);
+                    return intl("addressAdded", { address: group.address });
                   })
                 }
               />
@@ -341,7 +341,7 @@ function AddressRow({
   onRemove: () => void;
   children?: ReactNode;
 }) {
-  const t = useShopCopy();
+  const { t } = useShopCopy();
   return (
     <li className="rounded-control border border-border px-3 py-2.5">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
@@ -417,7 +417,7 @@ function AliasForm({
   busy: Busy;
   onSubmit: (username: string, target: string) => Promise<boolean>;
 }) {
-  const t = useShopCopy();
+  const { t } = useShopCopy();
   const [name, setName] = useState("");
   const [target, setTarget] = useState(mailboxes[0] ?? "");
   // A destination that is no longer offered (the mailbox was deleted meanwhile) is never swapped for another one: the buyer picks again.
@@ -524,7 +524,7 @@ function GroupRow({
   onRemove: () => void;
   onSave: (members: string[]) => Promise<boolean>;
 }) {
-  const t = useShopCopy();
+  const { t } = useShopCopy();
   const [editing, setEditing] = useState<string[] | null>(null);
   // A member that is no longer one of the buyer's mailboxes is still listed, so that saving does not drop it silently.
   const options = [...new Set([...candidates, ...group.members])];
@@ -609,7 +609,7 @@ function GroupForm({
   busy: Busy;
   onSubmit: (username: string, members: string[], description: string) => Promise<boolean>;
 }) {
-  const t = useShopCopy();
+  const { t } = useShopCopy();
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [picked, setPicked] = useState<string[]>([]);
@@ -677,7 +677,7 @@ function CatchAllForm({
   busy: Busy;
   onSubmit: (destination: string | null) => Promise<boolean>;
 }) {
-  const t = useShopCopy();
+  const { t } = useShopCopy();
   const [value, setValue] = useState(current ?? "");
   // The current destination stays selectable even when it is not one of the buyer's mailboxes any more.
   const options = current && !mailboxes.includes(current) ? [current, ...mailboxes] : mailboxes;
