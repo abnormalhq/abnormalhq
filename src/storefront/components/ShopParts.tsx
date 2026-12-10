@@ -21,10 +21,11 @@ export const shopOrderPageClass = cn(shopPageClass, "mx-auto max-w-195");
  * A shop page while its content loads: the site's main is a plain block under a fixed header, so the page column has no height of its
  * own. This gives it the viewport less what sits outside it, as a column, so a LoadingState after the page's heading takes the rest
  * and sits in the middle of what is left of the screen, with the footer just below the fold. Outside it: the header main is padded
- * for (79px, 56px below sm) and StorePage's bottom padding (pb-20, pb-16 at tablet). Its own top padding is inside the min-height.
+ * for (pt-19.75, pt-14 below sm) and StorePage's bottom padding (pb-20, pb-16 at tablet), in rem like them, so the sum follows the
+ * text size. Its own top padding is inside the min-height.
  */
 export const shopFillClass =
-  "flex min-h-[calc(100dvh-159px)] flex-col max-tablet:min-h-[calc(100dvh-143px)] max-sm:min-h-[calc(100dvh-120px)]";
+  "flex min-h-[calc(100dvh-9.9375rem)] flex-col max-tablet:min-h-[calc(100dvh-8.9375rem)] max-sm:min-h-[calc(100dvh-7.5rem)]";
 export const shopHeadingClass = "text-xl max-narrow:text-lg max-narrow:leading-[1.4]";
 export const shopTextClass = "mt-2.5 text-sm/[1.7] text-muted-foreground";
 export const shopInputClass = "h-auto min-h-10 py-2 text-base/body disabled:cursor-default disabled:opacity-100";
