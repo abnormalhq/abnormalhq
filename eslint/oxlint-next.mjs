@@ -4,12 +4,16 @@
  * set is left off, so a project that moved from eslint-config-next checks what it checked before.
  *
  * A project extends it from its oxlint.config.ts and adds only what is its own (type-aware rules, the registry's
- * rules, restricted imports, ignore patterns); a rule set there replaces the one here:
+ * rules, restricted imports, ignore patterns); a rule set there replaces the one here, except the four rules of the
+ * TypeScript override below. Only a project override changes those, one rule at a time: it changes only the rules it
+ * names (setting `no-var` leaves `prefer-const` on), and only in the files its `files` match (an override for .ts files
+ * alone leaves them on in .tsx, .mts and .cts files). Oxlint does not inherit `env` through `extends`, so the project
+ * repeats it:
  *
  *   import { defineConfig } from "oxlint";
  *   import next from "./eslint/oxlint-next.mjs";
  *
- *   export default defineConfig({ extends: [next], options: { typeAware: true }, rules: { ... }, overrides: [ ... ] });
+ *   export default defineConfig({ extends: [next], env: next.env, options: { typeAware: true }, rules: { ... } });
  */
 /** @type {import("oxlint").OxlintConfig} */
 const config = {
