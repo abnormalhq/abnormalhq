@@ -2,7 +2,7 @@
  * What the rest of the site (src/components, src/lib) may use of the storefront: the catalog, the address check, the
  * username rules and how plan names and sizes are written. Client components import it, so it stays free of server code and of the copy; that is in
  * ./content.ts, and the route-only parts (live catalog, metadata) are in ./server.ts. Pages render the storefront's
- * page components (StorePage, Shop, Onboard, Guide, ...) from ./components/ directly. eslint.config.mjs keeps everything
+ * page components (StorePage, Shop, Onboard, Guide, ...) from ./components/ directly. oxlint.config.ts keeps everything
  * else in src/storefront/ private.
  */
 

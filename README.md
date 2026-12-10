@@ -9,7 +9,7 @@ The bilingual (Chinese and English) marketing site for the Abnormal email servic
 ```sh
 pnpm install
 pnpm dev           # http://localhost:4320, with mock storefront APIs
-pnpm check         # lint + typecheck + test
+pnpm check         # lint + format check + knip + typecheck + test
 ```
 
 Toolchain versions, every script, ports and the local Worker preview are in [docs/development.md](docs/development.md).
@@ -20,7 +20,7 @@ Toolchain versions, every script, ports and the local Worker preview are in [doc
 | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | [Storefront](docs/storefront.md)                                      | Shop, redeem page, buyer account and guide: page flow, discount codes, seat plans, own domains, code, API proxy, mocks |
 | [Pricing and the address check](docs/pricing.md)                      | The pricing page, the price calculator, plan cards and the "Check your address" form                                   |
-| [Deployment](docs/deployment.md)                                      | The GitHub Actions deploy, the Cloudflare token, Workers Builds, domains and deploying by hand                         |
+| [Deployment](docs/deployment.md)                                      | The GitHub Actions deploy, the Cloudflare token, rolling back, domains and deploying by hand                           |
 | [Development](docs/development.md)                                    | Toolchain, commands, ports, project structure and where business details are configured                                |
 | [Chinese and English](docs/languages.md)                              | Language routes, the language redirect and cookie, and the rules for the two copies                                    |
 | [Content pages](docs/content-pages.md)                                | Help center, security overview, comparison, Claude connector page, developer docs redirects, legal pages               |
