@@ -45,5 +45,7 @@ jobs:
       build: pnpm exec opennextjs-cloudflare build
       timeout-minutes: 15
       docs: docs/deployment.md
+      # Asked after the upload: a 5xx or no answer for two minutes fails the run, so a broken release does not pass silently.
+      live-urls: https://abnormalhq.com/
     secrets:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
