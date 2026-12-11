@@ -1,0 +1,5 @@
+# Browser storage and privacy
+
+What the site keeps in the visitor's browser, and where the privacy policy describes it.
+
+The site contains no analytics scripts or customer data storage; the only cookie is `abnormal_lang`, written when the language is switched by hand (see [Chinese and English](languages.md)) and described in the privacy policy. An address picked in the address check stays in the tab's `sessionStorage` until the mailbox is created or the tab closes, which the privacy policy describes too. So does the discount code of an order placed with one (with the price before it, for the order page of a backend that does not publish the code with the order), until the tab closes. "Use my own domain" stores nothing in the browser; what mail keeps about a buyer's domain (the name with the account, the ownership record, its state, the activity log entries) is in the privacy policy under "Your own domain", and both languages of that text should be read by whoever is responsible for the policy before the feature is switched on in production.
