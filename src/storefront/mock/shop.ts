@@ -132,7 +132,7 @@ const PRODUCT_TEXT_EN: Record<string, Pick<ShopProduct, "name" | "description">>
   },
 };
 /**
- * Demo discount codes, priced like mail's (packages/core/src/lib/shop/coupon-rules.ts): a percentage off, or a fixed amount
+ * Demo discount codes, priced like mail's (apps/console/src/lib/shop/coupon-rules.ts): a percentage off, or a fixed amount
  * per way of paying; a code with no amount for a way of paying does not work for it, and `products` limits it to those plans.
  */
 interface MockCoupon {

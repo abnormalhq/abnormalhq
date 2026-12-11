@@ -96,7 +96,7 @@ export function ShopUsdtCheckout({
   /** Whether the page is asking mail by itself right now: the order's status badge beats while it is. */
   onWatching?: (watching: boolean) => void;
 }) {
-  // The page language's copy from its provider: the bundle carries one language (copy/hooks.tsx).
+  // The page language's copy from its provider: the bundle carries one language (copy/hooks.ts).
   const { t, intl } = useShopCopy();
   const [phase, setPhase] = useState<Phase>("loading");
   const [payment, setPayment] = useState<Open | null>(null);

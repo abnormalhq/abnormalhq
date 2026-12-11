@@ -1,6 +1,6 @@
 /**
  * The redeem form's submit flow (no DOM, no direct requests): local validation -> verify redeem code -> check the count and the domain -> activate -> re-verify the redeem code if anything failed.
- * OnboardForm passes in the latest state, dispatch and the network requests; tests/submit.test.ts runs it directly with the reducer and a fake API.
+ * OnboardForm passes in the latest state, dispatch and the network requests; tests/storefront/submit.test.ts runs it directly with the reducer and a fake API.
  * The rows' ids and usernames are recorded at submit time (submitted); results and errors are matched to that, not to the rows' current positions.
  * When the backend has human verification on, the activation request carries the Turnstile token; a token can be used once, so a new one is fetched after the request whether it succeeded or not.
  */

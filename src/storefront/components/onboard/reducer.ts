@@ -1,7 +1,7 @@
 /**
  * The redeem form's state and every state change (pure functions, no DOM, no requests): OnboardForm drives it with useReducer,
  * the network and timers live in the component and hand results back as actions; every async result carries the redeem code or mailbox address it is for,
- * and is ignored on arrival if the input has changed since. Activation results are matched to the rows as submitted (submitted), not to the rows' current positions. tests/reducer.test.ts runs this directly, so no
+ * and is ignored on arrival if the input has changed since. Activation results are matched to the rows as submitted (submitted), not to the rows' current positions. tests/storefront/reducer.test.ts runs this directly, so no
  * TypeScript syntax Node cannot run directly (enum, parameter properties).
  */
 import { joinList, namedCharacters, type RedeemText } from "~/storefront/i18n";

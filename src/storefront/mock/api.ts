@@ -1,7 +1,7 @@
 /**
  * The mock API for local development: same shape as docs/api.md, so the page can go through the whole flow without mailhq (including partial activation failure and domains without quota support),
  * with error messages in the request language (Accept-Language: zh / en), like mail.
- * MockStore is pure logic (tests/mock.test.ts tests it directly); the endpoint src/app/api/onboard/[route]/route.dev.ts, which exists only under next dev,
+ * MockStore is pure logic (tests/storefront/mock.test.ts tests it directly); the endpoint src/app/api/onboard/[route]/route.dev.ts, which exists only under next dev,
  * hands requests to it, and production builds leave it out. Data lives in memory only and resets on restart.
  */
 import { webmailUrl } from "~/storefront/config";
