@@ -37,3 +37,7 @@ The registry address is in `components.json`. To add or update a component:
 ```sh
 pnpm dlx shadcn@latest add @abnormal/button --overwrite
 ```
+
+## Accessibility
+
+The site uses native `<dialog>` and `<details>`, with keyboard operation, Esc to close, focus restoration and the reduced motion preference.

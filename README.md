@@ -2,7 +2,18 @@
 
 [Live site](https://abnormalhq.com/)
 
-The bilingual (Chinese and English) marketing site for the Abnormal email service, built with Next.js (App Router), Tailwind CSS 4 and TypeScript, with UI components from [Abnormal's shadcn registry](https://github.com/abnormalhq/ui). The site is the home of all of Abnormal: it introduces the email service, publishes its plans and prices, sells mailboxes and activates them (the storefront: shop, redeem page, buyer account and guide, which used to be the separate onboard site), and sends visitors on to webmail and service status; mailboxes for a team (plans sold per mailbox) and mailboxes on the buyer's own domain are bought and set up in the storefront too, on plans that offer them; setup help is still handled through the inquiry dialog. Pages are prerendered at build time (except the pricing and download pages, which render per request) and run on a Cloudflare Worker through [@opennextjs/cloudflare](https://opennext.js.org/cloudflare); the navigation menu, theme toggle and inquiry dialog are React client components. GitHub Actions checks every push to `main` and deploys it once CI passes.
+The bilingual (Chinese and English) marketing site for the Abnormal email service, and the home of all of Abnormal:
+
+- It introduces the email service, publishes its plans and prices, and sends visitors on to webmail and service status.
+- Its storefront (shop, redeem page, buyer account and guide, once the separate onboard site) sells mailboxes and activates them,
+  including team plans sold per mailbox and mailboxes on the buyer's own domain, on plans that offer them. Setup help goes through
+  the inquiry dialog.
+
+Built with Next.js (App Router), Tailwind CSS 4 and TypeScript, with UI components from
+[Abnormal's shadcn registry](https://github.com/abnormalhq/ui). Pages are prerendered at build time (except the pricing and
+download pages, which render per request) and run on a Cloudflare Worker through
+[@opennextjs/cloudflare](https://opennext.js.org/cloudflare). GitHub Actions checks every push to `main` and deploys it once CI
+passes.
 
 ## Quick start
 
@@ -27,15 +38,9 @@ Toolchain versions, every script, ports and the local Worker preview are in [doc
 | [Home page](docs/home-page.md)                                        | The Mail stage and feature wall, the interactive demo, the promo video and the WebMail screenshots                     |
 | [Working with the other sites](docs/other-sites.md)                   | Webmail, the status page, the download page and the header and home page layout                                        |
 | [Agents, search engines and security headers](docs/agents-and-seo.md) | `llms.txt`, Markdown pages and content negotiation, IndexNow, metadata and structured data, security headers           |
-| [Design and styling](docs/design.md)                                  | The visual design, appearance themes, registry components and where styling lives                                      |
+| [Design and styling](docs/design.md)                                  | The visual design, appearance themes, registry components, styling and accessibility                                   |
+| [Browser storage and privacy](docs/privacy.md)                        | The `abnormal_lang` cookie, what stays in `sessionStorage`, and what the privacy policy says                           |
 | [Storefront API](docs/storefront-api.md)                              | The API contract with mail; [onboard-contract.json](docs/onboard-contract.json) is the same in data form               |
-
-## Other
-
-- Uses native `<dialog>` and `<details>`, with keyboard operation, Esc to close, focus restoration and the reduced motion preference.
-- Contains no analytics scripts or customer data storage; the only cookie is `abnormal_lang`, written when the language is switched by hand (see [Chinese and English](docs/languages.md)) and described in the privacy policy. An address picked in the address check stays in the tab's `sessionStorage` until the mailbox is created or the tab closes, which the privacy policy describes too. So does the discount code of an order placed with one (with the price before it, for the order page of a backend that does not publish the code with the order), until the tab closes. "Use my own domain" stores nothing in the browser; what mail keeps about a buyer's domain (the name with the account, the ownership record, its state, the activity log entries) is in the privacy policy under "Your own domain", and both languages of that text should be read by whoever is responsible for the policy before the feature is switched on in production.
-- Fonts are self-hosted with the site; no third-party font service is requested.
-- The hero's Mail stage is a real screenshot, not a live client; WebMail's sample-mailbox demo has its own section below the feature wall.
 
 ## License
 
