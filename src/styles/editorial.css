@@ -236,6 +236,8 @@
   }
 
   .j-nav-link:hover::after,
+  .j-nav-link[aria-expanded="true"]::after,
+  .j-nav-link:focus-visible::after,
   .j-nav-link[aria-current="page"]::after {
     transform: scaleX(1);
   }
@@ -494,6 +496,7 @@
     border: 1px solid transparent;
     display: flex;
     align-items: center;
+    gap: calc(var(--spacing) * 1.5);
     padding: 0 calc(var(--spacing) * 3.5);
     transition: border-color 150ms ease;
   }
@@ -515,8 +518,10 @@
     font-family: var(--j-font-mono);
     font-size: var(--j-text-15);
     color: var(--j-ink);
-    width: 140px;
-    min-width: 80px;
+    flex: 0 1 140px;
+    min-width: 0;
+    height: 100%;
+    text-overflow: ellipsis;
   }
 
   /* An example, not a value: the secondary gray, and the copy starts it with "e.g.". */
@@ -530,7 +535,8 @@
     font-family: var(--j-font-mono);
     font-size: var(--j-text-15);
     color: var(--j-ink);
-    flex: 1;
+    flex: 1 0 auto;
+    max-width: 65%;
     min-width: 0;
     user-select: none;
     overflow: hidden;
@@ -539,26 +545,17 @@
   }
 
   select.j-checker-domain {
+    max-width: 70%;
     border: none;
-    background: transparent;
-    outline: none;
     cursor: pointer;
     user-select: auto;
   }
 
-  .j-checker-status {
-    font-size: var(--j-text-12);
-    color: var(--j-free);
-    margin-right: calc(var(--spacing) * 3);
-    white-space: nowrap;
-  }
-
-  .j-checker-status[data-tone="error"] {
-    color: var(--j-taken);
-  }
-
-  .j-checker-status[data-tone="busy"] {
-    color: var(--j-label);
+  @media (pointer: coarse) {
+    .j-checker-input,
+    .j-checker-domain {
+      font-size: var(--j-text-16);
+    }
   }
 
   .j-copy-btn {
@@ -587,6 +584,7 @@
 
   .j-checker-message {
     margin-top: calc(var(--spacing) * 2);
+    overflow-wrap: anywhere;
     font-size: var(--text-sm);
     line-height: 1.5;
     color: var(--j-muted);

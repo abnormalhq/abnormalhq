@@ -27,7 +27,7 @@ import { Spinner } from "~/components/ui/spinner";
  * dimmed, and its clicks stopped.
  */
 const buttonVariants = cva(
-  "tap-target relative inline-flex shrink-0 items-center justify-center rounded-button border border-transparent font-medium whitespace-nowrap transition-[background-color,border-color,color,box-shadow,opacity] duration-100 select-none disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-loading:disabled:opacity-100 data-loading:aria-disabled:opacity-100 aria-invalid:border-destructive data-loading:[&>svg]:hidden [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "tap-target relative inline-flex shrink-0 items-center justify-center rounded-button border border-transparent font-medium whitespace-nowrap transition-[background-color,border-color,color,box-shadow,opacity,text-decoration-color] duration-150 ease-settle select-none active:duration-75 disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-loading:disabled:opacity-100 data-loading:aria-disabled:opacity-100 aria-invalid:border-destructive data-loading:[&>svg]:hidden [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -36,13 +36,13 @@ const buttonVariants = cva(
         highlight:
           "bg-highlight font-semibold text-highlight-foreground hover:bg-highlight/88 active:bg-highlight/78 aria-expanded:bg-highlight/88",
         outline:
-          "border-input bg-popover text-foreground shadow-control hover:bg-accent active:shadow-none aria-expanded:bg-accent",
+          "border-input bg-popover text-foreground shadow-control hover:border-border-strong hover:bg-accent active:bg-selected active:shadow-none aria-expanded:bg-accent aria-expanded:shadow-none",
         secondary: "bg-control text-foreground hover:bg-accent active:bg-input aria-expanded:bg-accent",
         ghost:
-          "text-muted-foreground hover:bg-control hover:text-foreground aria-expanded:bg-control aria-expanded:text-foreground",
+          "text-muted-foreground hover:bg-control hover:text-foreground active:bg-selected active:text-foreground aria-expanded:bg-control aria-expanded:text-foreground",
         destructive:
-          "bg-destructive/15 font-semibold text-destructive hover:bg-destructive/25 aria-expanded:bg-destructive/25",
-        link: "h-auto rounded-none border-0 p-0 font-normal text-foreground underline decoration-border underline-offset-4 hover:decoration-current",
+          "bg-destructive/15 font-semibold text-destructive hover:bg-destructive/20 active:bg-destructive/25 aria-expanded:bg-destructive/25",
+        link: "h-auto rounded-none border-0 p-0 font-normal text-foreground underline decoration-border underline-offset-4 hover:decoration-current active:decoration-current",
       },
       size: {
         default: "h-8 gap-1.5 px-3 text-base",
@@ -53,7 +53,7 @@ const buttonVariants = cva(
         "icon-xs": "size-6 min-h-[24px] min-w-[24px] [&_svg:not([class*='size-'])]:size-3.5",
         "icon-sm": "size-7 [&_svg:not([class*='size-'])]:size-3.5",
         "icon-lg": "size-10",
-        cta: "h-11 gap-2 px-6 text-md font-medium transition-[background-color,border-color,color,box-shadow,opacity,translate,scale] duration-150 ease-[cubic-bezier(0.2,0.8,0.2,1)] active:duration-[90ms] motion-safe:active:translate-y-px motion-safe:active:scale-[0.985] [@media(hover:hover)_and_(pointer:fine)]:motion-safe:hover:-translate-y-px [@media(hover:hover)_and_(pointer:fine)]:motion-safe:active:translate-y-px",
+        cta: "h-11 gap-2 px-6 text-md font-medium transition-[background-color,border-color,color,box-shadow,opacity,translate,scale] active:duration-[90ms] motion-safe:active:translate-y-px motion-safe:active:scale-[0.985] [@media(hover:hover)_and_(pointer:fine)]:motion-safe:hover:-translate-y-px [@media(hover:hover)_and_(pointer:fine)]:motion-safe:active:translate-y-px",
       },
     },
     defaultVariants: {

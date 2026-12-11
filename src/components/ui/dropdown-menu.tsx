@@ -20,7 +20,7 @@ function DropdownMenuTrigger({ ...props }: React.ComponentProps<typeof MenuPrimi
 }
 
 const contentClassName =
-  "max-h-(--available-height) min-w-40 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-mark border border-border bg-popover p-1 text-start font-normal whitespace-normal text-popover-foreground shadow-popover data-open:animate-arrive data-closed:animate-leave data-closed:overflow-hidden";
+  "max-h-(--available-height) min-w-40 origin-(--transform-origin) overflow-x-hidden overflow-y-auto overscroll-contain rounded-mark border border-border bg-popover p-1 text-start font-normal whitespace-normal text-popover-foreground shadow-popover data-open:animate-arrive data-closed:animate-leave data-closed:overflow-hidden";
 
 function DropdownMenuContent({
   className,
@@ -43,7 +43,7 @@ function DropdownMenuGroup({ ...props }: React.ComponentProps<typeof MenuPrimiti
 }
 
 const itemClassName =
-  "relative flex cursor-default items-center gap-2 min-h-7 rounded-chip px-2 py-1 text-sm outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-inset:pl-8 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5";
+  "relative flex cursor-default items-center gap-2 min-h-7 rounded-chip px-2 py-1 text-sm outline-hidden select-none active:bg-selected data-highlighted:bg-accent data-highlighted:text-accent-foreground data-highlighted:active:bg-selected data-inset:pl-8 data-disabled:pointer-events-none data-disabled:opacity-50 pointer-coarse:min-h-11 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5";
 
 /**
  * One command. `variant="destructive"` colors it red for what cannot be undone; `onSelect` runs it, and calling

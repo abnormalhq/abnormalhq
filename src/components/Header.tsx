@@ -187,7 +187,7 @@ export function Header({
   return (
     // One fixed, opaque bar with a hairline under it, the same at every scroll depth: no blur, no transparency, no shrink.
     <header className="j-nav fixed inset-x-0 top-0 z-header" ref={header}>
-      <div className="j-col j-nav-inner max-md:gap-3">
+      <div className="j-col j-nav-inner max-phone:gap-1 max-md:gap-3">
         <div className="j-nav-left">
           {brand}
           <nav className="j-nav-links max-nav:hidden" aria-label={copy.navLabel}>
@@ -238,7 +238,7 @@ export function Header({
                   <div
                     id="nav-mega"
                     className={cn(
-                      "absolute inset-x-0 top-full border-b border-border bg-background shadow-sheet transition-[opacity,translate] duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)]",
+                      "absolute inset-x-0 top-full max-h-[calc(100dvh-100%)] overflow-y-auto overscroll-contain border-b border-border bg-background shadow-sheet transition-[opacity,translate] duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)]",
                       megaOpen
                         ? "visible translate-y-0 opacity-100"
                         : "invisible -translate-y-1.5 opacity-0 duration-[120ms]",
@@ -276,22 +276,26 @@ export function Header({
             )}
           </nav>
         </div>
-        <div className="j-nav-right max-md:gap-2">
-          {/* Both languages side by side, English first, the page's own one marked. Each language has its own root layout,
+        <div className="j-nav-right max-phone:-mr-2 max-phone:gap-1 max-md:gap-2">
+          {/* Phones show only the other language. Each language has its own root layout,
               so switching is a full page load anyway, and it has to pass through the Worker to write the cookie; no need
               for next/link. */}
           <span className="j-lang-toggle">
             {(["en", "zh"] as const).map((code, index) => (
               <Fragment key={code}>
-                {index > 0 && <span aria-hidden="true">/</span>}
+                {index > 0 && (
+                  <span className="max-phone:hidden" aria-hidden="true">
+                    /
+                  </span>
+                )}
                 {code === lang ? (
-                  <span className="j-lang-opt j-active" lang={code === "zh" ? "zh-CN" : "en"}>
+                  <span className="j-lang-opt j-active max-phone:hidden" lang={code === "zh" ? "zh-CN" : "en"}>
                     {langNames[code]}
                   </span>
                 ) : (
                   <LabelTooltip label={langToggle.aria} describe={false}>
                     <a
-                      className="j-lang-opt"
+                      className="j-lang-opt max-phone:grid max-phone:size-11 max-phone:place-items-center"
                       href={otherPath}
                       onPointerDown={refreshOtherPath}
                       onClick={refreshOtherPath}
@@ -365,7 +369,7 @@ export function Header({
         aria-label={copy.mobileNavLabel}
         hidden={!menuOpen}
       >
-        <Container className="flex flex-col pt-4 pb-8">
+        <Container className="flex flex-col pt-4 pb-[calc(--spacing(8)+env(safe-area-inset-bottom))]">
           {nav.map(({ href, label, current }) => (
             <Link
               className="flex min-h-14 items-center border-b border-border text-lead font-medium aria-[current=page]:underline aria-[current=page]:underline-offset-8"

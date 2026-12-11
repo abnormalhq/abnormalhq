@@ -3,6 +3,8 @@
   "ignoreExportsUsedInFile": true,
   "entry": [
     "open-next.config.ts",
+    // Vitest aliases the generated .open-next/worker.js to this module for Worker entry tests.
+    "tests/support/open-next-worker.ts",
     // Run by hand to regenerate committed assets (docs/content-pages.md, docs/agents-and-seo.md).
     "scripts/*.ts",
   ],

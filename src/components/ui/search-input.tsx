@@ -73,11 +73,14 @@ function SearchInput({
   };
 
   return (
-    <div data-slot="search-input" data-size={size} className={cn("relative w-full min-w-0", className)}>
+    <div data-slot="search-input" data-size={size} className={cn("group/search relative w-full min-w-0", className)}>
       <SearchIcon
         aria-hidden="true"
         strokeWidth={1.75}
-        className={cn("pointer-events-none absolute top-1/2 -translate-y-1/2 text-muted-foreground", sizes.icon)}
+        className={cn(
+          "pointer-events-none absolute top-1/2 -translate-y-1/2 text-muted-foreground transition-colors duration-150 ease-settle group-focus-within/search:text-foreground",
+          sizes.icon,
+        )}
       />
       <Input
         ref={attach}
@@ -106,7 +109,7 @@ function SearchInput({
             aria-label={clearLabel}
             onClick={clear}
             className={cn(
-              "absolute top-1/2 right-1 grid -translate-y-1/2 place-items-center rounded-chip text-muted-foreground transition-[color,background-color] duration-100 hover:bg-control hover:text-foreground focus-visible:outline-offset-0",
+              "absolute top-1/2 right-1 grid -translate-y-1/2 place-items-center rounded-chip text-muted-foreground transition-[color,background-color] duration-150 ease-settle hover:bg-control hover:text-foreground focus-visible:outline-offset-0 active:bg-selected active:text-foreground active:duration-75",
               sizes.clear,
             )}
           >

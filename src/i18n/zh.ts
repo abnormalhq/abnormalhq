@@ -460,7 +460,7 @@ export const zh: CopyMessages = {
       hint: "购买之前，先看看想要的用户名有没有被占用。",
       usernameLabel: "用户名",
       domainLabel: "域名",
-      placeholder: "例如 zhangsan",
+      placeholder: "例如 lin",
       invalid: "只能用小写字母、数字和 . _ -，首尾必须是字母或数字，不能有连续的点，最多 64 位。",
       checking: "正在查询…",
       loading: "正在加载可选域名…",

@@ -67,7 +67,7 @@ function ToggleGroupItem({
         // data-variant selectors, so that a page's own corners or pressed surface on an item still win over these.
         // The pressed surface falls back to the popover color for a project whose theme predates --segment.
         resolved.variant === "outline"
-          ? "rounded-button border-0 bg-transparent hover:bg-transparent data-[size=default]:h-7 data-[size=lg]:h-9 data-[size=sm]:h-6 data-[size=sm]:min-h-[24px] data-pressed:bg-[color:var(--segment,var(--popover))] data-pressed:shadow-control data-pressed:hover:bg-[color:var(--segment,var(--popover))]"
+          ? "rounded-button border-0 bg-transparent hover:bg-transparent active:bg-control data-[size=default]:h-7 data-[size=lg]:h-9 data-[size=sm]:h-6 data-[size=sm]:min-h-[24px] data-pressed:bg-[color:var(--segment,var(--popover))] data-pressed:shadow-control data-pressed:hover:bg-[color:var(--segment,var(--popover))] data-pressed:active:shadow-none"
           : "rounded-button",
         className,
       )}

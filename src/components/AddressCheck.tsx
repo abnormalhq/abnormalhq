@@ -264,7 +264,7 @@ export function AddressCheck({
           />
           {domains.length > 1 ? (
             <NativeSelect
-              className="j-checker-domain h-auto w-auto border-0 bg-transparent px-0 shadow-none"
+              className="j-checker-domain h-full w-auto border-0 bg-transparent bg-position-[right_center] pr-5 pl-0 shadow-none"
               aria-label={copy.domainLabel}
               value={domain}
               onChange={(event) => {
@@ -280,11 +280,6 @@ export function AddressCheck({
             </NativeSelect>
           ) : (
             <span className="j-checker-domain">@{domain}</span>
-          )}
-          {result.state === "checking" && (
-            <span className="j-checker-status" data-tone="busy" aria-hidden="true">
-              …
-            </span>
           )}
         </div>
         <p className="j-checker-note" id={`${id}-hint`}>
@@ -344,7 +339,7 @@ export function AddressCheck({
             onChange={onUsernameChange}
             onBlur={onUsernameBlur}
           />
-          {domains.length === 1 && <InputGroupSuffix>@{domain}</InputGroupSuffix>}
+          {domains.length === 1 && <InputGroupSuffix className="max-w-[62%] truncate">@{domain}</InputGroupSuffix>}
         </InputGroup>
         {domains.length > 1 && (
           <NativeSelect
@@ -365,7 +360,7 @@ export function AddressCheck({
           </NativeSelect>
         )}
       </div>
-      <FieldMessage tone={tone} id={`${id}-result`}>
+      <FieldMessage tone={tone} id={`${id}-result`} className="wrap-anywhere">
         {message || null}
       </FieldMessage>
       {result.state === "available" && (
