@@ -43,6 +43,7 @@ import {
 } from "~/storefront/lib/shop";
 import { shopCopy, shopError, shopIntl } from "~/storefront/lib/shop-copy";
 import { MOCK_USDT_PRICES, MockShopStore, SEAT_PRODUCT } from "~/storefront/mock/shop";
+import { mockBrowser as browser } from "./fixtures/mock-browser";
 import { storefrontApi as worker, type StorefrontEnv } from "~/storefront/worker/index";
 import { QUOTE_ROUTE } from "~/storefront/worker/shop";
 import { catalogResponse, usdtCatalogPayment } from "./fixtures/shop-contract";
@@ -53,7 +54,6 @@ import { catalogResponse, usdtCatalogPayment } from "./fixtures/shop-contract";
  * of it. The samples are shaped after mail's code (apps/console/src/lib/shop/quote.ts, public.ts, route.ts and refusals.ts).
  */
 
-const ORIGIN = "http://localhost:4321";
 const siteOrigin = "https://abnormalhq.com";
 const mailOrigin = "https://console.abnormalhq.com";
 const NOW = Date.parse("2026-09-22T00:00:00Z");
@@ -1212,51 +1212,6 @@ test("renewal page: a trial's upgrade to a seat plan shows mail's card quote, an
 });
 
 /* ---- The dev mock, as mail at version 3 and as the mail before it ---- */
-
-function mockRequest(route: string, options: { cookie?: string; body?: unknown; lang?: string } = {}): Request {
-  const get = ["catalog", "account", "account/mailboxes"].includes(route) || route.startsWith("orders?");
-  const headers = new Headers(options.lang ? { "Accept-Language": options.lang } : {});
-  if (options.cookie) headers.set("Cookie", options.cookie);
-  if (!get) {
-    headers.set("Origin", ORIGIN);
-    headers.set("Content-Type", route === "pay" ? "application/x-www-form-urlencoded" : "application/json");
-  }
-  return new Request(`${ORIGIN}/api/shop/${route}`, {
-    method: get ? "GET" : "POST",
-    headers,
-    ...(get
-      ? {}
-      : {
-          body:
-            route === "pay"
-              ? new URLSearchParams(options.body as Record<string, string>).toString()
-              : JSON.stringify(options.body ?? {}),
-        }),
-  });
-}
-
-/** Points the client at a store, carrying cookies the way a browser would. */
-function browser(store: MockShopStore) {
-  const jar = new Map<string, string>();
-  const send = async (route: string, options: { body?: unknown; lang?: string } = {}) => {
-    const cookie = [...jar].map(([name, value]) => `${name}=${value}`).join("; ");
-    const response = await store.fetch(route.split("?")[0]!, mockRequest(route, { ...options, cookie }));
-    for (const line of response.headers.getSetCookie()) {
-      const [name, value] = line.split(";")[0]!.split("=");
-      if (value) jar.set(name!, value);
-      else jar.delete(name!);
-    }
-    return response;
-  };
-  vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
-    const route = String(url).split("/api/shop/")[1]!;
-    return send(route, {
-      body: init?.body === undefined ? undefined : JSON.parse(String(init.body)),
-      lang: new Headers(init?.headers).get("Accept-Language") ?? undefined,
-    });
-  });
-  return { send };
-}
 
 /** The demo backend before contract version 3 (`MOCK_QUOTE=off`). */
 const before = () => new MockShopStore(() => NOW, true, true, true, true, true, false);

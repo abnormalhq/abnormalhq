@@ -32,6 +32,7 @@ import {
 } from "~/storefront/lib/shop";
 import { shopCopy, shopError } from "~/storefront/lib/shop-copy";
 import { MockShopStore, SEAT_PRODUCT } from "~/storefront/mock/shop";
+import { mockBrowser as browser } from "./fixtures/mock-browser";
 import { storefrontApi as worker, type StorefrontEnv } from "~/storefront/worker/index";
 import { DOMAIN_ROUTES } from "~/storefront/worker/shop";
 
@@ -41,7 +42,6 @@ import { DOMAIN_ROUTES } from "~/storefront/worker/shop";
  * mail's code (apps/console/src/lib/shop/buyer-domains.ts and the routes under api/shop/account/domains).
  */
 
-const ORIGIN = "http://localhost:4321";
 const siteOrigin = "https://abnormalhq.com";
 const mailOrigin = "https://console.abnormalhq.com";
 const NOW = Date.parse("2026-09-22T00:00:00Z");
@@ -389,49 +389,6 @@ test("domains: every status, phase, record status and purpose mail names has wor
 });
 
 /* ---- The dev mock ---- */
-
-function request(route: string, options: { cookie?: string; body?: unknown; lang?: string } = {}): Request {
-  const get = ["catalog", "account", "account/mailboxes", "account/domains"].includes(route);
-  const headers = new Headers(options.lang ? { "Accept-Language": options.lang } : {});
-  if (options.cookie) headers.set("Cookie", options.cookie);
-  if (!get) {
-    headers.set("Origin", ORIGIN);
-    headers.set("Content-Type", route === "pay" ? "application/x-www-form-urlencoded" : "application/json");
-  }
-  return new Request(`${ORIGIN}/api/shop/${route}`, {
-    method: get ? "GET" : "POST",
-    headers,
-    ...(get
-      ? {}
-      : {
-          body:
-            route === "pay"
-              ? new URLSearchParams(options.body as Record<string, string>).toString()
-              : JSON.stringify(options.body ?? {}),
-        }),
-  });
-}
-
-function browser(store: MockShopStore) {
-  const jar = new Map<string, string>();
-  const send = async (route: string, options: { body?: unknown; lang?: string } = {}) => {
-    const cookie = [...jar].map(([name, value]) => `${name}=${value}`).join("; ");
-    const response = await store.fetch(route, request(route, { ...options, cookie }));
-    for (const line of response.headers.getSetCookie()) {
-      const [name, value] = line.split(";")[0]!.split("=");
-      if (value) jar.set(name!, value);
-      else jar.delete(name!);
-    }
-    return response;
-  };
-  vi.stubGlobal("fetch", async (url: string, init?: RequestInit) =>
-    send(String(url).split("/api/shop/")[1]!, {
-      body: init?.body === undefined ? undefined : JSON.parse(String(init.body)),
-      lang: new Headers(init?.headers).get("Accept-Language") ?? undefined,
-    }),
-  );
-  return { send };
-}
 
 async function signedIn(store: MockShopStore, email = "owner@example.com") {
   const client = browser(store);

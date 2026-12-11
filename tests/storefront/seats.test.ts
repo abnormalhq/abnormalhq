@@ -25,6 +25,7 @@ import {
   MockShopStore,
   SEAT_PRODUCT,
 } from "~/storefront/mock/shop";
+import { mockBrowser as browser } from "./fixtures/mock-browser";
 import { storefrontApi as worker, type StorefrontEnv } from "~/storefront/worker/index";
 import { SEAT_ROUTES } from "~/storefront/worker/shop";
 import { catalogResponse } from "./fixtures/shop-contract";
@@ -35,7 +36,6 @@ import { catalogResponse } from "./fixtures/shop-contract";
  * dev mock. The samples are shaped after mail's code (apps/console/src/lib/shop/public.ts, seats.ts and the seats routes).
  */
 
-const ORIGIN = "http://localhost:4321";
 const siteOrigin = "https://abnormalhq.com";
 const mailOrigin = "https://console.abnormalhq.com";
 const NOW = Date.parse("2026-09-22T00:00:00Z");
@@ -403,52 +403,6 @@ test("a rate limit says how long to wait, from Retry-After, in the page language
 });
 
 /* ---- The dev mock ---- */
-
-function request(route: string, options: { cookie?: string; body?: unknown; lang?: string } = {}): Request {
-  const get = ["catalog", "account", "account/mailboxes"].includes(route) || route.startsWith("orders?");
-  const headers = new Headers(options.lang ? { "Accept-Language": options.lang } : {});
-  if (options.cookie) headers.set("Cookie", options.cookie);
-  if (!get) {
-    headers.set("Origin", ORIGIN);
-    headers.set("Content-Type", route === "pay" ? "application/x-www-form-urlencoded" : "application/json");
-  }
-  return new Request(`${ORIGIN}/api/shop/${route}`, {
-    method: get ? "GET" : "POST",
-    headers,
-    ...(get
-      ? {}
-      : {
-          body:
-            route === "pay"
-              ? new URLSearchParams(options.body as Record<string, string>).toString()
-              : JSON.stringify(options.body ?? {}),
-        }),
-  });
-}
-
-/** Points the client at a store, carrying cookies the way a browser would. */
-function browser(store: MockShopStore) {
-  const jar = new Map<string, string>();
-  const cookie = () => [...jar].map(([name, value]) => `${name}=${value}`).join("; ");
-  const send = async (route: string, options: { body?: unknown; lang?: string } = {}) => {
-    const response = await store.fetch(route.split("?")[0]!, request(route, { ...options, cookie: cookie() }));
-    for (const line of response.headers.getSetCookie()) {
-      const [pair] = line.split(";");
-      const [name, value] = pair!.split("=");
-      if (value) jar.set(name!, value);
-      else jar.delete(name!);
-    }
-    return response;
-  };
-  vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
-    const route = String(url).split("/api/shop/")[1]!;
-    return send(route, {
-      body: init?.body === undefined ? undefined : JSON.parse(String(init.body)),
-      lang: new Headers(init?.headers).get("Accept-Language") ?? undefined,
-    });
-  });
-  return { send, cookie };
-}
 
 /** Pays a demo USDT order: the demo sees the transfer on look MOCK_USDT_SEEN_AT and confirms it on the next. */
 async function payUsdt(client: ReturnType<typeof browser>, orderId: string) {
