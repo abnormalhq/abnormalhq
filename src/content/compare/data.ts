@@ -5,7 +5,7 @@
  * the mark here and the words in en.ts and zh.ts together, and move `reviewed` in both languages.
  *
  * Abnormal Mail's column comes from abnormalhq/mail: docs/webmail-encryption.md, webmail-masked-addresses.md,
- * large-attachments.md, mail-import-export.md, ios/README.md and android/README.md (the phone apps are not in the stores yet),
+ * large-attachments.md, mail-import-export.md and mobile/README.md (the phone app is not in the stores yet),
  * and from the live catalog for storage, the trial and own domains (src/lib/compare.ts).
  */
 import type { CompareMark, CompareSource, MarkedRow, Rival } from "./types.ts";

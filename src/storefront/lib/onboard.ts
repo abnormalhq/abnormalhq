@@ -1,8 +1,8 @@
 /**
  * Pure functions of the redeem page: normalising, validating and generating redeem codes, usernames and passwords.
- * The rules for redeem codes, usernames, passwords and notification addresses match mailhq (src/lib/cdk/rules.ts, src/lib/username.ts, src/lib/mailbox/input.ts,
- * src/lib/onboard/input.ts); this only catches obviously invalid input early in the browser, the server has the final say.
- * Both sides test these values against docs/onboard-contract.json (tests/contract.test.ts); change both sides and both files together.
+ * The rules for redeem codes, usernames, passwords and notification addresses match mail (packages/core/src/lib/cdk/rules.ts, username.ts, mailbox/input.ts and
+ * onboard/input.ts); this only catches obviously invalid input early in the browser, the server has the final say.
+ * Both sides test these values against docs/onboard-contract.json (tests/storefront/contract.test.ts here, onboard-contract.test.ts in mail); change both sides and both files together.
  * This file does not depend on the DOM and must not use TypeScript syntax Node cannot run directly (enum, parameter properties); tests/ runs it as is.
  */
 

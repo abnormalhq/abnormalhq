@@ -63,7 +63,7 @@ test("compare page: every other service's cell is backed by its provider's own p
 });
 
 test("compare page: Abnormal Mail's column admits what it lacks", () => {
-  // The phone apps are not in the stores (mail's ios/README.md and android/README.md), and webmail sends 3 MB per message
+  // The phone apps are not in the stores (mail's mobile/README.md), and webmail sends 3 MB per message
   // (docs/large-attachments.md): the column must not drift into claiming otherwise.
   assert.equal(ourMarks.phone, "partial");
   for (const lang of langs) {

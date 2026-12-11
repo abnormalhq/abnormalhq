@@ -1,6 +1,7 @@
 /**
- * Sample responses of the shop API, shaped after mail's implementation (src/lib/shop/public.ts, customers.ts, subscriptions.ts and each endpoint's route.ts).
- * The client parser (tests/shop-api.test.ts) and the development mock API (tests/shop-mock.test.ts) are both tested against them, so three sides share one contract.
+ * Sample responses of the shop API, shaped after mail's implementation (apps/console/src/lib/shop/public.ts and customers.ts,
+ * packages/core/src/lib/shop/subscriptions.ts and each endpoint's route.ts).
+ * The client parser (tests/storefront/shop-api.test.ts) and the development mock API (tests/storefront/shop-mock.test.ts) are both tested against them, so three sides share one contract.
  * When mail changes a response shape, change this first.
  */
 
@@ -35,7 +36,7 @@ export const catalogResponse = {
 
 /**
  * GET /api/shop/orders?id=...: a paid card subscription purchase order. `order` is mail's public projection (PUBLIC_ORDER_FIELDS, i.e.
- * publicOrderFields in docs/onboard-contract.json, checked by tests/contract.test.ts), without merchant id, transaction id or internal row id.
+ * publicOrderFields in docs/onboard-contract.json, checked by tests/storefront/contract.test.ts), without merchant id, transaction id or internal row id.
  */
 export const orderResponse = {
   order: {

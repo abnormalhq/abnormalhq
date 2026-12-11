@@ -22,7 +22,7 @@ import {
 
 /*
  * The enums below are mail's, as data in docs/onboard-contract.json since version 3 (`shop.buyerDomains.statuses`, `phases`,
- * `recordStatuses`, `recordTypes`, `recordPurposes`; mail's packages/core/src/lib/shop/refusals.ts). The parsers accept exactly
+ * `recordStatuses`, `recordTypes`, `recordPurposes`; mail's apps/console/src/lib/shop/refusals.ts). The parsers accept exactly
  * these, the types are derived from them, and tests/storefront/contract.test.ts checks each list against the contract file,
  * so a status mail adds fails a test here before it fails a page.
  */
