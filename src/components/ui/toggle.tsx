@@ -10,7 +10,7 @@ import { cn } from "~/lib/utils";
  * takes the text color: the selected tint is about as dark as the outline's own surface, so on its own it barely showed.
  */
 const toggleVariants = cva(
-  "tap-target relative inline-flex shrink-0 items-center justify-center gap-1.5 rounded-button border border-transparent font-medium whitespace-nowrap text-muted-foreground transition-[background-color,border-color,color] duration-100 select-none hover:bg-control hover:text-foreground data-disabled:pointer-events-none data-disabled:opacity-50 aria-invalid:border-destructive data-pressed:bg-selected data-pressed:text-foreground data-pressed:hover:bg-selected [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "tap-target relative inline-flex shrink-0 items-center justify-center gap-1.5 rounded-button border border-transparent font-medium whitespace-nowrap text-muted-foreground transition-[background-color,border-color,color,box-shadow] duration-150 ease-settle select-none hover:bg-control hover:text-foreground active:bg-selected active:text-foreground active:duration-75 data-disabled:pointer-events-none data-disabled:opacity-50 aria-invalid:border-destructive data-pressed:bg-selected data-pressed:text-foreground data-pressed:hover:bg-selected [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {

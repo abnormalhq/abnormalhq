@@ -498,7 +498,7 @@ export const en: CopyMessages = {
       hint: "See whether the name you want is free before you buy.",
       usernameLabel: "Username",
       domainLabel: "Domain",
-      placeholder: "e.g. yourname",
+      placeholder: "e.g. sam",
       invalid:
         "Use lowercase letters, digits and . _ - only, starting and ending with a letter or digit, with no two dots in a row and at most 64 characters.",
       checking: "Checking…",

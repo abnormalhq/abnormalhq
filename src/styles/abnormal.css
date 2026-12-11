@@ -135,10 +135,10 @@
   --focus: #12549d;
   --panel-shadow: 0 0 #0000;
   /* A raised control (an outline button, a select, the pressed segment of a segmented control): one soft pixel below. */
-  --control-shadow: 0 1px 2px #11111114;
+  --control-shadow: 0 1px 2px #11111114, inset 0 1px 0 #ffffff80;
   /* A sheet set into the canvas (AppFrame, Workspace frame="canvas"): a soft shadow below and a faint edge. */
   --sheet-shadow: 0 1px 3px #11111114, 0 0 0 1px #1111110f;
-  --popover-shadow: 0 4px 12px #1111110d, 0 16px 40px #11111117;
+  --popover-shadow: 0 1px 3px #1111110a, 0 4px 12px #1111110d, 0 18px 44px #11111114;
   /*
    * Supporting colors. The color itself is text-safe on the paper and popovers (at least 4.8:1), -soft is a fill for a
    * band or a callout, and -ink is the text on that fill (at least 7:1).
@@ -225,8 +225,8 @@
   --ink: #0f0f0d;
   /* 7.9:1 against #141412. */
   --focus: #89addb;
-  --popover-shadow: 0 0 0 1px #f0f0ea08, 0 16px 48px #00000080;
-  --control-shadow: 0 1px 2px #00000066;
+  --popover-shadow: inset 0 1px 0 #f0f0ea0a, 0 4px 12px #00000033, 0 16px 48px #00000070;
+  --control-shadow: 0 1px 2px #00000066, inset 0 1px 0 #f0f0ea12;
   --sheet-shadow: 0 0 0 1px #f0f0ea12;
   --indigo: #89addb;
   --indigo-soft: #152840;
@@ -298,8 +298,8 @@
     --canvas: #0b0b0a;
     --ink: #0f0f0d;
     --focus: #89addb;
-    --popover-shadow: 0 0 0 1px #f0f0ea08, 0 16px 48px #00000080;
-    --control-shadow: 0 1px 2px #00000066;
+    --popover-shadow: inset 0 1px 0 #f0f0ea0a, 0 4px 12px #00000033, 0 16px 48px #00000070;
+    --control-shadow: 0 1px 2px #00000066, inset 0 1px 0 #f0f0ea12;
     --sheet-shadow: 0 0 0 1px #f0f0ea12;
     --indigo: #89addb;
     --indigo-soft: #152840;
@@ -394,7 +394,7 @@
   --destructive: #ff8a96;
   --popover-bg: #20201c;
   --focus: #89addb;
-  --control-shadow: 0 1px 2px #00000066;
+  --control-shadow: 0 1px 2px #00000066, inset 0 1px 0 #f0f0ea12;
   --sheet-shadow: 0 0 0 1px #f0f0ea12;
   --indigo: #89addb;
   --indigo-soft: #152840;
@@ -488,6 +488,8 @@
  * (text-sm is font-size: var(--text-sm)), so a density can change them for a page or one region of it (see below).
  */
 @theme {
+  /* Take most of the distance at once and ease the last few pixels into place. */
+  --ease-settle: cubic-bezier(0.2, 0.8, 0.2, 1);
   /*
    * Few sizes, far apart. Sizes a pixel apart read as the same size, and the page then sorts itself out by gray and
    * weight alone, so the small end has two steps: 12px for meta text (chips, counts, timestamps, captions) and 14px for
@@ -718,9 +720,9 @@
    * Enter and exit animations use transform rather than translate: Tailwind's -translate-x-1/2 sets the CSS translate
    * property, and an animation that also sets translate would override the centering of a dialog.
    */
-  /* Floating layers arrive quickly and travel 2px: they should feel like they were already there. */
-  --animate-arrive: arrive 0.12s ease-out both;
-  --animate-leave: leave 0.1s ease-in both;
+  /* A layer unfolds from its anchor. Dismissal is faster and travels less than arrival. */
+  --animate-arrive: arrive 150ms var(--ease-settle) both;
+  --animate-leave: leave 100ms ease-in both;
   --animate-fade-in: fade-in 0.15s ease-out both;
   --animate-fade-out: fade-out 0.12s ease-in both;
   --animate-slide-in-right: slide-in-right 0.22s cubic-bezier(0.32, 0.72, 0, 1) both;
@@ -737,21 +739,21 @@
   @keyframes arrive {
     from {
       opacity: 0;
-      transform: translateY(2px);
+      transform: var(--layer-shift, translateY(2px)) scale(0.985);
     }
     to {
       opacity: 1;
-      transform: translateY(0);
+      transform: none;
     }
   }
   @keyframes leave {
     from {
       opacity: 1;
-      transform: translateY(0);
+      transform: none;
     }
     to {
       opacity: 0;
-      transform: translateY(2px);
+      transform: scale(0.99);
     }
   }
   @keyframes fade-in {
@@ -876,6 +878,23 @@
   .bg-popover {
     --accent: var(--popover-hover);
   }
+  /* Placement can flip at the viewport edge. Follow the side actually chosen, even in a nested menu. */
+  :where(dialog, [role="dialog"], [role="alertdialog"], [data-side="top"]) {
+    --layer-shift: translateY(2px);
+  }
+  [data-side="bottom"] {
+    --layer-shift: translateY(-2px);
+  }
+  [data-side="left"] {
+    --layer-shift: translateX(2px);
+  }
+  [data-side="right"] {
+    --layer-shift: translateX(-2px);
+  }
+  /* The moving line takes over from the server-rendered tab's own underline once it has a position. */
+  [data-slot="tabs-list"]:has(> [data-slot="tabs-indicator"][data-visible]) > [role="tab"]::after {
+    display: none;
+  }
   /* Headings are the text face, set apart by size and weight; a public page's title adds font-serif or font-display itself. */
   h1,
   h2,
@@ -911,6 +930,10 @@
   [data-slot="select-trigger"]:focus-visible {
     outline-offset: -1px;
   }
+  /* Keep the error visible while the field is being corrected. The solid outline never waits for a transition. */
+  :is(input, select, textarea, [data-slot="select-trigger"])[aria-invalid="true"]:focus-visible {
+    outline-color: var(--destructive);
+  }
   /*
    * Reduced motion stops enter, exit and attention animations. A waiting indicator is essential, not decoration: a
    * stopped ring reads as a broken control, so the spinner and anything else that spins keep turning, at half speed.
@@ -923,7 +946,8 @@
     }
     *:not([data-slot="spinner"], .animate-spin, .animate-progress-sweep, [data-scroll-fade]),
     *::before,
-    *::after {
+    *::after,
+    *::backdrop {
       animation: none !important;
       transition: none !important;
     }
@@ -1164,6 +1188,7 @@
  * Outside any layer on purpose: these states are set with utilities, and a utility beats any rule in the base layer.
  */
 @media (forced-colors: active) {
+  [data-slot="command-item"][data-highlighted],
   [data-slot="command-item"][data-active],
   [data-slot="time-picker-option"][data-active],
   [data-slot="calendar-day"][data-selected],
@@ -1176,6 +1201,7 @@
     color: HighlightText;
   }
   :is(
+      [data-slot="command-item"][data-highlighted],
       [data-slot="command-item"][data-active],
       [data-slot="time-picker-option"][data-active],
       [data-slot="calendar-day"][data-selected],
@@ -1188,6 +1214,7 @@
     color: inherit;
   }
   :is(
+      [data-slot="command-item"][data-highlighted],
       [data-slot="command-item"][data-active],
       [data-slot="time-picker-option"][data-active],
       [data-slot="calendar-day"][data-selected],
@@ -1206,6 +1233,7 @@
     color: Highlight;
   }
   :is(
+    [data-slot="command-item"][data-highlighted],
     [data-slot="command-item"][data-active],
     [data-slot="time-picker-option"][data-active],
     [data-slot="calendar-day"][data-selected],

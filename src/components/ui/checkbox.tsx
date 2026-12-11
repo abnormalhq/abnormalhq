@@ -22,12 +22,12 @@ function Checkbox({ className, onKeyDown, ...props }: React.ComponentProps<typeo
         if (event.key === "Enter") event.preventDefault();
       }}
       className={cn(
-        "group/checkbox peer relative flex size-4 shrink-0 items-center justify-center rounded-chip border border-muted-foreground/70 bg-popover transition-[background-color,border-color] duration-100 after:absolute after:-inset-x-3 after:-inset-y-2 hover:border-foreground data-disabled:cursor-not-allowed data-disabled:opacity-50 aria-invalid:border-destructive data-checked:border-foreground data-checked:bg-foreground data-checked:text-background data-indeterminate:border-foreground data-indeterminate:bg-foreground data-indeterminate:text-background",
+        "group/checkbox peer relative flex size-4 shrink-0 items-center justify-center rounded-chip border border-muted-foreground/70 bg-popover transition-[background-color,border-color] duration-100 ease-settle after:absolute after:-inset-x-3 after:-inset-y-2 enabled:hover:border-foreground enabled:active:data-unchecked:bg-selected data-disabled:cursor-not-allowed data-disabled:opacity-50 aria-invalid:border-destructive data-checked:border-foreground data-checked:bg-foreground data-checked:text-background data-indeterminate:border-foreground data-indeterminate:bg-foreground data-indeterminate:text-background",
         className,
       )}
       {...props}
     >
-      <CheckboxPrimitive.CheckboxIndicator className="grid place-content-center text-current transition-none [&>svg]:size-3">
+      <CheckboxPrimitive.CheckboxIndicator className="grid place-content-center text-current [clip-path:inset(0)] transition-[clip-path,opacity] duration-150 ease-settle data-ending-style:opacity-0 data-ending-style:duration-75 motion-safe:data-starting-style:[clip-path:inset(0_100%_0_0)] [&>svg]:size-3">
         <CheckIcon strokeWidth={2.5} className="group-data-indeterminate/checkbox:hidden" />
         <MinusIcon strokeWidth={2.5} className="hidden group-data-indeterminate/checkbox:block" />
       </CheckboxPrimitive.CheckboxIndicator>

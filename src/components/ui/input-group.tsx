@@ -22,7 +22,7 @@ function InputGroup({
       data-slot="input-group"
       data-size={size}
       className={cn(
-        "flex items-center rounded-control border border-input bg-popover transition-[border-color] duration-100 hover:border-input-hover focus-within:border-input-hover has-[[data-slot=input]:focus-visible]:outline-2 has-[[data-slot=input]:focus-visible]:-outline-offset-1 has-[[data-slot=input]:focus-visible]:outline-ring has-[[data-slot=input]:focus-visible]:outline-solid has-aria-invalid:border-destructive",
+        "flex items-center rounded-control border border-input bg-popover transition-[border-color] duration-150 ease-settle hover:border-input-hover focus-within:border-input-hover has-[[data-slot=input]:focus-visible]:outline-2 has-[[data-slot=input]:focus-visible]:-outline-offset-1 has-[[data-slot=input]:focus-visible]:outline-ring has-[[data-slot=input]:focus-visible]:outline-solid has-aria-invalid:border-destructive has-[[data-slot=input][aria-invalid=true]:focus-visible]:outline-destructive",
         "[&>[data-slot=input-group-button]+[data-slot=input-group-button]]:relative [&>[data-slot=input-group-button]+[data-slot=input-group-button]]:before:absolute [&>[data-slot=input-group-button]+[data-slot=input-group-button]]:before:inset-y-2 [&>[data-slot=input-group-button]+[data-slot=input-group-button]]:before:-left-px [&>[data-slot=input-group-button]+[data-slot=input-group-button]]:before:w-px [&>[data-slot=input-group-button]+[data-slot=input-group-button]]:before:bg-border",
         INPUT_GROUP_SIZES[size],
         className,
@@ -41,7 +41,7 @@ function InputGroupInput({ className, ...props }: React.ComponentProps<"input">)
     <input
       data-slot="input"
       className={cn(
-        "block w-full min-w-0 flex-auto self-stretch rounded-control bg-transparent px-3 text-base text-foreground outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
+        "block w-full min-w-0 flex-auto self-stretch rounded-control bg-transparent px-3 text-base text-foreground caret-ring outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:caret-destructive",
         className,
       )}
       {...props}

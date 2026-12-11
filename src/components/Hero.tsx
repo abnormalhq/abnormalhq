@@ -61,7 +61,7 @@ export function Hero({ lang }: { lang: Lang }) {
         <div className="j-hero-fade-group">
           <p className="j-hero-lead">{h.mail.description}</p>
           {/* The registry's buttons at their landing-page size: the page's one highlighter action, and the outline. */}
-          <div className="j-hero-actions">
+          <div className="j-hero-actions max-[23rem]:gap-2 max-[23rem]:*:w-full">
             <Button variant="highlight" size="cta" render={<a href={links.shop} />}>
               {h.mail.buy}
             </Button>
