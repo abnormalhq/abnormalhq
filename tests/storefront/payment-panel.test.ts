@@ -99,6 +99,31 @@ test.each([usdtPayResponse.amount, "1.00", "0.00"])(
   },
 );
 
+test("a rate-limited final check leaves the buyer a way to retry without stale instructions", async () => {
+  let limited = false;
+  vi.stubGlobal("fetch", async () =>
+    limited
+      ? Response.json({ error: "Slow down." }, { status: 429, headers: { "Retry-After": "15" } })
+      : Response.json(usdtPayResponse),
+  );
+  await show(createElement(ShopUsdtCheckout, { orderId: ORDER_ID, lang, onPaid: vi.fn() }));
+  const finishRound = async () => {
+    vi.setSystemTime(Date.now() + USDT_POLL_LIMIT_MS);
+    await act(() => vi.advanceTimersByTimeAsync(15_000));
+  };
+  await finishRound();
+  limited = true;
+  await act(async () => button(shopCopy.en.usdtCheckAgain)!.click());
+  await finishRound();
+  expect(panel.querySelector('[aria-busy="true"]')).toBeNull();
+  expect(panel.textContent).not.toContain(usdtPayResponse.address);
+  expect(button(shopCopy.en.usdtCheckAgain)).toBeDefined();
+  limited = false;
+  await act(() => vi.advanceTimersByTimeAsync(15_000));
+  await act(async () => button(shopCopy.en.usdtCheckAgain)!.click());
+  expect(panel.textContent).toContain(usdtPayResponse.address);
+});
+
 test("a stale receipt shows both transfer amounts without payment controls", async () => {
   const error = "Do not send more USDT. Confirmed: 5.00 USDT. Awaiting confirmation: 1.000001 USDT.";
   const receipt = { status: "stale", error, received: "5.00", confirming: "1.000001" };

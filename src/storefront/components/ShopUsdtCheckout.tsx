@@ -190,7 +190,11 @@ export function ShopUsdtCheckout({
         } catch (cause) {
           if (controller.signal.aborted) return;
           if (cause instanceof ShopApiError && cause.status === 429) {
-            // mail's own limit: wait as long as it says, then go on.
+            // A final 429 has no scheduled retry. Leave loading even if this round never got a payment.
+            if (last && !shown) {
+              setPhase("unavailable");
+              setError(describeShopError(cause, lang, { t, intl }));
+            }
             wait = Math.max(USDT_POLL_MS, (cause.retryAfter ?? 0) * 1000);
           } else if (
             cause instanceof ShopApiError &&
