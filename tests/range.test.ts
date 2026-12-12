@@ -1,9 +1,11 @@
-import { test } from "vitest";
+import { test, vi } from "vitest";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { configuredVideo } from "~/data/site.ts";
 import { langs } from "~/i18n/index.ts";
 import { isRangedAsset, parseRange, serveByteRanges, sliceStream, videoCacheControl } from "~/lib/range.ts";
+import openNext from "./support/open-next-worker.ts";
+import { fetchSite } from "./support/site-worker.ts";
 
 const file = Uint8Array.from({ length: 1000 }, (_, index) => index % 251);
 const etag = '"c6a834a2"';
@@ -142,9 +144,35 @@ test("the Worker answers the promo videos before the asset service does", () => 
   // Without run_worker_first the asset service answers the videos itself and the Worker's ranges never run.
   const wrangler = readFileSync("wrangler.jsonc", "utf8");
   assert.match(wrangler, /"run_worker_first": \["\/video\/\*\.mp4"\]/);
-  const worker = readFileSync("worker.ts", "utf8");
-  assert.match(worker, /isRangedAsset\(pathname\)/);
-  assert.match(worker, /env\.ASSETS\.fetch/);
+});
+
+test("the Worker serves a resumed video across chunk boundaries from a single whole asset request", async () => {
+  const seen: Request[] = [];
+  const request = get({ Range: "bytes=63-64", "If-Range": etag });
+  const response = await fetchSite(request, assets(seen));
+  assert.equal(seen.length, 1);
+  assert.equal(seen[0]?.url, request.url);
+  assert.equal(seen[0]?.headers.has("range"), false);
+  assert.equal(seen[0]?.headers.has("if-range"), false);
+  assert.equal(response.status, 206);
+  assert.equal(response.headers.get("content-range"), "bytes 63-64/1000");
+  assert.equal(response.headers.get("content-length"), "2");
+  assert.equal(response.headers.get("cache-control"), videoCacheControl);
+  assert.equal(response.headers.get("x-content-type-options"), "nosniff");
+  assert.deepEqual(new Uint8Array(await response.arrayBuffer()), file.subarray(63, 65));
+});
+
+test("a missing video falls through to the site's 404 page without video caching", async () => {
+  vi.spyOn(openNext, "fetch").mockResolvedValueOnce(
+    new Response("Site 404", { status: 404, headers: { "Cache-Control": "no-store" } }),
+  );
+  const seen: Request[] = [];
+  const response = await fetchSite(get({ Range: "bytes=0-1" }, {}, "/video/missing.mp4"), assets(seen));
+  assert.equal(seen.length, 1);
+  assert.equal(response.status, 404);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  assert.equal(response.headers.has("content-range"), false);
+  assert.equal(await response.text(), "Site 404");
 });
 
 test("a range is streamed out of the asset: the bytes before it are skipped, and the read stops at its end", async () => {
@@ -161,7 +189,11 @@ test("a range is streamed out of the asset: the bytes before it are skipped, and
   // A range past the end is refused from the declared size alone, without reading the file.
   const beyond = await serveByteRanges(get({ Range: "bytes=5000-" }), assets([], reads));
   assert.equal(beyond?.status, 416);
+  assert.equal(beyond.body, null);
+  assert.equal(beyond.headers.has("content-length"), false);
+  assert.equal(beyond.headers.has("content-type"), false);
   assert.equal(reads[1]!.read, 0);
+  assert.equal(reads[1]!.cancelled, true);
 });
 
 test("an asset without a Content-Length is read whole to find its size, then cut", async () => {
