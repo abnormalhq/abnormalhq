@@ -2,7 +2,8 @@
 
 /**
  * A USDT order paid on the order page itself: mail's pay/usdt gives the address that belongs to this order alone, on the chain the
- * buyer chose (TRON, BNB Smart Chain, Ethereum or Solana), and the exact amount to send, and every call has mail look at the chain. Before
+ * buyer chose (TRON, BNB Smart Chain, Ethereum or Solana), and the order total. Each poll updates the transfers we deduct
+ * from that total before showing the remaining balance. Before
  * the order has an address, a shop that offers more than one chain lets the buyer choose first (the catalog's
  * `payment.usdt.chains`): the address is for that chain alone, and the choice is the order's for good. This component shows both with copy buttons and a QR
  * code of the address (wallets scan an address; amounts in payment URIs are not the same across wallets), warns about the network,
@@ -147,7 +148,7 @@ export function ShopUsdtCheckout({
     const controller = new AbortController();
     const started = Date.now();
     let timer = 0;
-    // Whether the address has been shown in this round: a passing failure after that leaves it on screen and asks again.
+    // A 503 after an open response is a temporary outage. Retry without showing an outdated balance.
     let shown = false;
     // A request is on its way: coming back to the tab meanwhile does not send a second one.
     let busy = false;
@@ -187,36 +188,27 @@ export function ShopUsdtCheckout({
           setPhase("open");
           setError("");
         } catch (cause) {
-          if (controller.signal.aborted) return;
-          if (cause instanceof ShopApiError && cause.status === 429) {
-            // mail's own limit: wait as long as it says, then go on.
-            wait = Math.max(USDT_POLL_MS, (cause.retryAfter ?? 0) * 1000);
-          } else if (
-            cause instanceof ShopApiError &&
-            (cause.status === 404 || cause.status === 409 || (cause.status === 503 && cause.answered && !shown))
-          ) {
-            // Not a USDT order of this buyer, USDT switched off or not configured, a backend without USDT, or an order that
-            // can no longer be paid: asking again by itself changes nothing. "Check again" asks once more. An address shown
-            // before is taken away unless mail is only out of reach (503): nothing should be sent to an order that cannot be paid.
-            if (cause.status !== 503) setPayment(null);
-            setPhase("unavailable");
+          if (controller.signal.aborted || done) return;
+          // A transfer may have arrived or disappeared since the last response. Never let the buyer
+          // copy an amount or address from that response while the current balance is unknown.
+          setPayment(null);
+          setPhase("unavailable");
+          const failure = cause instanceof ShopApiError ? cause : null;
+          const terminal =
+            failure &&
+            (failure.status === 404 ||
+              failure.status === 409 ||
+              (failure.status === 503 && failure.answered && !shown));
+          if (failure?.status === 429) wait = Math.max(USDT_POLL_MS, (failure.retryAfter ?? 0) * 1000);
+          if (terminal || last) {
             setError(
-              cause.status === 404 && !cause.message.trim()
-                ? t.usdtUnavailable
-                : describeShopError(cause, lang, { t, intl }),
-            );
-            return stop();
-          } else if (!shown) {
-            // Nothing to show yet and the request failed (offline, an outage, an answer that does not parse).
-            setPhase("unavailable");
-            setError(
-              cause instanceof ShopApiError && cause.message.trim()
-                ? describeShopError(cause, lang, { t, intl })
+              failure && (failure.message.trim() || failure.retryAfter)
+                ? describeShopError(failure, lang, { t, intl })
                 : t.usdtUnavailable,
             );
+            return stop();
           }
-          // Once the address is on screen a passing failure (a request that timed out among them) is not worth an alert:
-          // the next round asks again.
+          setError(t.usdtRetrying);
         } finally {
           busy = false;
         }
@@ -242,7 +234,9 @@ export function ShopUsdtCheckout({
 
   function checkAgain() {
     setError("");
-    if (!payment) setPhase("loading");
+    // A transfer that was still confirming at the last check may have disappeared.
+    setPayment(null);
+    setPhase("loading");
     setRound((value) => value + 1);
   }
 
@@ -288,15 +282,26 @@ export function ShopUsdtCheckout({
     );
   }
 
+  if (phase === "paid") {
+    return (
+      <p className="flex items-center gap-2 text-success" role="status">
+        <CheckIcon className="size-4 animate-pop" aria-hidden="true" />
+        {t.usdtPaid}
+      </p>
+    );
+  }
+
   if (!payment) {
     return (
       <>
         <ShopAlert className={shopArriveClass}>{error || t.usdtUnavailable}</ShopAlert>
-        <ShopActions>
-          <ShopButton variant="outline" type="button" onClick={checkAgain}>
-            {t.usdtCheckAgain}
-          </ShopButton>
-        </ShopActions>
+        {!polling && (
+          <ShopActions>
+            <ShopButton variant="outline" type="button" onClick={checkAgain}>
+              {t.usdtCheckAgain}
+            </ShopButton>
+          </ShopActions>
+        )}
       </>
     );
   }
@@ -304,11 +309,12 @@ export function ShopUsdtCheckout({
   const amount = usdtUnits(payment.amount) ?? 0;
   const received = usdtUnits(payment.received) ?? 0;
   const confirming = usdtUnits(payment.confirming) ?? 0;
-  const amountText = `${payment.amount} USDT`;
   const chainName = CHAIN_NAMES[payment.chain];
   // What is on its way counts too: an amount still confirming is never asked for a second time.
   const counted = received + confirming;
-  const partial = counted > 0 && counted < amount;
+  const balance = Math.max(0, amount - counted);
+  const remaining = usdtDecimal(balance);
+  const partial = counted > 0 && balance > 0;
 
   return (
     <div className="mt-6">
@@ -318,77 +324,77 @@ export function ShopUsdtCheckout({
         </Badge>
         {payment.network === "nile" && <ShopTestnetBadge>{t.usdtTestnet}</ShopTestnetBadge>}
       </div>
-      <div className="mt-5 flex flex-wrap items-start gap-x-7 gap-y-5">
-        <figure className="shrink-0">
-          <QrCode value={payment.address} label={intl("usdtQr", { address: payment.address })} className="size-44" />
-          <figcaption className="mt-2 max-w-44 text-label/[1.6] text-muted-foreground">{t.usdtQrHint}</figcaption>
-        </figure>
-        <DescriptionList variant="stacked" className="min-w-0 flex-1 basis-65 gap-y-5">
-          <CopyRow
-            label={t.usdtAmount}
-            copyLabel={t.usdtCopyAmount}
-            copiedLabel={t.usdtAmountCopied}
-            failedLabel={t.usdtCopyFailed}
-            value={payment.amount}
-          >
-            <span className="text-3xl leading-[1.2] font-medium tracking-heading tabular-nums">{payment.amount}</span>{" "}
-            <span className="text-label/body text-muted-foreground">USDT</span>
-          </CopyRow>
-          <CopyRow
-            label={t.usdtAddress}
-            copyLabel={t.usdtCopyAddress}
-            copiedLabel={t.usdtAddressCopied}
-            failedLabel={t.usdtCopyFailed}
-            value={payment.address}
-          >
-            <code className="font-mono text-sm/[1.6] break-all select-all">{payment.address}</code>
-          </CopyRow>
-        </DescriptionList>
-      </div>
-      {/* Read in its place, not announced: it is there from the start and does not change. */}
-      <Alert role="note" className="my-5 px-4.5">
-        <TriangleAlertIcon />
-        <AlertDescription className="text-sm/[1.7] text-foreground">
-          {intl("usdtWarning", { amount: amountText, network: `${chainName} (${payment.standard})` })}
-        </AlertDescription>
-      </Alert>
+      {polling && balance > 0 && (
+        <>
+          <div className="mt-5 flex flex-wrap items-start gap-x-7 gap-y-5">
+            <figure className="shrink-0">
+              <QrCode
+                value={payment.address}
+                label={intl("usdtQr", { address: payment.address })}
+                className="size-44"
+              />
+              <figcaption className="mt-2 max-w-44 text-label/[1.6] text-muted-foreground">{t.usdtQrHint}</figcaption>
+            </figure>
+            <DescriptionList variant="stacked" className="min-w-0 flex-1 basis-65 gap-y-5">
+              <CopyRow
+                key={remaining}
+                label={t.usdtAmount}
+                copyLabel={t.usdtCopyAmount}
+                copiedLabel={t.usdtAmountCopied}
+                failedLabel={t.usdtCopyFailed}
+                value={remaining}
+              >
+                <span className="text-3xl leading-[1.2] font-medium tracking-heading tabular-nums">{remaining}</span>{" "}
+                <span className="text-label/body text-muted-foreground">USDT</span>
+              </CopyRow>
+              <CopyRow
+                label={t.usdtAddress}
+                copyLabel={t.usdtCopyAddress}
+                copiedLabel={t.usdtAddressCopied}
+                failedLabel={t.usdtCopyFailed}
+                value={payment.address}
+              >
+                <code className="font-mono text-sm/[1.6] break-all select-all">{payment.address}</code>
+              </CopyRow>
+            </DescriptionList>
+          </div>
+          <Alert role="note" className="my-5 px-4.5">
+            <TriangleAlertIcon />
+            <AlertDescription className="text-sm/[1.7] text-foreground">
+              {intl("usdtWarning", { amount: `${remaining} USDT`, network: `${chainName} (${payment.standard})` })}
+            </AlertDescription>
+          </Alert>
+        </>
+      )}
       <div className="text-sm/[1.7]" role="status" aria-label={t.usdtStatus}>
-        {phase === "paid" ? (
-          <p className="flex items-center gap-2 text-success">
-            <CheckIcon className="size-4 animate-pop" aria-hidden="true" />
-            {t.usdtPaid}
+        {polling && balance === 0 && <p className="mt-5 font-medium">{t.usdtCovered}</p>}
+        {polling && partial && (
+          <p className="font-medium">
+            {intl("usdtPartial", {
+              received: usdtDecimal(counted),
+              amount: payment.amount,
+              remaining,
+            })}
+          </p>
+        )}
+        {!polling ? (
+          <p className="text-muted-foreground">{t.usdtStopped}</p>
+        ) : confirming > 0 ? (
+          <p className="flex items-center gap-2">
+            <Spinner className="size-3" />
+            {t.usdtConfirming}
           </p>
         ) : (
-          <>
-            {partial && (
-              <p className="font-medium">
-                {intl("usdtPartial", {
-                  received: usdtDecimal(counted),
-                  amount: payment.amount,
-                  remaining: usdtDecimal(amount - counted),
-                })}
-              </p>
-            )}
-            {confirming > 0 ? (
-              <p className="flex items-center gap-2">
-                <Spinner className="size-3" />
-                {t.usdtConfirming}
-              </p>
-            ) : polling ? (
-              !partial && (
-                <p className="flex items-center gap-2 text-muted-foreground">
-                  <Spinner className="size-3" />
-                  {t.usdtWaiting}
-                </p>
-              )
-            ) : (
-              <p className="text-muted-foreground">{t.usdtStopped}</p>
-            )}
-          </>
+          counted === 0 && (
+            <p className="flex items-center gap-2 text-muted-foreground">
+              <Spinner className="size-3" />
+              {t.usdtWaiting}
+            </p>
+          )
         )}
       </div>
       {error && <ShopAlert className={shopArriveClass}>{error}</ShopAlert>}
-      {!polling && phase !== "paid" && (
+      {!polling && (
         <ShopActions>
           <ShopButton variant="outline" type="button" onClick={checkAgain}>
             {t.usdtCheckAgain}

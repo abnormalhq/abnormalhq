@@ -335,13 +335,15 @@ on Ethereum.
   chose, which mail gives the address on at the first call (absent: the catalog's first chain) and ignores afterwards. It answers `{ status: "paid" }`
   (already paid, possibly just now) or `{ status: "open", chain, standard, network, token: "USDT", contract, address, amount, amountMinor, received,
   confirming }` (`shop.usdt.payFields`; a mail that offers TRON only sends no `chain` and `standard`, and its orders are TRON's): `address` is the
-  order's own address on `chain` (and `contract` the token there; the client refuses either when it is no address of that chain), `amount` the exact amount to send as a decimal string
+  order's own address on `chain` (and `contract` the token there; the client refuses either when it is no address of that chain), `amount` the order total as a decimal string
   (`amountMinor` the same in hundredths; the client refuses an answer where the two disagree), `received` what is final on the chain at the address so
   far and `confirming` what it has seen but not yet confirmed (decimal strings, up to six decimals). Each call has mail look at the chain (it throttles
   that itself), so the order page calls it every 5 seconds while the tab is visible (and at once when the tab is shown again), for up to 2 hours,
-  then stops and offers "Check again"; when the 2 hours run out in a hidden tab, it calls once more when the tab is shown and stops after that. While
-  `confirming` is above 0 the page says the payment was detected and is waiting for confirmation; when `received` is above 0 but below `amount` it says
-  how much arrived and asks for the rest (the order is paid once the confirmed total reaches the amount). On `paid` the page reads the order again
+  then stops and offers "Check again". If the limit expires in a hidden tab, it checks once more when shown and stops.
+  If a check fails or polling stops, the page hides payment instructions and confirmation indicators until a fresh response arrives. While
+  `confirming` is above 0 the page says the payment was detected and is waiting for confirmation; the displayed amount, copy action and
+  fee warning use `max(0, amount - received - confirming)` in millionths of a USDT. At zero the transfer controls, address and QR code disappear.
+  The order is paid once the confirmed total reaches the amount. On `paid` the page reads the order again
   (`orders`) and shows the code as for any other way of paying. `reconcile` also works for a USDT order. Errors: `404` (order not found or credential
   mismatch), `409` (not a USDT order, USDT switched off, or an order that can no longer be paid, such as a seat order priced to a period that was
   renewed since), `429` with `Retry-After` and `503` (USDT not configured). The Worker proxies it like `pay/stripe` (JSON in and out, never a
@@ -352,7 +354,7 @@ on Ethereum.
   chain, the USDT panel first asks the buyer which network they send from (a button per chain, with a note that the address is for that network
   only and the choice can't be changed, and one that Ethereum's fees are usually several dollars), then calls `pay/usdt` with it; with one chain,
   or a catalog that cannot be read, it calls `pay/usdt` without one.
-- **Order page.** The USDT panel shows the network (e.g. TRON · TRC-20, and the testnet badge on `nile`), the amount and the address with copy buttons, a
+- **Order page.** The USDT panel shows the network (e.g. TRON · TRC-20, and the testnet badge on `nile`), the outstanding balance and the address with copy buttons, a
   QR code of the address alone (wallets scan an address; amounts in payment URIs are not the same across wallets; drawn as inline SVG with
   [uqr](https://github.com/unjs/uqr)), a warning to send USDT on that network only and to make sure the amount that arrives covers any exchange
   withdrawal fee, and the status line.
@@ -715,13 +717,15 @@ IP kept, the `mailhq_shop` and `mailhq_customer` cookies forwarded, never cached
   minutes per account; the page shows the wait from `Retry-After`); `503` the way of paying is not configured. A mail before seat
   plans answers its own `404` page, which the Worker turns into a JSON `404`.
 
-**Orders that add seats.** mail's order kind is `seats`, but `toPublicOrder` publishes it as `kind: "renewal"` with `periods: 1`
-and the seats added in `mailboxCount` (in `orders` and in the account's order list), because a storefront before seat plans
-rejects an unknown kind. No published field tells such an order from a one-period renewal, so the order page and the account's
-order list show it as mail labels it, a renewal order. Its `pay` form returns to the order page with `&error=payment` when the
-subscription was renewed after the order was priced (mail's `409` inside the redirect): the payment error on a renewal order
-therefore adds that an order that added seats must be placed again from "My account". A card subscription's seats are recorded
-by mail as an already-paid order of the same kind.
+**Orders that add seats.** The order detail and the account's order list include `seatsAdded`. For seat additions it is the
+positive number of seats being bought, both before and after payment. The order page and list show this count. The expiry date
+stays the same. Other orders carry zero. The public `kind` remains `"renewal"` with `periods: 1` for compatibility. Older providers
+omit the field, so the previous renewal presentation remains the fallback. Publish the storefront and contract first, then
+advance mail's contract pin to that published revision and release the provider. If the subscription period was extended after
+pricing, `pay/usdt` returns 409 even for an address already assigned. In-flight transfers are still monitored.
+For an assigned address the response is `{ status: "stale", error, received, confirming }`. The localized `error`
+includes both amounts and tells the buyer to stop sending funds. The page displays it without an address, QR code or
+top-up instructions. “Check again” refreshes this receipt. Older providers may supply only `error`.
 
 **Renewal page.** No change in shape: for a seat subscription `mailboxCount` and `renewPriceCents` of `renewal` are the seats and
 the price of the next period, already lowered when a removal is scheduled; paying that renewal applies the removal. A trial's
@@ -981,8 +985,7 @@ equal to mail's copy, and mail's `docs/shop.md` lists the same points as propose
   lists, each of which gives a route the list of its methods. See "Discount codes", "Seat plans" and "Buyer domains" above.
 - **Seat orders**: mail proposes `quantity` and `seatPriceCents` in `publicOrderFields` (0 for a fixed plan's order) and a third
   order `kind`, `"seats"`. The storefront's order parser does not accept `"seats"` yet; when mail is ready to publish it, the
-  parser, the order page ("Seats added" instead of "Renewal order", "add seats again" instead of "pay" after a stale price) and
-  the account's order list change first, then mail stops rewriting the kind. `tests/storefront/seats.test.ts` fails once the
+  parser, order page and account list must support the new kind before mail stops rewriting it. `tests/storefront/seats.test.ts` fails once the
   contract file takes the two fields, as the reminder. See "Seat plans" above for what the storefront does until then.
 - **A code on the order page**: a field on an unpaid purchase order without a code, sent as `coupon` with the pay form or
   `pay/stripe` (it only works before the first press on "Pay"). Not built: the Worker's pay form handling and the order page would

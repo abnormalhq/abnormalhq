@@ -1215,7 +1215,7 @@ export class MockShopStore {
     const stored = this.findOrder(body.orderId, token, customer);
     if (!stored) return failure(404, notFound);
     if (route === "pay/usdt") {
-      // Like mail's pay/usdt: the order's own address and the exact amount; each call is a look at the chain. The demo sends
+      // Like mail's pay/usdt: the order's own address and the original total. Each call is a look at the chain. The demo sends
       // nothing anywhere: the transfer is seen (unconfirmed) on look MOCK_USDT_SEEN_AT and confirmed on the next.
       if (stored.order.provider !== "usdt")
         return failure(409, say("这笔订单不是 USDT 订单。", "This order is not paid with USDT."));
@@ -1522,6 +1522,7 @@ export class MockShopStore {
         ...this.orderCoupon(order),
         id: order.id,
         kind: order.kind ?? "purchase",
+        seatsAdded: order.seatsAdded ?? 0,
         productName: order.productName,
         priceCents: order.priceCents,
         periods: order.periods ?? 1,
@@ -1737,12 +1738,12 @@ export class MockShopStore {
           originalPriceCents: priceCents,
           discountPercent: 0,
           priceCents,
-          // The seats added.
+          seatsAdded: body.add,
           mailboxCount: body.add,
           quotaMb: 0,
           codeExpiresDays: 0,
           domains: [],
-          // mail's kind is "seats"; until the storefront contract takes it, such an order is published as a renewal of one period.
+          // The public kind stays compatible with readers that predate seatsAdded.
           kind: "renewal",
           periods: 1,
           periodDays: subscription.periodDays,

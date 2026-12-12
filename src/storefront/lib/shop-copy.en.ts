@@ -172,6 +172,11 @@ export const en = {
   renewLink: "Renew",
   renewNote:
     "You can bookmark the renewal page. Reminder emails before expiry include the renewal link too; no sign-in needed.",
+  seatOrderLabel: "Additional seats",
+  seatOrderConfirm: "Confirm your additional seats.",
+  seatOrderPaid: "Seats added.",
+  seatOrderCount: "Additional seats",
+  seatOrderDescription: "These seats cover the rest of your current subscription. Your expiry date stays the same.",
   renewalLabel: "Renewal order",
   renewalOrderTitle: "Review your renewal.",
   renewalOrderDescription: "Check the plan, periods and amount, then pay with your selected payment method.",
@@ -388,7 +393,7 @@ export const en = {
   orderDescriptionUsdt: "Check your plan details, then pay with USDT below.",
   usdtTitle: "Pay with USDT",
   usdtNote:
-    "Send exactly the amount below in USDT to this address, on the network shown. The address belongs to this order alone. Once the transfer is final on chain (seconds on Solana, about a minute on TRON and BNB Smart Chain, about 15 minutes on Ethereum), your code appears here.",
+    "The payment address belongs to this order alone. Confirmation takes seconds on Solana, about a minute on TRON and BNB Smart Chain, and about 15 minutes on Ethereum.",
   usdtNetwork: "{name} · {standard}",
   usdtChoose: "Choose the network you send from",
   usdtChooseHint:
@@ -410,8 +415,11 @@ export const en = {
   usdtWaiting: "Waiting for your transfer. This page updates by itself once it is confirmed on chain.",
   usdtConfirming: "Payment detected, waiting for confirmation…",
   usdtPartial: "Received {received} of {amount} USDT. Send the remaining {remaining} USDT.",
-  usdtPaid: "Payment confirmed. Loading your code…",
-  usdtStopped: "Automatic checks have stopped. If you have sent the payment, choose “Check again”.",
+  usdtCovered: "The full amount has been detected. No further transfer is needed.",
+  usdtPaid: "Payment confirmed. Updating your order…",
+  usdtRetrying: "We couldn’t check the current balance. Please wait for the automatic retry before sending USDT.",
+  usdtStopped:
+    "Automatic checks have stopped. Choose “Check again” to resume payment or check a transfer you already sent.",
   usdtCheckAgain: "Check again",
   usdtChecking: "Checking…",
   usdtLoading: "Preparing your payment address…",

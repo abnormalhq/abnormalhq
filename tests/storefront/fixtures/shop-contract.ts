@@ -42,6 +42,7 @@ export const orderResponse = {
   order: {
     trial: false,
     trialUpgrade: false,
+    seatsAdded: 0,
     id: ORDER_ID,
     productName: "月付邮箱",
     originalPriceCents: 499,
@@ -209,7 +210,7 @@ export const usdtCatalogChains = {
 };
 
 /**
- * POST /api/shop/pay/usdt for an unpaid USDT order (`shop.usdt.payFields`): the order's own address, the amount to send as a
+ * POST /api/shop/pay/usdt for an unpaid USDT order (`shop.usdt.payFields`): the order's own address, the original order total as a
  * decimal string and in hundredths, and what the chain shows so far (received: confirmed; confirming: seen, not confirmed).
  */
 export const usdtPayResponse = {

@@ -166,6 +166,7 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
   const paid = order?.status === "paid";
   const pending = order?.status === "pending";
   const renewal = order?.kind === "renewal";
+  const seatsAdded = renewal ? (order.seatsAdded ?? 0) : 0;
   const embeddedCard = order?.provider === "stripe" && !hostedCard;
   // A USDT order is paid to its own address on this page: its panel asks mail (pay/usdt) by itself, and says when it does.
   const usdt = order?.provider === "usdt";
@@ -269,6 +270,45 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
     }
   }
 
+  // Keep the label, title and description together: adding seats and renewing share a public order kind.
+  function orderHeading() {
+    if (!validId || loadError) return { label: t.orderLabel, title: t.lookupTitle, description: t.lookupDescription };
+    if (!order) return { label: t.orderLabel, title: t.orderTitle, description: null };
+    if (seatsAdded)
+      return {
+        label: t.seatOrderLabel,
+        title: paid ? t.seatOrderPaid : t.seatOrderConfirm,
+        description: t.seatOrderDescription,
+      };
+    if (order.trialUpgrade)
+      return {
+        label: t.trial.upgradeOrder,
+        title: paid ? t.trial.upgradePaid : t.trial.upgradeConfirm,
+        description: paid ? t.trial.upgradePaidDescription : t.trial.upgradeCheck,
+      };
+    if (order.trial) return { label: t.orderLabel, title: t.trial.title, description: t.trial.expiry };
+    if (renewal)
+      return {
+        label: t.renewalLabel,
+        title: paid ? t.renewalPaidTitle : t.renewalOrderTitle,
+        description: paid ? t.renewalPaidDescription : t.renewalOrderDescription,
+      };
+    if (paid) return { label: t.orderLabel, title: t.paidTitle, description: t.paidDescription };
+    return {
+      label: t.orderLabel,
+      title: t.orderTitle,
+      description:
+        order.provider === "stripe"
+          ? hostedCard
+            ? t.orderDescriptionStripeHosted
+            : t.orderDescriptionStripe
+          : usdt
+            ? t.orderDescriptionUsdt
+            : t.orderDescriptionLegacy,
+    };
+  }
+
+  const heading = orderHeading();
   const date = (value: string) => formatDateTime(value);
 
   return (
@@ -292,49 +332,10 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
             </div>
           )
         }
-        eyebrow={order?.trialUpgrade ? t.trial.upgradeOrder : renewal ? t.renewalLabel : t.orderLabel}
-        title={
-          // Without an order to show (the lookup form, or a number that finds none) the page is the lookup page, not an order's.
-          !validId || loadError
-            ? t.lookupTitle
-            : order?.trialUpgrade
-              ? paid
-                ? t.trial.upgradePaid
-                : t.trial.upgradeConfirm
-              : order?.trial
-                ? t.trial.title
-                : renewal
-                  ? paid
-                    ? t.renewalPaidTitle
-                    : t.renewalOrderTitle
-                  : paid
-                    ? t.paidTitle
-                    : t.orderTitle
-        }
+        eyebrow={heading.label}
+        title={heading.title}
       >
-        {!validId || loadError
-          ? t.lookupDescription
-          : !order
-            ? null
-            : order.trialUpgrade
-              ? paid
-                ? t.trial.upgradePaidDescription
-                : t.trial.upgradeCheck
-              : order?.trial
-                ? t.trial.expiry
-                : renewal
-                  ? paid
-                    ? t.renewalPaidDescription
-                    : t.renewalOrderDescription
-                  : paid
-                    ? t.paidDescription
-                    : order?.provider === "stripe"
-                      ? hostedCard
-                        ? t.orderDescriptionStripeHosted
-                        : t.orderDescriptionStripe
-                      : order?.provider === "usdt"
-                        ? t.orderDescriptionUsdt
-                        : t.orderDescriptionLegacy}
+        {heading.description}
       </ShopHero>
       {!validId ? (
         <ShopPanel>
@@ -422,9 +423,8 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
           {!paid && paymentError && (
             <ShopAlert>
               {t.paymentError}
-              {/* mail publishes an order that adds seats as a renewal order, and refuses to open its payment once the subscription
-                  was renewed after it was priced: the page cannot tell the two apart, so it says what to do in that case. */}
-              {renewal && (
+              {/* Older backends publish seat additions as renewals without the count. */}
+              {renewal && order.seatsAdded !== 0 && (
                 <>
                   {" "}
                   {t.seatsOrderHint}{" "}
@@ -497,7 +497,7 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
                 {Boolean(order.periodDays) && <span className="basis-full">{t.couponFirstPeriod}</span>}
               </p>
             )}
-            {renewal ? (
+            {seatsAdded ? null : renewal ? (
               <p className={shopTextClass}>
                 {order.trialUpgrade
                   ? intl("trial.paidPeriods", {
@@ -518,6 +518,9 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
               />
             )}
             <ShopMeta>
+              {seatsAdded > 0 && (
+                <ShopMetaRow label={t.seatOrderCount}>{intl("quantity", { n: seatsAdded })}</ShopMetaRow>
+              )}
               {order.trialUpgrade && (
                 <ShopMetaRow label={t.trial.seats}>{intl("quantity", { n: order.mailboxCount })}</ShopMetaRow>
               )}

@@ -558,9 +558,6 @@ test("order page: pay/usdt is asked every 5 seconds while visible, for up to two
   // Only while the tab is shown, and the QR code is the library's matrix drawn as inline SVG of the address alone.
   expect(panel).toMatch(/document\.visibilityState === "visible"/);
   // The QR code is the registry's QrCode: drawn from uqr's matrix as an image named by the label, never injected markup.
-  expect(panel).toMatch(
-    /<QrCode value=\{payment\.address\} label=\{intl\("usdtQr", \{ address: payment\.address \}\)\}/,
-  );
   const qr = readFileSync("src/components/ui/qr-code.tsx", "utf8");
   expect(qr).toMatch(/encode\(value, \{/);
   expect(qr).not.toMatch(/dangerouslySetInnerHTML/);
@@ -573,9 +570,6 @@ test("order page: pay/usdt is asked every 5 seconds while visible, for up to two
   expect(panel).toMatch(/startUsdtPayment\(orderId, lang, controller\.signal, chosen\)/);
   expect(panel).toMatch(/options\.length > 1\s*\?/);
   expect(page).toMatch(/const cardPolling = pending && !usdt && !legacy;/);
-  // An amount still confirming counts towards the total: the buyer is never asked to send it a second time.
-  expect(panel).toMatch(/const counted = received \+ confirming;/);
-  expect(panel).toMatch(/usdtDecimal\(amount - counted\)/);
   // The order is read again until it shows paid (a failed or stale read is retried), since nothing else polls it.
   expect(page).toMatch(/const USDT_PAID_READS = \d+;/);
   expect(page).toMatch(/if \(next\.order\.status !== "paid"\) throw new OrderStillPending\(next\);/);

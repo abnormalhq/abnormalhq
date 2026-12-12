@@ -141,7 +141,7 @@ export const DOMAIN_ROUTES = [
  */
 export const TRIAL_ROUTE = "account/trial";
 /**
- * Paying a USDT order on the order page (POST pay/usdt: the order's own TRON address, the exact amount and what the chain shows so
+ * Paying a USDT order on the order page (POST pay/usdt: the order's address, its original total and what the chain shows so
  * far; `shop.usdt.routes` in docs/onboard-contract.json). It is proxied like pay/stripe: same-origin Origin, JSON only, the client
  * IP kept and the purchase and account cookies forwarded (the order is the buyer's), and its answer is JSON, never a redirect. A
  * mail before USDT answers its own 404 page, passed on as a JSON 404: the order page takes that as "USDT not offered".

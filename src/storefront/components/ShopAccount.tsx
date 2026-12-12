@@ -721,7 +721,8 @@ export function ShopAccount({ lang }: { lang: Lang }) {
                   <div className={shopHeadingRowClass}>
                     <h3 className="text-md/[1.2]">
                       {order.productName}
-                      {order.kind === "renewal" && ` · ${order.trialUpgrade ? t.trial.upgradeOrder : t.renewalLabel}`}
+                      {order.kind === "renewal" &&
+                        ` · ${order.seatsAdded ? t.seatOrderLabel : order.trialUpgrade ? t.trial.upgradeOrder : t.renewalLabel}`}
                     </h3>
                     <ShopStatus active={order.status === "paid"}>
                       {order.trial ? t.trial.title : order.status === "paid" ? t.paid : t.pending}
@@ -737,18 +738,22 @@ export function ShopAccount({ lang }: { lang: Lang }) {
                       {(order.provider !== "stripe" || order.currency) &&
                         ` · ${formatAmount(order.priceCents, order.provider, order.currency, lang)}`}
                     </ShopMetaRow>
-                    {order.kind === "renewal" && (
-                      <ShopMetaRow label={t.period}>
-                        {order.trialUpgrade
-                          ? intl("trial.paidPeriods", {
-                              count: order.periods,
-                              totalDays: order.periods * order.periodDays,
-                            })
-                          : intl("renewalPeriods", {
-                              periods: order.periods,
-                              totalDays: order.periods * order.periodDays,
-                            })}
-                      </ShopMetaRow>
+                    {order.seatsAdded ? (
+                      <ShopMetaRow label={t.seatOrderCount}>{intl("quantity", { n: order.seatsAdded })}</ShopMetaRow>
+                    ) : (
+                      order.kind === "renewal" && (
+                        <ShopMetaRow label={t.period}>
+                          {order.trialUpgrade
+                            ? intl("trial.paidPeriods", {
+                                count: order.periods,
+                                totalDays: order.periods * order.periodDays,
+                              })
+                            : intl("renewalPeriods", {
+                                periods: order.periods,
+                                totalDays: order.periods * order.periodDays,
+                              })}
+                        </ShopMetaRow>
+                      )
                     )}
                     {/* The order's discount code and what it took off the price above, as mail publishes them with the list. */}
                     {Boolean(order.couponDiscountCents) && (order.provider !== "stripe" || order.currency) && (
