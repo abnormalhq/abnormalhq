@@ -79,6 +79,8 @@ export interface PublicShopOrder {
       paidAt: string | null;
       /** purchase = buy a plan and receive a redeem code; renewal = renew an existing subscription. Old backends that omit it count as purchase. */
       kind?: "purchase" | "renewal";
+      /** Positive only for an order adding seats to the existing period. Absent on older backends. */
+      seatsAdded?: number;
       /** How many periods a renewal order renews. */
       periods?: number;
       /** Which subscription a renewal order renews. */
@@ -253,6 +255,7 @@ const orderFields = z.object({
   created: z.string(),
   paidAt: nullableString,
   kind: z.optional(orderKind),
+  seatsAdded: z.optional(count),
   periods: z.optional(count),
   subscriptionId: z.optional(nullableString),
   provider: z.optional(orderProvider),
@@ -618,6 +621,7 @@ export interface CustomerAccount {
     trial?: boolean;
     id: string;
     kind: "purchase" | "renewal";
+    seatsAdded?: number;
     productName: string;
     priceCents: number;
     periods: number;
@@ -663,6 +667,7 @@ const accountBody = z.object({
       trialUpgrade: z.optional(z.boolean()),
       id: z.string(),
       kind: orderKind,
+      seatsAdded: z.optional(count),
       productName: z.string(),
       priceCents: count,
       periods: count,
@@ -969,8 +974,8 @@ export async function startStripePayment(orderId: string, lang?: Lang): Promise<
 /**
  * Paying a USDT order on the order page (mail's pay/usdt, `shop.usdt` in docs/onboard-contract.json). `chain` is the chain the
  * buyer chose, sent on the first call (mail gives the address on it then and ignores it later; absent: mail's first chain):
- * - open: the order is waiting for USDT on `chain` (`standard`: TRC-20, BEP-20, ERC-20, SPL). `address` belongs to this order alone, `amount` is exactly what to send
- *   (a decimal string, what the buyer copies; `amountMinor` the same in hundredths of a USDT), `received` what has been confirmed
+ * - open: the order is waiting for USDT on `chain` (`standard`: TRC-20, BEP-20, ERC-20, SPL). `address` belongs to this order alone, `amount` is the order total
+ *   (a decimal string, before subtracting transfers; `amountMinor` the same in hundredths of a USDT), `received` what has been confirmed
  *   on chain to the address so far and `confirming` what has been seen there but is not confirmed yet (decimal strings, up to six
  *   decimals). The order is paid once the confirmed total reaches the amount, so a buyer who sent too little sends the rest.
  * - paid: already paid (possibly just now): the order page reads the order again and shows the code.
@@ -1043,7 +1048,7 @@ export async function startUsdtPayment(
     amount === null ||
     !isCount(body.amountMinor) ||
     body.amountMinor < 1 ||
-    // The amount to send and its hundredths say the same: a QR code or a copy button never carries a different amount.
+    // The order total and its hundredths must agree before we show a balance.
     amount !== body.amountMinor * 10_000 ||
     usdtUnits(body.received) === null ||
     usdtUnits(body.confirming) === null

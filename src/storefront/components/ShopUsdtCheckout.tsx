@@ -288,6 +288,15 @@ export function ShopUsdtCheckout({
     );
   }
 
+  if (phase === "paid") {
+    return (
+      <p className="flex items-center gap-2 text-success" role="status">
+        <CheckIcon className="size-4 animate-pop" aria-hidden="true" />
+        {t.usdtPaid}
+      </p>
+    );
+  }
+
   if (!payment) {
     return (
       <>
@@ -304,11 +313,12 @@ export function ShopUsdtCheckout({
   const amount = usdtUnits(payment.amount) ?? 0;
   const received = usdtUnits(payment.received) ?? 0;
   const confirming = usdtUnits(payment.confirming) ?? 0;
-  const amountText = `${payment.amount} USDT`;
   const chainName = CHAIN_NAMES[payment.chain];
   // What is on its way counts too: an amount still confirming is never asked for a second time.
   const counted = received + confirming;
-  const partial = counted > 0 && counted < amount;
+  const balance = Math.max(0, amount - counted);
+  const remaining = usdtDecimal(balance);
+  const partial = counted > 0 && balance > 0;
 
   return (
     <div className="mt-6">
@@ -318,77 +328,76 @@ export function ShopUsdtCheckout({
         </Badge>
         {payment.network === "nile" && <ShopTestnetBadge>{t.usdtTestnet}</ShopTestnetBadge>}
       </div>
-      <div className="mt-5 flex flex-wrap items-start gap-x-7 gap-y-5">
-        <figure className="shrink-0">
-          <QrCode value={payment.address} label={intl("usdtQr", { address: payment.address })} className="size-44" />
-          <figcaption className="mt-2 max-w-44 text-label/[1.6] text-muted-foreground">{t.usdtQrHint}</figcaption>
-        </figure>
-        <DescriptionList variant="stacked" className="min-w-0 flex-1 basis-65 gap-y-5">
-          <CopyRow
-            label={t.usdtAmount}
-            copyLabel={t.usdtCopyAmount}
-            copiedLabel={t.usdtAmountCopied}
-            failedLabel={t.usdtCopyFailed}
-            value={payment.amount}
-          >
-            <span className="text-3xl leading-[1.2] font-medium tracking-heading tabular-nums">{payment.amount}</span>{" "}
-            <span className="text-label/body text-muted-foreground">USDT</span>
-          </CopyRow>
-          <CopyRow
-            label={t.usdtAddress}
-            copyLabel={t.usdtCopyAddress}
-            copiedLabel={t.usdtAddressCopied}
-            failedLabel={t.usdtCopyFailed}
-            value={payment.address}
-          >
-            <code className="font-mono text-sm/[1.6] break-all select-all">{payment.address}</code>
-          </CopyRow>
-        </DescriptionList>
-      </div>
-      {/* Read in its place, not announced: it is there from the start and does not change. */}
-      <Alert role="note" className="my-5 px-4.5">
-        <TriangleAlertIcon />
-        <AlertDescription className="text-sm/[1.7] text-foreground">
-          {intl("usdtWarning", { amount: amountText, network: `${chainName} (${payment.standard})` })}
-        </AlertDescription>
-      </Alert>
+      {balance > 0 && (
+        <>
+          <div className="mt-5 flex flex-wrap items-start gap-x-7 gap-y-5">
+            <figure className="shrink-0">
+              <QrCode
+                value={payment.address}
+                label={intl("usdtQr", { address: payment.address })}
+                className="size-44"
+              />
+              <figcaption className="mt-2 max-w-44 text-label/[1.6] text-muted-foreground">{t.usdtQrHint}</figcaption>
+            </figure>
+            <DescriptionList variant="stacked" className="min-w-0 flex-1 basis-65 gap-y-5">
+              <CopyRow
+                label={t.usdtAmount}
+                copyLabel={t.usdtCopyAmount}
+                copiedLabel={t.usdtAmountCopied}
+                failedLabel={t.usdtCopyFailed}
+                value={remaining}
+              >
+                <span className="text-3xl leading-[1.2] font-medium tracking-heading tabular-nums">{remaining}</span>{" "}
+                <span className="text-label/body text-muted-foreground">USDT</span>
+              </CopyRow>
+              <CopyRow
+                label={t.usdtAddress}
+                copyLabel={t.usdtCopyAddress}
+                copiedLabel={t.usdtAddressCopied}
+                failedLabel={t.usdtCopyFailed}
+                value={payment.address}
+              >
+                <code className="font-mono text-sm/[1.6] break-all select-all">{payment.address}</code>
+              </CopyRow>
+            </DescriptionList>
+          </div>
+          <Alert role="note" className="my-5 px-4.5">
+            <TriangleAlertIcon />
+            <AlertDescription className="text-sm/[1.7] text-foreground">
+              {intl("usdtWarning", { amount: `${remaining} USDT`, network: `${chainName} (${payment.standard})` })}
+            </AlertDescription>
+          </Alert>
+        </>
+      )}
       <div className="text-sm/[1.7]" role="status" aria-label={t.usdtStatus}>
-        {phase === "paid" ? (
-          <p className="flex items-center gap-2 text-success">
-            <CheckIcon className="size-4 animate-pop" aria-hidden="true" />
-            {t.usdtPaid}
+        {balance === 0 && <p className="mt-5 font-medium">{t.usdtCovered}</p>}
+        {partial && (
+          <p className="font-medium">
+            {intl("usdtPartial", {
+              received: usdtDecimal(counted),
+              amount: payment.amount,
+              remaining,
+            })}
           </p>
+        )}
+        {confirming > 0 ? (
+          <p className="flex items-center gap-2">
+            <Spinner className="size-3" />
+            {t.usdtConfirming}
+          </p>
+        ) : polling ? (
+          counted === 0 && (
+            <p className="flex items-center gap-2 text-muted-foreground">
+              <Spinner className="size-3" />
+              {t.usdtWaiting}
+            </p>
+          )
         ) : (
-          <>
-            {partial && (
-              <p className="font-medium">
-                {intl("usdtPartial", {
-                  received: usdtDecimal(counted),
-                  amount: payment.amount,
-                  remaining: usdtDecimal(amount - counted),
-                })}
-              </p>
-            )}
-            {confirming > 0 ? (
-              <p className="flex items-center gap-2">
-                <Spinner className="size-3" />
-                {t.usdtConfirming}
-              </p>
-            ) : polling ? (
-              !partial && (
-                <p className="flex items-center gap-2 text-muted-foreground">
-                  <Spinner className="size-3" />
-                  {t.usdtWaiting}
-                </p>
-              )
-            ) : (
-              <p className="text-muted-foreground">{t.usdtStopped}</p>
-            )}
-          </>
+          <p className="text-muted-foreground">{t.usdtStopped}</p>
         )}
       </div>
       {error && <ShopAlert className={shopArriveClass}>{error}</ShopAlert>}
-      {!polling && phase !== "paid" && (
+      {!polling && (
         <ShopActions>
           <ShopButton variant="outline" type="button" onClick={checkAgain}>
             {t.usdtCheckAgain}

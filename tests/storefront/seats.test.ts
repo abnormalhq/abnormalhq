@@ -5,6 +5,7 @@ import {
   catalogPlans,
   clampSeats,
   createShopOrder,
+  getAccount,
   getAccountMailboxes,
   getShopCatalog,
   getShopOrder,
@@ -517,8 +518,10 @@ test("dev shop: seats are added to a USDT subscription through an order for the 
   const added = await addSeats(client.orderId, 2, "en");
   expect(added.kind).toBe("order");
   const seatOrderId = (added as { orderId: string }).orderId;
-  // mail publishes an order that adds seats as a renewal of one period, its mailbox count the seats added.
+  // The public kind is unchanged, but the order and account now identify the seats added.
   const { order } = await getShopOrder(seatOrderId);
+  expect(order.seatsAdded).toBe(2);
+  expect((await getAccount())?.orders.find((item) => item.id === seatOrderId)?.seatsAdded).toBe(2);
   expect([order.kind, order.periods, order.mailboxCount, order.priceCents, order.subscriptionId]).toStrictEqual([
     "renewal",
     1,
@@ -530,6 +533,7 @@ test("dev shop: seats are added to a USDT subscription through an order for the 
   // Unpaid, nothing has changed; paying raises the seats and the code's allowance, and leaves the period where it was.
   expect((await getAccountMailboxes())!.groups[0]!.seats!.seats).toBe(3);
   await payUsdt(client, seatOrderId);
+  expect((await getShopOrder(seatOrderId)).order.seatsAdded).toBe(2);
   const after = (await getAccountMailboxes())!.groups[0]!;
   expect([after.seats!.seats, after.mailboxLimit, after.usesLeft, after.seats!.periodEnd]).toStrictEqual([
     5,

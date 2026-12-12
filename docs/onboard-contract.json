@@ -110,7 +110,8 @@
       "couponDiscountCents",
       "status",
       "created",
-      "paidAt"
+      "paidAt",
+      "seatsAdded"
     ],
     "planKinds": ["fixed", "seats"],
     "planKindField": "planKind",

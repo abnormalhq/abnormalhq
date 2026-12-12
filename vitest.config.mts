@@ -15,7 +15,7 @@ export default defineConfig({
     },
   },
   test: {
-    // All are pure logic or Worker tests, so Node is enough.
+    // Payment interaction tests opt in to happy-dom. Pure logic and Worker tests use Node.
     environment: "node",
     include: ["tests/*.test.ts", "tests/storefront/**/*.test.ts", "tests/bundled/**/*.test.ts"],
     // After each test undo the fetch swapped in by vi.stubGlobal and the console.error from vi.spyOn, so tests do not affect each other.

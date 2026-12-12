@@ -1522,6 +1522,7 @@ export class MockShopStore {
         ...this.orderCoupon(order),
         id: order.id,
         kind: order.kind ?? "purchase",
+        seatsAdded: order.seatsAdded ?? 0,
         productName: order.productName,
         priceCents: order.priceCents,
         periods: order.periods ?? 1,
@@ -1737,12 +1738,12 @@ export class MockShopStore {
           originalPriceCents: priceCents,
           discountPercent: 0,
           priceCents,
-          // The seats added.
+          seatsAdded: body.add,
           mailboxCount: body.add,
           quotaMb: 0,
           codeExpiresDays: 0,
           domains: [],
-          // mail's kind is "seats"; until the storefront contract takes it, such an order is published as a renewal of one period.
+          // The public kind stays compatible with readers that predate seatsAdded.
           kind: "renewal",
           periods: 1,
           periodDays: subscription.periodDays,

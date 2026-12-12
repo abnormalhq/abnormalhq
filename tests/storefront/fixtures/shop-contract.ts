@@ -42,6 +42,7 @@ export const orderResponse = {
   order: {
     trial: false,
     trialUpgrade: false,
+    seatsAdded: 0,
     id: ORDER_ID,
     productName: "月付邮箱",
     originalPriceCents: 499,
