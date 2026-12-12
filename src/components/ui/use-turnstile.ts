@@ -35,8 +35,8 @@ type TurnstileOptions = {
   /** "always" shows the widget (the default), "interaction-only" only when Cloudflare asks for a click. */
   appearance?: "always" | "execute" | "interaction-only";
   /**
-   * "flexible" (the default) fills its container's width, from Cloudflare's minimum of 300px, so the widget lines up
-   * with the form's fields and button; "normal" is a fixed 300 × 65 box, "compact" 150 × 140.
+   * Omit this for a flexible widget that switches to compact below 300px. An explicit size stays fixed.
+   * "normal" is 300 × 65, "flexible" fills at least 300px, and "compact" is 150 × 140.
    */
   size?: "normal" | "flexible" | "compact";
   /** The widget's language, such as "zh-cn"; Turnstile's own choice ("auto") unless given. */
@@ -52,6 +52,9 @@ type TurnstileOptions = {
   nonce?: string;
   onStatusChange?: (status: TurnstileStatus) => void;
 };
+
+// Center the compact widget and keep the iframe's text baseline from adding space below it.
+const turnstileClassName = "w-full min-w-0 text-center leading-0";
 
 const SCRIPT_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 let loading: Promise<TurnstileApi> | null = null;
@@ -92,6 +95,28 @@ function subscribeToTheme(onChange: () => void) {
   };
 }
 
+// Only a change of size needs a new widget. Width changes within either range keep the current check.
+function useWidgetSize(container: HTMLElement | null, size: TurnstileOptions["size"]) {
+  const subscribe = useCallback(
+    (notify: () => void) => {
+      if (size || !container || typeof ResizeObserver === "undefined") return () => {};
+      const observer = new ResizeObserver(notify);
+      observer.observe(container);
+      return () => observer.disconnect();
+    },
+    [container, size],
+  );
+  const compact = useSyncExternalStore(
+    subscribe,
+    () => {
+      const width = size ? 0 : (container?.getBoundingClientRect().width ?? 0);
+      return width > 0 && width < 300;
+    },
+    () => false,
+  );
+  return size ?? (compact ? "compact" : "flexible");
+}
+
 /**
  * A Turnstile widget for a form. Pass `mount` as the ref of an empty element inside the form, where the widget should show; the
  * hook loads the script once, renders the widget there in the page's theme and across the element's width, and removes it when the element goes.
@@ -108,7 +133,7 @@ function useTurnstile({
   action,
   cData,
   appearance = "always",
-  size = "flexible",
+  size: requestedSize,
   language,
   theme: themeOption,
   fieldName,
@@ -116,6 +141,7 @@ function useTurnstile({
   onStatusChange,
 }: TurnstileOptions) {
   const [container, setContainer] = useState<HTMLElement | null>(null);
+  const size = useWidgetSize(container, requestedSize);
   const shown = useSyncExternalStore(subscribeToTheme, pageTheme, () => "light" as const);
   const theme = themeOption ?? shown;
   const widget = useRef<string | null>(null);
@@ -137,8 +163,9 @@ function useTurnstile({
     if (!siteKey || !container) return;
     let cancelled = false;
     const key = identity;
-    const set = (status: TurnstileStatus) => {
+    const set = (status: TurnstileStatus, value = "") => {
       if (cancelled) return;
+      token.current = value;
       setState({ widget: key, status });
       report.current?.(status);
     };
@@ -160,20 +187,10 @@ function useTurnstile({
               : fieldName
                 ? { "response-field-name": fieldName }
                 : {}),
-            callback: (value: string) => {
-              token.current = value;
-              set("ready");
-            },
-            "expired-callback": () => {
-              token.current = "";
-              set("pending");
-            },
-            "timeout-callback": () => {
-              token.current = "";
-              set("pending");
-            },
+            callback: (value: string) => set("ready", value),
+            "expired-callback": () => set("pending"),
+            "timeout-callback": () => set("pending"),
             "error-callback": () => {
-              token.current = "";
               set("failed");
               // Handled: Turnstile retries on its own instead of throwing.
               return true;
@@ -216,4 +233,4 @@ function useTurnstile({
   return { mount: setContainer, status, waiting, token: read, reset, guard };
 }
 
-export { useTurnstile, loadTurnstile, type TurnstileOptions, type TurnstileStatus };
+export { useTurnstile, loadTurnstile, turnstileClassName, type TurnstileOptions, type TurnstileStatus };

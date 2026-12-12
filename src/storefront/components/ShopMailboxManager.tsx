@@ -8,7 +8,7 @@ import { Button } from "~/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "~/components/ui/collapsible";
 import { CopyButton } from "~/components/ui/copy-button";
 import { Input } from "~/components/ui/input";
-import { InputGroup, InputGroupButton, InputGroupInput, InputGroupSuffix } from "~/components/ui/input-group";
+import { InputGroup, InputGroupButton, InputGroupInput } from "~/components/ui/input-group";
 import { NativeSelect } from "~/components/ui/native-select";
 import { PasswordInput } from "~/components/ui/password-input";
 import { LANG_PATHS, type Lang } from "~/storefront/i18n";
@@ -30,6 +30,7 @@ import type { ShopText } from "~/storefront/lib/shop-copy.types";
 import { useShopCopy } from "./copy/hooks";
 import { cn } from "~/lib/utils";
 import { inputActionClass } from "./onboard/AccountRow";
+import { MailboxNameInput } from "./MailboxNameInput";
 import {
   ShopActions,
   ShopAlert,
@@ -627,25 +628,20 @@ function CreateMailboxForm({
         hintId="mailbox-create-username-hint"
         invalid={problem?.field === "username"}
       >
-        <InputGroup size="lg" className="max-w-105">
-          <InputGroupInput
-            ref={usernameInput}
-            id="mailbox-create-username"
-            type="text"
-            autoComplete="off"
-            autoCapitalize="none"
-            autoCorrect="off"
-            spellCheck={false}
-            required
-            maxLength={64}
-            aria-invalid={problem?.field === "username" ? true : undefined}
-            aria-describedby="mailbox-create-username-hint"
-            value={username}
-            onChange={(event) => setUsername(event.target.value)}
-            disabled={busy}
-          />
-          <InputGroupSuffix>@{domain}</InputGroupSuffix>
-        </InputGroup>
+        <MailboxNameInput
+          domain={domain}
+          groupClassName="max-w-105"
+          ref={usernameInput}
+          id="mailbox-create-username"
+          autoComplete="off"
+          required
+          maxLength={64}
+          aria-invalid={problem?.field === "username" ? true : undefined}
+          aria-describedby="mailbox-create-username-hint"
+          value={username}
+          onChange={(event) => setUsername(event.target.value)}
+          disabled={busy}
+        />
       </ShopField>
       <ShopField
         htmlFor="mailbox-create-password"

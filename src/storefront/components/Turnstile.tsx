@@ -6,7 +6,7 @@
  * A token can be used once, so every submit must reset() to get a new one. If the script fails to load (blocked, offline) the submit is not held back; the backend decides.
  */
 import type { ReactNode } from "react";
-import { useTurnstile as useRegistryTurnstile } from "~/components/ui/use-turnstile";
+import { turnstileClassName, useTurnstile as useRegistryTurnstile } from "~/components/ui/use-turnstile";
 import type { Lang } from "~/storefront/i18n";
 import type { REDEEM_TURNSTILE_ACTION } from "~/storefront/lib/api";
 import type { LOGIN_TURNSTILE_ACTION } from "~/storefront/lib/shop";
@@ -39,5 +39,5 @@ export function useTurnstile(siteKey: string | null, action: TurnstileAction, la
     language: lang === "zh" ? "zh-cn" : "en",
     fieldName: false,
   });
-  return { widget: siteKey ? <div ref={mount} /> : null, waiting, token, reset };
+  return { widget: siteKey ? <div ref={mount} className={turnstileClassName} /> : null, waiting, token, reset };
 }

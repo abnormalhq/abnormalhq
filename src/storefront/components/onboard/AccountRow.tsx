@@ -1,9 +1,10 @@
 "use client";
 
 import { useId } from "react";
-import { InputGroup, InputGroupButton, InputGroupInput, InputGroupSuffix } from "~/components/ui/input-group";
+import { InputGroupButton } from "~/components/ui/input-group";
 import { Label } from "~/components/ui/label";
 import { PasswordInput } from "~/components/ui/password-input";
+import { MailboxNameInput } from "~/storefront/components/MailboxNameInput";
 import type { CopyMessages, RedeemTranslator } from "~/storefront/i18n";
 import { cn } from "~/lib/utils";
 import { Msg } from "./Msg";
@@ -69,28 +70,21 @@ export function AccountRow({
           <Label className={fieldLabelClass} htmlFor={usernameId}>
             {t.ui.username}
           </Label>
-          <InputGroup size="lg">
-            <InputGroupInput
-              id={usernameId}
-              type="text"
-              autoComplete="username"
-              autoCapitalize="none"
-              autoCorrect="off"
-              spellCheck={false}
-              placeholder={t.steps.accounts.placeholder}
-              maxLength={64}
-              aria-label={intl("steps.accounts.usernameLabel", { n: ordinal })}
-              aria-describedby={usernameNoteId}
-              aria-invalid={row.usernameInvalid || undefined}
-              value={row.username}
-              onChange={(event) => onUsernameInput(row.id, event.currentTarget)}
-              onBlur={(event) => onUsernameBlur(row.id, event.currentTarget)}
-              ref={(input) => register(row.id, "username", input)}
-            />
-            <InputGroupSuffix className="max-narrow:mr-1.5 max-narrow:px-1.5 max-narrow:text-label/body">
-              @<span>{domain}</span>
-            </InputGroupSuffix>
-          </InputGroup>
+          <MailboxNameInput
+            domain={domain}
+            suffixClassName="max-narrow:mr-1.5 max-narrow:px-1.5 max-narrow:text-label/body"
+            id={usernameId}
+            autoComplete="username"
+            placeholder={t.steps.accounts.placeholder}
+            maxLength={64}
+            aria-label={intl("steps.accounts.usernameLabel", { n: ordinal })}
+            aria-describedby={usernameNoteId}
+            aria-invalid={row.usernameInvalid || undefined}
+            value={row.username}
+            onChange={(event) => onUsernameInput(row.id, event.currentTarget)}
+            onBlur={(event) => onUsernameBlur(row.id, event.currentTarget)}
+            ref={(input) => register(row.id, "username", input)}
+          />
           <Msg className="empty:hidden" id={usernameNoteId} note={row.usernameNote} />
         </div>
         <div className="min-w-0">

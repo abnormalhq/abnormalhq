@@ -4,7 +4,6 @@ import { useEffect, useId, useState, type ReactNode } from "react";
 import { Badge } from "~/components/ui/badge";
 import { Checkbox } from "~/components/ui/checkbox";
 import { Input } from "~/components/ui/input";
-import { InputGroup, InputGroupInput, InputGroupSuffix } from "~/components/ui/input-group";
 import { NativeSelect } from "~/components/ui/native-select";
 import type { Lang } from "~/storefront/i18n";
 import {
@@ -21,6 +20,7 @@ import {
 } from "~/storefront/lib/domain-addresses";
 import { describeShopError } from "~/storefront/lib/shop-error";
 import { useShopCopy } from "./copy/hooks";
+import { MailboxNameInput } from "./MailboxNameInput";
 import { cn } from "~/lib/utils";
 import { ShopActions, ShopAlert, ShopButton, ShopField, shopChipClass, shopInputClass } from "./ShopParts";
 import { LoadingState } from "~/components/ui/spinner";
@@ -380,22 +380,18 @@ function LocalPartInput({
   disabled: boolean;
 }) {
   return (
-    <InputGroup size="lg" className="max-w-105">
-      <InputGroupInput
-        id={id}
-        type="text"
-        autoComplete="off"
-        autoCapitalize="none"
-        autoCorrect="off"
-        spellCheck={false}
-        // A whole pasted address is accepted and cut down to the name on submit (normalizeLocalPart); mail checks the name's length.
-        maxLength={320}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        disabled={disabled}
-      />
-      <InputGroupSuffix className="font-mono">@{domain}</InputGroupSuffix>
-    </InputGroup>
+    <MailboxNameInput
+      domain={domain}
+      groupClassName="max-w-105"
+      suffixClassName="font-mono"
+      id={id}
+      autoComplete="off"
+      // A whole pasted address is accepted and cut down to the name on submit (normalizeLocalPart); mail checks the name's length.
+      maxLength={320}
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      disabled={disabled}
+    />
   );
 }
 

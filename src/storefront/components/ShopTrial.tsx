@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { cn } from "~/lib/utils";
 import type { Lang } from "~/storefront/i18n";
 import { claimTrial, getTrial, type TrialOffer } from "~/storefront/lib/trial";
 import { describeShopError } from "~/storefront/lib/shop-error";
@@ -55,7 +56,9 @@ export function ShopTrial({ lang, onClaimed }: { lang: Lang; onClaimed: () => vo
           <p className={shopTextClass}>
             {intl("trial.description", { days: offer.days, size: sizeLabel(offer.quotaMb) })}
           </p>
-          <p className={shopTextClass}>{offer.domains.map((domain) => `@${domain}`).join(" · ")}</p>
+          <p className={cn(shopTextClass, "wrap-anywhere")}>
+            {offer.domains.map((domain) => `@${domain}`).join(" · ")}
+          </p>
           <p className={shopTextClass}>{t.expiry}</p>
           <ShopButton type="button" disabled={claiming} onClick={() => void claim()}>
             {claiming ? t.starting : t.start}
