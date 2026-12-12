@@ -1215,7 +1215,7 @@ export class MockShopStore {
     const stored = this.findOrder(body.orderId, token, customer);
     if (!stored) return failure(404, notFound);
     if (route === "pay/usdt") {
-      // Like mail's pay/usdt: the order's own address and the exact amount; each call is a look at the chain. The demo sends
+      // Like mail's pay/usdt: the order's own address and the original total. Each call is a look at the chain. The demo sends
       // nothing anywhere: the transfer is seen (unconfirmed) on look MOCK_USDT_SEEN_AT and confirmed on the next.
       if (stored.order.provider !== "usdt")
         return failure(409, say("这笔订单不是 USDT 订单。", "This order is not paid with USDT."));

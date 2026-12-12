@@ -2,7 +2,8 @@
 
 /**
  * A USDT order paid on the order page itself: mail's pay/usdt gives the address that belongs to this order alone, on the chain the
- * buyer chose (TRON, BNB Smart Chain, Ethereum or Solana), and the exact amount to send, and every call has mail look at the chain. Before
+ * buyer chose (TRON, BNB Smart Chain, Ethereum or Solana), and the order total. Each poll updates the transfers we deduct
+ * from that total before showing the remaining balance. Before
  * the order has an address, a shop that offers more than one chain lets the buyer choose first (the catalog's
  * `payment.usdt.chains`): the address is for that chain alone, and the choice is the order's for good. This component shows both with copy buttons and a QR
  * code of the address (wallets scan an address; amounts in payment URIs are not the same across wallets), warns about the network,
