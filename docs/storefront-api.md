@@ -339,7 +339,8 @@ on Ethereum.
   (`amountMinor` the same in hundredths; the client refuses an answer where the two disagree), `received` what is final on the chain at the address so
   far and `confirming` what it has seen but not yet confirmed (decimal strings, up to six decimals). Each call has mail look at the chain (it throttles
   that itself), so the order page calls it every 5 seconds while the tab is visible (and at once when the tab is shown again), for up to 2 hours,
-  then stops and offers "Check again"; when the 2 hours run out in a hidden tab, it calls once more when the tab is shown and stops after that. While
+  then stops and offers "Check again". If the limit expires in a hidden tab, it checks once more when shown and stops.
+  Once checks stop, the page hides payment instructions and confirmation indicators until a fresh response arrives. While
   `confirming` is above 0 the page says the payment was detected and is waiting for confirmation; the displayed amount, copy action and
   fee warning use `max(0, amount - received - confirming)` in millionths of a USDT. At zero the transfer controls, address and QR code disappear.
   The order is paid once the confirmed total reaches the amount. On `paid` the page reads the order again
@@ -722,6 +723,9 @@ stays the same. Other orders carry zero. The public `kind` remains `"renewal"` w
 omit the field, so the previous renewal presentation remains the fallback. Publish the storefront and contract first, then
 advance mail's contract pin to that published revision and release the provider. If the subscription period was extended after
 pricing, `pay/usdt` returns 409 even for an address already assigned. In-flight transfers are still monitored.
+For an assigned address the response is `{ status: "stale", error, received, confirming }`. The localized `error`
+includes both amounts and tells the buyer to stop sending funds. The page displays it without an address, QR code or
+top-up instructions. “Check again” refreshes this receipt. Older providers may supply only `error`.
 
 **Renewal page.** No change in shape: for a seat subscription `mailboxCount` and `renewPriceCents` of `renewal` are the seats and
 the price of the next period, already lowered when a removal is scheduled; paying that renewal applies the removal. A trial's

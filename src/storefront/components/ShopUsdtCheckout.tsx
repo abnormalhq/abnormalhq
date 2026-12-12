@@ -243,7 +243,9 @@ export function ShopUsdtCheckout({
 
   function checkAgain() {
     setError("");
-    if (!payment) setPhase("loading");
+    // A transfer that was still confirming at the last check may have disappeared.
+    setPayment(null);
+    setPhase("loading");
     setRound((value) => value + 1);
   }
 
@@ -329,7 +331,7 @@ export function ShopUsdtCheckout({
         </Badge>
         {payment.network === "nile" && <ShopTestnetBadge>{t.usdtTestnet}</ShopTestnetBadge>}
       </div>
-      {balance > 0 && (
+      {polling && balance > 0 && (
         <>
           <div className="mt-5 flex flex-wrap items-start gap-x-7 gap-y-5">
             <figure className="shrink-0">
@@ -372,8 +374,8 @@ export function ShopUsdtCheckout({
         </>
       )}
       <div className="text-sm/[1.7]" role="status" aria-label={t.usdtStatus}>
-        {balance === 0 && <p className="mt-5 font-medium">{t.usdtCovered}</p>}
-        {partial && (
+        {polling && balance === 0 && <p className="mt-5 font-medium">{t.usdtCovered}</p>}
+        {polling && partial && (
           <p className="font-medium">
             {intl("usdtPartial", {
               received: usdtDecimal(counted),
@@ -382,20 +384,20 @@ export function ShopUsdtCheckout({
             })}
           </p>
         )}
-        {confirming > 0 ? (
+        {!polling ? (
+          <p className="text-muted-foreground">{t.usdtStopped}</p>
+        ) : confirming > 0 ? (
           <p className="flex items-center gap-2">
             <Spinner className="size-3" />
             {t.usdtConfirming}
           </p>
-        ) : polling ? (
+        ) : (
           counted === 0 && (
             <p className="flex items-center gap-2 text-muted-foreground">
               <Spinner className="size-3" />
               {t.usdtWaiting}
             </p>
           )
-        ) : (
-          <p className="text-muted-foreground">{t.usdtStopped}</p>
         )}
       </div>
       {error && <ShopAlert className={shopArriveClass}>{error}</ShopAlert>}

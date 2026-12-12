@@ -3,7 +3,7 @@ import { act, createElement, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { ShopUsdtCheckout, USDT_POLL_MS } from "~/storefront/components/ShopUsdtCheckout";
+import { ShopUsdtCheckout, USDT_POLL_LIMIT_MS, USDT_POLL_MS } from "~/storefront/components/ShopUsdtCheckout";
 import { ShopAccount } from "~/storefront/components/ShopAccount";
 import { ShopOrder } from "~/storefront/components/ShopOrder";
 import { shopCopy, shopIntl } from "~/storefront/lib/shop-copy";
@@ -74,6 +74,48 @@ test("the amount shown, copied and requested is the balance, including transfers
     expect(button(shopCopy.en.usdtCopyAddress)).toBeUndefined();
     expect(panel.querySelector('[role="img"]')).toBeNull();
   }
+});
+
+test.each([usdtPayResponse.amount, "1.00"])(
+  "stopping checks retires the last transfer instructions with %s confirming",
+  async (confirming) => {
+    let payment = { ...usdtPayResponse, confirming };
+    vi.stubGlobal("fetch", async () => Response.json(payment));
+    await show(createElement(ShopUsdtCheckout, { orderId: ORDER_ID, lang, onPaid: vi.fn() }));
+    expect(panel.textContent).toContain(shopCopy.en.usdtConfirming);
+    vi.setSystemTime(Date.now() + USDT_POLL_LIMIT_MS);
+    await act(() => vi.advanceTimersByTimeAsync(USDT_POLL_MS));
+    expect(panel.textContent).toContain(shopCopy.en.usdtStopped);
+    expect(panel.textContent).not.toContain(shopCopy.en.usdtConfirming);
+    expect(panel.textContent).not.toContain(shopCopy.en.usdtCovered);
+    expect(panel.textContent).not.toContain(payment.address);
+    expect(panel.textContent).not.toContain("Send the remaining");
+    expect(button(shopCopy.en.usdtCopyAmount)).toBeUndefined();
+    payment = { ...usdtPayResponse, confirming: "0.00" };
+    await act(async () => button(shopCopy.en.usdtCheckAgain)!.click());
+    expect(panel.textContent).toContain(payment.address);
+    expect(panel.textContent).toContain(payment.amount);
+    expect(panel.textContent).not.toContain(shopCopy.en.usdtStopped);
+  },
+);
+
+test("a stale receipt shows both transfer amounts without payment controls", async () => {
+  const error = "Do not send more USDT. Confirmed: 5.00 USDT. Awaiting confirmation: 1.000001 USDT.";
+  const receipt = { status: "stale", error, received: "5.00", confirming: "1.000001" };
+  vi.stubGlobal(
+    "fetch",
+    vi
+      .fn()
+      .mockResolvedValueOnce(Response.json(usdtPayResponse))
+      .mockResolvedValueOnce(Response.json(receipt, { status: 409 })),
+  );
+  await show(createElement(ShopUsdtCheckout, { orderId: ORDER_ID, lang, onPaid: vi.fn() }));
+  await act(() => vi.advanceTimersByTimeAsync(USDT_POLL_MS));
+  expect(panel.textContent).toContain(error);
+  expect(panel.textContent).not.toContain(usdtPayResponse.address);
+  expect(panel.querySelector('[data-slot="qr-code"]')).toBeNull();
+  expect(button(shopCopy.en.usdtCopyAmount)).toBeUndefined();
+  expect(button(shopCopy.en.usdtCheckAgain)).toBeDefined();
 });
 
 test("a stale seat order withdraws the address and a paid order never offers another transfer", async () => {
