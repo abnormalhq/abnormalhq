@@ -1,4 +1,4 @@
-import { test } from "vitest";
+import { test, vi } from "vitest";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
@@ -9,6 +9,8 @@ import {
   serveLivePage,
   type EdgeCache,
 } from "~/lib/edge-cache.ts";
+import openNext from "./support/open-next-worker.ts";
+import { fetchSite } from "./support/site-worker.ts";
 
 const page = (path: string, headers: Record<string, string> = {}, method = "GET") =>
   new Request(`https://abnormalhq.com${path}`, { method, headers });
@@ -50,6 +52,9 @@ test("only whole-page loads of the pages rendered on every request are cached", 
     page("/pricing/", {}, "HEAD"),
     page("/pricing/", { RSC: "1" }),
     page("/pricing/", { "Next-Router-Prefetch": "1" }),
+    page("/pricing/", { "Next-Router-State-Tree": "[]" }),
+    page("/pricing/", { "Next-Router-Segment-Prefetch": "/_tree" }),
+    page("/pricing/?_rsc="),
     page("/pricing/?_rsc=abc"),
   ]) {
     assert.equal(isLivePageRequest(request), false, `${request.method} ${request.url} ${[...request.headers.keys()]}`);
@@ -104,8 +109,48 @@ test("the edge copy is served until it expires, and never across deployments", a
   assert.equal(entries.size, 2);
 });
 
-test("the Worker caches live pages only after the language redirect", () => {
-  const worker = readFileSync("worker.ts", "utf8");
-  assert.ok(worker.indexOf("languageRedirect(request)") < worker.indexOf("isLivePageRequest(request)"));
+test("a cached English page never overrides a visitor's language redirect", async () => {
+  const { cache } = memoryCache();
+  const path = "/pricing/?plan=monthly";
+  vi.stubGlobal("caches", { default: cache });
+  const render = vi.spyOn(openNext, "fetch").mockResolvedValueOnce(html());
+  const first = await fetchSite(page(path));
+  assert.equal(await first.text(), "<html>prices</html>");
+  const match = vi.spyOn(cache, "match");
+
+  const redirect = await fetchSite(page(path, { "Accept-Language": "zh-CN" }));
+  assert.equal(redirect.status, 302);
+  assert.equal(redirect.headers.get("location"), "/zh/pricing/?plan=monthly");
+  assert.equal(redirect.headers.get("cache-control"), "private, no-store");
+  assert.equal(match.mock.calls.length, 0);
+
+  const hit = await fetchSite(page(path, { "Accept-Language": "zh-CN", Cookie: "abnormal_lang=en" }));
+  assert.equal(hit.status, 200);
+  assert.equal(await hit.text(), "<html>prices</html>");
+  assert.equal(hit.headers.get("cache-control"), livePageCacheControl);
+  assert.equal(match.mock.calls.length, 1);
+  assert.equal(render.mock.calls.length, 1);
+});
+
+test("a failure to read or store a page leaves the rendered response usable", async () => {
+  const unavailable = async () => {
+    throw new Error("Cache unavailable");
+  };
+  const cache = { match: vi.fn(unavailable), put: vi.fn(unavailable) };
+  const pending: Promise<unknown>[] = [];
+  const response = await serveLivePage(page("/download/"), async () => html(), {
+    cache,
+    version: "v1",
+    waitUntil: (promise) => void pending.push(promise),
+  });
+  assert.equal(cache.match.mock.calls.length, 1);
+  assert.equal(cache.put.mock.calls.length, 1);
+  assert.equal(pending.length, 1);
+  await Promise.all(pending);
+  assert.equal(await response.text(), "<html>prices</html>");
+  assert.equal(response.headers.get("cache-control"), livePageCacheControl);
+});
+
+test("Wrangler exposes the deployment version used for live page cache keys", () => {
   assert.match(readFileSync("wrangler.jsonc", "utf8"), /"version_metadata": \{\s*"binding": "CF_VERSION_METADATA"/);
 });
