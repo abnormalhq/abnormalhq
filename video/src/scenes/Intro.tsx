@@ -1,45 +1,17 @@
-import { BrandMark } from "~/BrandMark";
+import { Coast, Wordmark } from "~/Coast";
 import type { VideoCopy } from "~/copy";
-import { color, font, weight } from "~/theme";
-import { Paper, useEnter, useSpringAt } from "~/ui";
+import type { Theme } from "~/theme";
+import { useEnter } from "~/ui";
 
-/** Opening: the brand mark and the wordmark settle in once, then the site's line underneath. */
-export function Intro({ t }: { t: VideoCopy }) {
-  const mark = useSpringAt(0, 30);
-  const word = useEnter(10, { distance: 24 });
-  const tagline = useEnter(40, { distance: 16 });
+export function Intro({ t, theme }: { t: VideoCopy; theme: Theme }) {
+  const mark = useEnter(0, { distance: 48, durationInFrames: 34 });
+  const tagline = useEnter(18, { distance: 24 });
   return (
-    <Paper>
-      <div
-        style={{
-          position: "absolute",
-          inset: 0,
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: 56,
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: 40 }}>
-          <div style={{ transform: `scale(${0.85 + mark * 0.15})`, opacity: mark }}>
-            <BrandMark size={140} radius={20} />
-          </div>
-          <div
-            style={{
-              ...word,
-              fontFamily: font.wordmark,
-              fontWeight: 600,
-              fontSize: 128,
-              letterSpacing: "-0.03em",
-              lineHeight: 1,
-            }}
-          >
-            abnormal<span style={{ color: color.signal }}>.</span>
-          </div>
-        </div>
-        <div style={{ ...tagline, fontSize: 40, fontWeight: weight.regular, color: color.muted }}>{t.tagline}</div>
+    <Coast theme={theme}>
+      <div style={{ ...mark, position: "absolute", top: 236 }}>
+        <Wordmark size={160} />
       </div>
-    </Paper>
+      <div style={{ ...tagline, position: "absolute", top: 462, fontWeight: 600, fontSize: 52 }}>{t.tagline}</div>
+    </Coast>
   );
 }

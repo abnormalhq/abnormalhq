@@ -1,15 +1,8 @@
 import type { ReactNode } from "react";
 import { Container } from "~/components/ui/container";
-import { PageLead, PageTitle } from "~/components/ui/section-heading";
 import { cn } from "~/lib/utils";
 
-/**
- * The top of an inner page (pricing, help, download, a document, a legal page): the page's h1 on the registry's
- * page title scale, the lead and what the page puts right under it, such as the search or the current version. The title
- * sits 120px under the page's top (96px on a phone), past the fixed header, and space alone parts it from the content.
- * Every inner page opens the same way, so only the home page's first screen is larger.
- * There is no label above the title: the title says what the page is. `before` sits above it (a breadcrumb), and `aside` beside the title on wide screens (a legal page's dates).
- */
+/** A shared letterhead. The stamp sits beside the title on small screens so the lead and controls keep the full width. */
 export function PageHeader({
   id,
   title,
@@ -20,10 +13,8 @@ export function PageHeader({
   children,
   className,
 }: {
-  /** The h1's id, which the page's section is labelled by. */
   id: string;
   title: ReactNode;
-  /** The language's full stop, in the signal color after the title. */
   dot: string;
   lead?: ReactNode;
   before?: ReactNode;
@@ -32,26 +23,17 @@ export function PageHeader({
   className?: string;
 }) {
   return (
-    <div className={className}>
-      <Container className="pt-10 pb-12 sm:pt-12 sm:pb-16">
-        {before}
-        <div
-          className={cn(
-            before && "mt-8 md:mt-10",
-            aside && "flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between lg:gap-14",
-          )}
-        >
-          <div className="max-w-192 min-w-0">
-            <PageTitle className="mt-0" id={id}>
-              {title}
-              {dot}
-            </PageTitle>
-            {lead && <PageLead>{lead}</PageLead>}
-            {children}
-          </div>
-          {aside}
-        </div>
+    <header className={cn("page-letterhead", className)}>
+      <Container className="page-letterhead-grid">
+        {before && <div className="page-trail">{before}</div>}
+        <h1 className="page-title" id={id}>
+          {title}
+          {dot}
+        </h1>
+        {aside}
+        {lead && <p className="page-lead">{lead}</p>}
+        {children && <div className="page-extra">{children}</div>}
       </Container>
-    </div>
+    </header>
   );
 }

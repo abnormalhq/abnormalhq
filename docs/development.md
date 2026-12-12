@@ -40,17 +40,18 @@ pnpm cf:deploy     # deploy the existing .open-next/ output
 ```text
 src/
   app/            Routes: [locale]/ every page once, for English (default language, at the root through a rewrite) and Chinese (/zh/); global-not-found.tsx is the 404
-  components/     Page sections such as SiteLayout, header, Hero (the product tabs), Features (the feature wall), FAQ and the inquiry dialog; ui/ holds components installed from the registry
+  components/     SiteLayout, navigation, Hero, ProductTour and Features, pricing, FAQ, articles and shared controls
   content/legal/  Privacy policy and terms of service written in MDX, one set each in zh/ and en/
   content/help/   Help center articles, one file per language (see "Help center" in docs/content-pages.md)
   content/security/  The security and privacy overview, one file per language
-  content/claude/  The Claude connector page, one file per language, and the connector URL and commands (commands.ts)
+  content/compare/  Comparison rows, sources and localized copy
+  content/claude/   The Claude connector page, one file per language, and the connector URL and commands (commands.ts)
   storefront/     Shop, redeem page, buyer account and guide, and the Worker's API proxy to mail (see docs/storefront.md)
-  data/site.ts    Public contact details, buyer-journey addresses (linksFor), promo videos (promoVideos) and desktop client download addresses
+  data/site.ts    Contact details, linksFor, demoUrl, promoVideos and desktopDownloads
   i18n/           Chinese and English copy (zh.ts, en.ts, types.ts) and language path helpers (paths.ts)
   lib/            pricing.ts what the pages, Markdown and structured data say about a plan; inquiry.ts pure functions for inquiry copy and contact details; metadata.ts page SEO and social cards; structured-data.ts structured data (JSON-LD); legal.ts frontmatter validation and table of contents for the legal documents; template.ts copy templates; time.ts media times for the video player; pages.ts page list; markdown.ts and negotiate.ts Markdown and content negotiation for agents; cache.ts browser cache headers; range.ts byte ranges for the promo videos; security.ts security headers of every Worker response
-  styles/         abnormal.css and abnormal-fonts.css come from the registry; global.css holds the site's own breakpoints and global rules
-public/           Fonts, social images (og/), promo videos (video/) and other files served directly by the static asset service
+  styles/         global.css loads the registry theme and fonts, then coast.css, home.css, pages.css and storefront.css
+public/           Fonts, coast artwork (coast/), WebMail screenshots (screens/), social images (og/) and promo videos (video/)
 scripts/          og-images.ts: generates the social images in public/og/; alias.ts resolves `~/` for code Node runs directly (tests, scripts)
 video/            Remotion project for the promo video, rendered into public/video/ (see "Promo video" in docs/home-page.md)
 tests/            Regression tests for inquiry logic, copy structure, page metadata, legal documents, agent entry points, cache and security headers and theme behavior; tests/storefront/ holds the storefront's Vitest suite
@@ -59,7 +60,9 @@ worker.ts            Worker entry: the storefront API, the old onboard domain's 
 wrangler.jsonc       Cloudflare Worker and static asset configuration
 ```
 
-Layout, typography, states and responsive design all use Tailwind utilities. Only `Header`, `ThemePicker`, `InquiryDialog`, the footer year's `CurrentYear`, the video player, the home page's plans (`HomePricing`) and the price calculator (`PriceCalculator`), the help center's search (`HelpSearch`), the address check (`AddressCheck`), the copy button of the download page's install commands (`CommandLine` renders the registry's `CodeBlock` on the server) and its "For this computer" badge and phone note (`DownloadHint`) and the table of contents that follows the section being read on the help, security, legal and guide pages (the registry's `Toc`, through `SectionToc`, marking its link `aria-current="location"`) are client components on the site's own pages; everything else is a server component, prerendered at build time (the pricing and download pages per request). Prerendered content does not change until the next deploy, so server components do not show the current time directly: the footer copyright year is first filled with the build-time year, and `CurrentYear` replaces it in the browser with the year of the visit. The Worker runtime cannot read project files with `fs`, so the legal documents are compiled from MDX into components at build time. To open the inquiry dialog from anywhere on a page, use `InquiryButton` (`product` sets the preselected service).
+Use [site styles and Tailwind utilities](design.md) for layout, typography and responsive states. Server components assemble the pages and pass localized content to client components. For example, `ProductTour` supplies the views to `Demo`, which follows the URL fragment in the browser. The home page reads its catalog in the browser. Pricing, comparison and download pages render per request on the Worker.
+
+Prerendered content stays fixed until the next deploy. The footer renders the build year first and `CurrentYear` updates it in the browser. The Worker cannot read project files with `fs`, so the legal documents compile from MDX at build time. Use `InquiryButton` anywhere inside `SiteLayout` to open the inquiry dialog. Its `product` prop preselects a service.
 
 ## Configuring business details
 
@@ -68,8 +71,8 @@ Contact details are in `src/data/site.ts`; service and pricing copy is in `src/i
 - `site.contact.wechat`: the real WeChat ID.
 - `site.contact.email`: the real inquiry email address; the email inquiry button fills in the selected service type, duration and needs.
 - `site.contact.telegram`: a full `https://t.me/...` link. A valid Telegram link takes priority; when invalid, it falls back to email.
-- `services.products` (one set in each copy): the services the inquiry dialog offers to ask about, with the Mail product; the home page no longer lists them as cards.
-- `linksFor` (site.ts) with `start.entries` (copy): linked-site addresses and the home page entry cards; the copy references addresses by `link` key.
+- `services.products` supplies inquiry options alongside Mail from `products.items`.
+- `linksFor(lang)` supplies the destinations used by the header, footer, product links and storefront. `demoUrl` builds the WebMail demo URL for the requested language and theme.
 
 These settings are published on the web pages, so never put keys, passwords or private information in them. Changes committed to `main` are rebuilt and deployed automatically.
 

@@ -25,13 +25,7 @@ export type HomePricingCopy = PlanCopy &
     | "trial"
   >;
 
-/**
- * The plans on the home page, from the editorial design (editorial.css): the free trial on a ruled line, then one card per
- * plan on sale with its live price; each card's button goes to the shop with that plan. The home page is prerendered at build time and prices must never be the build's, so this reads the
- * catalog in the browser, the way the shop page does; the pricing page (/pricing/) renders the full comparison and the
- * calculator from the catalog it reads on the Worker.
- * Copy comes in through props, so the bundle carries one language's pricing wording and nothing else of the copy.
- */
+/** A prerendered page must never freeze prices at build time. Share a catalog with the address check and trial. */
 export function HomePricing({
   lang,
   copy,
@@ -53,12 +47,12 @@ export function HomePricing({
   const failed = isError && !catalog;
 
   const shopLink = (
-    <a className="j-pill j-pill-outline" href={shop}>
+    <a className="post-button post-button-paper" href={shop}>
       {copy.shopLink} <Icon name="arrow" className="size-3.5" />
     </a>
   );
   const pricingLink = (
-    <a className="j-pill j-pill-outline" href={pricing}>
+    <a className="post-button post-button-paper" href={pricing}>
       {copy.compareLink} <Icon name="arrow" className="size-3.5" />
     </a>
   );
@@ -68,7 +62,7 @@ export function HomePricing({
       <Notice title={copy.errorTitle} role="alert">
         {copy.errorBody}
         <Actions>
-          <button type="button" className="j-pill j-pill-yellow" onClick={() => void refetch()}>
+          <button type="button" className="post-button" onClick={() => void refetch()}>
             {copy.retry}
           </button>
           {shopLink}
@@ -91,7 +85,7 @@ export function HomePricing({
   const trial = trialText(catalog.trial, copy.trial, intl);
   // The trial is its own offer: the shop shows it even when no paid plan is on sale, and so does this section.
   const trialLine = trial && (
-    <div className="j-promo-line">
+    <div className="plan-trial">
       <span>{trial.title}</span>
       <a href={account}>
         {copy.trial.action} <Icon name="arrow" className="inline size-3" />
@@ -110,45 +104,46 @@ export function HomePricing({
     <>
       {trialLine}
       <Plans plans={plans} copy={copy} />
-      <p className="j-price-note">{copy.priceNote}</p>
+      <p className="price-note">{copy.priceNote}</p>
     </>
   );
 }
 
-/**
- * The cards, one per plan, in the catalog's order. The first is the featured one:
- * outlined in ink, with the section's one highlighter button; the others choose their plan with the outline button. The
- * cards are not choices themselves, so they draw no selection.
- */
+/** Preserve the order and prices from the catalog, including plans billed per mailbox. */
 function Plans({ plans, copy }: { plans: readonly PlanView[]; copy: HomePricingCopy }) {
   return (
-    <div className="j-plans-grid" data-count={plans.length}>
+    <div className="plans-grid" data-count={plans.length}>
       {plans.map((plan, index) => (
-        <article className="j-plan-card" data-featured={index === 0 || undefined} key={plan.id}>
+        <article className="plan-card" key={plan.id}>
           <div>
-            <h3 className="j-plan-name">{planName(plan.name)}</h3>
-            <p className="j-plan-desc">
-              {plan.rows.mailboxes} · {plan.rows.storage}
-            </p>
-            <div className="j-plan-price-wrap">
-              <div className="j-plan-price">
-                {plan.amount}
-                <sup>{plan.unit}</sup>
-              </div>
-              {plan.usdt && plan.rows.card !== copy.compare.none && (
-                <p className="j-plan-note">
-                  {copy.compare.rows.usdt}: {plan.usdt}
-                </p>
-              )}
-              {plan.note && <p className="j-plan-note">{plan.note}</p>}
+            <h3>{planName(plan.name)}</h3>
+            <div className="plan-price">
+              <strong>{plan.amount}</strong> <span>{plan.unit}</span>
             </div>
+            {plan.usdt && plan.rows.card !== copy.compare.none && (
+              <p className="plan-note">
+                {copy.compare.rows.usdt} · {plan.usdt}
+              </p>
+            )}
+            {plan.note && <p className="plan-note">{plan.note}</p>}
           </div>
+          <ul>
+            {[plan.rows.mailboxes, plan.rows.storage, ...(plan.customDomains ? [plan.rows.ownDomains] : [])].map(
+              (row) => (
+                <li key={row}>
+                  <Icon name="check" className="size-4 shrink-0" />
+                  {row}
+                </li>
+              ),
+            )}
+          </ul>
           <a
-            className={index === 0 ? "j-pill j-pill-yellow w-full" : "j-pill j-pill-outline w-full"}
+            className={index === 0 ? "post-button" : "post-button post-button-paper"}
             href={plan.href}
             aria-label={plan.chooseLabel}
           >
             {copy.plan.choose}
+            <Icon name="arrow" className="size-4" />
           </a>
         </article>
       ))}
@@ -159,13 +154,13 @@ function Plans({ plans, copy }: { plans: readonly PlanView[]; copy: HomePricingC
 /** Shown instead of plans: loading, shop closed, or catalog unreadable. */
 function Notice({ title, role, children }: { title?: string; role?: "status" | "alert"; children: ReactNode }) {
   return (
-    <div className="j-plan-notice" role={role}>
-      {title && <p className="j-plan-notice-title">{title}</p>}
-      <div className="j-plan-notice-body">{children}</div>
+    <div className="plan-notice" role={role}>
+      {title && <p className="plan-notice-title">{title}</p>}
+      <div className="plan-notice-body">{children}</div>
     </div>
   );
 }
 
 function Actions({ children }: { children: ReactNode }) {
-  return <div className="j-plan-notice-actions">{children}</div>;
+  return <div className="plan-notice-actions">{children}</div>;
 }

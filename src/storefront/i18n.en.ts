@@ -12,21 +12,18 @@ export const en: CopyMessages = {
   title: "Redeem a mailbox · Abnormal",
   description:
     "Buy an @abnormalhq.com mailbox plan by card or with USDT, or redeem an existing code for a mailbox on one of its allowed domains. Pick your username and password, then start using your mail.",
-  eyebrow: "New mailbox",
-  titleLines: ["One code.", "One new mailbox"],
-  titleDot: ".",
-  tagline: "Enter your code, pick a username, set a password.",
+  eyebrow: "Abnormal Mail",
+  heading: "Redeem your code",
+  tagline: "Use the code from your order to choose an address and set your mailbox password.",
   ui: {
-    formTitle: "Make room for your new mail",
-    formDescription: "Start with your code. We’ll take it from here.",
+    formTitle: "Mailbox setup",
+    formDescription: "Your code determines which domains you can use.",
     formBadge: "Ready right away",
     optional: "Optional",
     username: "Username",
     password: "Password",
-    passwordPlaceholder: "Create your mailbox password",
-    features: ["Your own username", "Works with mail apps", "Ready right away"],
-    artwork: ["YOUR NEXT CHAPTER", "MADE FOR YOU."],
-    guideTitle: "New mailbox. What’s next?",
+    passwordPlaceholder: "New password",
+    guideTitle: "After activation",
     guideDescription:
       "Start with your first email. Learn to sign in, set up a mail app, and receive verification codes.",
     guideLink: "Read the getting-started guide",
@@ -82,7 +79,7 @@ export const en: CopyMessages = {
   noscript: "This page needs JavaScript to redeem a code.",
   msg: {
     codeChecking: "Checking the code…",
-    codeIncomplete: "A code is 16 letters and digits. Check that it is complete.",
+    codeIncomplete: "Enter all 16 letters and digits.",
     codeRequired: "Enter your code first.",
     codeOk: "Valid. It creates mailboxes at {domains}, {left} left{expiry, select, with {, until {expires}} other {}}.",
     countHint:
@@ -208,12 +205,12 @@ export const en: CopyMessages = {
     description:
       "What to do with the new mailbox: log in to webmail, set it up in the mail app on your phone or computer, and use it to sign up for the services you use.",
     back: "Back to redeem",
-    eyebrow: "The mailbox guide",
-    heading: "After you redeem.",
+    eyebrow: "Mailbox guide",
+    heading: "Using your new address",
     contents: "On this page",
     backToTop: "Back to top",
     copy: { label: "Copy", copied: "Copied", failed: "Copy failed" },
-    lede: "The mailbox is yours. This page covers three things: how to log in to it, how to read and send from the usual mail apps, and how to use it to sign up for and log in to other services, with Claude and ChatGPT as examples.",
+    lede: "Sign in to webmail, connect a mail app on your phone or computer, and use your address to register for other services.",
     sections: [
       {
         title: "Login and password",

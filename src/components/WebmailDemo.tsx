@@ -2,7 +2,7 @@
 
 import { LoaderCircleIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import type { Lang } from "~/data/site";
+import { demoUrl, type Lang } from "~/data/site";
 import { cn } from "~/lib/utils";
 import { usePageTheme } from "./use-page-theme";
 
@@ -11,8 +11,6 @@ import { usePageTheme } from "./use-page-theme";
  * answered inside the page, so nothing is signed in, stored on a server or sent. It is the only WebMail page that lets this
  * site frame it.
  */
-const DEMO_URL = "https://webmail.abnormalhq.com/demo";
-
 /** How long the frame may take, once it is on screen, before the visitor is offered the demo in a tab of its own. */
 const SLOW_MS = 10_000;
 
@@ -43,7 +41,7 @@ export function WebmailDemo({
   className?: string;
 }) {
   const theme = usePageTheme();
-  const src = theme ? `${DEMO_URL}?${new URLSearchParams({ lang, theme })}` : null;
+  const src = theme ? demoUrl(lang, theme) : null;
   // Which address has finished loading, and which one has been slow: both follow the address, so a theme change (a new
   // address, a new load) starts over without resetting state by hand.
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
@@ -74,7 +72,7 @@ export function WebmailDemo({
     extra,
   );
   const openLink = (
-    <a href={`${DEMO_URL}?${new URLSearchParams({ lang })}`} target="_blank" rel="noopener">
+    <a href={demoUrl(lang)} target="_blank" rel="noopener">
       {copy.open}
     </a>
   );
@@ -96,7 +94,7 @@ export function WebmailDemo({
         />
       )}
       {src && !loaded && (
-        <div className="j-demo-loading" role="status">
+        <div className="demo-loading" role="status">
           <LoaderCircleIcon className="size-5 motion-safe:animate-spin" aria-hidden="true" />
           <p>{copy.loading}</p>
           {slow && (
@@ -108,7 +106,7 @@ export function WebmailDemo({
       )}
       {!src && (
         <noscript>
-          <div className="j-demo-loading">
+          <div className="demo-loading">
             <p>{openLink}</p>
           </div>
         </noscript>

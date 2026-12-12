@@ -6,22 +6,23 @@ export const en: CopyMessages = {
   dot: ".",
   space: " ",
   meta: {
-    title: "Abnormal — Useful tools, simpler days",
+    title: "Abnormal Mail — Email, made simple",
     description:
-      "Meet Abnormal Mail for email, calendars and contacts: a quiet mailbox in your own name, on the web, the desktop and the mail apps you already use.",
-    socialTitle: "Abnormal — Useful tools, simpler days.",
-    socialDescription: "Mail, calendars, contacts and more, designed to make everyday life and work simpler.",
-    socialImageAlt: "Abnormal: useful tools, simpler days.",
+      "Abnormal Mail brings email, calendars and contacts together in one private inbox. Choose an @abnormalhq.com address or bring your own domain on eligible plans.",
+    socialTitle: "Abnormal Mail — Email, made simple.",
+    socialDescription: "A private inbox for your mail, calendar and contacts, on the web and in your favorite apps.",
+    socialImageAlt: "Abnormal Mail — Email, made simple. A winged envelope flies over a sunny bay and a red mailbox.",
   },
   skipLink: "Skip to main content",
   brandLabel: "Abnormal home",
-  langToggle: { label: "中", aria: "切换到中文" },
+  langToggle: { label: "中文", aria: "切换到中文" },
   header: {
     navLabel: "Main navigation",
     mobileNavLabel: "Mobile navigation",
     nav: [
-      { anchor: "mail", label: "Mail", mega: true },
+      { anchor: "mail", label: "Features" },
       { path: "/pricing/", label: "Pricing" },
+      { path: "/security/", label: "Security" },
       { path: "/download/", label: "Download" },
       { path: "/help/", label: "Help" },
     ],
@@ -29,10 +30,9 @@ export const en: CopyMessages = {
     closeMenu: "Close menu",
     login: "Log in",
     account: "My account",
-    buy: "Buy a mailbox",
+    buy: "Get started",
     haveCode: "I have a code",
     loginWebmail: "Log in to Abnormal Mail",
-    accountsLabel: "Sign in",
     accountNote: "Set up and manage the mailboxes you bought.",
     webmailNote: "Read and send your mail.",
   },
@@ -43,18 +43,14 @@ export const en: CopyMessages = {
     defaultMark: "Default",
   },
   hero: {
-    eyebrow: "Useful tools, simpler days",
     mail: {
-      tab: "Mail",
-      titleLines: ["A mailbox", "in your own name"],
-      description:
-        "An @abnormalhq.com address with a calendar, contacts and end-to-end encryption when you want it. Use it on the web, on your desktop and in the mail apps you already have.",
-      buy: "Buy a mailbox",
-      explore: "Try the demo",
-      fact: "Try a {size} mailbox free for {days} days. No card needed.",
-      trialAction: "Start your free trial",
+      titleLines: ["Email,", "made simple."],
+      description: "Abnormal Mail brings email, calendars, and contacts together in one quiet, private inbox.",
+      buy: "Get a mailbox",
+      explore: "Try live demo",
+      fact: "{days}-day free trial · {size} · No card needed.",
+      trialAction: "Start trial",
     },
-    loginPrompt: "Have an account?",
     loginLink: "Manage your mailboxes",
     webmailLink: "Log in to Abnormal Mail",
   },
@@ -75,9 +71,9 @@ export const en: CopyMessages = {
     status: "Mail service status",
   },
   video: {
-    title: "Watch a short video",
-    description:
-      "A short film about the Abnormal email service: a mailbox that just works, for everyday life and for work.",
+    tab: "Video",
+    title: "Abnormal Mail in 35 seconds",
+    description: "See how to choose an address and find your way around Abnormal Mail in 35 seconds.",
     label: "Abnormal email service promo video",
     fallback: "Your browser can't play this video.",
     download: "Download the video",
@@ -93,26 +89,24 @@ export const en: CopyMessages = {
     volume: "Volume",
     transcriptTitle: "Text version",
     transcript: [
-      "The film has background music and no voice.",
-      "Opening: the Abnormal mark and the line “Useful tools, simpler days.”",
-      "The title “A mailbox in your own name”: An @abnormalhq.com address with a calendar, contacts and end-to-end encryption when you want it. Use it on the web, on your desktop and in the mail apps you already have. Buttons “Buy a mailbox” and “Try the demo”, and the line “Try a 1 GB mailbox free for 7 days. No card needed.” Beside it, “Check your address”: the name maya is typed in, and maya@abnormalhq.com is available.",
+      "The film has background music and no narration.",
+      "The Abnormal wordmark and “Abnormal Mail” appear above the coast.",
+      "“Email, made simple.” Abnormal Mail brings email, calendars, and contacts together in one quiet, private inbox. Below are two buttons, “Get a mailbox” and “Try live demo”, followed by “Pick a name that’s easy to spell.” In “Check your address”, someone types maya and sees that maya@abnormalhq.com is available.",
       "Everything a mailbox should do, shown on an inbox one feature at a time. Split inbox: primary mail, newsletters and notifications sort themselves. Calendar and contacts: answer invitations right in the message, in sync with your phone (an invitation to the launch review). Undo and schedule sends: take a message back, or have it go out tomorrow morning (message sent, undo, scheduled for tomorrow 09:00). Fast search: searches every folder and highlights the matches (from:maya launch finds Maya Chen's launch plan).",
       "Four steps to your mailbox: create an account with an email and a password; choose a plan, how many mailboxes, and pay online; set up mailboxes, choosing a username and a password; sign in and send, in webmail or the mail app you already use.",
-      "Private and protected out of the box: private keys stay in your browser, masked addresses isolate every sign-up, and lookalike senders are flagged before you reply.",
-      "Closing: “Less noise, more room to focus”, buttons “Buy a mailbox” and “Ask for setup help”, the Abnormal mark and the address abnormalhq.com.",
+      "Privacy you control. Choose which emails to encrypt with OpenPGP. Mask your address and spot suspicious senders before you reply.",
+      "The coast returns with “Less noise, more room to focus.” The buttons read “Get a mailbox” and “Ask for setup help”. The Abnormal mark and abnormalhq.com appear.",
     ],
   },
   screens: {
     inbox: {
       title: "Inbox",
-      description:
-        "Primary mail, newsletters and notifications sort themselves, labels stand out, and the sender's history sits beside the message.",
+      description: "Mail from people lands in Primary. Newsletters and notifications wait in their own tabs.",
       alt: "The webmail inbox: folders and labels on the left, mail grouped by day in the middle, and a labelled message open on the right.",
     },
     calendar: {
       title: "Calendar",
-      description:
-        "A calendar built into Abnormal Mail: answer invitations right in the message, and sync it to your phone and computer.",
+      description: "Accept an invitation right from a message and see the event on your phone and computer.",
       alt: "Abnormal Mail's calendar week view: meetings, a lunch and a flight across the week.",
     },
     phone: {
@@ -122,135 +116,97 @@ export const en: CopyMessages = {
     },
   },
   demo: {
-    title: "Try a sample mailbox",
-    description:
-      "This is the real Abnormal Mail with a sample mailbox: open mail, star, archive, filter by category and label, search, reply, or look at the calendar.",
+    title: "Live demo",
+    description: "Open a thread, send a sample reply or move a meeting. Everything stays in the demo.",
     label: "Interactive Abnormal Mail demo",
     loading: "Loading the demo…",
     slow: "Still loading: on a slow connection this can take a while.",
     open: "Open it in a new tab",
   },
   features: {
-    title: "Everything a mailbox should do",
-    intro: [
-      "Sorting, calendars, encryption, privacy and moving in:",
-      "all there in Abnormal Mail the day you activate.",
-    ],
+    title: "Meet Abnormal Mail.",
+    intro: ["Mail from people lands in Primary.", "Newsletters and notifications wait in their own tabs."],
     items: [
       {
         icon: "inbox",
         title: "Split inbox",
         description:
-          "Primary mail, newsletters and notifications sort themselves, each with its own unread count; add splits of your own by sender or keyword.",
+          "Keep personal mail, newsletters and notifications in separate tabs, each with its own unread count. Add tabs for specific senders or keywords.",
       },
       {
         icon: "undo",
         title: "Undo and schedule sends",
         description:
-          "Take a message back for a few seconds after sending, or have it go out tomorrow morning. The mail server holds it, so closing the tab changes nothing.",
+          "Undo a send in the first few seconds or schedule it for tomorrow morning. Scheduled messages go out even after you close the tab.",
       },
       {
         icon: "calendar",
         title: "Calendar and contacts",
         description:
-          "Abnormal Mail has a calendar and an address book built in, with invitations answered right in the message; CalDAV and CardDAV sync them to your phone and computer.",
+          "Answer invitations in your inbox. Sync your calendar and contacts to your phone or computer with CalDAV and CardDAV.",
       },
       {
         icon: "search",
         title: "Fast search",
         description:
-          "Searches every folder by default and highlights the matches; narrow it in one go with from:, subject:, has:attachment and more.",
+          "Search every folder at once and see matches highlighted. Narrow the results by sender, subject or attachment.",
       },
       {
         icon: "alert",
         title: "Phishing warnings",
         description:
-          "Impersonated senders, lookalike domains and failed sender checks get a warning above the message; incoming attachments are scanned for viruses first.",
+          "A warning appears above messages with suspicious senders or lookalike domains. Incoming attachments are scanned for viruses.",
       },
       {
         icon: "key",
         title: "Passkeys and two-step verification",
         description:
-          "Sign in to webmail with a passkey, no address or password to type; or add a code on top of your password. Mail apps get app passwords of their own, which you can revoke if a device goes missing.",
+          "Use a passkey in webmail or add a verification code to your password. Give each mail app its own password and revoke it if a device goes missing.",
       },
       {
         icon: "import",
-        title: "Move in, take it with you",
+        title: "Import and export mail",
         description:
-          "Import old mail from Gmail, QQ Mail, 163 or any IMAP mailbox, paused and resumed as you like; export folders as mbox whenever you want.",
+          "Bring in mail from Gmail, QQ Mail, 163 or any IMAP mailbox. Pause and resume as needed, or export folders as mbox files.",
       },
       {
         icon: "filter",
         title: "Rules and auto-reply",
         description:
-          "File, flag or forward mail by sender, subject, attachments and more; turn on an auto-reply for time off, and block senders you never want to hear from.",
+          "Sort, flag or forward messages by sender, subject or attachment. Block senders or set up an automatic reply for your next trip.",
       },
       {
         icon: "install",
         title: "Install it as an app",
         description:
-          "Add Abnormal Mail to your desktop or home screen and open it like an app; mail it has saved stays readable offline.",
+          "Add Abnormal Mail to your desktop or home screen. Open it like an app and read saved messages offline.",
       },
       {
         icon: "lock",
         title: "End-to-end encryption",
         description:
-          "Encrypt and sign mail with OpenPGP, and decrypt and verify encrypted mail you receive. It happens in your browser: the private key stays with you, and the server only holds ciphertext.",
+          "Use OpenPGP to encrypt and sign outgoing mail or verify an encrypted message. Your browser handles encryption and keeps your private key.",
       },
       {
         icon: "mask",
         title: "Masked addresses",
         description:
-          "Give a website or a stranger a random address instead of your own. Mail to it lands in your inbox and you can reply from it; when it starts getting spam, you know who leaked it and switch it off.",
+          "Give each site a random address that delivers to your inbox. Reply from that address or turn it off when you stop using the site.",
       },
       {
         icon: "spark",
         title: "AI summaries, translation and writing",
         description:
-          "Summarize a long conversation, translate a message in another language, or have AI draft or polish a reply. Content goes to the model provider only when these features are used.",
+          "Summarize a thread, translate a message or draft a reply. The model provider receives the relevant content only when you use these tools.",
       },
     ],
-    samples: {
-      inboxTabs: ["Primary", "Newsletters", "Notifications"],
-      sent: "Message sent",
-      undo: "Undo",
-      scheduled: "Scheduled: tomorrow 09:00",
-      suspicious: "This sender's domain looks like one you write to often. Take care.",
-      rule: "From contains newsletter → Newsletters",
-      install: "Add to Home Screen",
-      encrypted: "Encrypted · Signature valid",
-      masked: ["k7mq4xr2tw9hna@abnormalhq.com", "Turn off"],
-      ai: ["Summarize", "Translate", "Suggest replies"],
-      invite: ["Invitation: Launch review · Wed 10:00", "Accept", "Decline"],
-      weekdays: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-      events: [
-        { title: "Weekly sync", day: 0, start: 9, end: 10, location: "" },
-        { title: "Coffee with Jonas", day: 0, start: 16, end: 17, location: "" },
-        { title: "Design critique", day: 1, start: 14, end: 16, location: "" },
-        { title: "Yoga", day: 1, start: 19, end: 20, location: "" },
-        { title: "Launch review", day: 2, start: 10, end: 11, location: "Room 4" },
-        { title: "Book club", day: 2, start: 19, end: 21, location: "" },
-        { title: "Launch day 🚀", day: 3, start: 9, end: 10, location: "" },
-        { title: "Lunch with Maya", day: 3, start: 12, end: 13, location: "" },
-        { title: "Customer call", day: 3, start: 15, end: 16, location: "" },
-        { title: "Quarterly planning", day: 4, start: 13, end: 15, location: "" },
-        { title: "Flight to Lisbon", day: 4, start: 18, end: 21, location: "" },
-      ],
-      searchHits: "14 matches",
-      maskedRestore: "Restore",
-      encryptionSpec: "OpenPGP",
-      passkeyReady: "Passkey ready",
-      importFrom: "Import from",
-      importReady: "Ready",
-    },
     privacy: {
-      title: "Private and protected out of the box",
-      intro:
-        "Private keys stay in your browser, masked addresses isolate every sign-up, and lookalike senders are flagged before you reply.",
+      action: "Explore security and privacy",
+      title: "Privacy you control.",
       items: [
         {
-          title: "Your keys stay yours",
-          description: "OpenPGP keys are made and kept in your browser; the server only ever holds ciphertext.",
+          title: "Optional encryption",
+          description: "When you encrypt mail with OpenPGP, your private key stays in your browser.",
         },
         {
           title: "A mask for every sign-up",
@@ -264,7 +220,7 @@ export const en: CopyMessages = {
       ],
     },
     more: {
-      heading: "Bring your mail, then work faster",
+      heading: "The little things add up.",
       title: "Also in every mailbox",
       items: [
         "Snooze and follow-up reminders",
@@ -277,10 +233,9 @@ export const en: CopyMessages = {
         "All inboxes in one view",
       ],
     },
-    compareLink: "See how it compares with Gmail, Outlook and others",
-    platformsTitle: "Use it anywhere",
-    platformsIntro:
-      "Abnormal Mail in the browser, the desktop app and your phone's own mail app all open the same mailbox.",
+    compareLink: "Compare mail services",
+    platformsTitle: "One inbox, wherever you are.",
+    platformsIntro: "Switch between the web, your Mac and the mail app on your phone without missing a reply.",
     platforms: [
       {
         icon: "globe",
@@ -358,11 +313,11 @@ export const en: CopyMessages = {
     metaTitle: "Pricing — Abnormal",
     metaDescription:
       "Abnormal mailbox plans with live prices: mailboxes included, storage per mailbox, domains, billing period and renewal price, plus what every mailbox gets.",
-    title: "Plans and prices",
-    intro: ["Read live from the shop:", "what you see here is what you pay."],
+    title: "Plans and pricing",
+    intro: ["Choose an address and a plan.", "You can review your order before you pay."],
     pageIntro:
-      "Every plan on sale, with its price, mailboxes, storage and renewal terms. The numbers are read from the shop as this page loads, so they are the ones you pay at checkout.",
-    compareLink: "Compare plans in detail",
+      "Pick a plan for yourself or your team. Check storage, domain options and renewal prices before you buy.",
+    compareLink: "Compare all plans",
     loading: "Loading plans…",
     closedTitle: "No plans on sale right now",
     closedBody:
@@ -565,45 +520,45 @@ export const en: CopyMessages = {
     consultAria: "Ask about this: {name}",
   },
   faq: {
-    title: "Questions, answered",
-    description: "What's worth knowing before you start.",
-    contact: "Something else? Ask us",
-    help: "More answers in the help center",
+    title: "Before you sign up",
+    description: "Have a question about your setup?",
+    contact: "Ask us",
+    help: "Visit the help center",
     items: [
       {
-        question: "What does Abnormal offer?",
+        question: "Which email addresses can I choose?",
         answer:
-          "@abnormalhq.com mailboxes: buy them in the shop, set them up in your account, and read and send in webmail or the mail app you already use. Plans sold per mailbox cover a team, and some take your own domain; for setup help, ask us.",
+          "Choose an available name at @abnormalhq.com. You can check it beside the plans above. The address becomes yours when you finish setting up the mailbox.",
       },
       {
-        question: "How do I buy and set up a mailbox?",
+        question: "How do I open my first mailbox?",
         answer:
-          "Create an account with your email and a password, and confirm it from the email we send. Pick a plan in the shop and pay by card or with USDT; once paid, the order and its code join your account. Set a mailbox up under My account, My mailboxes, or give the code to someone to enter on the redeem page. Codes issued earlier keep their original domains.",
+          "Pick a plan, create an account with an email you already use, and confirm that email. After payment, open My mailboxes in My account to choose an address and set its password.",
       },
       {
-        question: "Where do I sign in afterwards?",
+        question: "I have a code. Where do I use it?",
         answer:
-          "Abnormal Mail is at webmail.abnormalhq.com: sign in with your full address and the password you set. Existing @abnormal.bid mailboxes keep signing in with their original address. For a mail app on your phone or computer, the server settings are in your redeem result and the guide.",
+          "Open the Log in menu and choose “I have a code”. Enter the code, pick an available address and set a password. Older codes keep the domain options they came with.",
       },
       {
-        question: "Where do I manage mailboxes, orders and renewals?",
+        question: "Where do I sign in and manage my order?",
         answer:
-          "All in My account: set up mailboxes, reset their passwords, disable or delete them, see orders and codes, renew, and manage card subscriptions (change the card or stop renewing). Forgot your account password? Use “Forgot your password? Reset it” on the sign-in page. With a Google account linked there (a matching Gmail or Workspace address links itself), “Continue with Google” signs you in too.",
+          "Choose “Log in to Abnormal Mail” to read mail with your full address and mailbox password. Existing @abnormal.bid addresses still work. Choose “My account” to manage orders, passwords and renewals with the email you used at checkout.",
       },
       {
-        question: "Can I use my own domain or set up mailboxes for a team?",
+        question: "Can I add a team or use my own domain?",
         answer:
-          "Yes, when a plan on sale offers it. A plan sold per mailbox lets you pick how many to buy, add seats later and drop them at renewal. With a plan that includes your own domain, connect it under My account: prove it is yours with a DNS record and publish the mail records we list; we normally review new domains before they go live. The pricing page shows which plans include what, and the help center walks through both. For a hand with setup, ask us, but never send passwords, codes or payment details.",
+          "Check the pricing page for plans that support multiple mailboxes or custom domains. With an eligible plan you can add seats or connect a domain in My account. We’ll show you the DNS records to add.",
       },
       {
-        question: "Can mail be encrypted, and can I avoid handing out my real address?",
+        question: "How can I keep my address and messages private?",
         answer:
-          "Yes. Webmail supports OpenPGP end-to-end encryption: generate or import a key under Settings, Security, then turn on Encrypt when you write to someone who has a key too. Messages are encrypted in your browser and the server holds only ciphertext; the Security and privacy page sets out what this does and does not protect. To keep your real address from a website, create a masked address: mail to it lands in your inbox, and you can switch it off any time.",
+          "Create a masked address for each website. Messages reach your inbox until you turn off that address. For sensitive messages, you can turn on OpenPGP encryption when you and your recipient both have keys.",
       },
       {
-        question: "What if something goes wrong?",
+        question: "What if I can’t send or receive mail?",
         answer:
-          "If mail isn't coming or going, check the service status page first for outages or maintenance. For anything else, write to support and include your email address or order number so we can help faster.",
+          "Check the service status at the bottom of this page. If you still need help, tell support what happened and include your mailbox address or order number. Keep passwords, verification codes and payment details private.",
       },
     ],
   },
@@ -686,7 +641,7 @@ export const en: CopyMessages = {
     label: "Service status",
   },
   footer: {
-    tagline: "Useful tools, simpler days.",
+    backToTop: "Back to top",
     productLabel: "Mail",
     supportLabel: "Support",
     contactLabel: "Contact",

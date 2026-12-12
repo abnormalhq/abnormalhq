@@ -6,9 +6,9 @@ import { compareReviewed } from "./data.ts";
 import type { CompareContent } from "./types.ts";
 
 export const compareEn: CompareContent = {
-  title: "Abnormal Mail and other mail services",
+  title: "Compare mail services",
   summary:
-    "What you get from Abnormal Mail next to Gmail, Outlook.com, iCloud Mail, Proton Mail and Fastmail: where it does more, where it does less, and which plan each column describes. Every other service's cell links to that provider's own page.",
+    "See how Abnormal Mail compares with Gmail, Outlook.com, iCloud Mail, Proton Mail and Fastmail on storage, privacy and app support. Sources are listed below the table.",
   reviewed: compareReviewed,
   rows: {
     storage: "Mail storage",
@@ -172,7 +172,7 @@ export const compareEn: CompareContent = {
   },
   marks: { yes: "Yes", partial: "Partly", no: "No" },
   fit: {
-    title: "Abnormal Mail suits you if you want",
+    title: "What Abnormal Mail includes",
     items: [
       "An address of your own with masked addresses and OpenPGP encryption in the same mailbox, without an add-on.",
       "Calendar and contacts over open standards, in the apps you already use.",
@@ -180,7 +180,7 @@ export const compareEn: CompareContent = {
     ],
   },
   notFit: {
-    title: "Look elsewhere if you need",
+    title: "What to consider",
     storage: "A lot of storage: our plans give {size} per mailbox.",
     items: [
       "Large attachments: webmail sends 3 MB per message, and bigger files go as links.",
@@ -193,7 +193,7 @@ export const compareEn: CompareContent = {
   tableCaption:
     "Abnormal Mail and five other mail services, row by row. Each service is shown on the plan named under its name.",
   method: {
-    title: "How this was put together",
+    title: "How we compared plans",
     body: [
       "Each service is shown on its free plan, or on its cheapest plan when it has no free one (Fastmail). A cell that says what a paid plan adds is marked Partly.",
       "The other services' cells come only from their own help, pricing and privacy pages, listed below, as they read on the date at the top of this page. Plans change; the provider's page is the one that counts.",

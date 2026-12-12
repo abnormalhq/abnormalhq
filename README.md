@@ -1,17 +1,17 @@
-# Abnormal · Email service
+# Abnormal Mail
 
 [Live site](https://abnormalhq.com/)
 
-The bilingual (Chinese and English) marketing site for the Abnormal email service, and the home of all of Abnormal:
+This repository contains the English and Chinese website and storefront for Abnormal Mail.
 
-- It introduces the email service, publishes its plans and prices, and sends visitors on to webmail and service status.
-- Its storefront (shop, redeem page, buyer account and guide, once the separate onboard site) sells mailboxes and activates them,
+- Visitors can explore the inbox and calendar, try WebMail on a sample account, check an address and compare live prices.
+- The storefront (shop, redeem page, buyer account and guide, once the separate onboard site) sells mailboxes and activates them,
   including team plans sold per mailbox and mailboxes on the buyer's own domain, on plans that offer them. Setup help goes through
   the inquiry dialog.
 
 Built with Next.js (App Router), Tailwind CSS 4 and TypeScript, with UI components from
-[Abnormal's shadcn registry](https://github.com/abnormalhq/ui). Pages are prerendered at build time (except the pricing and
-download pages, which render per request) and run on a Cloudflare Worker through
+[Abnormal's shadcn registry](https://github.com/abnormalhq/ui). Pages are prerendered at build time (except the pricing,
+comparison and download pages, which render per request) and run on a Cloudflare Worker through
 [@opennextjs/cloudflare](https://opennext.js.org/cloudflare). GitHub Actions checks every push to `main` and deploys it once CI
 passes.
 
@@ -35,7 +35,8 @@ Toolchain versions, every script, ports and the local Worker preview are in [doc
 | [Development](docs/development.md)                                    | Toolchain, commands, ports, project structure and where business details are configured                                |
 | [Chinese and English](docs/languages.md)                              | Language routes, the language redirect and cookie, and the rules for the two copies                                    |
 | [Content pages](docs/content-pages.md)                                | Help center, security overview, comparison, Claude connector page, developer docs redirects, legal pages               |
-| [Home page](docs/home-page.md)                                        | The Mail stage and feature wall, the interactive demo, the promo video and the WebMail screenshots                     |
+| [Home page](docs/home-page.md)                                        | The product tour, interactive WebMail demo, promo video and screenshots                                                |
+| [Coast artwork](docs/coast-art.md)                                    | Day and night backgrounds, portrait variants and generation prompts                                                    |
 | [Working with the other sites](docs/other-sites.md)                   | Webmail, the status page, the download page and the header and home page layout                                        |
 | [Agents, search engines and security headers](docs/agents-and-seo.md) | `llms.txt`, Markdown pages and content negotiation, IndexNow, metadata and structured data, security headers           |
 | [Design and styling](docs/design.md)                                  | The visual design, appearance themes, registry components, styling and accessibility                                   |

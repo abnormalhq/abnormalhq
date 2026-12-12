@@ -118,6 +118,17 @@ for (const lang of ["zh", "en"] as const) {
   });
 }
 
+test("the promo uses the homepage headline and actions in each language", () => {
+  for (const lang of langs) {
+    const film = filmCopies[lang];
+    const hero = copies[lang].hero.mail;
+    assert.deepEqual(film.titleLines, hero.titleLines);
+    assert.equal(film.description, hero.description);
+    assert.equal(film.buy, hero.buy);
+    assert.equal(film.explore, hero.explore);
+  }
+});
+
 test("the film's text version carries every line the film shows, in both languages", () => {
   // video/src/copy.ts is the film's own copy; the page's text version (PromoVideo) is written from it and must follow it.
   for (const lang of langs) {

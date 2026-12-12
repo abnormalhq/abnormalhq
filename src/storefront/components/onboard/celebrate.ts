@@ -6,7 +6,7 @@
 import type { Options } from "canvas-confetti";
 
 const TOKENS = ["--highlight", "--brand", "--text-secondary", "--badge-ink"] as const;
-const FALLBACK_COLORS = ["#ffe14d", "#141412", "#5c5c55", "#704800"];
+const FALLBACK_COLORS = ["#ffdf4a", "#0f233d", "#465b70", "#704800"];
 
 /** Current token values: the dark theme has a different set; canvas-confetti only accepts hex. */
 function tokenColors(): string[] {

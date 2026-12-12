@@ -9,7 +9,6 @@ import {
 } from "~/components/ui/description-list";
 import { Container } from "~/components/ui/container";
 import { Prose } from "~/components/ui/prose";
-import { sectionSpaceClassName } from "~/components/ui/section-heading";
 import { TextLink } from "~/components/ui/text-link";
 import type { LegalFrontmatter, LegalHeading } from "~/content/legal/types";
 import { site, type Lang } from "~/data/site";
@@ -17,10 +16,10 @@ import { getCopy } from "~/i18n";
 import { contactChannels } from "~/lib/inquiry";
 import { legalSections } from "~/lib/legal";
 import { legalStructuredData } from "~/lib/structured-data";
-import { cn } from "~/lib/utils";
 import { Icon } from "./Icon";
 import { PageHeader } from "./PageHeader";
 import { JsonLd } from "~/components/ui/json-ld";
+import { PostageStamp } from "~/components/ui/coast-art";
 import { SectionToc } from "./SectionToc";
 
 export function LegalDocument({
@@ -55,30 +54,28 @@ export function LegalDocument({
           title={title}
           dot={t.dot}
           lead={summary}
-          aside={
-            <DescriptionList
-              variant="stacked"
-              className="flex shrink-0 flex-wrap gap-x-10 gap-y-6 border-t border-border pt-5 text-base lg:min-w-44 lg:flex-col lg:gap-[1.4rem] lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8"
-            >
-              <DescriptionItem>
-                <DescriptionTerm className="text-label/body">{l.effective}</DescriptionTerm>
-                <DescriptionDetails className="mt-1 text-base/body font-medium">
-                  <time dateTime={effective}>{effective}</time>
-                </DescriptionDetails>
-              </DescriptionItem>
-              <DescriptionItem>
-                <DescriptionTerm className="text-label/body">{l.updated}</DescriptionTerm>
-                <DescriptionDetails className="mt-1 text-base/body font-medium">
-                  <time dateTime={updated}>{updated}</time>
-                </DescriptionDetails>
-              </DescriptionItem>
-            </DescriptionList>
-          }
-        />
+          className="page-compact"
+          aside={<PostageStamp motif={currentPage === "/privacy/" ? "lock" : "letter"} />}
+        >
+          <DescriptionList variant="stacked" className="mt-6 flex flex-wrap gap-x-9 gap-y-3 text-base">
+            <DescriptionItem>
+              <DescriptionTerm className="text-label/body">{l.effective}</DescriptionTerm>
+              <DescriptionDetails className="mt-1 text-base/body font-medium">
+                <time dateTime={effective}>{effective}</time>
+              </DescriptionDetails>
+            </DescriptionItem>
+            <DescriptionItem>
+              <DescriptionTerm className="text-label/body">{l.updated}</DescriptionTerm>
+              <DescriptionDetails className="mt-1 text-base/body font-medium">
+                <time dateTime={updated}>{updated}</time>
+              </DescriptionDetails>
+            </DescriptionItem>
+          </DescriptionList>
+        </PageHeader>
       </section>
 
-      <Container className={cn(sectionSpaceClassName, "grid gap-10 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-20")}>
-        <aside className="lg:sticky lg:top-24 lg:self-start">
+      <Container className="page-body page-reader">
+        <aside className="page-outline">
           <SectionToc
             label={l.tocLabel}
             title={l.tocHint}
@@ -87,9 +84,9 @@ export function LegalDocument({
         </aside>
 
         <article className="min-w-0">
-          <Card className="block p-[1.4rem] md:px-8 md:py-7" render={<div />}>
+          <Card className="mb-8 block p-6 md:p-8" render={<div />}>
             <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-[0.6rem] border-b border-border pb-4">
-              <p className="text-md/body font-medium">{l.highlights}</p>
+              <p className="page-subheading">{l.highlights}</p>
               <p className="text-label/prose text-muted-foreground">{l.highlightsNote}</p>
             </div>
             <ul className="mt-[1.15rem] grid gap-4 md:grid-cols-2 md:gap-x-6">
@@ -129,10 +126,7 @@ export function LegalDocument({
             </section>
           </Prose>
 
-          <nav
-            className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-border pt-7"
-            aria-label={l.relatedLabel}
-          >
+          <nav className="page-related" aria-label={l.relatedLabel}>
             {relatedPages.map(({ path: page, label }) => (
               <TextLink key={page} render={<Link href={path(page)} />}>
                 {intl("legal.seeAlso", { label })} <Icon name="arrow" className="size-4" />

@@ -1,7 +1,7 @@
 /** The shop's canonical English next-intl messages. */
 export const en = {
   nav: "Buy mailboxes",
-  title: "Choose a plan. Set up your mailbox.",
+  title: "Get your mailbox",
   trial: {
     choosePlan: "Plan after your trial",
     keepPlan: "Keep the single-mailbox plan",
@@ -45,9 +45,9 @@ export const en = {
   },
   eyebrow: "Abnormal Mail shop",
   description:
-    "Choose a plan and pay. Then set up your mailbox and pick its name and password, in My account or with the code your order comes with.",
+    "After payment, choose your address and password in My account or use the code that comes with your order.",
   back: "Have a code? Redeem it",
-  choose: "Choose your mailbox plan",
+  choose: "Choose a plan",
   pricing: "Prices are shown for each payment method. Review your order before payment.",
   buying: "Creating order…",
   loading: "Loading…",
@@ -71,8 +71,8 @@ export const en = {
   unlimitedQuota: "Server default quota",
   noHardQuota: "Per-mailbox quota unavailable",
   mixedQuota: "Quota follows the selected domain’s server settings",
-  processTitle: "Three steps to your new mailbox.",
-  steps: ["Choose a plan", "Pay, and keep your order number", "Set up your mailbox: pick its name and password"],
+  processTitle: "How it works",
+  steps: ["Pick a plan and payment method.", "Pay and save your order number.", "Choose an address and password."],
   expiryNote: "The redemption deadline applies to the code, not the mailbox service period.",
   planSelected: "Your pick",
   carriedAddress:
@@ -135,11 +135,10 @@ export const en = {
     expired: "Expired",
     disabled: "Disabled",
   },
-  lookupTitle: "Find an order.",
-  lookupDescription: "Open an order to pay for it, check its payment or collect its code.",
+  lookupTitle: "Find an order",
+  lookupDescription: "Open your order to complete payment, check its status or get your redemption code.",
   search: "Enter your order number",
-  searchHint:
-    "It's on the order page after checkout. Orders open in the browser that placed them, or on any device once they joined your account.",
+  searchHint: "You’ll find this number on the order page after checkout.",
   searchButton: "Find order",
   invalidId: "Enter a valid order number.",
   requestError: "Could not connect. Please check your connection and try again.",
@@ -195,9 +194,8 @@ export const en = {
   renewContactSaved: "A contact email is on file; entering a new one replaces it.",
   accountNav: "My account",
   accountEyebrow: "My account",
-  accountTitle: "Your orders, codes and subscriptions in one place.",
-  accountDescription:
-    "Create an account and sign in with your email and password to set up and manage mailboxes and see your orders and subscriptions, on any device.",
+  accountTitle: "Manage your mailboxes",
+  accountDescription: "Set up a mailbox, find a redemption code or renew a subscription from your shop account.",
   loginHint:
     "Enter your email and we'll send you a sign-in link. Orders placed in this browser, and orders that used this address as the contact email, appear here once you sign in.",
   loginEmail: "Email",
@@ -220,7 +218,7 @@ export const en = {
   claimedNotice: "Added {n} {n, plural, one {order} other {orders}} to your account.",
   logout: "Sign out",
   loginMethods: "Sign-in method",
-  passwordLoginHint: "If you've set a password for your account, sign in with your email and password.",
+  passwordLoginHint: "Use the email and password for your shop account.",
   loginPassword: "Password",
   passwordLoginButton: "Sign in",
   passwordUseLink: "Sign in with an email link",

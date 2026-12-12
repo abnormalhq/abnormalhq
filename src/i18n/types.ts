@@ -62,17 +62,6 @@ export interface LinkItem {
   label: string;
 }
 
-/** An event of the calendar sample on the feature wall (src/components/Features.tsx). */
-export interface SampleEvent {
-  title: string;
-  /** 0 is Monday. */
-  day: number;
-  /** Whole hours, 8 to 20. */
-  start: number;
-  end: number;
-  location: string;
-}
-
 /** One screenshot of the screenshots section: its caption and the picture's text alternative. */
 export interface ScreenCopy {
   title: string;
@@ -83,8 +72,7 @@ export interface ScreenCopy {
 
 /**
  * All copy for one language. External addresses are written only as LinkKey; linksFor(lang) turns them into that language's pages.
- * hero.eyebrow (on the social images), kicker and tagline are decorative English labels: both languages write them in English and components render them with lang="en",
- * so screen readers read them as English; tests/i18n.test.ts checks they contain no Chinese.
+ * The inquiry form renders its English kicker with lang="en" in both languages.
  */
 export interface Copy {
   /** <html lang> and hreflang. */
@@ -110,9 +98,9 @@ export interface Copy {
     mobileNavLabel: string;
     /**
      * Each entry is either a section of the home page (anchor) or a page of its own (path, without the language prefix): four
-     * to six one-word nouns. mega: the one word whose panel opens on hover with the footer's link columns and a picture card.
+     * to six short labels.
      */
-    nav: readonly { anchor?: string; path?: string; label: string; mega?: boolean }[];
+    nav: readonly { anchor?: string; path?: string; label: string }[];
     openMenu: string;
     closeMenu: string;
     login: string;
@@ -121,8 +109,7 @@ export interface Copy {
     buy: string;
     haveCode: string;
     loginWebmail: string;
-    /** The "Mail" panel's third column: the two places a person signs in to, each with a line on what it is for. */
-    accountsLabel: string;
+    /** The sign-in menu distinguishes the buyer account from Webmail. */
     accountNote: string;
     webmailNote: string;
   };
@@ -135,13 +122,8 @@ export interface Copy {
     defaultMark: string;
   };
   hero: {
-    eyebrow: string;
-    /**
-     * The first screen: the headline in two lines (it names what is sold and who it is for, never a slogan), a sentence, the
-     * two actions and one fact line with a number.
-     */
     mail: {
-      tab: string;
+      /** The second half starts on a new line on narrow English pages. */
       titleLines: readonly [string, string];
       description: string;
       buy: string;
@@ -151,7 +133,6 @@ export interface Copy {
       /** The link at the end of the trial line, to the sign-up form where the free trial is claimed. */
       trialAction: string;
     };
-    loginPrompt: string;
     /** Sign in to the buyer account (manage mailboxes and orders). */
     loginLink: string;
     /** Sign in to webmail (read and send mail). */
@@ -166,6 +147,7 @@ export interface Copy {
   };
   /** The promo video section (src/components/PromoVideo.tsx); the video address is promoVideo in src/data/site.ts, and the section is not rendered without one. */
   video: {
+    tab: string;
     title: string;
     description: string;
     /** Accessible name of the <video>, also the text of the video link in the structured data and Markdown. */
@@ -223,50 +205,14 @@ export interface Copy {
     title: string;
     intro: readonly [string, string];
     items: readonly { icon: IconName; title: string; description: string }[];
-    /**
-     * The words drawn inside the feature tiles' small pictures of the product. They only illustrate what the
-     * descriptions say, so the pictures are hidden from assistive technology.
-     */
-    samples: {
-      inboxTabs: readonly [string, string, string];
-      sent: string;
-      undo: string;
-      scheduled: string;
-      suspicious: string;
-      rule: string;
-      install: string;
-      /** The status line WebMail shows above a decrypted, signed message. */
-      encrypted: string;
-      /** A masked address and the switch that turns it off. */
-      masked: readonly [address: string, action: string];
-      /** The AI actions offered on a conversation. */
-      ai: readonly [string, string, string];
-      /** The invitation under the calendar sample (the demo event with a location), and its two answers. */
-      invite: readonly [event: string, accept: string, decline: string];
-      /** The calendar sample's day names, Monday first. */
-      weekdays: readonly [string, string, string, string, string, string, string];
-      events: readonly SampleEvent[];
-      /** Match count shown inside the search specimen. */
-      searchHits: string;
-      /** Restore action when toggling a masked address specimen back on. */
-      maskedRestore: string;
-      /** Cryptographic spec chip in the encryption specimen. */
-      encryptionSpec: string;
-      /** Passkey readiness chip in the authentication specimen. */
-      passkeyReady: string;
-      /** The import specimen's heading, over the mail services listed by name, and the state beside each. */
-      importFrom: string;
-      importReady: string;
-    };
-    /** Second editorial chapter on the deep ink band: encryption, masked addresses, passkeys and phishing warnings. */
+    /** The privacy section links to the full security overview. */
     privacy: {
+      action: string;
       title: string;
-      intro: string;
       /** The three promises under the title, each a short title and one sentence. */
       items: readonly { title: string; description: string }[];
     };
-    /** Smaller things a mailbox can do, listed under the tiles as short phrases. */
-    /** heading: the title of the section with the moving-in, rules, AI and install cards; title: the list of the rest under them. */
+    /** Everyday features, with a short list of additional tools in the final disclosure. */
     more: { heading: string; title: string; items: readonly string[] };
     /** Under "And also": on to the comparison with other mail services (/compare/). */
     compareLink: string;
@@ -565,8 +511,7 @@ export interface Copy {
     label: string;
   };
   footer: {
-    /** The one-liner under the brand mark. */
-    tagline: string;
+    backToTop: string;
     productLabel: string;
     supportLabel: string;
     contactLabel: string;

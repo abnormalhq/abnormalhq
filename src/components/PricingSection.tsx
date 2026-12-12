@@ -1,5 +1,6 @@
 import type { Lang } from "~/data/site";
 import { getCopy } from "~/i18n";
+import { AddressCheck } from "./AddressCheck";
 import { HomePricing } from "./HomePricing";
 import { Icon } from "./Icon";
 
@@ -11,23 +12,25 @@ export function PricingSection({ lang }: { lang: Lang }) {
   const { t, links } = getCopy(lang);
   const p = t.pricing;
   return (
-    <section className="j-pricing-chapter" id="pricing" aria-labelledby="pricing-title">
+    <section className="plan-section" id="pricing" aria-labelledby="pricing-title">
       {/* "services" was the mailbox types section this one replaced; the id keeps its saved links landing on the plans. */}
-      <div className="j-container" id="services">
-        <div className="j-start-head">
+      <div className="coast-wrap home-section" id="services">
+        <div className="pricing-overview">
           <div>
-            <h2 className="j-chapter-heading" id="pricing-title">
+            <h2 className="coast-title" id="pricing-title">
               {p.title}
             </h2>
-            <p className="j-chapter-intro">
-              {p.intro[0]}
-              {t.space}
-              {p.intro[1]}
-            </p>
+            <a className="post-link" href={links.pricing}>
+              {p.compareLink} <Icon name="arrow" className="size-4" />
+            </a>
           </div>
-          <a className="j-start-link" href={links.pricing}>
-            {p.compareLink} <Icon name="arrow" className="size-3.5" />
-          </a>
+          <AddressCheck
+            className="address-search"
+            lang={lang}
+            copy={p.check}
+            shop={links.shop}
+            pricing={links.pricing}
+          />
         </div>
         <HomePricing
           lang={lang}

@@ -10,16 +10,15 @@ import {
 } from "~/components/ui/breadcrumb";
 import { Container } from "~/components/ui/container";
 import { Prose } from "~/components/ui/prose";
-import { sectionSpaceClassName } from "~/components/ui/section-heading";
 import type { DevDocBlock, DevDocSection, DocSection } from "~/content/help/types";
 import type { Lang } from "~/data/site";
 import { getCopy } from "~/i18n";
 import { docBase, sectionId } from "~/lib/docs";
-import { cn } from "~/lib/utils";
 import { RichText } from "~/components/RichText";
 import { CommandLine } from "./CommandLine";
 import { DocFigure } from "./DocFigure";
 import { PageHeader } from "./PageHeader";
+import { PostageStamp } from "~/components/ui/coast-art";
 import { SectionToc } from "./SectionToc";
 
 /**
@@ -37,6 +36,7 @@ export function DocArticle({
   sections,
   meta,
   crumb,
+  motif = "letter",
   slots,
   children,
 }: {
@@ -50,6 +50,7 @@ export function DocArticle({
   meta?: ReactNode;
   /** The page's name in the breadcrumb, when the title is too long for it. */
   crumb?: string;
+  motif?: "letter" | "lock" | "terminal";
   /** Generated content for the sections that name a slot (DevDocSection.slot), shown after their blocks. */
   slots?: Readonly<Partial<Record<NonNullable<DevDocSection["slot"]>, ReactNode>>>;
   children?: ReactNode;
@@ -63,6 +64,8 @@ export function DocArticle({
       <section aria-labelledby="doc-title">
         <PageHeader
           id="doc-title"
+          className="page-compact"
+          aside={<PostageStamp motif={motif} />}
           title={title}
           dot={t.dot}
           lead={summary}
@@ -88,8 +91,8 @@ export function DocArticle({
         </PageHeader>
       </section>
 
-      <Container className={cn(sectionSpaceClassName, "grid gap-10 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-20")}>
-        <aside className="lg:sticky lg:top-24 lg:self-start">
+      <Container className="page-body page-reader">
+        <aside className="page-outline">
           <SectionToc
             label={h.tocLabel}
             title={h.tocLabel}
@@ -97,8 +100,8 @@ export function DocArticle({
           />
         </aside>
 
-        <article className="max-w-184 min-w-0">
-          <Prose className="[&_h2]:scroll-mt-24 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&>section:first-child_h2]:mt-0">
+        <article className="min-w-0">
+          <Prose className="[&_pre_code]:bg-transparent [&_pre_code]:p-0 [&>section:first-child_h2]:mt-0">
             {sections.map((section, index) => (
               <section aria-labelledby={sectionId(index, section)} key={section.title}>
                 <h2 id={sectionId(index, section)}>{section.title}</h2>

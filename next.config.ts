@@ -15,6 +15,7 @@ const nextVary = "RSC, Next-Router-State-Tree, Next-Router-Prefetch, Next-Router
 const nextConfig: NextConfig = {
   // /privacy/ and /zh/ both carry a trailing slash, keeping the paths that were already live.
   trailingSlash: true,
+  devIndicators: false,
   async redirects() {
     return [
       // www is bound to the same Worker (see wrangler.jsonc) and only redirects to the main domain, keeping path and query string.

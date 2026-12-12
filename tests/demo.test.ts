@@ -1,34 +1,40 @@
 import { test } from "vitest";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { ProductTour } from "~/components/Features";
+import { demoUrl } from "~/data/site";
 import { copies, langs } from "~/i18n/index.ts";
 
-const weeks = langs.map((lang) => [lang, copies[lang].features.samples] as const);
-
-test("the calendar sample is the same week in both languages", () => {
-  // Only the words differ: which day and hours an event takes, and whether it has a place, must not depend on the language.
-  const [head, ...rest] = weeks;
-  assert.ok(head, "no languages");
-  const [, first] = head;
-  const shape = (samples: typeof first) =>
-    samples.events.map(({ day, start, end, location }) => ({ day, start, end, location: location !== "" }));
-  for (const [lang, samples] of rest) assert.deepEqual(shape(samples), shape(first), lang);
-});
-
-test("the calendar sample fits its week view", () => {
-  for (const [lang, samples] of weeks) {
-    for (const event of samples.events) {
-      assert.ok(Number.isInteger(event.day) && event.day >= 0 && event.day <= 6, `${lang}: ${event.title} day`);
-      assert.ok(event.start >= 8 && event.end <= 21 && event.start < event.end, `${lang}: ${event.title} hours`);
+for (const lang of langs) {
+  test(`${lang} tour starts with the localized inbox, keeps all four fragment links and defers live content`, () => {
+    const markup = renderToStaticMarkup(createElement(ProductTour, { lang }));
+    for (const fragment of ["screens", "calendar", "demo", "video"]) {
+      assert.ok(markup.includes(`id="${fragment}"`));
+      assert.ok(markup.includes(`href="#${fragment}"`));
     }
-  }
-});
+    assert.ok(markup.includes(copies[lang].screens.inbox.alt));
+    assert.ok(markup.includes(`/screens/${lang}-inbox-1440.webp`));
+    assert.ok(markup.includes(`/screens/${lang}-inbox-dark-1440.webp`));
+    assert.doesNotMatch(markup, /<iframe|<video|calendar-1440.webp/);
+    assert.ok(markup.includes(`href="${demoUrl(lang)}"`));
+  });
+
+  test(`${lang} WebMail demo links carry only language and optional theme`, () => {
+    const expected = `https://webmail.abnormalhq.com/demo?lang=${lang}`;
+    assert.equal(demoUrl(lang), expected);
+    for (const mode of ["light", "dark"] as const) {
+      assert.equal(demoUrl(lang, mode), `${expected}&theme=${mode}`);
+    }
+  });
+}
 
 test("the demo is WebMail's own demo page in a frame, and this site sends it nothing", () => {
   const source = readFileSync("src/components/WebmailDemo.tsx", "utf8");
   assert.match(source, /^"use client";/);
   // The one WebMail page that may be framed by this site (abnormalhq/mail, docs/webmail-demo.md).
-  assert.match(source, /"https:\/\/webmail\.abnormalhq\.com\/demo"/);
+  assert.match(source, /demoUrl\(lang, theme\)/);
   assert.match(source, /<iframe\b/);
   assert.doesNotMatch(source, /\bfetch\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|postMessage/);
   // It takes its title through props, so the bundle does not carry the copy module.

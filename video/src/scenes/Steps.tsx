@@ -1,6 +1,6 @@
 import { interpolate, useCurrentFrame } from "remotion";
 import type { VideoCopy } from "~/copy";
-import { color, weight } from "~/theme";
+import { color, font, weight } from "~/theme";
 import { Paper, useEnter } from "~/ui";
 
 /** When the first step enters, and the gap before each next one. */
@@ -19,8 +19,9 @@ export function Steps({ t }: { t: VideoCopy }) {
           left: 120,
           top: 120,
           margin: 0,
-          fontSize: 84,
-          fontWeight: weight.medium,
+          fontFamily: font.wordmark,
+          fontSize: 100,
+          fontWeight: 740,
           lineHeight: 1.1,
           letterSpacing: t.htmlLang === "en" ? "-0.03em" : "0",
         }}
@@ -61,17 +62,36 @@ function Step({ index, title, description }: { index: number; title: string; des
     <li style={enter}>
       <div
         style={{
-          fontSize: 200,
-          fontWeight: weight.regular,
+          fontFamily: font.wordmark,
+          fontSize: 132,
+          width: 198,
+          height: 198,
+          borderRadius: 40,
+          display: "grid",
+          placeItems: "center",
+          backgroundColor: color.highlight,
+          border: "5px solid #0f233d",
+          boxShadow: "0 8px #0f233d",
+          fontWeight: 740,
           lineHeight: 1,
           letterSpacing: "-0.04em",
           fontVariantNumeric: "tabular-nums",
-          color: `color-mix(in oklab, ${color.ink} ${20 + reached * 80}%, transparent)`,
+          color: `color-mix(in oklab, ${color.onHighlight} ${20 + reached * 80}%, transparent)`,
         }}
       >
         {index + 1}
       </div>
-      <h3 style={{ margin: "48px 0 0", fontSize: 44, fontWeight: weight.medium, lineHeight: 1.25 }}>{title}</h3>
+      <h3
+        style={{
+          margin: "48px 0 0",
+          fontFamily: font.wordmark,
+          fontSize: 38,
+          fontWeight: weight.medium,
+          lineHeight: 1.25,
+        }}
+      >
+        {title}
+      </h3>
       <p style={{ margin: "16px 0 0", fontSize: 30, lineHeight: 1.5, color: color.muted, textWrap: "pretty" }}>
         {description}
       </p>

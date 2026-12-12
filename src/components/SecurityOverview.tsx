@@ -22,6 +22,7 @@ export function SecurityOverview({ lang }: { lang: Lang }) {
       <JsonLd data={securityStructuredData(lang)} />
       <DocArticle
         lang={lang}
+        motif="lock"
         title={content.title}
         summary={content.summary}
         trail={[]}
@@ -35,10 +36,7 @@ export function SecurityOverview({ lang }: { lang: Lang }) {
           </>
         }
       >
-        <nav
-          className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-border pt-7"
-          aria-label={t.legal.relatedLabel}
-        >
+        <nav className="page-related" aria-label={t.legal.relatedLabel}>
           <TextLink render={<Link href={path("/privacy/")} />}>
             {s.policyLink} <Icon name="arrow" className="size-4" />
           </TextLink>

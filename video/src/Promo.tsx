@@ -46,7 +46,7 @@ export function Promo({ lang, theme }: { lang: Lang; theme: Theme }) {
                 />,
               ]),
           <TransitionSeries.Sequence key={Scene.name} durationInFrames={frames}>
-            <Scene t={t} />
+            <Scene t={t} theme={theme} />
           </TransitionSeries.Sequence>,
         ])}
       </TransitionSeries>

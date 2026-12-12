@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Button } from "~/components/ui/button";
 import { Container } from "~/components/ui/container";
-import { sectionSpaceClassName } from "~/components/ui/section-heading";
 import { TextLink } from "~/components/ui/text-link";
 import { helpArticles, helpPath } from "~/content/help";
 import type { Lang } from "~/data/site";
@@ -15,6 +14,7 @@ import { Icon } from "./Icon";
 import { Included } from "./Included";
 import { JsonLd } from "~/components/ui/json-ld";
 import { PageHeader } from "./PageHeader";
+import { PostageStamp } from "~/components/ui/coast-art";
 import { PlanComparison, PlanNotice } from "./PlanCards";
 import { PriceCalculator } from "./PriceCalculator";
 import { TrialNote } from "./TrialNote";
@@ -42,10 +42,16 @@ export function Pricing({ lang, catalog }: { lang: Lang; catalog: ShopCatalog | 
     <>
       <JsonLd data={pricingStructuredData(lang, plans)} />
       <section aria-labelledby="pricing-title">
-        <PageHeader id="pricing-title" title={p.title} dot={t.dot} lead={p.pageIntro}>
+        <PageHeader
+          id="pricing-title"
+          title={p.title}
+          dot={t.dot}
+          lead={p.pageIntro}
+          aside={<PostageStamp motif="coin" />}
+        >
           {catalog?.available && catalog.addressCheck && (
             <AddressCheck
-              className="mt-8 max-w-120"
+              className="page-address mt-6 max-w-128"
               lang={lang}
               copy={p.check}
               shop={links.shop}
@@ -53,7 +59,7 @@ export function Pricing({ lang, catalog }: { lang: Lang; catalog: ShopCatalog | 
             />
           )}
         </PageHeader>
-        <Container className={sectionSpaceClassName}>
+        <Container className="page-body">
           <div>
             {!catalog ? (
               <PlanNotice
@@ -76,36 +82,43 @@ export function Pricing({ lang, catalog }: { lang: Lang; catalog: ShopCatalog | 
               </PlanNotice>
             ) : (
               <>
-                <h2 className="font-display text-subhead font-medium tracking-title" id="pricing-calculator-title">
+                <h2 className="page-heading" id="pricing-calculator-title">
                   {p.calculator.title}
                 </h2>
-                <p className="mt-2 mb-6 text-base/prose text-muted-foreground">{p.calculator.intro}</p>
+                <p className="mt-2 mb-6 text-md/prose text-muted-foreground">{p.calculator.intro}</p>
                 <PriceCalculator catalog={catalog} lang={lang} copy={p} shop={links.shop} />
-                {/* Every plan once, as the comparison: the calculator above already answers "what does it cost me". */}
-                <h2
-                  className="mt-16 font-display text-subhead font-medium tracking-title max-md:mt-12"
-                  id="pricing-compare-title"
-                >
-                  {p.compare.title}
-                </h2>
-                <p className="mt-2 mb-6 text-base/prose text-muted-foreground">{p.compare.intro}</p>
-                <PlanComparison plans={plans} copy={p} labelledBy="pricing-compare-title" />
-                <p className="mt-6 max-w-3xl text-label/[1.9] text-muted-foreground">{p.priceNote}</p>
               </>
             )}
             {/* The trial is its own offer: the shop shows it even when no paid plan is on sale, and so does this page. */}
             {catalog && (
-              <TrialNote className="mt-8" trial={catalog.trial} copy={p.trial} account={links.account} intl={intl} />
+              <TrialNote
+                className="page-trial mt-6"
+                trial={catalog.trial}
+                copy={p.trial}
+                account={links.account}
+                intl={intl}
+              />
             )}
           </div>
+          {catalog && plans.length > 0 && (
+            <div className="page-plan-table">
+              {/* Every plan once, as the comparison: the calculator above already answers "what does it cost me". */}
+              <h2 className="page-heading mt-16 max-md:mt-12" id="pricing-compare-title">
+                {p.compare.title}
+              </h2>
+              <p className="mt-2 mb-6 text-md/prose text-muted-foreground">{p.compare.intro}</p>
+              <PlanComparison plans={plans} copy={p} labelledBy="pricing-compare-title" />
+              <p className="mt-6 max-w-3xl text-label/[1.9] text-muted-foreground">{p.priceNote}</p>
+            </div>
+          )}
 
           <div className="mt-16 max-md:mt-12">
-            <Included lang={lang} heading="h2" id="pricing-included-title" />
+            <Included lang={lang} id="pricing-included-title" />
           </div>
 
           {/* Renewals, codes, team plans and deleting a mailbox are answered in the help center; link them where the question comes up. */}
           <HelpLinks
-            className="mt-16 max-w-3xl max-md:mt-12"
+            className="page-billing mt-16 max-md:mt-12"
             id="pricing-questions-title"
             title={p.questions.title}
             entries={billingArticles}

@@ -28,9 +28,9 @@ export function HeroTrial({
     .replace("{size}", trial.quotaMb === 0 ? copy.defaultSize : sizeLabel(trial.quotaMb))
     .replace("{days}", String(trial.days));
   return (
-    <p className="j-hero-trial">
+    <p className="trial-note">
       {fact}{" "}
-      <a className="j-hero-trial-link" href={register}>
+      <a className="post-link" href={register}>
         {copy.action} <Icon name="arrow" className="inline size-3.5" />
       </a>
     </p>

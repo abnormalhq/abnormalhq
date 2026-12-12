@@ -1,16 +1,12 @@
 import { interpolate, useCurrentFrame } from "remotion";
 import type { VideoCopy } from "~/copy";
-import { color, weight } from "~/theme";
+import { color, font, weight } from "~/theme";
 import { Paper, useEnter } from "~/ui";
 
 /** The frames over which the statement lights up, first word to last. */
 const FROM = 18;
 const TO = 100;
 
-/**
- * The site's word-lit privacy statement: the title, then the statement set large in a faint ink that lights word by word
- * (character by character in Chinese, which has no spaces), as it does on the page while it scrolls.
- */
 export function Statement({ t }: { t: VideoCopy }) {
   const frame = useCurrentFrame();
   const title = useEnter(0, { distance: 20 });
@@ -22,7 +18,7 @@ export function Statement({ t }: { t: VideoCopy }) {
     extrapolateRight: "clamp",
   });
   return (
-    <Paper>
+    <Paper style={{ backgroundColor: color.sky }}>
       <div
         style={{
           position: "absolute",
@@ -40,11 +36,12 @@ export function Statement({ t }: { t: VideoCopy }) {
           style={{
             margin: "48px 0 0",
             maxWidth: t.htmlLang === "en" ? 1560 : 1500,
-            fontSize: t.htmlLang === "en" ? 92 : 88,
+            fontFamily: font.wordmark,
+            fontSize: t.htmlLang === "en" ? 88 : 78,
             fontWeight: weight.medium,
             lineHeight: 1.22,
             letterSpacing: t.htmlLang === "en" ? "-0.025em" : "0",
-            textWrap: "pretty",
+            textWrap: "balance",
           }}
         >
           {units.map((unit, index) => [

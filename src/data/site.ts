@@ -35,7 +35,7 @@ export type Lang = "zh" | "en";
 /**
  * Where the buyer journey happens. The storefront (shop, redeem, buyer account, guide) is part of this site since the standalone onboard site was
  * retired (src/storefront/); webmail and the status page are mail's (abnormalhq/mail), switching with the browser language rather than by path.
- * The header, hero, entry cards, process and footer all take their addresses from here.
+ * The navigation, hero, product tour and footer share these addresses.
  */
 export function linksFor(lang: Lang) {
   const root = lang === "en" ? "/" : `/${lang}/`;
@@ -67,6 +67,11 @@ export function linksFor(lang: Lang) {
   } as const;
 }
 
+/** Webmail's sample mailbox, separate from the sign-in page. */
+export function demoUrl(lang: Lang, theme?: "light" | "dark") {
+  return `https://webmail.abnormalhq.com/demo?${new URLSearchParams(theme ? { lang, theme } : { lang })}`;
+}
+
 export type LinkKey = keyof ReturnType<typeof linksFor>;
 
 /** The developer site (abnormalhq/mail apps/developers): the management API and MCP documentation, in both languages. */
@@ -96,13 +101,13 @@ export const promoVideos: Record<Lang, PromoVideo> = {
   en: {
     src: "/video/abnormal-en.mp4",
     poster: "/video/abnormal-en.jpg",
-    uploadDate: "2026-12-04",
+    uploadDate: "2026-12-12",
     dark: { src: "/video/abnormal-en-dark.mp4", poster: "/video/abnormal-en-dark.jpg" },
   },
   zh: {
     src: "/video/abnormal-zh.mp4",
     poster: "/video/abnormal-zh.jpg",
-    uploadDate: "2026-12-04",
+    uploadDate: "2026-12-12",
     dark: { src: "/video/abnormal-zh-dark.mp4", poster: "/video/abnormal-zh-dark.jpg" },
   },
 };

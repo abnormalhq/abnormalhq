@@ -321,10 +321,11 @@ export function ShopAccount({ lang }: { lang: Lang }) {
   const date = (value: string) => formatDateTime(value);
 
   const waiting = !googleReturn && !resetToken && !loginToken && account === undefined;
+  const showSignIn = !googleReturn && !resetToken && !loginToken && account === null;
   return (
-    <div className={cn(shopOrderPageClass, waiting && shopFillClass)}>
+    <div className={cn(shopOrderPageClass, waiting && shopFillClass, showSignIn && "store-signin max-w-250")}>
       <ShopTextLink href={`/${LANG_PATHS[lang]}shop/`}>← {t.backToShop}</ShopTextLink>
-      <ShopHero eyebrow={t.accountEyebrow} title={t.accountTitle}>
+      <ShopHero eyebrow={t.accountEyebrow} title={t.accountTitle} motif="lock">
         {t.accountDescription}
       </ShopHero>
       {error && <ShopAlert>{error}</ShopAlert>}
@@ -370,10 +371,11 @@ export function ShopAccount({ lang }: { lang: Lang }) {
       ) : account === undefined ? (
         <LoadingState>{t.loading}</LoadingState>
       ) : account === null ? (
-        <ShopPanel>
+        <ShopPanel className="store-signin-form">
           <ToggleGroup
             variant="outline"
             size="lg"
+            className="w-full rounded-control"
             aria-label={t.loginMethods}
             // Forgot password and the email link both belong to "log in".
             value={[method === "register" ? "register" : "password"]}
@@ -385,7 +387,7 @@ export function ShopAccount({ lang }: { lang: Lang }) {
             disabled={sending}
           >
             {(["password", "register"] as const).map((option) => (
-              <ToggleGroupItem key={option} value={option} className="flex-none px-4">
+              <ToggleGroupItem key={option} value={option} className="rounded-control px-2 font-semibold">
                 {option === "password" ? t.loginTab : t.registerTab}
               </ToggleGroupItem>
             ))}
@@ -428,7 +430,7 @@ export function ShopAccount({ lang }: { lang: Lang }) {
               <>
                 <ShopField htmlFor="shop-login-email" label={t.loginEmail}>
                   <Input
-                    className={cn(shopInputClass, "max-w-105")}
+                    className={shopInputClass}
                     id="shop-login-email"
                     type="email"
                     autoComplete="email"
@@ -453,7 +455,7 @@ export function ShopAccount({ lang }: { lang: Lang }) {
                     }
                   >
                     <Input
-                      className={cn(shopInputClass, "max-w-105")}
+                      className={shopInputClass}
                       id="shop-login-password"
                       type="password"
                       autoComplete={method === "register" ? "new-password" : "current-password"}
@@ -471,7 +473,7 @@ export function ShopAccount({ lang }: { lang: Lang }) {
                 {method === "register" && (
                   <ShopField htmlFor="shop-login-password-again" label={t.registerPasswordAgain}>
                     <Input
-                      className={cn(shopInputClass, "max-w-105")}
+                      className={shopInputClass}
                       id="shop-login-password-again"
                       type="password"
                       autoComplete="new-password"
@@ -491,7 +493,7 @@ export function ShopAccount({ lang }: { lang: Lang }) {
             {check.widget}
             {!sentMessage && (
               <ShopActions>
-                <ShopButton type="submit" disabled={sending} loading={holding}>
+                <ShopButton className="w-full" type="submit" disabled={sending} loading={holding}>
                   {holding
                     ? t.humanCheck
                     : method === "link"
@@ -548,25 +550,24 @@ export function ShopAccount({ lang }: { lang: Lang }) {
             )}
           </form>
           {(method === "password" || method === "register") && !sentMessage && (
-            <div className="mt-6 border-t border-border pt-5">
-              <p className={cn(shopTextClass, "mt-0")}>{t.googleOr}</p>
-              <ShopActions>
-                <ShopButton
-                  variant="outline"
-                  type="button"
-                  disabled={googleStarting || sending}
-                  onClick={() => void signInWithGoogle()}
-                >
-                  <GoogleMark />
-                  {googleStarting ? t.googleStarting : t.googleButton}
-                </ShopButton>
-              </ShopActions>
+            <div className="mt-5">
+              <p className="store-separator">{t.googleOr}</p>
+              <ShopButton
+                className="mt-5 w-full"
+                variant="outline"
+                type="button"
+                disabled={googleStarting || sending}
+                onClick={() => void signInWithGoogle()}
+              >
+                <GoogleMark />
+                {googleStarting ? t.googleStarting : t.googleButton}
+              </ShopButton>
             </div>
           )}
         </ShopPanel>
       ) : (
         <>
-          <ShopPanel>
+          <ShopPanel className="store-session">
             <div className={shopHeadingRowClass}>
               <h2 className={shopHeadingClass}>{intl("signedInAs", { email: account.email })}</h2>
               <ShopButton variant="outline" type="button" onClick={() => void signOut()}>

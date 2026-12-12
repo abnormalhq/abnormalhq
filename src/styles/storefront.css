@@ -1,0 +1,179 @@
+/* Shared by the shop, account, orders, redemption form and mailbox guide. */
+@layer components {
+  .storefront {
+    --store-shadow: 0 3px 0 color-mix(in oklab, var(--text) 8%, transparent);
+    background: linear-gradient(var(--sky-soft), var(--bg) 26rem);
+  }
+
+  .storefront :is(h1, h2, h3) {
+    font-family: var(--display-face);
+    font-weight: 700;
+  }
+
+  .store-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(9rem, 17vw, 14rem);
+    grid-template-rows: auto auto auto;
+    column-gap: 2rem;
+    padding-block: 2rem;
+    margin-bottom: 2rem;
+    border-bottom: 1px dashed color-mix(in oklab, var(--text) 26%, transparent);
+  }
+
+  .store-label {
+    font-family: var(--font-mono);
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+
+  .store-postage {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    align-self: center;
+    width: 100%;
+    filter: drop-shadow(0 3px 2px color-mix(in oklab, var(--text) 12%, transparent));
+  }
+
+  .store-panel {
+    box-shadow: var(--store-shadow);
+  }
+
+  .store-buy-link,
+  .store-session {
+    background-image: linear-gradient(var(--sky-soft), transparent);
+  }
+
+  .store-products {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 1.25rem;
+    margin-top: 1.5rem;
+  }
+
+  /* Keep four offers in two even rows until there is room for four columns. */
+  @media (min-width: 43rem) and (max-width: 82rem) {
+    .store-products[data-count="4"] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .store-plan[aria-current="true"] {
+    box-shadow:
+      0 0 0 1px var(--brand),
+      var(--store-shadow);
+  }
+
+  .store-process {
+    margin-top: 3.5rem;
+    border-top: 1px dashed var(--border);
+    padding-top: 2rem;
+  }
+
+  /* The numbers on instructions and form steps follow the pixels of the stamps. */
+  .store-index,
+  .store-step::before {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    background: var(--sky-soft);
+    color: var(--text);
+    font: 600 var(--text-label) / 1 var(--font-mono);
+    clip-path: polygon(
+      10% 0,
+      90% 0,
+      90% 10%,
+      100% 10%,
+      100% 90%,
+      90% 90%,
+      90% 100%,
+      10% 100%,
+      10% 90%,
+      0 90%,
+      0 10%,
+      10% 10%
+    );
+  }
+
+  .store-step:focus-within::before,
+  .store-guide-section:target .store-index {
+    background: var(--highlight);
+    color: var(--highlight-foreground);
+  }
+
+  .store-guide-link[aria-current="location"] {
+    background: var(--sky-soft);
+    font-weight: 700;
+  }
+
+  .store-separator {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+  }
+
+  .store-separator::before,
+  .store-separator::after {
+    content: "";
+    flex: 1;
+    border-top: 1px dashed var(--border);
+  }
+
+  /* A login has one task. Keep the introduction next to it on wide screens and return
+     to the normal reading column on a phone, for confirmation links and after sign-in. */
+  @media (min-width: 58rem) {
+    .store-signin {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(24rem, 1.08fr);
+      align-items: start;
+      column-gap: clamp(2rem, 6vw, 5rem);
+    }
+
+    .store-signin > [data-slot="text-link"] {
+      grid-column: 1 / -1;
+      margin-bottom: 2.5rem;
+    }
+
+    .store-signin > .store-heading {
+      grid-column: 1;
+      grid-row: 2 / span 3;
+      display: block;
+      border: 0;
+      padding-top: 1rem;
+    }
+
+    .store-signin .store-postage {
+      width: 13rem;
+      margin: 2rem auto 0;
+    }
+
+    .store-signin > [data-slot="alert"],
+    .store-signin-form {
+      grid-column: 2;
+    }
+  }
+
+  @media (max-width: 42rem) {
+    .store-heading {
+      grid-template-columns: minmax(0, 1fr) clamp(4rem, 20vw, 7rem);
+      column-gap: 0.75rem;
+      padding-block: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .store-postage {
+      grid-row: 1 / 3;
+    }
+
+    .store-heading > [data-slot="page-lead"] {
+      grid-column: 1 / -1;
+    }
+
+    .store-process {
+      margin-top: 2rem;
+    }
+  }
+}

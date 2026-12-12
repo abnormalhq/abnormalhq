@@ -32,7 +32,7 @@ const issuedRowClass = "flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 wrap
 const issuedActionClass = "min-h-10";
 
 export const panelClass =
-  "block px-8 py-7.5 max-desk:px-6 max-desk:py-6.5 max-narrow:rounded-mark max-narrow:px-4.5 max-narrow:py-5.5";
+  "store-panel block px-8 py-7.5 max-desk:px-6 max-desk:py-6.5 max-narrow:rounded-mark max-narrow:px-4.5 max-narrow:py-5.5";
 
 interface Props {
   t: CopyMessages;

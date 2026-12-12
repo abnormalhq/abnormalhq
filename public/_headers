@@ -11,7 +11,9 @@
 # Fixed names (the registry's fonts, mirrored from abnormalhq/ui): a new version keeps its name, so long-lived but not immutable.
 /fonts/*
   Cache-Control: public, max-age=2592000, stale-while-revalidate=604800
-# Fixed names that a release may replace (screenshots, social images, video posters): a day, then refreshed in the background.
+# Fixed names that a release may replace (artwork, screenshots, social images, video posters): a day, then refreshed in the background.
+/coast/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 /screens/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 /og/*

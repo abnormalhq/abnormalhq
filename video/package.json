@@ -16,7 +16,6 @@
     "render:posters": "remotion still poster-en ../public/video/abnormal-en.jpg && remotion still poster-zh ../public/video/abnormal-zh.jpg && remotion still poster-en-dark ../public/video/abnormal-en-dark.jpg && remotion still poster-zh-dark ../public/video/abnormal-zh-dark.jpg"
   },
   "dependencies": {
-    "@fontsource-variable/albert-sans": "^5.3.0",
     "@fontsource-variable/noto-sans-sc": "^5.3.1",
     "@remotion/cli": "4.0.548",
     "@remotion/fonts": "4.0.548",

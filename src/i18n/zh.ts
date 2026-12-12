@@ -6,12 +6,12 @@ export const zh: CopyMessages = {
   dot: "。",
   space: "",
   meta: {
-    title: "Abnormal — 好用的工具，让日常更简单",
+    title: "Abnormal Mail — 让邮件回归简单",
     description:
-      "认识 Abnormal Mail 邮箱服务：邮件、日历与通讯录，一个用你名字的安静邮箱，网页、桌面和你惯用的邮件应用都能用。",
-    socialTitle: "Abnormal — 好用的工具，让日常更简单。",
-    socialDescription: "邮箱、日历、通讯录等工具，为让日常与工作更简单而设计。",
-    socialImageAlt: "Abnormal：好用的工具，让日常更简单。",
+      "在 Abnormal Mail，一个邮箱就能收发邮件、安排日程和管理联系人。选一个 @abnormalhq.com 地址，或选择支持自有域名的套餐。",
+    socialTitle: "Abnormal Mail — 让邮件回归简单。",
+    socialDescription: "邮件、日历和通讯录，尽在你的私人邮箱。打开网页或常用的邮件应用就能使用。",
+    socialImageAlt: "Abnormal Mail 让邮件回归简单。长着翅膀的信封飞过晴朗的海湾，岸边立着红色信箱。",
   },
   skipLink: "跳到主要内容",
   brandLabel: "Abnormal 首页",
@@ -20,8 +20,9 @@ export const zh: CopyMessages = {
     navLabel: "主导航",
     mobileNavLabel: "移动端导航",
     nav: [
-      { anchor: "mail", label: "邮箱", mega: true },
+      { anchor: "mail", label: "功能" },
       { path: "/pricing/", label: "价格" },
+      { path: "/security/", label: "安全" },
       { path: "/download/", label: "下载" },
       { path: "/help/", label: "帮助" },
     ],
@@ -29,10 +30,9 @@ export const zh: CopyMessages = {
     closeMenu: "收起导航",
     login: "登录",
     account: "我的账户",
-    buy: "购买邮箱",
+    buy: "开始使用",
     haveCode: "我有兑换码",
     loginWebmail: "登录 Abnormal Mail",
-    accountsLabel: "登录",
     accountNote: "设置和管理你买的邮箱。",
     webmailNote: "收发你的邮件。",
   },
@@ -43,18 +43,14 @@ export const zh: CopyMessages = {
     defaultMark: "默认",
   },
   hero: {
-    eyebrow: "Useful tools, simpler days",
     mail: {
-      tab: "Mail",
-      titleLines: ["一个邮箱，", "用你的名字"],
-      description:
-        "一个 @abnormalhq.com 地址，自带日历和通讯录，需要时还能端到端加密。网页、桌面和你手边的邮件应用都能用。",
-      buy: "购买邮箱",
-      explore: "试用演示",
-      fact: "邮箱可免费试用 {days} 天（{size}），无需绑卡。",
-      trialAction: "开始免费试用",
+      titleLines: ["让邮件", "回归简单"],
+      description: "Abnormal Mail 把邮件、日历和通讯录放在一起，给你一个清爽的私人邮箱。",
+      buy: "开通邮箱",
+      explore: "体验示例邮箱",
+      fact: "{size} 邮箱免费试用 {days} 天，无需绑卡。",
+      trialAction: "开始试用",
     },
-    loginPrompt: "已有账户？",
     loginLink: "登录管理邮箱",
     webmailLink: "登录 Abnormal Mail",
   },
@@ -74,8 +70,9 @@ export const zh: CopyMessages = {
     status: "邮箱服务状态",
   },
   video: {
-    title: "先看一段视频",
-    description: "一段短片，认识 Abnormal 邮箱服务：好用的邮箱，让日常与工作的沟通都更简单。",
+    tab: "短片",
+    title: "35 秒了解 Abnormal Mail",
+    description: "用 35 秒了解 Abnormal Mail，看看如何选择地址、整理邮件和管理日程。",
     label: "Abnormal 邮箱服务宣传视频",
     fallback: "当前浏览器无法播放这段视频。",
     download: "下载视频",
@@ -91,24 +88,24 @@ export const zh: CopyMessages = {
     volume: "音量",
     transcriptTitle: "文字版",
     transcript: [
-      "短片只有背景音乐，没有旁白。",
-      "开场：Abnormal 标志，标语「好用的工具，让日常更简单」。",
-      "标题「一个邮箱，用你的名字」：一个 @abnormalhq.com 地址，自带日历和通讯录，需要时还能端到端加密。网页、桌面和你手边的邮件应用都能用。按钮「购买邮箱」「试用演示」，以及「1 GB 邮箱可免费试用 7 天，无需绑卡。」旁边是「查一查想要的地址」：输入 xiaolin，xiaolin@abnormalhq.com 可以使用。",
+      "短片配有背景音乐，没有旁白。",
+      "海岸上方出现 Abnormal 字标和「Abnormal Mail」。",
+      "「让邮件回归简单」。Abnormal Mail 把邮件、日历和通讯录放在一起，给你一个清爽的私人邮箱。下方是「开通邮箱」和「体验示例邮箱」两个按钮，以及提示「选个好记、好拼的名字。」在「查一查想要的地址」中输入 xiaolin，结果显示 xiaolin@abnormalhq.com 可以使用。",
       "一个邮箱，该有的都有，在收件箱上逐一展示。分栏收件箱：主要邮件、订阅和系统通知自动分开，各有未读数。日历与通讯录：会议邀请在邮件里可以直接回复，并同步到手机和电脑（发布评审的会议邀请）。撤回与定时发送：发出后几秒内还能撤回，也可以定在明早再发（邮件已发送、撤回、定时到明天 09:00）。快速搜索：默认搜遍所有文件夹，命中处高亮（from:陈曼 发布 找到陈曼的下周发布计划）。",
       "四步，开始使用你的邮箱：注册账户，用邮箱和密码注册，订单与邮箱都在这里；选购套餐，选邮箱数量与容量，在线付款；开通邮箱，取用户名、设密码，直接开通；登录收发，网页邮箱或邮件客户端，随时收发。",
-      "把隐私和安全做成默认项：私钥留在你的浏览器里，外站用马甲地址隔开，仿冒的发件人在你回复之前就会被标出。",
-      "结尾：「少一点噪音，多一点专注」，按钮「购买邮箱」「咨询配置协助」，Abnormal 标志和网址 abnormalhq.com。",
+      "「你的隐私，由你掌握」。你可以选择用 OpenPGP 加密邮件，用随机地址注册网站，回复前留意仿冒提醒。",
+      "画面回到海岸，出现「少一点噪音，多一点专注」和「开通邮箱」「咨询配置协助」两个按钮，以及 Abnormal 标志和网址 abnormalhq.com。",
     ],
   },
   screens: {
     inbox: {
       title: "收件箱",
-      description: "主要邮件、订阅和通知自动分开，标签一眼可见，阅读区旁边就是发件人的往来记录。",
+      description: "朋友和同事的信件留在主收件箱，订阅和通知各有分栏，等你有空再看。",
       alt: "Abnormal Mail 的收件箱：左侧是文件夹和标签，中间是按日期分组的邮件列表，右侧打开了一封带标签的邮件。",
     },
     calendar: {
       title: "日历",
-      description: "Abnormal Mail 内置日历，邮件里的邀请可以直接回复，还能同步到手机和电脑。",
+      description: "在邮件中接受邀请，日程自动同步到手机和电脑。",
       alt: "Abnormal Mail 的日历周视图：一周里的会议、午餐和航班等日程。",
     },
     phone: {
@@ -118,129 +115,91 @@ export const zh: CopyMessages = {
     },
   },
   demo: {
-    title: "试用示例邮箱",
-    description:
-      "这就是真实的 Abnormal Mail，装着一个示例邮箱：打开邮件、加星、归档、按分类和标签筛选、搜索、回复，或者看看日历。",
+    title: "在线体验",
+    description: "打开一封邮件，试着回复，或是挪动一场会议。这里的操作只在演示中生效。",
     label: "Abnormal Mail 交互演示",
     loading: "正在加载演示…",
     slow: "还在加载，网络较慢时可能要多等一会儿。",
     open: "在新标签页打开",
   },
   features: {
-    title: "一个邮箱，该有的都有",
-    intro: ["不只是能收发：分类、日程、加密、隐私与搬家，", "开通后都在 Abnormal Mail 里等你。"],
+    title: "认识 Abnormal Mail",
+    intro: ["朋友和同事的信件留在主收件箱，", "订阅和通知各有分栏，等你有空再看。"],
     items: [
       {
         icon: "inbox",
         title: "分栏收件箱",
-        description: "主要邮件、订阅和系统通知自动分开，各有未读数；还能按发件人或关键词，加上自己的分栏。",
+        description: "主要邮件、订阅和系统通知自动分栏，未读数分别显示。你也可以按发件人或关键词添加分栏。",
       },
       {
         icon: "undo",
         title: "撤回与定时发送",
-        description: "发出后几秒内还能撤回，也可以定在明早再发。由邮件服务器代为保管，关掉网页也照样生效。",
+        description: "发出后几秒内可以撤回，也可以约好明早再发。邮件服务器会按时投递，关掉网页也没关系。",
       },
       {
         icon: "calendar",
         title: "日历与通讯录",
-        description:
-          "Abnormal Mail 自带日历和通讯录，会议邀请在邮件里可以直接回复；通过 CalDAV / CardDAV 同步到手机和电脑。",
+        description: "直接在邮件里回复会议邀请。通过 CalDAV 和 CardDAV，可以把日历和通讯录同步到手机和电脑。",
       },
       {
         icon: "search",
         title: "快速搜索",
-        description: "默认搜遍所有文件夹，命中处高亮；用 from:、subject:、has:attachment 等条件，一步缩小范围。",
+        description: "一次搜索所有文件夹，匹配的内容会高亮显示。还能按发件人、主题或附件筛选。",
       },
       {
         icon: "alert",
         title: "可疑邮件提醒",
-        description: "冒充熟人、相似域名、发件验证失败时，在邮件上方直接提醒；收到的附件会先经过病毒扫描。",
+        description: "遇到发件人冒名、域名相似或发件验证失败的情况，邮件上方会显示提醒。收到的附件会先经过病毒扫描。",
       },
       {
         icon: "key",
         title: "通行密钥与两步验证",
         description:
-          "用通行密钥登录网页邮箱，不用输地址和密码；也可以在密码之外加一道验证码。邮件客户端用单独的应用密码，丢了设备随时撤销。",
+          "用通行密钥登录网页邮箱，或在密码之外加一道验证码。每个邮件客户端可以使用独立的应用密码，设备丢失时可单独撤销。",
       },
       {
         icon: "import",
-        title: "搬家与导出",
+        title: "导入与导出邮件",
         description:
-          "从 Gmail、QQ 邮箱、163 或任意 IMAP 邮箱导入旧邮件，可暂停、可续传；也能把文件夹导出为 mbox 带走。",
+          "从 Gmail、QQ 邮箱、163 或其他 IMAP 邮箱导入旧邮件，中途可以暂停和继续。也可以把文件夹导出为 mbox 文件。",
       },
       {
         icon: "filter",
         title: "规则与自动回复",
-        description: "按发件人、主题、附件等条件自动归档、标记或转发；休假时开启自动回复，不想收的发件人一键屏蔽。",
+        description: "按发件人、主题或附件自动归档、标记或转发邮件。休假时可以开启自动回复，也可以屏蔽指定发件人。",
       },
       {
         icon: "install",
-        title: "安装成应用",
-        description: "Abnormal Mail 可以安装到桌面或手机主屏，像应用一样打开；离线时也能翻看已保存的邮件。",
+        title: "安装到桌面或主屏幕",
+        description: "把 Abnormal Mail 添加到桌面或手机主屏幕，像应用一样打开。离线时也能阅读已保存的邮件。",
       },
       {
         icon: "lock",
         title: "端到端加密",
-        description:
-          "用 OpenPGP 加密和签名邮件，也能解密、验证别人发来的加密邮件。加密在你的浏览器里完成，私钥只存在你这里，服务器上只有密文。",
+        description: "使用 OpenPGP 加密和签名邮件，也能解密来信、验证签名。加密在浏览器里完成，私钥由你保管。",
       },
       {
         icon: "mask",
         title: "隐藏真实地址",
-        description:
-          "给网站或陌生人一个随机地址，来信照样进你的收件箱，也能用它直接回复。哪个地址开始收垃圾邮件，就知道是哪里泄露的，一键停用。",
+        description: "给每个网站一个随机地址，来信照常进入收件箱。你可以用这个地址回复，也可以随时停用。",
       },
       {
         icon: "spark",
         title: "AI 摘要、翻译与写作",
-        description:
-          "长对话一键总结，外文邮件一键翻译，回信可以让 AI 起草或润色。用到这些功能时，相关内容才会发给大模型服务商。",
+        description: "总结长对话、翻译外文邮件，或起草和润色回信。只有在使用这些功能时，相关内容才会发送给模型服务商。",
       },
     ],
-    samples: {
-      inboxTabs: ["主要", "订阅", "通知"],
-      sent: "已发送",
-      undo: "撤回",
-      scheduled: "定时：明天 09:00",
-      suspicious: "发件域名与你常联系的地址很像，请留意。",
-      rule: "发件人含 newsletter → 归入「订阅」",
-      install: "添加到主屏幕",
-      encrypted: "已加密 · 签名有效",
-      masked: ["k7mq4xr2tw9hna@abnormalhq.com", "停用"],
-      ai: ["总结对话", "翻译", "建议回复"],
-      invite: ["邀请：上线评审 · 周三 10:00", "接受", "拒绝"],
-      weekdays: ["周一", "周二", "周三", "周四", "周五", "周六", "周日"],
-      events: [
-        { title: "周会", day: 0, start: 9, end: 10, location: "" },
-        { title: "和子航喝咖啡", day: 0, start: 16, end: 17, location: "" },
-        { title: "设计评审", day: 1, start: 14, end: 16, location: "" },
-        { title: "瑜伽", day: 1, start: 19, end: 20, location: "" },
-        { title: "上线评审", day: 2, start: 10, end: 11, location: "4 号会议室" },
-        { title: "读书会", day: 2, start: 19, end: 21, location: "" },
-        { title: "正式上线 🚀", day: 3, start: 9, end: 10, location: "" },
-        { title: "和晓雨吃午饭", day: 3, start: 12, end: 13, location: "" },
-        { title: "客户电话会", day: 3, start: 15, end: 16, location: "" },
-        { title: "季度规划", day: 4, start: 13, end: 15, location: "" },
-        { title: "飞往里斯本", day: 4, start: 18, end: 21, location: "" },
-      ],
-      searchHits: "14 封命中",
-      maskedRestore: "恢复",
-      encryptionSpec: "OpenPGP",
-      passkeyReady: "Passkey 就绪",
-      importFrom: "从这里搬入",
-      importReady: "可导入",
-    },
     privacy: {
-      title: "把隐私和安全做成默认项",
-      intro: "私钥留在你的浏览器里，外站用马甲地址隔开，仿冒的发件人在你回复之前就会被标出。",
+      action: "了解安全与隐私保护",
+      title: "你的隐私，由你掌握",
       items: [
-        { title: "钥匙只在你手里", description: "OpenPGP 私钥在你的浏览器里生成和保存，服务器上只有密文。" },
-        { title: "每个网站一个马甲", description: "给每个网站一个随机地址，哪天开始收到垃圾邮件，就把它停用。" },
-        { title: "仿冒早一步标出", description: "冒名的发件人和形近域名会在你回复之前被标出，附件也会先查毒。" },
+        { title: "自己保管私钥", description: "使用 OpenPGP 加密邮件时，私钥只保存在你的浏览器里。" },
+        { title: "用随机地址注册网站", description: "给每个网站一个随机地址，哪天开始收到垃圾邮件，就把它停用。" },
+        { title: "识别可疑来信", description: "冒名的发件人和形近域名会在你回复之前被标出，附件也会先查毒。" },
       ],
     },
     more: {
-      heading: "把邮件搬进来，用起来更快",
+      heading: "日常收发，更加顺手",
       title: "每个邮箱还有",
       items: [
         "稍后处理，没回复就提醒我",
@@ -253,9 +212,9 @@ export const zh: CopyMessages = {
         "多个邮箱合并的「所有收件箱」",
       ],
     },
-    compareLink: "看看和 Gmail、Outlook 等邮箱比起来怎么样",
-    platformsTitle: "在哪里都能用",
-    platformsIntro: "浏览器里的 Abnormal Mail、桌面客户端和手机自带的邮件 App，打开的都是同一个邮箱。",
+    compareLink: "对比其他邮箱服务",
+    platformsTitle: "换台设备，接着读",
+    platformsIntro: "网页、Mac 客户端和手机自带的邮件应用，打开的都是同一个邮箱。",
     platforms: [
       {
         icon: "globe",
@@ -330,9 +289,9 @@ export const zh: CopyMessages = {
     metaDescription:
       "Abnormal 邮箱套餐与实时价格：包含的邮箱数量、每个邮箱的容量、可选域名、计费周期与续费价格，以及每个邮箱都有的功能与限制。",
     title: "套餐与价格",
-    intro: ["价格实时读取自商店，", "这里看到的就是结算时的价格。"],
-    pageIntro: "这里列出所有在售套餐的价格、邮箱数量、容量与续费方式。数字在打开页面时从商店读取，与结算时的价格一致。",
-    compareLink: "详细对比各套餐",
+    intro: ["先查查喜欢的地址，再挑个合适的套餐。", "付款前还可以核对订单。"],
+    pageIntro: "为自己或团队选一个合适的套餐。可以先试算价格，再比较容量、域名和续费方式。",
+    compareLink: "对比全部套餐",
     loading: "正在加载套餐…",
     closedTitle: "目前没有在售的套餐",
     closedBody: "商店暂未开放购买，所以没有价格可以展示。已有的兑换码仍可在兑换页正常开通邮箱。",
@@ -421,7 +380,7 @@ export const zh: CopyMessages = {
         {
           icon: "laptop",
           title: "哪里都能用",
-          description: "浏览器里的网页邮箱（可安装成应用）、Mac 桌面客户端，以及手机自带的邮件、日历和通讯录。",
+          description: "浏览器里的网页邮箱（可安装到桌面或主屏幕）、Mac 桌面客户端，以及手机自带的邮件、日历和通讯录。",
         },
         {
           icon: "mail",
@@ -523,45 +482,45 @@ export const zh: CopyMessages = {
     consultAria: "咨询这项服务：{name}",
   },
   faq: {
-    title: "你可能还想知道",
-    description: "关于邮箱，先把问题说清楚。",
-    contact: "其他问题，聊聊看",
-    help: "更多解答见帮助中心",
+    title: "开通前的常见问题",
+    description: "想了解更多配置细节？",
+    contact: "联系我们",
+    help: "前往帮助中心",
     items: [
       {
-        question: "Abnormal 提供什么服务？",
+        question: "可以选什么邮箱地址？",
         answer:
-          "我们提供 @abnormalhq.com 邮箱：注册账户后在商店在线选购，在账户里自助开通和管理，开通后可以在网页邮箱或常用邮件客户端里收发。按邮箱数量计价的套餐可以给整个团队开通，包含自有域名的套餐可以用自己的域名；需要配置协助可以咨询。",
+          "你可以在上方套餐旁查询喜欢的名字，开通一个以 @abnormalhq.com 结尾的邮箱。查询不会预留地址，完成开通后地址才归你。",
       },
       {
-        question: "怎么购买并开通邮箱？",
+        question: "第一次购买，怎么开通邮箱？",
         answer:
-          "先用邮箱和密码注册账户，点开确认邮件里的链接完成注册；再在商店选择套餐并付款（支持银行卡与 USDT）。付款确认后订单和兑换码归到你的账户，在「我的账户 · 我的邮箱」里取用户名、设密码就能开通。兑换码也可以送给别人，在开通页输入后自己开通。已签发兑换码继续使用原来的可选域名。",
+          "选好套餐，用一个现有邮箱注册账户并完成邮件验证。付款后，进入「我的账户」里的「我的邮箱」，选定地址并设置邮箱密码。",
       },
       {
-        question: "开通之后在哪里登录？",
+        question: "已经有兑换码，在哪里用？",
         answer:
-          "Abnormal Mail 网页版地址是 webmail.abnormalhq.com，登录名是完整的邮箱地址，密码是开通时设置的那一个。既有 @abnormal.bid 邮箱继续使用原地址登录。也可以在手机或电脑的邮件客户端里添加账号，服务器地址见开通结果与使用教程。",
+          "打开顶部的「登录」菜单，选择「我有兑换码」。输入兑换码后，选择可用地址并设置密码。旧兑换码仍可选择原来支持的域名。",
       },
       {
-        question: "邮箱、订单和续费在哪里管理？",
+        question: "收发邮件和管理订单分别在哪里登录？",
         answer:
-          "都在「我的账户」：可以开通新邮箱、重设邮箱密码、停用或删除邮箱，查看订单与兑换码、续费；银行卡订阅的自动续费也在那里更换银行卡或取消。忘了账户密码，在登录页点「忘记密码？重设密码」，按邮件里的链接设新密码。在账户页关联 Google 账户后（Gmail 或 Google Workspace 邮箱与账户邮箱相同时会自动关联），也可以点「使用 Google 登录」直接登录。",
+          "收发邮件时，选择「登录 Abnormal Mail」，输入完整邮箱地址和邮箱密码。已有的 @abnormal.bid 邮箱仍用原地址登录。查订单、重设邮箱密码或续费时，选择「我的账户」，用购买时注册的账户登录。",
       },
       {
-        question: "可以使用自己的域名或为团队开通吗？",
+        question: "能给团队开通邮箱或使用自己的域名吗？",
         answer:
-          "可以，只要商店在售的套餐提供，就在商店里直接购买。按邮箱数量计价的套餐可以自选邮箱数量，之后随时加席位，续费时再减。包含自有域名的套餐可以在「我的账户」里接入域名：先用一条 DNS 记录证明域名归你所有，再按我们列出的记录设置 DNS，新接入的域名通常经我们审核后开通。哪些套餐包含什么见价格页，具体步骤见帮助中心。需要配置协助可以咨询；请勿在咨询中发送密码、验证码、恢复码或支付信息。",
+          "价格页会标明哪些套餐支持多个邮箱或自有域名。购买相应套餐后，可在「我的账户」里增加席位，或按提示添加 DNS 记录并验证域名。",
       },
       {
-        question: "邮件能加密吗？不想到处留真实地址怎么办？",
+        question: "怎么隐藏地址或加密邮件？",
         answer:
-          "可以。网页邮箱支持 OpenPGP 端到端加密：在「设置 · 安全」里生成或导入密钥，给同样有 OpenPGP 密钥的人写信时打开「加密」，邮件在你的浏览器里加密后才发出，服务器上只有密文。它只对你选择加密的邮件生效，保护范围与限制见「安全与隐私」页。不想给网站留真实地址时，可以创建隐藏地址：随机生成，来信照常进你的收件箱，不想再收时随时停用。",
+          "注册网站时可以给每个网站一个随机地址。来信照常进入收件箱，随时可以停用这个地址。收发双方都有 OpenPGP 密钥时，还可以在写信时开启加密。",
       },
       {
-        question: "遇到问题怎么办？",
+        question: "收不到信或发不出去怎么办？",
         answer:
-          "收发异常时可以先看服务状态页，确认是否有故障或维护；其他问题写信到客服邮箱，附上邮箱地址或订单号会更快处理。",
+          "先看页脚的服务状态，确认是否在维护。需要帮助时，请把问题描述和邮箱地址或订单号发给客服。请勿发送密码、验证码、恢复码或支付信息。",
       },
     ],
   },
@@ -643,7 +602,7 @@ export const zh: CopyMessages = {
     label: "服务状态",
   },
   footer: {
-    tagline: "Useful tools, simpler days.",
+    backToTop: "返回顶部",
     productLabel: "邮箱",
     supportLabel: "支持",
     contactLabel: "联系我们",

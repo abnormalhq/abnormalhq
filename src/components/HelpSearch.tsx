@@ -1,14 +1,12 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import Link from "next/link";
 import { useId, useSyncExternalStore, type ComponentProps, type ReactNode } from "react";
-import { Bento, BentoTile, BentoTitle } from "~/components/ui/bento";
 import { Container } from "~/components/ui/container";
-import { sectionSpaceClassName } from "~/components/ui/section-heading";
 import { SearchInput } from "~/components/ui/search-input";
-import type { Copy } from "~/i18n/types";
+import type { Copy, IconName } from "~/i18n/types";
 import { matchesQuery, type HelpSearchEntry } from "~/lib/help-search";
+import { HelpEntries } from "./HelpLinks";
 import { Icon } from "./Icon";
 import { PageHeader } from "./PageHeader";
 
@@ -31,6 +29,7 @@ function subscribeToQuery(onChange: () => void): () => void {
 export interface HelpSearchGroup {
   /** The topic's id: language-independent and without spaces, so it can be part of an element id (a title cannot). */
   id: string;
+  icon: IconName;
   title: string;
   entries: readonly HelpSearchEntry[];
 }
@@ -75,14 +74,15 @@ export function HelpSearch({
   return (
     <>
       <PageHeader {...header}>
-        <search className="mt-8 block">
+        <search className="mt-6 block">
           {/* Nothing to submit: the list below is the result. Enter must not reload the page. */}
-          <form role="search" className="max-w-144" onSubmit={(event) => event.preventDefault()}>
+          <form role="search" className="max-w-152" onSubmit={(event) => event.preventDefault()}>
             <label className="sr-only" htmlFor={`${id}-query`}>
               {copy.label}
             </label>
             <SearchInput
               size="lg"
+              inputClassName="h-13 rounded-panel bg-card text-md shadow-control"
               id={`${id}-query`}
               enterKeyHint="search"
               autoComplete="off"
@@ -95,7 +95,7 @@ export function HelpSearch({
             />
           </form>
         </search>
-        <p className="mt-3 min-h-[1.6em] text-sm/[1.6] text-muted-foreground" role="status">
+        <p className="mt-3 text-sm/[1.6] text-muted-foreground empty:m-0" role="status">
           {searching &&
             (count === 0
               ? copy.empty
@@ -104,39 +104,18 @@ export function HelpSearch({
                 : intl("help.search.results", { count: String(count) }))}
         </p>
       </PageHeader>
-      <Container className={sectionSpaceClassName}>
-        {/* A tile per topic: a topic with many articles spans two columns, so its list runs in two. */}
-        {/* The tiles keep the topics' order, so the reading and tab order match what is seen. */}
-        <Bento render={<ul role="list" id={`${id}-results`} />}>
-          {visible.map((group) => {
-            const wide = group.entries.length > 3;
-            return (
-              <BentoTile wide={wide} key={group.id} render={<li />}>
-                <section aria-labelledby={`${id}-${group.id}`} className="flex flex-col gap-3">
-                  <BentoTitle render={<h2 id={`${id}-${group.id}`} />}>{group.title}</BentoTitle>
-                  <ul className={wide ? "grid sm:grid-cols-2 sm:gap-x-8" : "grid"}>
-                    {group.entries.map((entry) => (
-                      <li className="border-t border-border" key={entry.href}>
-                        <Link className="group/entry flex h-full items-start gap-4 py-4" href={entry.href}>
-                          <span className="min-w-0 flex-1">
-                            <span className="block text-base/normal font-medium underline decoration-transparent underline-offset-4 transition-[text-decoration-color] duration-150 group-hover/entry:decoration-current">
-                              {entry.title}
-                            </span>
-                            <span className="mt-1 block text-sm/prose text-muted-foreground">{entry.summary}</span>
-                          </span>
-                          <Icon
-                            name="arrow"
-                            className="mt-1 size-4 text-muted-foreground transition-colors duration-150 group-hover/entry:text-foreground"
-                          />
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              </BentoTile>
-            );
-          })}
-        </Bento>
+      <Container className="page-body">
+        <div className="help-directory" id={`${id}-results`}>
+          {visible.map((group) => (
+            <section aria-labelledby={`${id}-${group.id}`} key={group.id}>
+              <h2 className="page-subheading" id={`${id}-${group.id}`}>
+                <Icon name={group.icon} className="size-6" />
+                {group.title}
+              </h2>
+              <HelpEntries entries={group.entries} />
+            </section>
+          ))}
+        </div>
         {children}
       </Container>
     </>

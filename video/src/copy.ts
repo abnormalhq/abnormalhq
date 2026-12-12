@@ -49,20 +49,17 @@ export interface VideoCopy {
   statement: string;
   closingLines: readonly [string, string];
   custom: string;
-  /** The line under the title on the poster (Poster.tsx), beside the film's length. */
-  posterNote: string;
 }
 
 export const copies: Record<Lang, VideoCopy> = {
   zh: {
     htmlLang: "zh-CN",
-    tagline: "好用的工具，让日常更简单",
-    titleLines: ["一个邮箱，", "用你的名字"],
-    description:
-      "一个 @abnormalhq.com 地址，自带日历和通讯录，需要时还能端到端加密。网页、桌面和你手边的邮件应用都能用。",
-    buy: "购买邮箱",
-    explore: "试用演示",
-    fact: "1 GB 邮箱可免费试用 7 天，无需绑卡。",
+    tagline: "Abnormal Mail",
+    titleLines: ["让邮件", "回归简单"],
+    description: "Abnormal Mail 把邮件、日历和通讯录放在一起，给你一个清爽的私人邮箱。",
+    buy: "开通邮箱",
+    explore: "体验示例邮箱",
+    fact: "选个好记、好拼的名字。",
     check: {
       title: "查一查想要的地址",
       hint: "购买之前，先看看想要的用户名有没有被占用。",
@@ -106,21 +103,19 @@ export const copies: Record<Lang, VideoCopy> = {
       { title: "开通邮箱", description: "取用户名、设密码，直接开通。" },
       { title: "登录收发", description: "网页邮箱或邮件客户端，随时收发。" },
     ],
-    statementTitle: "把隐私和安全做成默认项",
-    statement: "私钥留在你的浏览器里，外站用马甲地址隔开，仿冒的发件人在你回复之前就会被标出。",
+    statementTitle: "你的隐私，由你掌握",
+    statement: "你可以选择用 OpenPGP 加密邮件，用随机地址注册网站，回复前留意仿冒提醒。",
     closingLines: ["少一点噪音，", "多一点专注"],
     custom: "咨询配置协助",
-    posterNote: "Abnormal 邮箱服务短片",
   },
   en: {
     htmlLang: "en",
-    tagline: "Useful tools, simpler days.",
-    titleLines: ["A mailbox", "in your own name"],
-    description:
-      "An @abnormalhq.com address with a calendar, contacts and end-to-end encryption when you want it. Use it on the web, on your desktop and in the mail apps you already have.",
-    buy: "Buy a mailbox",
-    explore: "Try the demo",
-    fact: "Try a 1 GB mailbox free for 7 days. No card needed.",
+    tagline: "Abnormal Mail",
+    titleLines: ["Email,", "made simple."],
+    description: "Abnormal Mail brings email, calendars, and contacts together in one quiet, private inbox.",
+    buy: "Get a mailbox",
+    explore: "Try live demo",
+    fact: "Pick a name that’s easy to spell.",
     check: {
       title: "Check your address",
       hint: "See whether the name you want is free before you buy.",
@@ -167,11 +162,10 @@ export const copies: Record<Lang, VideoCopy> = {
       { title: "Set up mailboxes", description: "Choose a username, set a password, done." },
       { title: "Sign in and send", description: "Webmail or the mail app you already use." },
     ],
-    statementTitle: "Private and protected out of the box",
+    statementTitle: "Privacy you control.",
     statement:
-      "Private keys stay in your browser, masked addresses isolate every sign-up, and lookalike senders are flagged before you reply.",
-    closingLines: ["Less noise,", "more room to focus"],
+      "Choose which emails to encrypt with OpenPGP. Mask your address and spot suspicious senders before you reply.",
+    closingLines: ["Less noise,", "more room to focus."],
     custom: "Ask for setup help",
-    posterNote: "A short film about Abnormal Mail",
   },
 };

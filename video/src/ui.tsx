@@ -32,20 +32,9 @@ export function Paper({ children, style }: { children: ReactNode; style?: CSSPro
   );
 }
 
-/**
- * The site's lit ground (bg-lit in the theme): a soft mesh of sage tones mixed from the page color, so it follows the
- * theme. A piece of the product stands on it as on a picture.
- */
-export const lit: CSSProperties = {
-  backgroundColor: `color-mix(in oklab, ${color.sage} 26%, ${color.paper})`,
-  backgroundImage: [
-    `radial-gradient(70% 90% at 12% 0%, color-mix(in oklab, color-mix(in oklab, ${color.sage} 12%, ${color.paper}) 92%, white), transparent 70%)`,
-    `radial-gradient(60% 80% at 100% 100%, color-mix(in oklab, ${color.sage} 34%, color-mix(in oklab, ${color.sage} 26%, ${color.paper})), transparent 72%)`,
-    `radial-gradient(50% 60% at 85% 10%, color-mix(in oklab, color-mix(in oklab, ${color.sage} 12%, ${color.paper}) 60%, transparent), transparent 70%)`,
-  ].join(", "),
-};
+/** Sky panels behind the inbox and address check. */
+export const lit: CSSProperties = { backgroundColor: color.sky };
 
-/** The site's buttons at the film's scale: the primary one in the brand ink, the secondary one a tonal step. */
 export function Button({
   children,
   variant = "primary",
@@ -67,9 +56,10 @@ export function Button({
         fontSize: 32,
         fontWeight: weight.medium,
         whiteSpace: "nowrap",
-        ...(variant === "primary"
-          ? { backgroundColor: color.ink, color: color.onInk }
-          : { backgroundColor: color.control, color: color.ink }),
+        border: "3px solid #0f233d",
+        boxShadow: "0 5px 0 #0f233d",
+        backgroundColor: variant === "primary" ? color.highlight : "#fffef7",
+        color: color.onHighlight,
         ...style,
       }}
     >

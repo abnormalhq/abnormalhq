@@ -2,7 +2,6 @@
 
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
-import { Button } from "~/components/ui/button";
 import { Label } from "~/components/ui/label";
 import type { Lang } from "~/data/site";
 import type { Copy } from "~/i18n/types";
@@ -17,7 +16,7 @@ export type PriceCalculatorCopy = Pick<Copy["pricing"], "plan" | "compare" | "ca
 /**
  * "Pay for the mailboxes you need": a count, the plans that sell that many with each one's total, the chosen plan's total
  * large with what it comes with, and the way to the shop with the plan and count chosen. The arithmetic is
- * src/lib/calculator.ts; the page gives the catalog (the pricing page reads it on the Worker, the home page in the browser).
+ * src/lib/calculator.ts. The pricing page reads the catalog on the Worker.
  * Nothing is shown when nothing is on sale: the page says so itself.
  */
 export function PriceCalculator({
@@ -25,13 +24,11 @@ export function PriceCalculator({
   lang,
   copy,
   shop,
-  className,
 }: {
   catalog: ShopCatalog;
   lang: Lang;
   copy: PriceCalculatorCopy;
   shop: string;
-  className?: string;
 }) {
   const intl = useTranslations("marketing");
   const id = useId();
@@ -45,16 +42,11 @@ export function PriceCalculator({
   const chosen = options.find((option) => option.id === chosenId) ?? options[0];
 
   return (
-    <div
-      className={cn(
-        "grid overflow-hidden rounded-tile border border-border bg-popover shadow-popover lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]",
-        className,
-      )}
-    >
+    <div className="page-calculator grid overflow-hidden rounded-tile border border-border bg-card lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
       {/* Left: interactive configuration (quantity + matching plans). */}
-      <div className="flex min-w-0 flex-col gap-7 p-6 md:p-8">
+      <div className="flex min-w-0 flex-col gap-7 p-5 md:p-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <Label className="text-lead font-medium" htmlFor={`${id}-count`}>
+          <Label className="page-subheading" htmlFor={`${id}-count`}>
             {c.count}
           </Label>
           <ShopSeatStepper
@@ -83,14 +75,14 @@ export function PriceCalculator({
                       aria-pressed={selected}
                       onClick={() => setChosenId(option.id)}
                       className={cn(
-                        "flex min-h-12 w-full items-center justify-between gap-4 rounded-control border px-4 py-3 text-left text-sm/body transition-colors duration-150",
+                        "flex min-h-12 w-full items-center flex-wrap justify-between gap-3 rounded-control border px-4 py-3 text-left text-sm/body wrap-anywhere transition-colors duration-150",
                         selected
-                          ? "border-foreground bg-selected font-medium text-foreground"
+                          ? "border-foreground bg-(--sky-soft) font-bold text-foreground"
                           : "border-input text-muted-foreground hover:border-border-strong hover:text-foreground",
                       )}
                     >
                       <span className="min-w-0">{option.name}</span>
-                      <span className="shrink-0 font-mono text-label tabular-nums">
+                      <span className="max-w-full shrink-0 font-mono text-label tabular-nums">
                         {option.amount} {option.unit}
                       </span>
                     </button>
@@ -111,15 +103,13 @@ export function PriceCalculator({
         <p className="mt-auto text-label/prose text-muted-foreground">{c.estimate}</p>
       </div>
 
-      {/* Right: receipt-style ledger pairing the live total, included facts and primary checkout action without dead space. */}
-      {/* A flat surface, not the lit gradient: the total is the one thing to read here, and nothing behind it competes. */}
-      <div className="flex min-w-0 flex-col justify-between gap-8 border-border bg-muted p-6 max-lg:border-t md:p-8 lg:border-l">
+      <div className="flex min-w-0 flex-col justify-between gap-8 border-dashed border-border bg-(--sky-soft) p-5 max-lg:border-t md:p-8 lg:border-l">
         {chosen ? (
           <>
             <div>
-              <div className="flex items-baseline justify-between gap-4 text-label text-muted-foreground">
-                <span>{c.summaryTitle}</span>
-                <span className="min-w-0 truncate font-mono tabular-nums">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1.5 text-muted-foreground">
+                <span className="text-sm font-bold text-foreground">{c.summaryTitle}</span>
+                <span className="min-w-0 font-mono text-label wrap-anywhere tabular-nums">
                   {chosen.name} × {count}
                 </span>
               </div>
@@ -129,7 +119,7 @@ export function PriceCalculator({
                 {/* Read out when the count or the plan changes: the total is what the controls on the left are for. */}
                 <p className="mt-2" role="status">
                   <span className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-                    <span className="font-display text-section leading-none font-medium tracking-section lining-nums tabular-nums">
+                    <span className="font-display text-section leading-none font-bold tracking-section wrap-anywhere lining-nums tabular-nums">
                       {chosen.amount}
                     </span>
                     <span className="text-sm/body text-muted-foreground">{chosen.unit}</span>
@@ -152,16 +142,9 @@ export function PriceCalculator({
               </div>
             </div>
 
-            <div>
-              {/* The label wraps instead of clipping when a large text size leaves a narrow phone too little room for one line. */}
-              <Button
-                size="cta"
-                className="h-auto min-h-11 w-full justify-between py-2 text-left whitespace-normal"
-                render={<a href={chosen.href} />}
-              >
-                {c.checkout} <Icon name="arrow" className="size-4" />
-              </Button>
-            </div>
+            <a className="post-button w-full justify-between" href={chosen.href}>
+              {c.checkout} <Icon name="arrow" className="size-4" />
+            </a>
           </>
         ) : (
           <div className="my-auto text-sm/prose text-muted-foreground">

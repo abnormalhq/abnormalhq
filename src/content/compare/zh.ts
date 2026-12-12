@@ -6,9 +6,9 @@ import { compareReviewed } from "./data.ts";
 import type { CompareContent } from "./types.ts";
 
 export const compareZh: CompareContent = {
-  title: "Abnormal Mail 与其他邮箱",
+  title: "邮箱服务对比",
   summary:
-    "把 Abnormal Mail 和 Gmail、Outlook.com、iCloud 邮件、Proton Mail、Fastmail 放在一起：哪里做得更多，哪里还不如人家，每一栏说的是哪个套餐。其他服务的每一格都能在下方找到该服务商自己的页面。",
+    "对比 Abnormal Mail 和 Gmail、Outlook.com、iCloud 邮件、Proton Mail、Fastmail 的存储空间、隐私功能和客户端支持。表格下方列出了各服务商的资料来源。",
   reviewed: compareReviewed,
   rows: {
     storage: "邮件容量",
@@ -172,27 +172,27 @@ export const compareZh: CompareContent = {
   },
   marks: { yes: "有", partial: "部分", no: "没有" },
   fit: {
-    title: "适合选 Abnormal Mail，如果你想要",
+    title: "Abnormal Mail 提供什么",
     items: [
-      "一个自己的地址，同一个邮箱里就有隐藏地址和 OpenPGP 加密，不用另买附加服务。",
-      "日历和通讯录走开放标准，在你已经在用的应用里同步。",
-      "没有广告，并且有 Mac 桌面应用。",
+      "除了主邮箱地址，你还可以创建隐藏地址，或用 OpenPGP 加密邮件，无需额外付费。",
+      "日历和通讯录支持开放协议，可以同步到常用应用。",
+      "收件箱没有广告，Mac 上可用桌面应用。",
     ],
   },
   notFit: {
-    title: "这些需求，可能更适合别家",
-    storage: "很大的容量：我们的套餐每个邮箱 {size}。",
+    title: "选择前需要了解的限制",
+    storage: "当前套餐为每个邮箱提供 {size} 的存储空间。",
     items: [
-      "很大的附件：网页邮箱每封邮件 3 MB，更大的文件以链接发送。",
-      "从 App Store 或 Google Play 下载的手机应用：我们的还没有上架。",
+      "网页邮箱每封邮件的附件上限为 3 MB，更大的文件可用链接分享。",
+      "手机应用尚未在 App Store 或 Google Play 上架。",
     ],
-    free: "免费套餐：我们提供的是 {days} 天免费试用。",
-    freeNone: "免费套餐：我们没有。",
+    free: "目前没有永久免费套餐。你可以先免费试用 {days} 天。",
+    freeNone: "目前没有免费套餐。",
   },
   tableTitle: "逐项对比",
   tableCaption: "Abnormal Mail 与另外五家邮箱逐项对比，每家按名称下方注明的套餐计。",
   method: {
-    title: "这张表是怎么做的",
+    title: "对比依据",
     body: [
       "有免费套餐的服务按免费套餐比较，没有的按最便宜的套餐（Fastmail）。某一格写的是付费套餐才有的功能时，标为「部分」。",
       "其他服务的每一格都只取自它们自己的帮助、价格和隐私页面（见下方来源），以本页顶部的日期为准。套餐会变，一切以服务商自己的页面为准。",

@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { interpolate, useCurrentFrame } from "remotion";
 import type { VideoCopy } from "~/copy";
-import { color, radius, weight } from "~/theme";
+import { color, font, radius, weight } from "~/theme";
 import { Icon, lit, Paper, useEnter, useSpringAt } from "~/ui";
 
 /** The frame the first chapter opens, and how long each one stays open. */
@@ -13,7 +13,7 @@ const FADE = 8;
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
 /**
- * The site's pinned chapters, played through: the title, then the four chapters listed at the left, opening one after
+ * The film’s inbox walkthrough: the title, then the four chapters listed at the left, opening one after
  * another, while the inbox on the lit panel at the right shows each one in turn: the split tabs, an invitation, the
  * undo bar and a search.
  */
@@ -38,8 +38,9 @@ export function Chapters({ t }: { t: VideoCopy }) {
           style={{
             ...title,
             margin: 0,
-            fontSize: 84,
-            fontWeight: weight.medium,
+            fontFamily: font.wordmark,
+            fontSize: 80,
+            fontWeight: 740,
             lineHeight: 1.1,
             letterSpacing: t.htmlLang === "en" ? "-0.03em" : "0",
             textWrap: "balance",
@@ -112,7 +113,7 @@ function Inbox({ t, frame, split, search }: { t: VideoCopy; frame: number; split
   const found = search > 0 && frame >= typing[1]! + 4;
   const rows = m.mails.filter((mail) => (found ? mail.match : tab === 0 || mail.tab === tab));
   const query = m.search.slice(0, Math.round(interpolate(frame, typing, [0, m.search.length], clamp)));
-  const dot = [color.sage, color.indigo, color.clay];
+  const dot = [color.success, color.indigo, color.clay];
   return (
     <div
       style={{

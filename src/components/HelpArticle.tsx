@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Card } from "~/components/ui/card";
 import { TextLink } from "~/components/ui/text-link";
 import { helpArticles, helpContent, helpPath, type HelpArticle as Article } from "~/content/help";
 import { site, type Lang } from "~/data/site";
@@ -41,8 +40,8 @@ export function HelpArticle({ lang, article }: { lang: Lang; article: Article })
             entries={related.map((entry) => ({ ...entry, href: path(helpPath(entry.slug)) }))}
           />
         )}
-        <Card className="mt-14 block p-[1.4rem] md:px-8 md:py-7" render={<aside aria-labelledby="help-wrong-title" />}>
-          <h2 className="text-lg/normal font-medium" id="help-wrong-title">
+        <aside className="page-callout mt-14" aria-labelledby="help-wrong-title">
+          <h2 className="page-subheading" id="help-wrong-title">
             {h.wrong.title}
           </h2>
           <p className="mt-2 text-base/prose text-muted-foreground">{h.wrong.body}</p>
@@ -56,7 +55,7 @@ export function HelpArticle({ lang, article }: { lang: Lang; article: Article })
               </TextLink>
             )}
           </p>
-        </Card>
+        </aside>
       </DocArticle>
     </>
   );

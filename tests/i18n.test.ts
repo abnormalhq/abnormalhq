@@ -103,11 +103,8 @@ test("each service card names its own icon instead of relying on its position", 
 
 const cjk = /[\u3000-\u303f\u3400-\u9fff\uff00-\uffef]/;
 
-test('decorative labels are English in both languages, as their lang="en" says', () => {
-  for (const copy of [zh, en]) {
-    const labels = [copy.hero.eyebrow, copy.footer.tagline, copy.inquiry.kicker];
-    for (const label of labels) assert.doesNotMatch(label, cjk, `${copy.htmlLang}: ${label}`);
-  }
+test('the inquiry kicker is English in both languages, as its lang="en" says', () => {
+  for (const copy of [zh, en]) assert.doesNotMatch(copy.inquiry.kicker, cjk);
 });
 
 test("every eyebrow on the site is marked English and takes its words from the copy", () => {
@@ -251,11 +248,9 @@ test("the header's entries are home page sections or pages, and the widest bar i
           entry.path,
         );
     }
-    // Four to six one-word nouns, and at most one of them opens the full-width panel. The help center took the place of
-    // the home page's FAQ section there, which the footer still links to.
     assert.ok(copy.header.nav.length >= 4 && copy.header.nav.length <= 6, copy.htmlLang);
     assert.ok(copy.header.nav.some((entry) => entry.path === "/help/"));
-    assert.ok(copy.header.nav.filter(({ mega }) => mega).length <= 1, copy.htmlLang);
+    assert.ok(copy.header.nav.some((entry) => entry.path === "/security/"));
   }
 });
 

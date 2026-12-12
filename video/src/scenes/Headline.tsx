@@ -1,6 +1,6 @@
 import { interpolate, useCurrentFrame } from "remotion";
 import type { VideoCopy } from "~/copy";
-import { color, radius, weight } from "~/theme";
+import { color, font, radius, weight } from "~/theme";
 import { Button, Icon, lit, useEnter, useSpringAt, Paper } from "~/ui";
 
 const DOMAIN = "@abnormalhq.com";
@@ -9,10 +9,7 @@ const TYPE_FROM = 56;
 const PER_LETTER = 5;
 const ANSWER_AFTER = 14;
 
-/**
- * The site's hero: the title, its lead, the two buttons and the trial line at the left, and on the lit panel at the right
- * the address check, where a name is typed and comes back available.
- */
+/** The address check uses an illustrative name and never calls the live catalog. */
 export function Headline({ t }: { t: VideoCopy }) {
   const frame = useCurrentFrame();
   const line1 = useEnter(0, { distance: 32 });
@@ -50,9 +47,10 @@ export function Headline({ t }: { t: VideoCopy }) {
         <h1
           style={{
             margin: 0,
-            fontSize: 112,
-            fontWeight: weight.medium,
-            lineHeight: 1.04,
+            fontFamily: font.wordmark,
+            fontSize: 128,
+            fontWeight: 750,
+            lineHeight: 1.1,
             letterSpacing: t.htmlLang === "en" ? "-0.035em" : "0",
           }}
         >

@@ -25,8 +25,8 @@ function BrandMark({ className, ...props }: React.ComponentProps<"svg">) {
       className={cn("block size-8 shrink-0 overflow-hidden rounded-chip", className)}
       {...props}
     >
-      <rect width="48" height="48" fill="#ffe14d" />
-      <path d={CELLS} fill="#141412" />
+      <rect width="48" height="48" fill="#ffdf4a" />
+      <path d={CELLS} fill="#0f233d" />
     </svg>
   );
 }
@@ -112,7 +112,7 @@ function ProductMark({ product, className, ...props }: React.ComponentProps<"svg
       className={cn("block size-8 shrink-0 overflow-hidden rounded-chip", className)}
       {...props}
     >
-      <rect width="48" height="48" fill="#141412" />
+      <rect width="48" height="48" fill="#0f233d" />
       <g
         transform={`translate(${24 - 10 * GLYPH_SCALE} ${24 - 10 * GLYPH_SCALE}) scale(${GLYPH_SCALE})`}
         fill="none"
@@ -121,16 +121,16 @@ function ProductMark({ product, className, ...props }: React.ComponentProps<"svg
         strokeLinejoin="miter"
       >
         {glyph.lines.map((d) => (
-          <path key={d} d={d} stroke="#f7f7f4" />
+          <path key={d} d={d} stroke="#fffef7" />
         ))}
         {glyph.fill.map((d) => (
-          <path key={d} d={d} fill="#f7f7f4" />
+          <path key={d} d={d} fill="#fffef7" />
         ))}
         {glyph.accent.map((d) => (
-          <path key={d} d={d} stroke="#ffe14d" />
+          <path key={d} d={d} stroke="#ffdf4a" />
         ))}
         {glyph.accentFill.map((d) => (
-          <path key={d} d={d} fill="#ffe14d" />
+          <path key={d} d={d} fill="#ffdf4a" />
         ))}
       </g>
     </svg>
@@ -153,10 +153,10 @@ function svgNumber(value: number): string {
 // The glyph's paths as SVG markup, in the colors ProductMark draws them in.
 function glyphMarkup(glyph: (typeof PRODUCT_GLYPHS)[Product]): string {
   return [
-    ...glyph.lines.map((d) => `<path d="${d}" stroke="#f7f7f4"/>`),
-    ...glyph.fill.map((d) => `<path d="${d}" fill="#f7f7f4"/>`),
-    ...glyph.accent.map((d) => `<path d="${d}" stroke="#ffe14d"/>`),
-    ...glyph.accentFill.map((d) => `<path d="${d}" fill="#ffe14d"/>`),
+    ...glyph.lines.map((d) => `<path d="${d}" stroke="#fffef7"/>`),
+    ...glyph.fill.map((d) => `<path d="${d}" fill="#fffef7"/>`),
+    ...glyph.accent.map((d) => `<path d="${d}" stroke="#ffdf4a"/>`),
+    ...glyph.accentFill.map((d) => `<path d="${d}" fill="#ffdf4a"/>`),
   ].join("");
 }
 
@@ -182,7 +182,7 @@ function productFaviconSvg(product: Product): string {
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">` +
     `<style>.dark{display:none}@media (prefers-color-scheme:dark){.light{display:none}.dark{display:inline}}</style>` +
-    `<g class="light"><circle cx="24" cy="24" r="24" fill="#141412"/>` +
+    `<g class="light"><circle cx="24" cy="24" r="24" fill="#0f233d"/>` +
     `<g ${group(`translate(${svgNumber(tile)} ${svgNumber(tile)}) scale(${GLYPH_SCALE})`, GLYPH_STROKE / GLYPH_SCALE)}>${glyphMarkup(glyph)}</g></g>` +
     `<g class="dark" ${group(`translate(${svgNumber(x)} ${svgNumber(y)}) scale(${svgNumber(scale)})`, FAVICON_GLYPH_STROKE / scale)}>${glyphMarkup(glyph)}</g>` +
     `</svg>`

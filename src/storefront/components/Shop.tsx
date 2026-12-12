@@ -1,5 +1,6 @@
 "use client";
 
+import { CircleUserRoundIcon, ReceiptTextIcon, TicketIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -58,7 +59,6 @@ import {
   shopEmptyStateClass,
   shopEmptyTextClass,
   shopHeadingClass,
-  shopHeadingRowClass,
   shopInputClass,
   shopNoteClass,
   shopPageClass,
@@ -380,27 +380,34 @@ export function Shop({ lang }: { lang: Lang }) {
 
   return (
     <div className={shopPageClass}>
-      <div className={shopHeadingRowClass}>
-        <ShopTextLink href={storePath(lang)}>← {t.back}</ShopTextLink>
-        <span className="flex flex-wrap gap-4">
-          <ShopTextLink href={`/${LANG_PATHS[lang]}shop/orders/`}>{t.orderLink}</ShopTextLink>
-          <ShopTextLink href={`/${LANG_PATHS[lang]}shop/account/`}>{t.accountNav}</ShopTextLink>
+      <div className="flex flex-wrap items-center justify-between gap-x-6">
+        <ShopTextLink href={storePath(lang)}>
+          <TicketIcon className="size-4" aria-hidden="true" /> {t.back}
+        </ShopTextLink>
+        <span className="flex flex-wrap gap-x-5">
+          <ShopTextLink href={`/${LANG_PATHS[lang]}shop/orders/`}>
+            <ReceiptTextIcon className="size-4" aria-hidden="true" /> {t.orderLink}
+          </ShopTextLink>
+          <ShopTextLink href={`/${LANG_PATHS[lang]}shop/account/`}>
+            <CircleUserRoundIcon className="size-4" aria-hidden="true" /> {t.accountNav}
+          </ShopTextLink>
         </span>
       </div>
       <ShopSession lang={lang} />
-      <ShopHero eyebrow={t.eyebrow} title={t.title}>
+      <ShopHero eyebrow={t.eyebrow} title={t.title} motif="coin">
         {t.description}
       </ShopHero>
       {catalog?.trial && (
         // A banner above the plans: the offer on the left, its one action on the right; stacked on a phone.
-        <Card className="mb-12 flex-row flex-wrap items-center justify-between gap-x-8 gap-y-5 p-7 max-narrow:mb-10 max-narrow:px-5 max-narrow:py-5.5">
-          <div className="max-w-160 min-w-0 flex-[1_1_320px]">
+        <Card className="store-panel mb-9 flex-row flex-wrap items-center justify-between gap-x-8 gap-y-4 px-7 py-5 max-narrow:mb-7 max-narrow:p-5">
+          <div className="max-w-180 min-w-0 flex-[1_1_320px]">
             <h2 className={shopHeadingClass}>{t.trial.title}</h2>
             <p className={shopTextClass}>
               {intl("trial.description", { days: catalog.trial.days, size: sizeLabel(catalog.trial.quotaMb) })}
             </p>
           </div>
           <ShopButton
+            variant="highlight"
             className="shrink-0 max-narrow:w-full"
             render={<Link href={`/${LANG_PATHS[lang]}shop/account/`} />}
           >
@@ -428,11 +435,7 @@ export function Shop({ lang }: { lang: Lang }) {
         </EmptyState>
       ) : !catalog ? (
         // The shape of the plans to come, so the page does not jump when they arrive.
-        <div
-          className="mt-6.5 grid grid-cols-[repeat(auto-fit,minmax(min(100%,290px),1fr))] gap-5"
-          role="status"
-          aria-busy="true"
-        >
+        <div className="store-products" role="status" aria-busy="true">
           <span className="sr-only">{t.loading}</span>
           {[0, 1, 2].map((index) => (
             <Card className="block p-7 max-narrow:px-5 max-narrow:py-5.5" key={index}>
@@ -474,7 +477,7 @@ export function Shop({ lang }: { lang: Lang }) {
           )}
           {/* The order's two options, both optional and folded so the plans come first: where renewal reminders go (the new
               mailbox when left empty), then a discount code. Side by side above the tablet width. */}
-          <div className="mb-6 flex flex-wrap items-start gap-x-12 gap-y-1 max-tablet:block">
+          <div className="mt-2 flex flex-wrap items-start gap-x-8 gap-y-1 max-tablet:block">
             {plans.some((product) => product.periodDays) && (
               <Collapsible className="group/email min-w-0 max-w-105 flex-[1_1_320px]" defaultOpen={email !== ""}>
                 <CollapsibleTrigger className="inline-flex min-h-9 cursor-pointer items-center gap-2 text-sm/body text-foreground underline decoration-border underline-offset-4 hover:decoration-current">
@@ -579,7 +582,7 @@ export function Shop({ lang }: { lang: Lang }) {
           )}
           {/* Each card spans four rows of the shared grid (heading, price, details, actions) through subgrid, so
               prices, detail lists and buttons line up across the cards in a row whatever the description length. */}
-          <div className="mt-6.5 grid grid-cols-[repeat(auto-fit,minmax(min(100%,290px),1fr))] gap-5">
+          <div className="store-products" data-count={plans.length}>
             {plans.map((product, planIndex) => {
               const stripeCurrency = catalog.payment.stripe?.currency;
               const cardPrice =
@@ -651,7 +654,7 @@ export function Shop({ lang }: { lang: Lang }) {
                   // Only the plan the visitor picked stands out, with its "Your pick" badge: an unlabeled default would read as a recommendation.
                   variant={selected ? "featured" : "default"}
                   className={cn(
-                    "row-span-4 grid scroll-mt-24 grid-rows-subgrid gap-y-0 bg-popover p-7 max-narrow:px-5 max-narrow:py-5.5",
+                    "store-panel store-plan row-span-4 grid scroll-mt-24 grid-rows-subgrid gap-y-0 p-6 max-narrow:p-5",
                     shopArriveClass,
                   )}
                   // One after another, so the eye is led across the plans.
@@ -662,23 +665,19 @@ export function Shop({ lang }: { lang: Lang }) {
                   }
                 >
                   <div>
-                    {/* Quiet editorial numeral instead of repeating the yellow brand mark on every card: keeps highlighter yellow to one accent per screen. */}
-                    <div className="mb-4 flex min-h-6 items-center justify-between gap-3">
-                      <span className="font-mono text-label text-muted-foreground" aria-hidden="true">
-                        {String(planIndex + 1).padStart(2, "0")}
-                      </span>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="text-subhead wrap-anywhere">{planName(product.name)}</h3>
                       {selected && <Badge variant="brand">{t.planSelected}</Badge>}
                     </div>
-                    <h3 className="text-xl wrap-anywhere">{planName(product.name)}</h3>
                     {product.description && (
                       <p className="mt-3 text-sm/[1.7] whitespace-pre-line wrap-anywhere text-muted-foreground">
                         {product.description}
                       </p>
                     )}
                   </div>
-                  <div className="flex flex-col py-6.5">
+                  <div className="flex flex-col py-5 wrap-anywhere tabular-nums">
                     {cardPrice ? (
-                      <p className="text-sm/body font-medium">
+                      <p className="text-md/body font-bold">
                         {seatPlan
                           ? intl("seatCardEach", { price: cardPrice, days })
                           : intl("cardPrice", { price: cardPrice, days })}
@@ -687,8 +686,8 @@ export function Shop({ lang }: { lang: Lang }) {
                     {usdtPrice ? (
                       <p
                         className={cn(
-                          "flex flex-wrap items-center gap-x-2 gap-y-1 text-sm/body",
-                          cardPrice ? "pt-1 text-muted-foreground" : "font-medium",
+                          "flex flex-wrap items-center gap-x-2 gap-y-1",
+                          cardPrice ? "pt-1 text-sm/body text-muted-foreground" : "text-md/body font-bold",
                         )}
                       >
                         <span>
@@ -820,7 +819,7 @@ export function Shop({ lang }: { lang: Lang }) {
                         </p>
                       </div>
                     )}
-                    <div className="flex flex-wrap content-start items-start gap-2">
+                    <div className="grid gap-2">
                       {cardPrice ? (
                         <ShopButton
                           variant="default"
@@ -856,12 +855,12 @@ export function Shop({ lang }: { lang: Lang }) {
         </section>
       )}
 
-      <section className="mt-12 border-t border-border pt-8">
-        <h2 className={shopHeadingClass}>{t.processTitle}</h2>
-        <ol className="mt-6 grid grid-cols-3 gap-7 max-narrow:grid-cols-[1fr] max-narrow:gap-4.5">
+      <section className="store-process">
+        <h2 className="text-subhead">{t.processTitle}</h2>
+        <ol className="my-6 grid grid-cols-3 gap-7 max-narrow:grid-cols-[1fr] max-narrow:gap-4">
           {t.steps.map((step, index) => (
-            <li className="text-base/prose max-narrow:flex max-narrow:gap-4" key={step}>
-              <span className="mb-2.5 block text-label/prose text-muted-foreground max-narrow:mb-0" aria-hidden="true">
+            <li className="flex items-start gap-3 text-md/prose" key={step}>
+              <span className="store-index" aria-hidden="true">
                 0{index + 1}
               </span>
               {step}

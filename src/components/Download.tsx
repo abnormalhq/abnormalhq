@@ -1,9 +1,6 @@
 import { Badge } from "~/components/ui/badge";
 import { BrandArrow } from "~/components/ui/brand-mark";
-import { Button } from "~/components/ui/button";
-import { Card } from "~/components/ui/card";
 import { Container } from "~/components/ui/container";
-import { sectionSpaceClassName } from "~/components/ui/section-heading";
 import { TextLink } from "~/components/ui/text-link";
 import { desktopDownloads, type Lang } from "~/data/site";
 import { getCopy } from "~/i18n";
@@ -13,10 +10,11 @@ import { CommandLine } from "./CommandLine";
 import { ForThisComputer, OtherDeviceNote } from "./DownloadHint";
 import { Icon } from "./Icon";
 import { PageHeader } from "./PageHeader";
+import { PostageStamp } from "~/components/ui/coast-art";
 import { JsonLd } from "~/components/ui/json-ld";
 
 /**
- * Desktop client download page: current version number, the macOS card, sign-in notes, past releases and checksums. The app is
+ * Desktop client download page: the macOS installer, version number, sign-in notes, past releases and checksums. The app is
  * made for the Mac only; a visitor on another computer or a phone is pointed at WebMail and mail apps instead (OtherDeviceNote).
  * releases is read on every request (src/lib/releases.ts); when unavailable, the version number and past releases are hidden and the download button still works.
  */
@@ -52,57 +50,73 @@ export function Download({ lang, releases }: { lang: Lang; releases?: DesktopRel
   return (
     <section aria-labelledby="download-title">
       <JsonLd data={downloadStructuredData(lang, releases)} />
-      <PageHeader id="download-title" title={d.title} dot={t.dot} lead={d.intro}>
-        {releases && (
-          <p className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm/[1.6] text-muted-foreground">
-            <span>{d.currentLabel}</span>
-            <Badge className="font-mono" variant="brand">
-              {releases.current.version}
-            </Badge>
-            <span aria-hidden="true">·</span>
-            <span>
-              {d.releasedLabel} <time dateTime={releases.current.releasedAt}>{releaseDate(releases.current)}</time>
-            </span>
-          </p>
-        )}
-
+      <PageHeader
+        id="download-title"
+        title={d.title}
+        dot={t.dot}
+        lead={d.intro}
+        aside={<PostageStamp motif="desktop" />}
+      >
+        <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
+          <a className="post-button" href={desktopDownloads.macos} download>
+            <Icon name="download" className="size-4" />
+            {mac.download}
+          </a>
+          <p className="text-sm/prose text-muted-foreground">{mac.requirement}</p>
+        </div>
         <OtherDeviceNote phone={d.phone} computer={d.otherComputer} webmail={links.webmail} apps={path("/help/")} />
       </PageHeader>
-      <Container className={sectionSpaceClassName}>
-        <Card className="max-w-xl gap-0 px-[1.4rem] pt-6 pb-[1.4rem] max-sm:p-6">
-          <span className="flex items-center gap-3">
-            <h2 className="text-xl/[1.4] font-medium tracking-title">{mac.name}</h2>
-            <ForThisComputer platform="macos" label={d.forThisComputer} />
-          </span>
-          <p className="mt-4 text-base/prose text-muted-foreground">{mac.requirement}</p>
-          <div className="mt-6">
-            <Button size="lg" render={<a href={desktopDownloads.macos} download />}>
-              {mac.download}
-              <Icon name="arrow" className="size-4 rotate-90" />
-            </Button>
-          </div>
-          <CommandLine
-            label={mac.brewLabel}
-            code={desktopDownloads.brew}
-            copy={d.copyCommand}
-            copied={d.copiedCommand}
-            failed={d.copyFailed}
-          />
-          <p className="mt-5 border-t border-border pt-4 text-sm/[1.6] text-muted-foreground">{mac.firstLaunch}</p>
-        </Card>
+      <Container className="page-body">
+        <div className="page-setup">
+          <section aria-labelledby="install-title">
+            <div className="flex flex-wrap items-center gap-3">
+              <h2 className="page-heading" id="install-title">
+                {mac.name}
+              </h2>
+              <ForThisComputer platform="macos" label={d.forThisComputer} />
+            </div>
+            {releases && (
+              <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm/[1.6] text-muted-foreground">
+                <span>{d.currentLabel}</span>
+                <Badge className="font-mono" variant="brand">
+                  {releases.current.version}
+                </Badge>
+                <span aria-hidden="true">·</span>
+                <span>
+                  {d.releasedLabel} <time dateTime={releases.current.releasedAt}>{releaseDate(releases.current)}</time>
+                </span>
+              </p>
+            )}
 
-        <div className="mt-12 max-w-2xl">
-          <h2 className="text-xl/[1.4] font-medium tracking-title">{d.signInTitle}</h2>
-          <ol className="mt-4 grid list-decimal gap-2 pl-5 text-base/prose text-muted-foreground">
-            {d.signInSteps.map((step) => (
-              <li key={step}>{step}</li>
-            ))}
-          </ol>
+            <CommandLine
+              label={mac.brewLabel}
+              code={desktopDownloads.brew}
+              copy={d.copyCommand}
+              copied={d.copiedCommand}
+              failed={d.copyFailed}
+            />
+            <p className="mt-5 text-sm/prose text-muted-foreground">{mac.firstLaunch}</p>
+          </section>
+          <section aria-labelledby="desktop-sign-in">
+            <h2 className="page-heading" id="desktop-sign-in">
+              {d.signInTitle}
+            </h2>
+            <ol className="mt-5 grid gap-5 text-md/prose text-muted-foreground">
+              {d.signInSteps.map((step, index) => (
+                <li className="flex items-start gap-4" key={step}>
+                  <span className="page-step" aria-hidden="true">
+                    {index + 1}
+                  </span>
+                  {step}
+                </li>
+              ))}
+            </ol>
+          </section>
         </div>
 
         {releases && (
-          <div className="mt-12">
-            <h2 className="text-xl/[1.4] font-medium tracking-title" id="previous-versions">
+          <div className="mt-16 border-t border-dashed border-border pt-12">
+            <h2 className="page-heading" id="previous-versions">
               {d.historyTitle}
             </h2>
             <p className="mt-2 max-w-2xl text-base/prose text-muted-foreground">

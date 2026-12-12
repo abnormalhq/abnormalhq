@@ -1,9 +1,6 @@
 import Link from "next/link";
-import { Button } from "~/components/ui/button";
-import { Card } from "~/components/ui/card";
 import { Container } from "~/components/ui/container";
 import { JsonLd } from "~/components/ui/json-ld";
-import { sectionSpaceClassName } from "~/components/ui/section-heading";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/components/ui/table";
 import { TextLink } from "~/components/ui/text-link";
 import { compareContent, compareRows, type CompareMark } from "~/content/compare";
@@ -16,6 +13,7 @@ import { cn } from "~/lib/utils";
 import type { ShopCatalog } from "~/storefront";
 import { Icon } from "./Icon";
 import { PageHeader } from "./PageHeader";
+import { PostageStamp } from "~/components/ui/coast-art";
 
 const markIcons: Record<Exclude<CompareMark, "partial">, IconName> = { yes: "check", no: "minus" };
 
@@ -72,7 +70,13 @@ export function Compare({ lang, catalog }: { lang: Lang; catalog: ShopCatalog | 
     <>
       <JsonLd data={compareStructuredData(lang)} />
       <section aria-labelledby="compare-title">
-        <PageHeader id="compare-title" title={content.title} dot={t.dot} lead={content.summary}>
+        <PageHeader
+          id="compare-title"
+          title={content.title}
+          dot={t.dot}
+          lead={content.summary}
+          aside={<PostageStamp motif="letter" />}
+        >
           <p className="mt-6 text-sm/body text-muted-foreground">
             {c.reviewedLabel}
             {t.legal.colon}
@@ -80,13 +84,13 @@ export function Compare({ lang, catalog }: { lang: Lang; catalog: ShopCatalog | 
           </p>
         </PageHeader>
 
-        <Container className={sectionSpaceClassName}>
-          <div className="grid gap-5 md:grid-cols-2">
-            <Card className="p-6 md:p-7" aria-labelledby="compare-fit">
-              <h2 id="compare-fit" className="text-lg leading-[1.4] font-medium tracking-title">
+        <Container className="page-body">
+          <div className="page-fit">
+            <section aria-labelledby="compare-fit">
+              <h2 id="compare-fit" className="page-subheading">
                 {content.fit.title}
               </h2>
-              <ul className="mt-5 grid gap-3.5 text-base/prose">
+              <ul className="mt-5 grid gap-4 text-md/prose">
                 {content.fit.items.map((item) => (
                   <li className="flex items-start gap-3" key={item}>
                     <Icon name="check" className="mt-1 size-4 shrink-0" />
@@ -94,12 +98,12 @@ export function Compare({ lang, catalog }: { lang: Lang; catalog: ShopCatalog | 
                   </li>
                 ))}
               </ul>
-            </Card>
-            <Card className="p-6 md:p-7" aria-labelledby="compare-not-fit">
-              <h2 id="compare-not-fit" className="text-lg leading-[1.4] font-medium tracking-title">
+            </section>
+            <section aria-labelledby="compare-not-fit">
+              <h2 id="compare-not-fit" className="page-subheading">
                 {content.notFit.title}
               </h2>
-              <ul className="mt-5 grid gap-3.5 text-base/prose text-muted-foreground">
+              <ul className="mt-5 grid gap-4 text-md/prose text-muted-foreground">
                 {view.notFit.map((item) => (
                   <li className="flex items-start gap-3" key={item}>
                     <Icon name="minus" className="mt-1 size-4 shrink-0" />
@@ -107,14 +111,14 @@ export function Compare({ lang, catalog }: { lang: Lang; catalog: ShopCatalog | 
                   </li>
                 ))}
               </ul>
-            </Card>
+            </section>
           </div>
 
-          <h2 id="compare-table" className="mt-16 font-display text-subhead font-medium tracking-title max-md:mt-12">
+          <h2 id="compare-table" className="page-heading mt-16 max-md:mt-12">
             {content.tableTitle}
           </h2>
           <p className="mt-2 max-w-160 text-base/prose text-muted-foreground">{content.tableCaption}</p>
-          <div className="mt-6 overflow-hidden rounded-panel border border-border">
+          <div className="mt-6 overflow-hidden rounded-tile border border-border bg-card">
             <Table className="min-w-260 table-fixed text-sm/body" aria-labelledby="compare-table">
               <TableHeader className="bg-transparent">
                 <TableRow className="hover:bg-transparent">
@@ -171,17 +175,17 @@ export function Compare({ lang, catalog }: { lang: Lang; catalog: ShopCatalog | 
           </div>
 
           <div className="mt-10 flex flex-wrap gap-3">
-            <Button size="lg" render={<a href={links.shop} />}>
+            <a className="post-button" href={links.shop}>
               {c.buy} <Icon name="arrow" className="size-4" />
-            </Button>
-            <Button size="lg" variant="outline" render={<Link href={path("/pricing/")} />}>
+            </a>
+            <Link className="post-button post-button-paper" href={path("/pricing/")}>
               {c.pricingLink} <Icon name="arrow" className="size-4" />
-            </Button>
+            </Link>
           </div>
 
           <div className="mt-16 grid gap-12 border-t border-border pt-12 max-md:mt-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
             <div>
-              <h2 className="text-lg leading-[1.4] font-medium tracking-title">{content.method.title}</h2>
+              <h2 className="page-subheading">{content.method.title}</h2>
               <div className="mt-4 grid gap-4 text-base/prose text-muted-foreground">
                 {content.method.body.map((paragraph) => (
                   <p key={paragraph}>{paragraph}</p>
@@ -198,7 +202,7 @@ export function Compare({ lang, catalog }: { lang: Lang; catalog: ShopCatalog | 
               </div>
             </div>
             <div>
-              <h2 className="text-lg leading-[1.4] font-medium tracking-title">{content.sourcesTitle}</h2>
+              <h2 className="page-subheading">{content.sourcesTitle}</h2>
               <div className="mt-4 grid gap-7 sm:grid-cols-2">
                 {view.sources.map((source) => (
                   <div key={source.rival}>

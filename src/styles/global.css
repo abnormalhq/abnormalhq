@@ -10,8 +10,10 @@
  * the slices of the characters it shows.
  */
 @import "@fontsource-variable/noto-sans-sc/wght.css";
-/* The editorial look of the header, the footer and the home page; its colors also feed the tokens below. */
-@import "./editorial.css";
+@import "./coast.css";
+@import "./home.css";
+@import "./pages.css";
+@import "./storefront.css";
 /* Tailwind would treat repository config (such as version-update:semver-major in dependabot.yml) as arbitrary property classes, so it is not scanned. */
 @source not "../../.github";
 
@@ -32,24 +34,6 @@
   --breakpoint-tablet: 50.0625rem; /* <= 800px */
   --breakpoint-guide-lg: 56.3125rem; /* <= 900px: the guide page's table of contents narrows */
   --breakpoint-desk: 62.5625rem; /* <= 1000px */
-
-  /*
-   * The site's own motion, beside the theme's short enter and exit animations (abnormal.css). rise is the hero's
-   * entrance on load, once: its lines, then its lead and actions, then its picture settling, about 1.1s in all. Nothing
-   * else on the site rises or fades as the page scrolls. The theme's reduced-motion rule turns it off.
-   */
-  --animate-rise: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
-
-  @keyframes rise {
-    from {
-      opacity: 0;
-      transform: translateY(14px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
 }
 
 /*
@@ -80,37 +64,12 @@
   }
 }
 
-/*
- * The site's faces. The theme's text face is Manrope; the site chains Noto Sans SC after PingFang for Chinese, and sets
- * its display lines in the same sans (--display-face) rather than the theme's serif. The palette is the theme's own:
- * the registry took the editorial values from this site.
- */
-:root {
-  --font-manrope: "Manrope Variable", "PingFang SC", "Noto Sans SC Variable";
-  --display-face: "Manrope Variable", "PingFang SC", "Noto Sans SC Variable", sans-serif;
-}
-
-/* Only the site's own global rules go below; component styles are written in className. */
 @layer base {
-  /*
-   * An anchor lands clear of the fixed header (56px, 79px from sm). A landing-page section is the exception: it lands
-   * with its top at the top of the screen, as its own top padding already leaves room for the header and its title
-   * sits under it. No smooth scrolling: a jump is a jump.
-   */
-  /* The scrollbar's room is kept on every page, so a page too short to scroll is as wide as the rest. */
   html {
-    scrollbar-gutter: stable;
-    scroll-padding-top: 3.5rem;
-    @variant sm {
-      scroll-padding-top: 4.9375rem;
-    }
+    scroll-padding-top: var(--masthead-height);
   }
-  [data-slot="section"],
-  #mail {
-    scroll-margin-top: -3.5rem;
-    @variant sm {
-      scroll-margin-top: -4.9375rem;
-    }
+  .site-main {
+    padding-top: var(--masthead-height);
   }
   body {
     margin: 0;

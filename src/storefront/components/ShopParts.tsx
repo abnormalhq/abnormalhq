@@ -1,6 +1,7 @@
 /** Layout shared by the shop pages: page skeleton, panels, notices and order details. */
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
+import { PostageStamp } from "~/components/ui/coast-art";
 import { Alert } from "~/components/ui/alert";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
@@ -15,24 +16,23 @@ import { Stepper, StepperContent, StepperIndicator, StepperItem, StepperTitle } 
 import { TextLink } from "~/components/ui/text-link";
 import { cn } from "~/lib/utils";
 
-export const shopPageClass = "pt-9 max-narrow:pt-5.5";
+export const shopPageClass = "pt-5 max-narrow:pt-3";
 export const shopOrderPageClass = cn(shopPageClass, "mx-auto max-w-195");
 /**
  * A shop page while its content loads: the site's main is a plain block under a fixed header, so the page column has no height of its
  * own. This gives it the viewport less what sits outside it, as a column, so a LoadingState after the page's heading takes the rest
- * and sits in the middle of what is left of the screen, with the footer just below the fold. Outside it: the header main is padded
- * for (pt-19.75, pt-14 below sm) and StorePage's bottom padding (pb-20, pb-16 at tablet), in rem like them, so the sum follows the
- * text size. Its own top padding is inside the min-height.
+ * and sits in the middle of what is left of the screen, with the footer just below the fold. Subtract the shared masthead
+ * and StorePage's bottom padding (pb-20, pb-16 at tablet). Its own top padding is inside the min-height.
  */
 export const shopFillClass =
-  "flex min-h-[calc(100dvh-9.9375rem)] flex-col max-tablet:min-h-[calc(100dvh-8.9375rem)] max-sm:min-h-[calc(100dvh-7.5rem)]";
-export const shopHeadingClass = "text-xl max-narrow:text-lg max-narrow:leading-[1.4]";
-export const shopTextClass = "mt-2.5 text-sm/[1.7] text-muted-foreground";
-export const shopInputClass = "h-auto min-h-10 py-2 text-base/body disabled:cursor-default disabled:opacity-100";
+  "flex min-h-[calc(100dvh-var(--masthead-height)-5rem)] flex-col max-tablet:min-h-[calc(100dvh-var(--masthead-height)-4rem)]";
+export const shopHeadingClass = "text-2xl wrap-anywhere max-narrow:text-xl";
+export const shopTextClass = "mt-2 text-sm/[1.65] text-muted-foreground";
+export const shopInputClass = "h-auto min-h-11 py-2 text-md/body disabled:cursor-default disabled:opacity-100";
 export const shopNoteClass = "mt-6 max-w-200 text-label/[1.9] text-muted-foreground";
 export const shopHeadingRowClass = "flex flex-wrap items-center justify-between gap-4";
 export const shopPriceLineClass = "flex flex-wrap items-baseline gap-2.5";
-export const shopPriceAmountClass = "text-display leading-[1.1] font-medium tracking-display";
+export const shopPriceAmountClass = "font-display text-display leading-[1.1] font-bold tracking-display tabular-nums";
 export const shopPriceUnitClass = "text-label/body text-muted-foreground";
 /** A panel standing in for content that is loading. */
 export const shopEmptyClass = "block px-7 py-12 text-center";
@@ -48,28 +48,33 @@ export const shopArriveClass = "animate-arrive [animation-duration:0.28s]";
 export function ShopHero({
   eyebrow,
   title,
+  motif = "letter",
   mark,
   children,
 }: {
   eyebrow: ReactNode;
   title: ReactNode;
-  /** Shown above the eyebrow: the success mark of a paid order. */
+  motif?: ComponentProps<typeof PostageStamp>["motif"];
+  /** The success mark beside the label on a paid order. */
   mark?: ReactNode;
   children: ReactNode;
 }) {
   return (
-    <header className="max-w-202.5 pt-9.5 pb-11.5 max-narrow:pt-7 max-narrow:pb-8">
-      {mark && <div className="mb-6">{mark}</div>}
-      <Eyebrow>{eyebrow}</Eyebrow>
-      <PageTitle>{title}</PageTitle>
-      <PageLead>{children}</PageLead>
+    <header className="store-heading">
+      <div className="flex items-center gap-3">
+        {mark}
+        <Eyebrow className="store-label">{eyebrow}</Eyebrow>
+      </div>
+      <PageTitle className="mt-3 text-section font-bold tracking-display wrap-anywhere">{title}</PageTitle>
+      {children && <PageLead className="mt-3 max-w-[62ch] text-md/[1.65] text-muted-foreground">{children}</PageLead>}
+      <PostageStamp motif={motif} className="store-postage" />
     </header>
   );
 }
 
 export function ShopTextLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <TextLink className="min-h-9 gap-0 text-sm/body font-normal" render={<Link href={href} />}>
+    <TextLink className="min-h-10 gap-2 text-sm/body font-semibold" render={<Link href={href} />}>
       {children}
     </TextLink>
   );
@@ -77,11 +82,17 @@ export function ShopTextLink({ href, children }: { href: string; children: React
 
 /** Shop buttons are taller than the registry default: the primary action is solid ink, secondary actions use outline. */
 export function ShopButton({ className, ...props }: ComponentProps<typeof Button>) {
-  return <Button size="lg" className={cn("h-auto min-h-10 gap-3 py-2 whitespace-normal", className)} {...props} />;
+  return (
+    <Button
+      size="lg"
+      className={cn("h-auto min-h-11 max-w-full gap-2 rounded-control py-2 font-semibold whitespace-normal", className)}
+      {...props}
+    />
+  );
 }
 
 export function ShopPanel({ className, ...props }: ComponentProps<typeof Card>) {
-  return <Card className={cn("mb-5.5 block p-7 max-narrow:px-5 max-narrow:py-5.5", className)} {...props} />;
+  return <Card className={cn("store-panel mb-6 block p-8 max-narrow:p-5", className)} {...props} />;
 }
 
 export function ShopAlert({ className, ...props }: ComponentProps<typeof Alert>) {
@@ -132,7 +143,7 @@ export function ShopTestnetBadge({ children }: { children: ReactNode }) {
 /** An order's or a subscription's facts: the registry's receipt-style DescriptionList, each value at the end of its row. */
 export function ShopMeta({ children }: { children: ReactNode }) {
   return (
-    <DescriptionList variant="spread" className="mt-6 border-t border-border text-label/body">
+    <DescriptionList variant="spread" className="mt-5 border-t border-dashed border-border text-sm/body">
       {children}
     </DescriptionList>
   );
@@ -144,7 +155,7 @@ export function ShopMetaRow({ label, children }: { label: ReactNode; children: R
 
 /** Order number and redeem code: one click selects all. */
 export function ShopOrderCode({ children }: { children: ReactNode }) {
-  return <code className="font-[monospace] select-all">{children}</code>;
+  return <code className="font-mono select-all">{children}</code>;
 }
 
 export function ShopMailboxes({ mailboxes }: { mailboxes: string[] }) {
@@ -181,7 +192,7 @@ export function ShopField({
 }) {
   return (
     <div className="mt-5 mb-6 grid gap-2">
-      <Label className="block text-sm/body font-normal" htmlFor={htmlFor}>
+      <Label className="block text-sm/body font-semibold" htmlFor={htmlFor}>
         {label}
       </Label>
       {children}

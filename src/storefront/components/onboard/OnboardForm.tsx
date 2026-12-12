@@ -52,13 +52,13 @@ import {
 
 /** One step of the form: a numbered square on the left; the step being filled in is "current" and its number turns ink-on-highlight-yellow. */
 const stepClass =
-  "relative grid grid-cols-[28px_minmax(0,1fr)] items-start gap-x-3.5 gap-y-4 border-b border-border py-6.25 [counter-increment:step] before:grid before:size-7 before:place-items-center before:rounded-chip before:border before:border-border before:bg-background before:text-label/body before:text-muted-foreground before:transition-colors before:duration-150 before:content-[counter(step,decimal-leading-zero)] focus-within:before:border-highlight-foreground focus-within:before:bg-highlight focus-within:before:font-medium focus-within:before:text-highlight-foreground max-narrow:grid-cols-[24px_minmax(0,1fr)] max-narrow:gap-x-2.5 max-narrow:gap-y-3.5 max-narrow:py-5.5 max-narrow:before:size-6 max-narrow:before:rounded-control";
+  "store-step grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3.5 gap-y-4 border-b border-dashed border-border py-6 [counter-increment:step] before:content-[counter(step,decimal-leading-zero)] max-narrow:gap-x-2.5 max-narrow:gap-y-3.5 max-narrow:py-5";
 const stepLabelClass =
-  "flex min-h-7 flex-wrap items-center gap-2 text-md/[1.4] font-medium tracking-title max-narrow:min-h-6";
+  "flex min-h-7 flex-wrap items-center gap-2 text-md/[1.4] font-semibold tracking-title max-narrow:min-h-6";
 const stepHintClass = "mt-1 text-sm/[1.6] text-pretty text-muted-foreground";
 const stepControlClass = "col-start-2 min-w-0 max-narrow:col-span-full max-narrow:col-start-1";
 const inputClass =
-  "block h-auto min-h-10 py-2 hover:border-[color-mix(in_oklab,var(--input),var(--text)_15%)] aria-invalid:focus-visible:border-destructive";
+  "block h-auto min-h-11 py-2 text-md hover:border-[color-mix(in_oklab,var(--input),var(--text)_15%)] aria-invalid:focus-visible:border-destructive";
 
 const LOOKUP_DELAY_MS = 350;
 const USERNAME_DELAY_MS = 500;
@@ -389,7 +389,7 @@ export function OnboardForm({ lang, apiBase, defaultDomain, supportEmail, homePa
         >
           <div className="flex items-start justify-between gap-4.5 border-b border-border pb-6.5 max-desk:flex-wrap max-desk:gap-2.5 max-narrow:pb-5">
             <div>
-              <h2 className="text-xl max-narrow:text-lg max-narrow:leading-[1.4]">{t.ui.formTitle}</h2>
+              <h2 className="text-subhead max-narrow:text-xl">{t.ui.formTitle}</h2>
               <p className="mt-1.75 text-sm/body text-muted-foreground">{t.ui.formDescription}</p>
             </div>
             <Badge className="gap-1.5 border-0 bg-highlight-muted text-label/body text-foreground">
@@ -426,7 +426,13 @@ export function OnboardForm({ lang, apiBase, defaultDomain, supportEmail, homePa
                     onBlur={() => dispatch({ type: "code/blur" })}
                     ref={codeInput}
                   />
-                  <Msg id="code-msg" note={state.codeNote} />
+                  {/* Reserve the validation line while typing. A blur error would move the next
+                      control between pointer-down and click, losing that click on shorter screens. */}
+                  <Msg
+                    id="code-msg"
+                    note={state.codeNote}
+                    className={state.code ? "min-h-lh empty:mt-2.25!" : undefined}
+                  />
                 </div>
               </li>
               <li className={stepClass} hidden={!showDomain && !showCount}>
@@ -566,7 +572,7 @@ export function OnboardForm({ lang, apiBase, defaultDomain, supportEmail, homePa
               ref={submitButton}
               type="submit"
               size="lg"
-              className="h-auto min-h-10 gap-2.5 py-2 whitespace-normal disabled:cursor-progress"
+              className="h-auto min-h-11 gap-2.5 rounded-control py-2 whitespace-normal disabled:cursor-progress"
               disabled={state.busy || check.waiting}
             >
               {state.busy ? t.buttons.submitting : intl("buttons.submit", { count: state.rows.length })}

@@ -55,8 +55,7 @@ export interface Copy {
   title: string;
   description: string;
   eyebrow: string;
-  titleLines: readonly [string, string];
-  titleDot: string;
+  heading: string;
   tagline: string;
   ui: {
     formTitle: string;
@@ -66,9 +65,6 @@ export interface Copy {
     username: string;
     password: string;
     passwordPlaceholder: string;
-    features: readonly string[];
-    /** The two lines of small print on the hero's decorative card, in the page language. */
-    artwork: readonly [string, string];
     guideTitle: string;
     guideDescription: string;
     guideLink: string;

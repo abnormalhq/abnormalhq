@@ -1,56 +1,38 @@
-import { BrandMark } from "~/BrandMark";
+import { Coast, Wordmark } from "~/Coast";
 import type { VideoCopy } from "~/copy";
-import { color, font, weight } from "~/theme";
-import { Button, lit, Paper, useEnter } from "~/ui";
+import { font, type Theme } from "~/theme";
+import { Button, useEnter } from "~/ui";
 
-/** Closing, on the lit ground as the site's closing line and footer are: the line, the two buttons, then the brand and the address. */
-export function Outro({ t }: { t: VideoCopy }) {
-  const line1 = useEnter(0, { distance: 32 });
-  const line2 = useEnter(8, { distance: 32 });
-  const actions = useEnter(26, { distance: 20 });
-  const brand = useEnter(44, { distance: 12 });
+export function Outro({ t, theme }: { t: VideoCopy; theme: Theme }) {
+  const mark = useEnter(0);
+  const title = useEnter(6);
+  const actions = useEnter(18);
+  const address = useEnter(32);
   return (
-    <Paper style={lit}>
-      <div style={{ position: "absolute", left: 120, top: 200 }}>
-        <h2
-          style={{
-            margin: 0,
-            fontSize: t.htmlLang === "en" ? 144 : 136,
-            fontWeight: weight.medium,
-            lineHeight: 1.04,
-            letterSpacing: t.htmlLang === "en" ? "-0.035em" : "0",
-          }}
-        >
-          <span style={{ display: "block", ...line1 }}>{t.closingLines[0]}</span>
-          <span style={{ display: "block", ...line2 }}>{t.closingLines[1]}</span>
-        </h2>
-        <div style={{ ...actions, display: "flex", gap: 20, marginTop: 72 }}>
-          <Button style={{ height: 96, padding: "0 48px", fontSize: 36 }}>{t.buy}</Button>
-          <Button variant="secondary" style={{ height: 96, padding: "0 48px", fontSize: 36 }}>
-            {t.custom}
-          </Button>
-        </div>
+    <Coast theme={theme}>
+      <div style={{ ...mark, position: "absolute", top: 100 }}>
+        <Wordmark size={60} />
       </div>
-      <div
+      <h2
         style={{
-          ...brand,
+          ...title,
           position: "absolute",
-          left: 120,
-          right: 120,
-          bottom: 110,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
+          top: 218,
+          margin: 0,
+          fontFamily: font.wordmark,
+          fontSize: t.htmlLang === "en" ? 80 : 100,
+          fontWeight: 750,
+          letterSpacing: "-0.05em",
+          lineHeight: 1.2,
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
-          <BrandMark size={64} radius={10} />
-          <span style={{ fontFamily: font.wordmark, fontWeight: 600, fontSize: 48, letterSpacing: "-0.02em" }}>
-            abnormal<span style={{ color: color.signal }}>.</span>
-          </span>
-        </div>
-        <span style={{ fontSize: 36, color: color.muted }}>abnormalhq.com</span>
+        {t.closingLines.join(t.htmlLang === "en" ? " " : "")}
+      </h2>
+      <div style={{ ...actions, display: "flex", gap: 24, position: "absolute", top: 415 }}>
+        <Button>{t.buy}</Button>
+        <Button variant="secondary">{t.custom}</Button>
       </div>
-    </Paper>
+      <div style={{ ...address, position: "absolute", top: 554, fontSize: 40, fontWeight: 650 }}>abnormalhq.com</div>
+    </Coast>
   );
 }

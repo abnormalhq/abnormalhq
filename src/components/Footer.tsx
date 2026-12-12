@@ -1,88 +1,66 @@
-import Link from "next/link";
-import { BrandMark, BrandName } from "~/components/ui/brand-mark";
 import { site, type Lang } from "~/data/site";
 import { getCopy } from "~/i18n";
+import { Brand } from "./Brand";
 import { CurrentYear } from "./CurrentYear";
 import { ServiceStatus } from "./ServiceStatus";
 
-/**
- * The footer of every page, from the editorial design (editorial.css): the mark and the closing line with the small print
- * under it, the site's links in two columns under large headings, and the wordmark across the page's foot, rising into
- * place as it scrolls in (where the browser has scroll-driven animations; elsewhere it is simply there).
- */
 export function Footer({ lang }: { lang: Lang }) {
   const { t, intl, links, path } = getCopy(lang);
   const f = t.footer;
-  const productLinks = f.productLinks.map(({ link, label }) => ({ href: links[link], label }));
-  const supportLinks = f.supportLinks.map(({ link, label }) => ({ href: links[link], label }));
-  const supportEmail = site.contact.email.trim();
+  const email = site.contact.email.trim();
+  const groups = [
+    {
+      title: f.productLabel,
+      items: [
+        ...f.productLinks.map(({ link, label }) => ({ href: links[link], label })),
+        { href: path("/download/"), label: t.download.navLabel },
+      ],
+    },
+    {
+      title: f.supportLabel,
+      items: [
+        ...f.supportLinks.map(({ link, label }) => ({ href: links[link], label })),
+        { href: path("/#faq"), label: f.faq },
+      ],
+    },
+    { title: f.legalLabel, items: t.legalPages.map(({ path: page, label }) => ({ href: path(page), label })) },
+  ];
 
   return (
-    <footer className="j-footer">
-      <div className="j-col">
-        <div className="j-footer-cols">
-          <div className="j-footer-brand-col">
-            <BrandMark className="size-[35px] rounded-control" />
-            <p className="j-footer-tagline">
-              {t.closing.titleLines[0]}
-              {t.space}
-              {t.closing.titleLines[1]}
-            </p>
-            <div className="j-footer-meta">
-              {/* Shown once the status is known; nothing while it is not (see ServiceStatus). */}
-              <ServiceStatus copy={t.serviceStatus} href={links.status} />
-              {supportEmail && (
-                <a
-                  className="wrap-anywhere"
-                  href={`mailto:${supportEmail}`}
-                  aria-label={intl("footer.emailAria", { email: supportEmail })}
-                >
-                  {supportEmail}
-                </a>
-              )}
-              <span>
-                {intl.rich("footer.copyright", {
-                  // The prerendered year is a placeholder that CurrentYear replaces in the browser.
-                  year: () => <CurrentYear buildYear={new Date().getFullYear()} />,
-                })}
-              </span>
-            </div>
-          </div>
-          <nav aria-label={f.productLabel}>
-            <h2 className="j-footer-heading">{f.productLabel}</h2>
-            <ul className="j-footer-links">
-              {productLinks.map(({ href, label }) => (
-                <li key={label}>
-                  <a href={href}>{label}</a>
-                </li>
-              ))}
-              <li>
-                <Link href={path("/download/")}>{t.download.navLabel}</Link>
-              </li>
-            </ul>
-          </nav>
-          <nav aria-label={f.supportLabel}>
-            <h2 className="j-footer-heading">{f.supportLabel}</h2>
-            <ul className="j-footer-links">
-              {supportLinks.map(({ href, label }) => (
-                <li key={label}>
-                  <a href={href}>{label}</a>
-                </li>
-              ))}
-              <li>
-                <Link href={path("/#faq")}>{f.faq}</Link>
-              </li>
-              {t.legalPages.map(({ path: page, label }) => (
-                <li key={page}>
-                  <Link href={path(page)}>{label}</Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
+    <footer className="site-foot">
+      <div className="coast-wrap foot-columns">
+        <div className="foot-identity">
+          <Brand lang={lang} />
+          <p>{t.hero.mail.titleLines.join(t.space)}</p>
+          {email && (
+            <a className="post-link" href={`mailto:${email}`} aria-label={intl("footer.emailAria", { email })}>
+              {email}
+            </a>
+          )}
         </div>
+        {groups.map(({ title, items }) => (
+          <nav key={title} aria-label={title}>
+            <h2>{title}</h2>
+            <ul>
+              {items.map(({ href, label }) => (
+                <li key={href}>
+                  <a href={href}>{label}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
       </div>
-      <div className="j-footer-wordmark-wrap" aria-hidden="true">
-        <BrandName className="j-footer-wordmark text-[clamp(63px,17vw,245px)] leading-none font-bold tracking-[-0.05em]" />
+      <div className="coast-wrap foot-line">
+        <span>
+          {intl.rich("footer.copyright", { year: () => <CurrentYear buildYear={new Date().getFullYear()} /> })}
+        </span>
+        <ServiceStatus copy={t.serviceStatus} href={links.status} />
+        <a href="#main" aria-label={f.backToTop} className="foot-back">
+          <svg viewBox="0 0 16 16" fill="currentColor" className="size-4" aria-hidden="true">
+            <path d="M7 1h2v2h2v2h2v2h2v2h-2V7h-2V5H9v10H7V5H5v2H3v2H1V7h2V5h2V3h2z" />
+          </svg>
+        </a>
       </div>
     </footer>
   );

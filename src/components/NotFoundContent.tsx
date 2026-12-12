@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PostageStamp } from "~/components/ui/coast-art";
 import { Icon } from "~/components/Icon";
 import { Button } from "~/components/ui/button";
 import { TextLink } from "~/components/ui/text-link";
@@ -26,9 +27,10 @@ const notFoundLinks = [
  */
 export function NotFoundContent({ className, inLayout = false }: { className?: string; inLayout?: boolean }) {
   return (
-    <NotFound className={className} render={inLayout ? <div /> : undefined}>
+    <NotFound mark={false} className={className} render={inLayout ? <div /> : undefined}>
+      <PostageStamp motif="letter" className="mb-6 w-40" />
       <NotFoundCode lang="en">404 · Page not found</NotFoundCode>
-      <NotFoundTitle>This page doesn&apos;t exist.</NotFoundTitle>
+      <NotFoundTitle className="page-heading mt-4">This page doesn&apos;t exist.</NotFoundTitle>
       <NotFoundDescription>The link may be old, or the address mistyped.</NotFoundDescription>
       <NotFoundActions>
         <Button size="lg" render={<Link href="/" />}>

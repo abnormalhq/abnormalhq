@@ -4,8 +4,18 @@ import { site, type Lang } from "~/data/site";
 import { getCopy } from "~/i18n";
 import { helpIndexStructuredData } from "~/lib/structured-data";
 import { HelpSearch } from "./HelpSearch";
+import { PostageStamp } from "~/components/ui/coast-art";
 import { Icon } from "./Icon";
 import { JsonLd } from "~/components/ui/json-ld";
+
+const topicIcons = {
+  start: "book",
+  apps: "laptop",
+  security: "key",
+  mail: "mail",
+  billing: "ticket",
+  privacy: "lock",
+} as const;
 
 /**
  * The help center's index (/help/, /zh/help/): every article by topic, with search-as-you-type. The list is prerendered whole
@@ -19,6 +29,7 @@ export function HelpCenter({ lang }: { lang: Lang }) {
   const email = site.contact.email.trim();
   const groups = helpCategoryIds.map((category) => ({
     id: category,
+    icon: topicIcons[category],
     title: categories[category],
     entries: articles
       .filter((article) => article.category === category)
@@ -32,10 +43,16 @@ export function HelpCenter({ lang }: { lang: Lang }) {
         <HelpSearch
           copy={h.search}
           groups={groups}
-          header={{ id: "help-title", title: h.title, dot: t.dot, lead: h.intro }}
+          header={{
+            id: "help-title",
+            title: h.title,
+            dot: t.dot,
+            lead: h.intro,
+            aside: <PostageStamp motif="lighthouse" />,
+          }}
         >
-          <div className="mt-14 border-t border-border pt-8">
-            <h2 className="text-lg/normal font-medium">{h.ask.title}</h2>
+          <div className="page-callout">
+            <h2 className="page-subheading">{h.ask.title}</h2>
             <p className="mt-2 max-w-2xl text-base/prose text-muted-foreground">{h.ask.body}</p>
             {email && (
               <TextLink className="mt-4" href={`mailto:${email}`}>
