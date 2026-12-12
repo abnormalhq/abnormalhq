@@ -16,7 +16,7 @@ function Screen({ lang, name }: { lang: Lang; name: ScreenKey }) {
       className="mail-screen"
       light={{ src: screenSrc(lang, name, screen.width), srcSet: screenSrcSet(lang, screen) }}
       dark={{ src: screenSrc(lang, name, screen.width, "dark"), srcSet: screenSrcSet(lang, screen, "dark") }}
-      sizes={name === "phone" ? "260px" : "(max-width: 1250px) 90vw, 1160px"}
+      sizes={name === "phone" ? "(max-width: 390px) 80vw, 300px" : "(max-width: 1250px) 90vw, 1160px"}
       width={screen.width}
       height={screen.height}
       alt={getCopy(lang).t.screens[name].alt}
@@ -158,6 +158,12 @@ export function Features({ lang }: { lang: Lang }) {
       </section>
 
       <section className="coast-wrap home-section platforms" id="apps" aria-labelledby="platforms-title">
+        <div className="platform-intro">
+          <h2 className="coast-title" id="platforms-title">
+            {f.platformsTitle}
+          </h2>
+          <p className="coast-lead">{f.platformsIntro}</p>
+        </div>
         <div className="phone-post">
           <ThemedImage
             className="absolute inset-0 size-full object-cover object-bottom"
@@ -169,31 +175,21 @@ export function Features({ lang }: { lang: Lang }) {
             <Screen lang={lang} name="phone" />
           </div>
         </div>
-        <div>
-          <h2 className="coast-title" id="platforms-title">
-            {f.platformsTitle}
-          </h2>
-          <p className="coast-lead">{f.platformsIntro}</p>
-          <ul className="platform-list">
-            {f.platforms.map(({ name, icon, action, path: page, link, description }) => (
-              <li key={name}>
-                <Icon name={icon} className="size-6" />
-                <div>
-                  <h3>{name}</h3>
-                  <p>{description}</p>
-                  <a className="post-link" href={link ? links[link] : path(page ?? "/")}>
-                    {action}
-                    {link === "webmail" ? (
-                      <ArrowUpRightIcon aria-hidden="true" />
-                    ) : (
-                      <ArrowRightIcon aria-hidden="true" />
-                    )}
-                  </a>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <ul className="platform-list">
+          {f.platforms.map(({ name, icon, action, path: page, link, description }) => (
+            <li key={name}>
+              <Icon name={icon} className="size-6" />
+              <div>
+                <h3>{name}</h3>
+                <p>{description}</p>
+                <a className="post-link" href={link ? links[link] : path(page ?? "/")}>
+                  {action}
+                  {link === "webmail" ? <ArrowUpRightIcon aria-hidden="true" /> : <ArrowRightIcon aria-hidden="true" />}
+                </a>
+              </div>
+            </li>
+          ))}
+        </ul>
       </section>
     </>
   );

@@ -407,27 +407,35 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
     gap: clamp(3rem, 7vw, 7rem);
   }
+  .platforms {
+    row-gap: 2rem;
+  }
+  .platform-intro {
+    align-self: end;
+  }
   .phone-post {
+    grid-area: 1 / 1 / span 2;
     align-self: stretch;
     display: grid;
     place-items: center;
     position: relative;
     background-color: var(--sky);
     border-radius: var(--radius-tile);
-    padding: 2.5rem 0;
+    padding: 2rem 1.25rem;
     overflow: hidden;
   }
   .phone-preview {
-    width: min(62%, 16rem);
+    position: relative;
+    width: min(100%, 19.5rem);
     overflow: hidden;
-    border: 0.55rem solid var(--navy);
-    border-radius: 2.25rem;
+    border: 0.375rem solid var(--navy);
+    /* Follow the 390 × 844 screen so the corner controls stay inside the bezel. */
+    border-radius: 9% / 4.25%;
     box-shadow: var(--soft-shadow);
-    rotate: -5deg;
     background: var(--card);
   }
   .platform-list {
-    margin-top: 2rem;
+    align-self: start;
   }
   .platform-list li {
     display: flex;
@@ -555,7 +563,7 @@
 
   @media (width < 64rem) {
     .platforms {
-      gap: 2.5rem;
+      column-gap: 2.5rem;
     }
     .phone-post {
       align-self: center;
@@ -612,10 +620,8 @@
       justify-self: start;
     }
     .phone-post {
-      padding: 1.75rem 0;
-    }
-    .phone-preview {
-      width: min(58%, 14rem);
+      grid-area: auto;
+      padding-block: 1.5rem;
     }
     .question-links {
       margin-top: 0.75rem;
