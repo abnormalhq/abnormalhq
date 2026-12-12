@@ -148,7 +148,7 @@ export function ShopUsdtCheckout({
     const controller = new AbortController();
     const started = Date.now();
     let timer = 0;
-    // Whether the address has been shown in this round: a passing failure after that leaves it on screen and asks again.
+    // A 503 after an open response is a temporary outage. Retry without showing an outdated balance.
     let shown = false;
     // A request is on its way: coming back to the tab meanwhile does not send a second one.
     let busy = false;
@@ -188,40 +188,27 @@ export function ShopUsdtCheckout({
           setPhase("open");
           setError("");
         } catch (cause) {
-          if (controller.signal.aborted) return;
-          if (cause instanceof ShopApiError && cause.status === 429) {
-            // A final 429 has no scheduled retry. Leave loading even if this round never got a payment.
-            if (last && !shown) {
-              setPhase("unavailable");
-              setError(describeShopError(cause, lang, { t, intl }));
-            }
-            wait = Math.max(USDT_POLL_MS, (cause.retryAfter ?? 0) * 1000);
-          } else if (
-            cause instanceof ShopApiError &&
-            (cause.status === 404 || cause.status === 409 || (cause.status === 503 && cause.answered && !shown))
-          ) {
-            // Not a USDT order of this buyer, USDT switched off or not configured, a backend without USDT, or an order that
-            // can no longer be paid: asking again by itself changes nothing. "Check again" asks once more. An address shown
-            // before is taken away unless mail is only out of reach (503): nothing should be sent to an order that cannot be paid.
-            if (cause.status !== 503) setPayment(null);
-            setPhase("unavailable");
+          if (controller.signal.aborted || done) return;
+          // A transfer may have arrived or disappeared since the last response. Never let the buyer
+          // copy an amount or address from that response while the current balance is unknown.
+          setPayment(null);
+          setPhase("unavailable");
+          const failure = cause instanceof ShopApiError ? cause : null;
+          const terminal =
+            failure &&
+            (failure.status === 404 ||
+              failure.status === 409 ||
+              (failure.status === 503 && failure.answered && !shown));
+          if (failure?.status === 429) wait = Math.max(USDT_POLL_MS, (failure.retryAfter ?? 0) * 1000);
+          if (terminal || last) {
             setError(
-              cause.status === 404 && !cause.message.trim()
-                ? t.usdtUnavailable
-                : describeShopError(cause, lang, { t, intl }),
-            );
-            return stop();
-          } else if (!shown) {
-            // Nothing to show yet and the request failed (offline, an outage, an answer that does not parse).
-            setPhase("unavailable");
-            setError(
-              cause instanceof ShopApiError && cause.message.trim()
-                ? describeShopError(cause, lang, { t, intl })
+              failure && (failure.message.trim() || failure.retryAfter)
+                ? describeShopError(failure, lang, { t, intl })
                 : t.usdtUnavailable,
             );
+            return stop();
           }
-          // Once the address is on screen a passing failure (a request that timed out among them) is not worth an alert:
-          // the next round asks again.
+          setError(t.usdtRetrying);
         } finally {
           busy = false;
         }
@@ -308,11 +295,13 @@ export function ShopUsdtCheckout({
     return (
       <>
         <ShopAlert className={shopArriveClass}>{error || t.usdtUnavailable}</ShopAlert>
-        <ShopActions>
-          <ShopButton variant="outline" type="button" onClick={checkAgain}>
-            {t.usdtCheckAgain}
-          </ShopButton>
-        </ShopActions>
+        {!polling && (
+          <ShopActions>
+            <ShopButton variant="outline" type="button" onClick={checkAgain}>
+              {t.usdtCheckAgain}
+            </ShopButton>
+          </ShopActions>
+        )}
       </>
     );
   }

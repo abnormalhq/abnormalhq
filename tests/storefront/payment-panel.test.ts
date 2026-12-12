@@ -99,6 +99,31 @@ test.each([usdtPayResponse.amount, "1.00", "0.00"])(
   },
 );
 
+test.each([429, 503, 502])("a transient %s hides an old balance and retries automatically", async (status) => {
+  const payment = { ...usdtPayResponse, received: "5.00", confirming: "1.00" };
+  const fetcher = vi
+    .fn()
+    .mockResolvedValueOnce(Response.json(payment))
+    .mockResolvedValueOnce(Response.json({ error: "Unavailable" }, { status, headers: { "Retry-After": "15" } }))
+    .mockResolvedValueOnce(Response.json({ ...payment, confirming: "0.00" }));
+  vi.stubGlobal("fetch", fetcher);
+  const started = Date.now();
+  await show(createElement(ShopUsdtCheckout, { orderId: ORDER_ID, lang, onPaid: vi.fn() }));
+  expect(panel.textContent).toContain("Send the remaining 6.34 USDT");
+  await act(() => vi.advanceTimersByTimeAsync(started + USDT_POLL_MS - Date.now()));
+  expect(panel.textContent).toContain(shopCopy.en.usdtRetrying);
+  expect(panel.textContent).not.toContain(payment.address);
+  expect(panel.textContent).not.toContain("6.34");
+  expect(button(shopCopy.en.usdtCopyAmount)).toBeUndefined();
+  expect(button(shopCopy.en.usdtCheckAgain)).toBeUndefined();
+  const delay = status === 429 ? 15_000 : USDT_POLL_MS;
+  await act(() => vi.advanceTimersByTimeAsync(delay - 1));
+  expect(fetcher).toHaveBeenCalledTimes(2);
+  await act(() => vi.advanceTimersByTimeAsync(1));
+  expect(panel.textContent).toContain("Send the remaining 7.34 USDT");
+  expect(button(shopCopy.en.usdtCopyAmount)).toBeDefined();
+});
+
 test("a rate-limited final check leaves the buyer a way to retry without stale instructions", async () => {
   let limited = false;
   vi.stubGlobal("fetch", async () =>

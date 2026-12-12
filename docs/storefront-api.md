@@ -340,7 +340,7 @@ on Ethereum.
   far and `confirming` what it has seen but not yet confirmed (decimal strings, up to six decimals). Each call has mail look at the chain (it throttles
   that itself), so the order page calls it every 5 seconds while the tab is visible (and at once when the tab is shown again), for up to 2 hours,
   then stops and offers "Check again". If the limit expires in a hidden tab, it checks once more when shown and stops.
-  Once checks stop, the page hides payment instructions and confirmation indicators until a fresh response arrives. While
+  If a check fails or polling stops, the page hides payment instructions and confirmation indicators until a fresh response arrives. While
   `confirming` is above 0 the page says the payment was detected and is waiting for confirmation; the displayed amount, copy action and
   fee warning use `max(0, amount - received - confirming)` in millionths of a USDT. At zero the transfer controls, address and QR code disappear.
   The order is paid once the confirmed total reaches the amount. On `paid` the page reads the order again

@@ -417,6 +417,7 @@ export const en = {
   usdtPartial: "Received {received} of {amount} USDT. Send the remaining {remaining} USDT.",
   usdtCovered: "The full amount has been detected. No further transfer is needed.",
   usdtPaid: "Payment confirmed. Updating your order…",
+  usdtRetrying: "We couldn’t check the current balance. Please wait for the automatic retry before sending USDT.",
   usdtStopped:
     "Automatic checks have stopped. Choose “Check again” to resume payment or check a transfer you already sent.",
   usdtCheckAgain: "Check again",
