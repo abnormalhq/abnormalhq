@@ -76,13 +76,13 @@ test("the amount shown, copied and requested is the balance, including transfers
   }
 });
 
-test.each([usdtPayResponse.amount, "1.00"])(
+test.each([usdtPayResponse.amount, "1.00", "0.00"])(
   "stopping checks retires the last transfer instructions with %s confirming",
   async (confirming) => {
     let payment = { ...usdtPayResponse, confirming };
     vi.stubGlobal("fetch", async () => Response.json(payment));
     await show(createElement(ShopUsdtCheckout, { orderId: ORDER_ID, lang, onPaid: vi.fn() }));
-    expect(panel.textContent).toContain(shopCopy.en.usdtConfirming);
+    expect(panel.textContent).toContain(confirming === "0.00" ? shopCopy.en.usdtWaiting : shopCopy.en.usdtConfirming);
     vi.setSystemTime(Date.now() + USDT_POLL_LIMIT_MS);
     await act(() => vi.advanceTimersByTimeAsync(USDT_POLL_MS));
     expect(panel.textContent).toContain(shopCopy.en.usdtStopped);

@@ -382,7 +382,7 @@ export const zh = {
   usdtPartial: "已收到 {received} / {amount} USDT，请再转入剩余的 {remaining} USDT。",
   usdtCovered: "已检测到足额转账，无需再转账。",
   usdtPaid: "付款已确认，正在更新订单…",
-  usdtStopped: "已停止自动检查。如果已经转账，请点「再次检查」。",
+  usdtStopped: "已停止自动检查。请点「再次检查」继续付款或查看已转账的进度。",
   usdtCheckAgain: "再次检查",
   usdtChecking: "正在检查…",
   usdtLoading: "正在准备收款地址…",
