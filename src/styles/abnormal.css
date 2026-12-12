@@ -6,9 +6,9 @@
  *   @import "tailwindcss";
  *   @import "./abnormal.css";
  *
- * The coast palette uses navy on paper in daylight and white on deep blue at night.
+ * The coast palette uses navy on paper in daylight and white on charcoal at night.
  * Highlight yellow marks one leading action or a small point of attention. Text on yellow always stays navy.
- * Blue tints separate the canvas, hover and selection. A card lies one step above the page.
+ * Pale blues separate surfaces by day and neutral grays distinguish them at night. A card lies one step above the page.
  * Keep landscapes on welcome surfaces and illustrations out of reading panes, toolbars and tables.
  * The shared fixed colors also travel into the brand marks, video and native clients.
  * Status colors keep their meaning in every product, independently of the brand accent.
@@ -96,8 +96,7 @@
   --popover-hover: #edf5fa;
   --control: #25435b0b;
   /* The pressed segment of a segmented control or tab strip, raised on the --control track: popover white in light. In
-     dark it is a lighter step laid over the track, because the dark popover is the darkest surface and a pressed segment
-     painted in it read as a hole in the track inside a dialog. */
+     dark it is a lighter step laid over the track, so the active segment remains distinct on both the page and floating panels. */
   --segment: #ffffff;
   --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23465b70' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   --input: #adbecf;
@@ -181,44 +180,44 @@
 }
 
 :root[data-theme="dark"] {
-  --brand: #f1f8ff;
-  --sky: #031537;
-  --sky-soft: #122844;
-  --lift: 0 3px 0 #040c19;
-  --soft-shadow: 0 1.25rem 4rem -1.25rem #020c1d85;
-  --brand-foreground: #0f233d;
+  --brand: #fafafa;
+  --sky: #090909;
+  --sky-soft: #191919;
+  --lift: 0 3px 0 #000000;
+  --soft-shadow: 0 1.25rem 4rem -1.25rem #00000085;
+  --brand-foreground: #101010;
   --highlight-muted: #3c361e;
-  --selected: #26425e;
+  --selected: #333333;
   --signal: #ffdf4a;
-  --bg: #0b192c;
-  --card: #10233c;
-  --surface: #213752;
-  --text: #f1f8ff;
-  --text-secondary: #aec4dd;
-  --border: #2c425c;
-  --hover: #172e49;
+  --bg: #101010;
+  --card: #181818;
+  --surface: #242424;
+  --text: #fafafa;
+  --text-secondary: #bcbcbc;
+  --border: #343434;
+  --hover: #1e1e1e;
   /* Floating menus have distinct hover and selection fills. */
-  --popover-hover: #213752;
-  --control: #c4e1ff12;
-  --segment: #f1f8ff1a;
-  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23aec4dd' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  --input: #465f7a;
-  --scrollbar-thumb: #758da9;
+  --popover-hover: #2c2c2c;
+  --control: #ffffff12;
+  --segment: #fafafa1a;
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23bcbcbc' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --input: #555555;
+  --scrollbar-thumb: #8a8a8a;
   --warning: #f7a86a;
   --success: #a8c48f;
   --destructive: #ff8a96;
   --overlay: rgb(0 0 0 / 0.7);
-  --popover-bg: #132843;
-  --sidebar: #08162a;
-  --sidebar-accent: #172e49;
-  --canvas: #061222;
-  --ink: #061222;
+  --popover-bg: #202020;
+  --sidebar: #0c0c0c;
+  --sidebar-accent: #242424;
+  --canvas: #080808;
+  --ink: #050505;
   --focus: #89addb;
-  --popover-shadow: inset 0 1px 0 #f1f8ff0a, 0 4px 12px #00000033, 0 16px 48px #00000070;
-  --control-shadow: 0 1px 2px #00000066, inset 0 1px 0 #f1f8ff12;
-  --sheet-shadow: 0 0 0 1px #f1f8ff12;
+  --popover-shadow: inset 0 1px 0 #fafafa0a, 0 4px 12px #00000033, 0 16px 48px #00000070;
+  --control-shadow: 0 1px 2px #00000066, inset 0 1px 0 #fafafa12;
+  --sheet-shadow: 0 0 0 1px #fafafa12;
   --indigo: #89addb;
-  --indigo-soft: #152840;
+  --indigo-soft: #22252a;
   --indigo-ink: #bdd3f0;
   --clay: #e48c63;
   --clay-soft: #3a2419;
@@ -260,43 +259,43 @@
 /* The same dark values, for the moment before a script has written data-theme. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --brand: #f1f8ff;
-    --sky: #031537;
-    --sky-soft: #122844;
-    --lift: 0 3px 0 #040c19;
-    --soft-shadow: 0 1.25rem 4rem -1.25rem #020c1d85;
-    --brand-foreground: #0f233d;
+    --brand: #fafafa;
+    --sky: #090909;
+    --sky-soft: #191919;
+    --lift: 0 3px 0 #000000;
+    --soft-shadow: 0 1.25rem 4rem -1.25rem #00000085;
+    --brand-foreground: #101010;
     --highlight-muted: #3c361e;
-    --selected: #26425e;
+    --selected: #333333;
     --signal: #ffdf4a;
-    --bg: #0b192c;
-    --card: #10233c;
-    --surface: #213752;
-    --text: #f1f8ff;
-    --text-secondary: #aec4dd;
-    --border: #2c425c;
-    --hover: #172e49;
-    --popover-hover: #213752;
-    --control: #c4e1ff12;
-    --segment: #f1f8ff1a;
-    --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23aec4dd' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-    --input: #465f7a;
-    --scrollbar-thumb: #758da9;
+    --bg: #101010;
+    --card: #181818;
+    --surface: #242424;
+    --text: #fafafa;
+    --text-secondary: #bcbcbc;
+    --border: #343434;
+    --hover: #1e1e1e;
+    --popover-hover: #2c2c2c;
+    --control: #ffffff12;
+    --segment: #fafafa1a;
+    --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23bcbcbc' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    --input: #555555;
+    --scrollbar-thumb: #8a8a8a;
     --warning: #f7a86a;
     --success: #a8c48f;
     --destructive: #ff8a96;
     --overlay: rgb(0 0 0 / 0.7);
-    --popover-bg: #132843;
-    --sidebar: #08162a;
-    --sidebar-accent: #172e49;
-    --canvas: #061222;
-    --ink: #061222;
+    --popover-bg: #202020;
+    --sidebar: #0c0c0c;
+    --sidebar-accent: #242424;
+    --canvas: #080808;
+    --ink: #050505;
     --focus: #89addb;
-    --popover-shadow: inset 0 1px 0 #f1f8ff0a, 0 4px 12px #00000033, 0 16px 48px #00000070;
-    --control-shadow: 0 1px 2px #00000066, inset 0 1px 0 #f1f8ff12;
-    --sheet-shadow: 0 0 0 1px #f1f8ff12;
+    --popover-shadow: inset 0 1px 0 #fafafa0a, 0 4px 12px #00000033, 0 16px 48px #00000070;
+    --control-shadow: 0 1px 2px #00000066, inset 0 1px 0 #fafafa12;
+    --sheet-shadow: 0 0 0 1px #fafafa12;
     --indigo: #89addb;
-    --indigo-soft: #152840;
+    --indigo-soft: #22252a;
     --indigo-ink: #bdd3f0;
     --clay: #e48c63;
     --clay-soft: #3a2419;
@@ -365,37 +364,37 @@
  */
 .ink {
   --bg: var(--ink);
-  --brand: #f1f8ff;
-  --sky: #031537;
-  --sky-soft: #122844;
-  --lift: 0 3px 0 #040c19;
-  --soft-shadow: 0 1.25rem 4rem -1.25rem #020c1d85;
-  --brand-foreground: #0f233d;
+  --brand: #fafafa;
+  --sky: #090909;
+  --sky-soft: #191919;
+  --lift: 0 3px 0 #000000;
+  --soft-shadow: 0 1.25rem 4rem -1.25rem #00000085;
+  --brand-foreground: #101010;
   --highlight-muted: #3c361e;
   /* One step above the dark selected, since the shell is the darkest surface there is. */
-  --selected: #2b4a69;
+  --selected: #393939;
   --signal: #ffdf4a;
-  --surface: #213752;
-  --text: #f1f8ff;
-  --text-secondary: #aec4dd;
-  --border: #2c425c;
-  --hover: #172e49;
-  --popover-hover: #213752;
-  --control: #c4e1ff19;
-  --segment: #f1f8ff1f;
-  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23aec4dd' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  --input: #465f7a;
-  --scrollbar-thumb: #758da9;
+  --surface: #242424;
+  --text: #fafafa;
+  --text-secondary: #bcbcbc;
+  --border: #343434;
+  --hover: #1e1e1e;
+  --popover-hover: #2c2c2c;
+  --control: #ffffff19;
+  --segment: #fafafa1f;
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23bcbcbc' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --input: #555555;
+  --scrollbar-thumb: #8a8a8a;
   --warning: #f7a86a;
   --badge-ink: var(--warning);
   --success: #a8c48f;
   --destructive: #ff8a96;
-  --popover-bg: #132843;
+  --popover-bg: #202020;
   --focus: #89addb;
-  --control-shadow: 0 1px 2px #00000066, inset 0 1px 0 #f1f8ff12;
-  --sheet-shadow: 0 0 0 1px #f1f8ff12;
+  --control-shadow: 0 1px 2px #00000066, inset 0 1px 0 #fafafa12;
+  --sheet-shadow: 0 0 0 1px #fafafa12;
   --indigo: #89addb;
-  --indigo-soft: #152840;
+  --indigo-soft: #22252a;
   --indigo-ink: #bdd3f0;
   --clay: #e48c63;
   --clay-soft: #3a2419;
@@ -427,7 +426,7 @@
   --category-purple: #9a72dc;
   --category-purple-soft: #33244f;
   --category-purple-ink: #c9b0f2;
-  --card: #10233c;
+  --card: #181818;
   --sidebar: var(--bg);
   --canvas: var(--sidebar);
   --sidebar-foreground: var(--text);

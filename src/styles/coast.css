@@ -11,6 +11,7 @@
 
 :root:not([data-theme="light"]) {
   @variant dark {
+    --coast-filter: saturate(0.22) brightness(0.72);
     --coast-image: url("/coast/night.webp");
     --coast-portrait: url("/coast/night-mobile.webp");
   }
@@ -118,7 +119,7 @@
     justify-content: center;
     gap: 0.75rem;
     background: var(--highlight);
-    border: 2px solid var(--navy);
+    border: 2px solid var(--ink);
     border-radius: var(--post-radius);
     padding: 0.8rem 1.45rem;
     color: var(--navy);
@@ -142,7 +143,7 @@
   }
   .post-button:hover {
     translate: 0 -2px;
-    box-shadow: 0 5px 0 var(--navy);
+    box-shadow: 0 5px 0 var(--ink);
   }
   .post-button:active {
     translate: 0 3px;
@@ -266,9 +267,9 @@
 .wordmark [data-slot="brand-mark"] {
   width: 2.25rem;
   height: 2.25rem;
-  border: 2px solid var(--navy);
+  border: 2px solid var(--ink);
   border-radius: 0.55rem;
-  box-shadow: 0 2px 0 var(--navy);
+  box-shadow: 0 2px 0 var(--ink);
 }
 .wordmark [data-slot="brand-name"] {
   font-size: clamp(1.5rem, 2vw, 1.825rem);

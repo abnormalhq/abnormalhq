@@ -9,6 +9,10 @@
     padding: var(--masthead-height) var(--gutter) clamp(17rem, 37svh, max(20rem, 24vw));
     background: var(--sky);
   }
+  .seaside::before,
+  .phone-post > img {
+    filter: var(--coast-filter, none);
+  }
   /* Keep both landmarks in frame. Cap the crop at about 8% per side and
      extend the sky above the painting when the content makes the hero taller. */
   .seaside::before {
@@ -119,7 +123,7 @@
     width: 2.875rem;
     aspect-ratio: 1;
     background: var(--paper);
-    border: 2px solid var(--navy);
+    border: 2px solid var(--ink);
     border-radius: 50%;
     color: var(--navy);
     box-shadow: var(--lift);
@@ -264,8 +268,8 @@
     color: var(--navy);
     background: var(--highlight);
     box-shadow:
-      0 2px 0 var(--navy),
-      inset 0 0 0 1.5px var(--navy);
+      0 2px 0 var(--ink),
+      inset 0 0 0 1.5px var(--ink);
   }
   .tour-links svg {
     width: 1.15em;
@@ -280,15 +284,21 @@
   .tour-frame {
     background: var(--card);
     border-radius: var(--radius-tile);
-    border: 2px solid var(--navy);
+    border: 2px solid var(--ink);
     box-shadow:
-      0 4px 0 var(--navy),
+      0 4px 0 var(--ink),
       var(--soft-shadow);
     overflow: hidden;
   }
   .mail-screen {
     width: 100%;
     height: auto;
+  }
+  /* Keep the night film and its poster close to the page without dimming playback controls. */
+  .tour-frame video {
+    @variant dark {
+      filter: saturate(0.22) brightness(0.94) contrast(1.08);
+    }
   }
   .tour-frame .tour-interactive {
     height: clamp(32rem, 64svh, 46rem);
@@ -428,7 +438,7 @@
     position: relative;
     width: min(100%, 19.5rem);
     overflow: hidden;
-    border: 0.375rem solid var(--navy);
+    border: 0.375rem solid var(--ink);
     /* Follow the 390 × 844 screen so the corner controls stay inside the bezel. */
     border-radius: 9% / 4.25%;
     box-shadow: var(--soft-shadow);

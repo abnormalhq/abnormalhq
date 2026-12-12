@@ -12,7 +12,7 @@ import * as React from "react";
 const STORAGE_KEY = "abnormal-theme";
 /** The page's background (--bg) in each theme, for the browser's own chrome through <meta name="theme-color">. */
 const LIGHT = "#fffefb";
-const DARK = "#0b192c";
+const DARK = "#101010";
 
 type DefaultTheme = "system" | "light" | "dark";
 
@@ -43,9 +43,13 @@ function createThemeScript(defaultTheme: DefaultTheme = "system") {
     const theme = preference === "system" ? (systemTheme.matches ? "dark" : "light") : preference;
     root.dataset.theme = theme;
     root.style.colorScheme = theme;
-    document
-      .querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", theme === "dark" ? "${DARK}" : "${LIGHT}");
+    const color = theme === "dark" ? "${DARK}" : "${LIGHT}";
+    const tags = document.querySelectorAll('meta[name="theme-color"]');
+    if (tags.length === 1) {
+      tags[0].content = color;
+    } else {
+      for (const tag of tags) tag.media = tag.content === color ? "all" : "not all";
+    }
     window.dispatchEvent(new CustomEvent("abnormal:themechange"));
   };
 
@@ -82,8 +86,8 @@ function createThemeScript(defaultTheme: DefaultTheme = "system") {
 const themeScript = createThemeScript();
 
 /**
- * Render once in <head>, before anything that paints. The meta tag comes first: the script rewrites its color to
- * match the theme it applies. Give <html> suppressHydrationWarning, since the script sets attributes React did not
+ * Render once in <head>, before anything that paints. React matches meta tags by content during hydration, so the
+ * script switches their media queries. Give <html> suppressHydrationWarning, since the script sets attributes React did not
  * render. `nonce` is for a Content Security Policy that allows inline scripts by nonce. `defaultTheme` is where a
  * visitor who has not chosen starts: the system's appearance (the default), or "dark" or "light" for a site whose
  * look is one of them. Choosing "system" in the picker is then stored, since it is no longer the default.
@@ -91,7 +95,8 @@ const themeScript = createThemeScript();
 function ThemeScript({ nonce, defaultTheme = "system" }: { nonce?: string; defaultTheme?: DefaultTheme }) {
   return (
     <>
-      <meta name="theme-color" content={defaultTheme === "dark" ? DARK : LIGHT} />
+      <meta name="theme-color" content={LIGHT} media="(prefers-color-scheme: light)" />
+      <meta name="theme-color" content={DARK} media="(prefers-color-scheme: dark)" />
       <script nonce={nonce} dangerouslySetInnerHTML={{ __html: createThemeScript(defaultTheme) }} />
     </>
   );
