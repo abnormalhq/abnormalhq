@@ -341,6 +341,7 @@ export function ShopUsdtCheckout({
             </figure>
             <DescriptionList variant="stacked" className="min-w-0 flex-1 basis-65 gap-y-5">
               <CopyRow
+                key={remaining}
                 label={t.usdtAmount}
                 copyLabel={t.usdtCopyAmount}
                 copiedLabel={t.usdtAmountCopied}
