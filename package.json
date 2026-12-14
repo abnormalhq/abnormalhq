@@ -37,7 +37,7 @@
     "@tanstack/react-pacer": "^0.24.1",
     "@tanstack/react-query": "^5.108.4",
     "@ui-sdk/core": "0.1.0-beta.25",
-    "@ui-sdk/react": "0.1.0-beta.24",
+    "@ui-sdk/react": "0.1.0-beta.25",
     "canvas-confetti": "^1.9.4",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
