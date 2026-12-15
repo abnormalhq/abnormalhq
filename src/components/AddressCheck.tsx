@@ -14,6 +14,8 @@ import type { Copy } from "~/i18n/types";
 import { RichText } from "~/components/RichText";
 import { cn } from "~/lib/utils";
 import {
+  forgetAddress,
+  parseAddress,
   rememberAddress,
   shopHref,
   type ChosenAddress,
@@ -153,6 +155,8 @@ export function AddressCheck({
   /** Validates what is typed at once and asks the server after the pause, or straight away when the form is submitted. */
   function schedule(raw: string, on: string, now = false): void {
     cancel();
+    // An edit after a successful check must not carry the old address into an unrelated plan purchase.
+    if (result.state === "available") forgetAddress();
     const name = normalizeUsername(raw);
     const problem = usernameProblem(name);
     if (problem) {
@@ -195,8 +199,11 @@ export function AddressCheck({
       input.value = lowered;
       if (caret !== null) input.setSelectionRange(caret, caret);
     }
+    const pasted = parseAddress(lowered);
+    const nextDomain = pasted && domains.includes(pasted.domain) ? pasted.domain : domain;
     setUsername(lowered);
-    schedule(lowered, domain);
+    setChosenDomain(nextDomain);
+    schedule(lowered, nextDomain);
   };
   const onUsernameBlur = () => {
     // A pasted full address loses its @ and what follows once the field is left, not while it is being typed.
@@ -236,7 +243,8 @@ export function AddressCheck({
             spellCheck={false}
             enterKeyHint="search"
             placeholder={copy.placeholder}
-            maxLength={64}
+            // A pasted address can include the domain. The normalized username is still limited to 64 characters.
+            maxLength={64 + 1 + 253}
             aria-describedby={`${id}-hint ${id}-result`}
             aria-invalid={invalid || undefined}
             value={username}

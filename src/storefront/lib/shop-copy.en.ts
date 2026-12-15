@@ -28,9 +28,10 @@ export const en = {
     title: "Free trial",
     start: "Start free trial",
     starting: "Starting…",
+    defaultSize: "standard-size",
     claimed: "Your free trial has been claimed. Set up your mailbox below.",
     description:
-      "Try 1 mailbox with {size} of storage for {days} days, starting when you claim. One trial per verified account. No card required and no automatic charge.",
+      "Try one {size} mailbox for {days} {days, plural, one {day} other {days}}, starting when you claim. One trial per verified account. No card required and no automatic charge.",
     expiry:
       "The mailbox is suspended when the trial ends, and mail is kept for 30 days. Choose a single-mailbox or Team plan to upgrade and keep the same address and mail.",
     upgrade: "Upgrade this mailbox",
@@ -334,7 +335,7 @@ export const en = {
   mailboxCreateSubmit: "Set up",
   mailboxCreating: "Setting up…",
   mailboxCreated: "{email} is ready to use. Its password:",
-  mailboxCreatedPassword: "Password of the new mailbox",
+  mailboxCreatedPassword: "New mailbox password",
   mailboxCreatedOnce: "The password is shown only this once, so save it now. You can reset it here if you forget it.",
   mailboxCreatedLeave:
     "The new mailbox password is shown only once. Continue and hide it? After that you can only set a new password by resetting it.",

@@ -6,7 +6,7 @@ import { zh } from "~/i18n/zh.ts";
 import { marketingTranslator } from "~/i18n/index.ts";
 import { pagePaths } from "~/lib/pages.ts";
 import { decimalAmount, planRows, planRowsFor, planView, planViews, trialText } from "~/lib/pricing.ts";
-import { calculatorOptions, calculatorRange } from "~/lib/calculator.ts";
+import { calculatorOptions, calculatorRange, nearbyCounts, OWN_DOMAIN } from "~/lib/calculator.ts";
 import { parseSeats, shopHref } from "~/storefront/lib/address.ts";
 import { catalogDomains, seatCardPrice, type ShopCatalog, type UsdtPayment } from "~/storefront/lib/catalog.ts";
 import { catalog, seatCatalog, seatPlan } from "./support/catalog.ts";
@@ -277,7 +277,7 @@ test("the price calculator offers a plan in whichever way the shop takes for it,
     {
       amount: "3.00",
       unit: "USDT / 30 days",
-      renewal: undefined,
+      renewal: en.pricing.plan.usdtManual,
     },
   );
   // A card and USDT together: the card leads, and the USDT total for the same count sits under it.
@@ -333,7 +333,7 @@ test("a plan card prices a plan in a way the shop takes for it, and leaves out a
   );
   assert.equal(views[0]!.rows.usdt, "1.50 USDT / purchase");
   assert.equal(views[0]!.rows.card, "Not offered");
-  assert.equal(views[1]!.rows.renewal, "Subscription, every 30 days");
+  assert.equal(views[1]!.rows.renewal, en.pricing.plan.usdtManual);
   const [zhSolo] = planViews(usdtOnly, "zh", zh.pricing, "/zh/shop/", marketingTranslator("zh"));
   assert.equal(zhSolo!.unit, "USDT / 次");
 
@@ -341,6 +341,7 @@ test("a plan card prices a plan in a way the shop takes for it, and leaves out a
   const mixed: ShopCatalog = { ...usdtOnly, payment: { stripe: { currency: "usd" }, usdt: usdtPayment } };
   const both = planViews(mixed, "en", en.pricing, "/shop/", marketingTranslator("en"));
   assert.equal(both.length, 3);
+  assert.match(both[2]!.rows.renewal, /automatically.*manually/);
   assert.deepEqual(
     { amount: both[0]!.amount, unit: both[0]!.unit, usdt: both[0]!.usdt },
     { amount: "$7.50", unit: "by card / purchase", usdt: "1.50 USDT / purchase" },
@@ -366,4 +367,35 @@ test("a plan card prices a plan in a way the shop takes for it, and leaves out a
     planViews({ ...usdtOnly, payment: { stripe: null } }, "en", en.pricing, "/shop/", marketingTranslator("en")),
     [],
   );
+});
+
+test("only plans with the requested domain and quantity offer a checkout link", () => {
+  const choices = (count: number, domain: string) =>
+    calculatorOptions(seatCatalog, count, "zh", zh.pricing, "/zh/shop/", marketingTranslator("zh"), domain).map(
+      ({ href }) => href,
+    );
+  assert.deepEqual(choices(5, OWN_DOMAIN), ["/zh/shop/?plan=planseatsabcdef&seats=5"]);
+  assert.deepEqual(choices(5, "abnormal.bid"), ["/zh/shop/?plan=planmonthlyabcd"]);
+  assert.deepEqual(choices(4, "abnormal.bid"), []);
+  assert.deepEqual(choices(4, "unknown.example"), []);
+  assert.deepEqual(nearbyCounts(catalog, 3), [1, 5]);
+  assert.deepEqual(nearbyCounts(seatCatalog, 3), []);
+  assert.deepEqual(nearbyCounts(seatCatalog, 1, OWN_DOMAIN), [2]);
+  assert.deepEqual(nearbyCounts(seatCatalog, 4, "abnormal.bid"), [5]);
+  assert.deepEqual(nearbyCounts(seatCatalog, 9, "abnormal.bid"), [5]);
+  assert.deepEqual(nearbyCounts({ ...seatCatalog, available: false }, 1, OWN_DOMAIN), []);
+});
+
+test("suggestions respect each payment limit and skip plans without a payment method", () => {
+  const seat = { ...seatPlan, unitFiatPriceMinor: 25_000_000, unitUsdtPriceMinor: 10_000_000 };
+  const shop = { ...seatCatalog, products: [], seatProducts: [seat] };
+  assert.deepEqual(calculatorRange(shop), { min: 2, max: 4 });
+  assert.deepEqual(nearbyCounts(shop, 5), [4]);
+  const usdt: UsdtPayment = { currency: "usdt", network: "nile", contract: "TXYZ", chains: [] };
+  const both = { ...shop, payment: { ...shop.payment, usdt } };
+  assert.deepEqual(nearbyCounts(both, 8), []);
+  assert.deepEqual(nearbyCounts(both, 11), [10]);
+  const [onlyUsdt] = calculatorOptions(both, 10, "zh", zh.pricing, "/zh/shop/", marketingTranslator("zh"));
+  assert.equal(onlyUsdt?.renewal, zh.pricing.plan.usdtManual);
+  assert.equal(calculatorRange({ ...shop, payment: { stripe: null } }), null);
 });

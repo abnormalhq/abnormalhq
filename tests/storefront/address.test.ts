@@ -1,3 +1,4 @@
+import { runInNewContext } from "node:vm";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import {
   ADDRESS_STORAGE_KEY,
@@ -12,7 +13,16 @@ import {
   subscribeAddress,
   withoutAddress,
 } from "~/storefront/lib/address";
-import { catalogDomains, checkAddress, getShopCatalog, parseShopCatalog, ShopApiError } from "~/storefront/lib/catalog";
+import {
+  earlyCatalogScript,
+  takeEarlyCatalog,
+  REQUEST_TIMEOUT_MS,
+  catalogDomains,
+  checkAddress,
+  getShopCatalog,
+  parseShopCatalog,
+  ShopApiError,
+} from "~/storefront/lib/catalog";
 import {
   CATALOG_CACHE_SECONDS,
   catalogCacheKey,
@@ -519,4 +529,25 @@ test("pricing catalog: an error, a redirect, an unknown shape or a dead binding 
   expect(
     await readCatalog({ fetch: async () => Response.json(catalogResponse) }, mailOrigin, "en", cache),
   ).not.toBeNull();
+});
+
+test("a timed-out catalog prefetch hands off to the regular request once", async () => {
+  const timeout = vi.fn(() => AbortSignal.abort());
+  const window = {};
+  runInNewContext(earlyCatalogScript("zh"), {
+    window,
+    AbortSignal: { timeout },
+    fetch: async (_url: string, init: RequestInit) => {
+      init.signal?.throwIfAborted();
+      return Response.json(null);
+    },
+  });
+  expect(timeout).toHaveBeenCalledWith(REQUEST_TIMEOUT_MS);
+  for (const [key, entry] of Object.entries(window)) vi.stubGlobal(key, entry);
+  const fetcher = vi.fn(async () => Response.json(catalogResponse));
+  vi.stubGlobal("fetch", fetcher);
+  expect(takeEarlyCatalog("en")).toBeNull();
+  await expect(takeEarlyCatalog("zh")).resolves.toMatchObject({ available: true });
+  expect(takeEarlyCatalog("zh")).toBeNull();
+  expect(fetcher).toHaveBeenCalledOnce();
 });

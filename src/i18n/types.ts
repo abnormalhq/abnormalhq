@@ -301,6 +301,7 @@ export interface Copy {
       /** The headline's unit when USDT is the only way the shop takes for a plan: per purchase or period, and per mailbox. */
       usdtUnitOnce: string;
       usdtUnitPeriod: Template<"period">;
+      usdtManual: string;
       seatUsdtUnitOnce: string;
       seatUsdtUnitPeriod: Template<"period">;
       /** The card price per mailbox in the comparison table's "By card" row. */
@@ -363,6 +364,10 @@ export interface Copy {
       fewer: string;
       more: string;
       plans: string;
+      domain: string;
+      anyDomain: string;
+      ownDomain: string;
+      nearby: string;
       total: string;
       /** What each later period costs; {price} is the plan's card renewal ("$4.00 every 30 days, renewing automatically"). */
       renewal: Template<"price">;
@@ -471,6 +476,8 @@ export interface Copy {
     reviewedLabel: string;
     /** The legend under the table: what each mark means. */
     legendLabel: string;
+    selectService: string;
+    allServices: string;
     legend: { yes: string; partial: string; no: string };
     /** At the foot of the page. */
     buy: string;

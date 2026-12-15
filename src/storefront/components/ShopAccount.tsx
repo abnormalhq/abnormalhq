@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ComponentProps } from "react";
 import { CheckIcon } from "lucide-react";
 import { Alert, AlertDescription } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
+import { PasswordInput } from "~/components/ui/password-input";
 import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group";
 import { LANG_PATHS, type Lang } from "~/storefront/i18n";
 import {
@@ -70,6 +71,12 @@ import { ShopMailboxManager } from "./ShopMailboxManager";
 import { useTurnstile } from "./Turnstile";
 import { planName } from "~/storefront/lib/plan-text";
 import { LoadingState } from "~/components/ui/spinner";
+
+/** Reveal only the current field and keep its password manager and validation attributes. */
+function AccountPasswordInput(props: Omit<ComponentProps<typeof PasswordInput>, "showLabel" | "hideLabel">) {
+  const { t } = useShopCopy();
+  return <PasswordInput {...props} size="lg" toggle="text" showLabel={t.mailboxShow} hideLabel={t.mailboxHide} />;
+}
 
 /** What stops a new password typed twice from being sent: its length (counted in characters), then the two entries differing; the empty string when nothing does. */
 function newPasswordProblem(password: string, again: string, { t, intl }: ShopText): string {
@@ -454,10 +461,9 @@ export function ShopAccount({ lang }: { lang: Lang }) {
                         : undefined
                     }
                   >
-                    <Input
-                      className={shopInputClass}
+                    <AccountPasswordInput
+                      key={method}
                       id="shop-login-password"
-                      type="password"
                       autoComplete={method === "register" ? "new-password" : "current-password"}
                       required
                       maxLength={ACCOUNT_PASSWORD_MAX * 2}
@@ -472,10 +478,8 @@ export function ShopAccount({ lang }: { lang: Lang }) {
                 )}
                 {method === "register" && (
                   <ShopField htmlFor="shop-login-password-again" label={t.registerPasswordAgain}>
-                    <Input
-                      className={shopInputClass}
+                    <AccountPasswordInput
                       id="shop-login-password-again"
-                      type="password"
                       autoComplete="new-password"
                       required
                       maxLength={ACCOUNT_PASSWORD_MAX * 2}
@@ -967,10 +971,9 @@ function ShopPasswordPanel({ lang, hasPassword, onSaved }: { lang: Lang; hasPass
               hint={t.passwordCurrentHint}
               hintId="shop-password-current-hint"
             >
-              <Input
-                className={cn(shopInputClass, "max-w-105")}
+              <AccountPasswordInput
+                className="max-w-105"
                 id="shop-password-current"
-                type="password"
                 autoComplete="current-password"
                 aria-describedby="shop-password-current-hint"
                 maxLength={ACCOUNT_PASSWORD_MAX * 2}
@@ -986,10 +989,9 @@ function ShopPasswordPanel({ lang, hasPassword, onSaved }: { lang: Lang; hasPass
             hint={intl("passwordRule", { min: ACCOUNT_PASSWORD_MIN, max: ACCOUNT_PASSWORD_MAX })}
             hintId="shop-password-new-hint"
           >
-            <Input
-              className={cn(shopInputClass, "max-w-105")}
+            <AccountPasswordInput
+              className="max-w-105"
               id="shop-password-new"
-              type="password"
               autoComplete="new-password"
               aria-describedby="shop-password-new-hint"
               required
@@ -1000,10 +1002,9 @@ function ShopPasswordPanel({ lang, hasPassword, onSaved }: { lang: Lang; hasPass
             />
           </ShopField>
           <ShopField htmlFor="shop-password-again" label={t.passwordConfirm}>
-            <Input
-              className={cn(shopInputClass, "max-w-105")}
+            <AccountPasswordInput
+              className="max-w-105"
               id="shop-password-again"
-              type="password"
               autoComplete="new-password"
               required
               maxLength={ACCOUNT_PASSWORD_MAX * 2}
@@ -1119,10 +1120,9 @@ function ShopPasswordReset({
             label={t.passwordNew}
             hint={intl("passwordLength", { min: ACCOUNT_PASSWORD_MIN, max: ACCOUNT_PASSWORD_MAX })}
           >
-            <Input
-              className={cn(shopInputClass, "max-w-105")}
+            <AccountPasswordInput
+              className="max-w-105"
               id="shop-reset-password"
-              type="password"
               autoComplete="new-password"
               required
               maxLength={ACCOUNT_PASSWORD_MAX * 2}
@@ -1132,10 +1132,9 @@ function ShopPasswordReset({
             />
           </ShopField>
           <ShopField htmlFor="shop-reset-password-again" label={t.passwordConfirm}>
-            <Input
-              className={cn(shopInputClass, "max-w-105")}
+            <AccountPasswordInput
+              className="max-w-105"
               id="shop-reset-password-again"
-              type="password"
               autoComplete="new-password"
               required
               maxLength={ACCOUNT_PASSWORD_MAX * 2}

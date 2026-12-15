@@ -250,7 +250,7 @@ function ShopRenewContent({ lang, token }: { lang: Lang; token: string }) {
                       <>
                         <p className={shopTextClass}>
                           {intl("trial.planSummary", {
-                            size: sizeLabel(selected.quotaMb),
+                            size: selected.quotaMb ? sizeLabel(selected.quotaMb) : t.unlimitedQuota,
                             domains: selected.customDomains,
                           })}
                         </p>

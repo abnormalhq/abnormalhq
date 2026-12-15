@@ -73,9 +73,15 @@ function readSearch(): string {
   return window.location.search;
 }
 
+const ADDRESS_DISMISSED = "abnormal-address-dismissed";
+
 function subscribeToHistory(onChange: () => void): () => void {
   window.addEventListener("popstate", onChange);
-  return () => window.removeEventListener("popstate", onChange);
+  window.addEventListener(ADDRESS_DISMISSED, onChange);
+  return () => {
+    window.removeEventListener("popstate", onChange);
+    window.removeEventListener(ADDRESS_DISMISSED, onChange);
+  };
 }
 
 /**
@@ -85,7 +91,8 @@ function subscribeToHistory(onChange: () => void): () => void {
 function dismissAddress(): void {
   const { pathname, search, hash } = window.location;
   if (new URLSearchParams(search).has(ADDRESS_PARAM)) {
-    window.history.replaceState(null, "", `${pathname}${withoutAddress(search)}${hash}`);
+    window.history.replaceState(window.history.state, "", `${pathname}${withoutAddress(search)}${hash}`);
+    window.dispatchEvent(new Event(ADDRESS_DISMISSED));
   }
   forgetAddress();
 }
@@ -130,7 +137,9 @@ export function Shop({ lang }: { lang: Lang }) {
   // ?seats=<n> comes with a plan sold per mailbox from the price calculator: that plan's quantity until the buyer changes it.
   const linkedSeats = parseSeats(new URLSearchParams(search).get(SEATS_PARAM));
   const linkedAddress = new URLSearchParams(search).get(ADDRESS_PARAM);
-  const carried = parseAddress(useSyncExternalStore(subscribeAddress, storedAddress, () => ""));
+  const savedAddress = useSyncExternalStore(subscribeAddress, storedAddress, () => "");
+  // The requested domain still matters for this purchase when the browser refuses session storage.
+  const carried = parseAddress(linkedAddress) ?? parseAddress(savedAddress);
   const selectedCard = useRef<HTMLElement>(null);
   const checkoutAlert = useRef<HTMLDivElement>(null);
   // Fixed plans, then the plans sold per mailbox (the catalog's `seatProducts`; none on a backend without them).
@@ -403,7 +412,10 @@ export function Shop({ lang }: { lang: Lang }) {
           <div className="max-w-180 min-w-0 flex-[1_1_320px]">
             <h2 className={shopHeadingClass}>{t.trial.title}</h2>
             <p className={shopTextClass}>
-              {intl("trial.description", { days: catalog.trial.days, size: sizeLabel(catalog.trial.quotaMb) })}
+              {intl("trial.description", {
+                days: catalog.trial.days,
+                size: catalog.trial.quotaMb ? sizeLabel(catalog.trial.quotaMb) : t.trial.defaultSize,
+              })}
             </p>
           </div>
           <ShopButton
@@ -720,11 +732,6 @@ export function Shop({ lang }: { lang: Lang }) {
                       lang={lang}
                       seatRange={range ? { min: range.minQuantity, max: range.maxQuantity } : undefined}
                     />
-                    {carried && !product.domains.includes(carried.domain) && (
-                      <p className="mt-3 text-label/body text-muted-foreground">
-                        {intl("planWithoutDomain", { domain: carried.domain })}
-                      </p>
-                    )}
                   </div>
                   {/* The order row: a seat plan's quantity and total sit with the buttons they price, so the rows above
                         (heading, price, details) stay as short as their content in every card. Top-aligned: a card whose
@@ -818,34 +825,51 @@ export function Shop({ lang }: { lang: Lang }) {
                         </p>
                       </div>
                     )}
-                    <div className="grid gap-2">
-                      {cardPrice ? (
-                        <ShopButton
-                          variant="default"
+                    {carried && !product.domains.includes(carried.domain) ? (
+                      <Alert>
+                        <AlertDescription className="wrap-anywhere text-foreground">
+                          {intl("planWithoutDomain", { domain: carried.domain })}
+                        </AlertDescription>
+                        <Button
                           type="button"
-                          loading={buying === `${product.id}:stripe`}
-                          disabled={buying !== null || !open.card}
-                          onClick={() => void checkout(product.id, "stripe")}
-                          aria-label={`${t.payCard} · ${product.name}`}
+                          variant="link"
+                          className="text-sm"
+                          onClick={dismissAddress}
+                          disabled={buying !== null}
                         >
-                          {buying === `${product.id}:stripe` ? t.buying : t.payCard}
-                          {buying !== `${product.id}:stripe` && <span aria-hidden="true">→</span>}
-                        </ShopButton>
-                      ) : null}
-                      {usdtPrice ? (
-                        <ShopButton
-                          variant={cardPrice ? "outline" : "default"}
-                          type="button"
-                          loading={buying === `${product.id}:usdt`}
-                          disabled={buying !== null || !open.usdt}
-                          onClick={() => void checkout(product.id, "usdt")}
-                          aria-label={`${t.payUsdt} · ${product.name}`}
-                        >
-                          {buying === `${product.id}:usdt` ? t.buying : t.payUsdt}
-                          {buying !== `${product.id}:usdt` && <span aria-hidden="true">→</span>}
-                        </ShopButton>
-                      ) : null}
-                    </div>
+                          {t.carriedRemove}
+                        </Button>
+                      </Alert>
+                    ) : (
+                      <div className="grid gap-2">
+                        {cardPrice ? (
+                          <ShopButton
+                            variant="default"
+                            type="button"
+                            loading={buying === `${product.id}:stripe`}
+                            disabled={buying !== null || !open.card}
+                            onClick={() => void checkout(product.id, "stripe")}
+                            aria-label={`${t.payCard} · ${product.name}`}
+                          >
+                            {buying === `${product.id}:stripe` ? t.buying : t.payCard}
+                            {buying !== `${product.id}:stripe` && <span aria-hidden="true">→</span>}
+                          </ShopButton>
+                        ) : null}
+                        {usdtPrice ? (
+                          <ShopButton
+                            variant={cardPrice ? "outline" : "default"}
+                            type="button"
+                            loading={buying === `${product.id}:usdt`}
+                            disabled={buying !== null || !open.usdt}
+                            onClick={() => void checkout(product.id, "usdt")}
+                            aria-label={`${t.payUsdt} · ${product.name}`}
+                          >
+                            {buying === `${product.id}:usdt` ? t.buying : t.payUsdt}
+                            {buying !== `${product.id}:usdt` && <span aria-hidden="true">→</span>}
+                          </ShopButton>
+                        ) : null}
+                      </div>
+                    )}
                   </div>
                 </Card>
               );

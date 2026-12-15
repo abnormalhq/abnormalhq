@@ -33,12 +33,13 @@ export function ShopSeatStepper({
   describedBy?: string;
   className?: string;
 }) {
-  const [draft, setDraft] = useState(String(value));
+  // Only keep a draft while editing. The parent can also pick a quantity, e.g. from the calculator's suggestions.
+  const [draft, setDraft] = useState<string | null>(null);
   const clamp = (next: number) => (Number.isFinite(next) ? Math.min(max, Math.max(min, Math.trunc(next))) : min);
 
   function set(next: number) {
     const clamped = clamp(next);
-    setDraft(String(clamped));
+    setDraft(null);
     onChange(clamped);
   }
 
@@ -64,7 +65,7 @@ export function ShopSeatStepper({
         // In a form, Enter submits without the blur that brings the draft into the range: an empty field would send the count
         // before it. With min and max this has the browser refuse the submission instead.
         required
-        value={draft}
+        value={draft ?? String(value)}
         disabled={disabled}
         aria-describedby={describedBy}
         onChange={(event) => {
@@ -73,7 +74,9 @@ export function ShopSeatStepper({
           const typed = Number(raw);
           if (raw.trim() !== "" && Number.isSafeInteger(typed) && typed >= min && typed <= max) onChange(typed);
         }}
-        onBlur={() => set(Number(draft))}
+        onBlur={() => {
+          if (draft !== null) set(Number(draft));
+        }}
       />
       <InputGroupButton
         className={buttonClass}

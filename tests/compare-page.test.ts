@@ -90,6 +90,8 @@ test("compare page: storage, the trial and own domains come from the catalog", (
   // A catalog without own-domain plans says so; an unreadable one keeps the conditional wording and states no size.
   const plain = compareView("zh", catalog).columns[0];
   assert.deepEqual(plain?.cells.ownDomain, { text: compareContent.zh.ours.ownDomainNo, mark: "no" });
+  const closed = compareView("zh", { ...seatCatalog, available: false });
+  assert.equal(closed.columns[0]?.cells.ownDomain.mark, "no");
   const unknown = compareView("zh", null);
   assert.equal(unknown.columns[0]?.cells.storage.text, compareContent.zh.ours.storageUnknown);
   assert.equal(unknown.columns[0]?.cells.free.text, compareContent.zh.ours.freeNone);

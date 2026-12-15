@@ -76,7 +76,7 @@ export function catalogStorage(catalog: ShopCatalog | null): string | null {
  */
 function sellsOwnDomains(catalog: ShopCatalog | null): boolean {
   if (!catalog) return true;
-  return catalogPlans(catalog).some((plan) => (plan.customDomains ?? 0) > 0);
+  return catalog.available && catalogPlans(catalog).some((plan) => (plan.customDomains ?? 0) > 0);
 }
 
 export function compareView(lang: Lang, catalog: ShopCatalog | null): CompareView {

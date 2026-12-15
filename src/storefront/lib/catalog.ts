@@ -742,7 +742,9 @@ type EarlyCatalog = { lang: string; response: Promise<Response | null> };
 export function earlyCatalogScript(lang: Lang): string {
   const { method, mode, credentials, cache, headers } = requestInit(undefined, lang, "same-origin");
   const init = JSON.stringify({ method, mode, credentials, cache, headers });
-  const early = `{lang:${JSON.stringify(lang)},response:fetch(${JSON.stringify(`${shopApiRoot}/catalog`)},${init}).catch(function(){return null})}`;
+  // A stalled early fetch must release the page to the regular request and its retry UI.
+  const options = `Object.assign(${init},{signal:AbortSignal.timeout(${REQUEST_TIMEOUT_MS})})`;
+  const early = `{lang:${JSON.stringify(lang)},response:fetch(${JSON.stringify(`${shopApiRoot}/catalog`)},${options}).catch(function(){return null})}`;
   return `window.${earlyCatalogKey}=${early};`;
 }
 

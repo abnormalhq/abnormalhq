@@ -1159,14 +1159,14 @@ const baselineCases = [
     group: "shop",
     path: "trial.description",
     args: [1, "25 MB"],
-    en: "Try 1 mailbox with 25 MB of storage for 1 days, starting when you claim. One trial per verified account. No card required and no automatic charge.",
+    en: "Try one 25 MB mailbox for 1 day, starting when you claim. One trial per verified account. No card required and no automatic charge.",
     zh: "免费试用 1 个 25 MB 邮箱，共 1 天，自领取时起算。每个已验证账户限领一次，无需绑卡，不会自动扣款。",
   },
   {
     group: "shop",
     path: "trial.description",
     args: [30, "1 GB"],
-    en: "Try 1 mailbox with 1 GB of storage for 30 days, starting when you claim. One trial per verified account. No card required and no automatic charge.",
+    en: "Try one 1 GB mailbox for 30 days, starting when you claim. One trial per verified account. No card required and no automatic charge.",
     zh: "免费试用 1 个 1 GB 邮箱，共 30 天，自领取时起算。每个已验证账户限领一次，无需绑卡，不会自动扣款。",
   },
 ] as const;
