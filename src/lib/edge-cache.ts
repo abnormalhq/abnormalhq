@@ -1,8 +1,9 @@
 /**
- * Short caching of the two pages that render on the Worker on every request (/pricing/ and /download/, both languages): their HTML is the same
- * for every visitor who gets it (prices and the release list, no cookies, no session), so it is kept for a minute in the Worker's cache
- * (caches.default), sparing a render and two upstream reads on every view. Browsers still revalidate every time (max-age=0): HTML from
- * before a deploy names script and style files the new deployment no longer has (see cache.ts), and a browser copy could outlive it.
+ * Cache the public download page for a minute per language. Browsers revalidate on every visit because
+ * the next deploy can replace the scripts and styles named by the HTML.
+ *
+ * Pricing uses only the validated catalog cache. A temporary catalog failure still renders HTTP 200 with a
+ * retry button. Caching that HTML would make the retry replay the failure even after the shop recovered.
  *
  * What is not the same for every visitor is whether they get this page or a redirect to the other language: lang.ts decides that from the
  * cookie and Accept-Language before this runs, so the edge copy is only ever served to a request that would have rendered the same page.
@@ -26,9 +27,7 @@ function forBrowser(response: Response): Response {
   return browser;
 }
 
-const livePageUrls = new Set(
-  langs.flatMap((lang) => ["/pricing/", "/download/"].map((path) => localePath(lang, path))),
-);
+const livePageUrls = new Set(langs.map((lang) => localePath(lang, "/download/")));
 
 /** The part of the Workers Cache API used here (caches.default); lib.dom's CacheStorage does not know it. */
 export interface EdgeCache {

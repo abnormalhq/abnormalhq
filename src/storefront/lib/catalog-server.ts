@@ -14,7 +14,7 @@ import { parseShopCatalog, type ShopCatalog } from "./catalog.ts";
 /** How long a catalog answer may be reused: a price change shows on the pricing page within a minute. */
 export const CATALOG_CACHE_SECONDS = 60;
 /** The page waits this long for mail at most, then renders without prices. */
-export const CATALOG_TIMEOUT_MS = 3_000;
+export const CATALOG_TIMEOUT_MS = 5_000;
 
 /** The MAIL binding, or anything else that answers the catalog request (the dev server's mock API). */
 export interface CatalogSource {
@@ -71,9 +71,15 @@ export async function readCatalog(
     reason = "unknown shape";
     const catalog = parseShopCatalog(await response.json());
     try {
+      // Only cache the validated fields. The in-memory catalog identifies seat plans by their array,
+      // but parseShopCatalog requires the public discriminator when it rechecks the serialized copy.
+      const snapshot = {
+        ...catalog,
+        seatProducts: catalog.seatProducts?.map((seat) => ({ ...seat, planKind: "seats" })),
+      };
       await cache?.put(
         key,
-        Response.json(catalog, { headers: { "Cache-Control": `public, max-age=${CATALOG_CACHE_SECONDS}` } }),
+        Response.json(snapshot, { headers: { "Cache-Control": `public, max-age=${CATALOG_CACHE_SECONDS}` } }),
       );
     } catch {
       // The cache is only a saving; the page has its catalog either way.

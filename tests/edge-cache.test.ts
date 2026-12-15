@@ -41,25 +41,52 @@ function memoryCache() {
   return { cache, entries };
 }
 
-test("only whole-page loads of the pages rendered on every request are cached", () => {
-  for (const path of ["/pricing/", "/zh/pricing/", "/download/", "/zh/download/", "/pricing/?plan=a"]) {
+test("only whole-page loads of the download page are cached", () => {
+  for (const path of ["/download/", "/zh/download/", "/download/?source=a"]) {
     assert.equal(isLivePageRequest(page(path)), true, path);
   }
   for (const request of [
     page("/"),
     page("/shop/"),
-    page("/md/pricing/"),
-    page("/pricing/", {}, "HEAD"),
-    page("/pricing/", { RSC: "1" }),
-    page("/pricing/", { "Next-Router-Prefetch": "1" }),
-    page("/pricing/", { "Next-Router-State-Tree": "[]" }),
-    page("/pricing/", { "Next-Router-Segment-Prefetch": "/_tree" }),
-    page("/pricing/?_rsc="),
-    page("/pricing/?_rsc=abc"),
+    page("/md/download/"),
+    page("/pricing/"),
+    page("/zh/pricing/"),
+    page("/pricing/?plan=a"),
+    page("/download/", {}, "HEAD"),
+    page("/download/", { RSC: "1" }),
+    page("/download/", { "Next-Router-Prefetch": "1" }),
+    page("/download/", { "Next-Router-State-Tree": "[]" }),
+    page("/download/", { "Next-Router-Segment-Prefetch": "/_tree" }),
+    page("/download/?_rsc="),
+    page("/download/?_rsc=abc"),
   ]) {
     assert.equal(isLivePageRequest(request), false, `${request.method} ${request.url} ${[...request.headers.keys()]}`);
   }
 });
+
+test.each(["/pricing/", "/zh/pricing/", "/pricing/?plan=monthly"])(
+  "a catalog error at %s can be retried immediately even though the page returned HTTP 200",
+  async (path) => {
+    const { cache, entries } = memoryCache();
+    vi.stubGlobal("caches", { default: cache });
+    const render = vi
+      .spyOn(openNext, "fetch")
+      .mockResolvedValueOnce(
+        new Response("<html>Retry</html>", {
+          headers: { "Content-Type": "text/html", "Cache-Control": "private, no-store" },
+        }),
+      )
+      .mockResolvedValueOnce(html());
+
+    const failed = await fetchSite(page(path));
+    assert.equal(failed.status, 200);
+    assert.match(failed.headers.get("cache-control") ?? "", /no-store/);
+    assert.equal(await failed.text(), "<html>Retry</html>");
+    assert.equal(await (await fetchSite(page(path))).text(), "<html>prices</html>");
+    assert.equal(render.mock.calls.length, 2);
+    assert.equal(entries.size, 0);
+  },
+);
 
 test("browsers revalidate a live page every time, and it varies on what decides the language", () => {
   const response = cacheableLivePage(html())!;
@@ -81,10 +108,10 @@ test("the edge copy is served until it expires, and never across deployments", a
   const waited: Promise<unknown>[] = [];
   const options = { cache, version: "v1", waitUntil: (promise: Promise<unknown>) => void waited.push(promise) };
 
-  const first = await serveLivePage(page("/pricing/"), render, options);
+  const first = await serveLivePage(page("/download/"), render, options);
   await Promise.all(waited);
   assert.equal(await first.text(), "<html>prices</html>");
-  const second = await serveLivePage(page("/pricing/"), render, options);
+  const second = await serveLivePage(page("/download/"), render, options);
   assert.equal(await second.text(), "<html>prices</html>");
   assert.equal(second.headers.get("cache-control"), livePageCacheControl);
   assert.equal(renders, 1);
@@ -95,23 +122,23 @@ test("the edge copy is served until it expires, and never across deployments", a
   assert.equal(first.headers.get("cache-control"), livePageCacheControl);
 
   // A new deployment renders afresh: the old HTML names files it no longer has.
-  await serveLivePage(page("/pricing/"), render, { ...options, version: "v2" });
+  await serveLivePage(page("/download/"), render, { ...options, version: "v2" });
   assert.equal(renders, 2);
 
   // Without the version binding nothing is stored, but browsers still get the short rule.
-  const uncached = await serveLivePage(page("/pricing/"), render, { cache });
+  const uncached = await serveLivePage(page("/download/"), render, { cache });
   assert.equal(renders, 3);
   assert.equal(uncached.headers.get("cache-control"), livePageCacheControl);
 
   // A failed render passes as it is and is not stored.
-  const failed = await serveLivePage(page("/download/"), async () => new Response("down", { status: 502 }), options);
+  const failed = await serveLivePage(page("/zh/download/"), async () => new Response("down", { status: 502 }), options);
   assert.equal(failed.status, 502);
   assert.equal(entries.size, 2);
 });
 
 test("a cached English page never overrides a visitor's language redirect", async () => {
   const { cache } = memoryCache();
-  const path = "/pricing/?plan=monthly";
+  const path = "/download/?source=site";
   vi.stubGlobal("caches", { default: cache });
   const render = vi.spyOn(openNext, "fetch").mockResolvedValueOnce(html());
   const first = await fetchSite(page(path));
@@ -120,7 +147,7 @@ test("a cached English page never overrides a visitor's language redirect", asyn
 
   const redirect = await fetchSite(page(path, { "Accept-Language": "zh-CN" }));
   assert.equal(redirect.status, 302);
-  assert.equal(redirect.headers.get("location"), "/zh/pricing/?plan=monthly");
+  assert.equal(redirect.headers.get("location"), "/zh/download/?source=site");
   assert.equal(redirect.headers.get("cache-control"), "private, no-store");
   assert.equal(match.mock.calls.length, 0);
 
