@@ -394,7 +394,7 @@ export function Shop({ lang }: { lang: Lang }) {
         </span>
       </div>
       <ShopSession lang={lang} />
-      <ShopHero eyebrow={t.eyebrow} title={t.title} motif="coin">
+      <ShopHero eyebrow={t.eyebrow} title={t.title}>
         {t.description}
       </ShopHero>
       {catalog?.trial && (
@@ -407,7 +407,6 @@ export function Shop({ lang }: { lang: Lang }) {
             </p>
           </div>
           <ShopButton
-            variant="highlight"
             className="shrink-0 max-narrow:w-full"
             render={<Link href={`/${LANG_PATHS[lang]}shop/account/`} />}
           >
@@ -666,8 +665,8 @@ export function Shop({ lang }: { lang: Lang }) {
                 >
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h3 className="text-subhead wrap-anywhere">{planName(product.name)}</h3>
-                      {selected && <Badge variant="brand">{t.planSelected}</Badge>}
+                      <h3 className="text-xl wrap-anywhere">{planName(product.name)}</h3>
+                      {selected && <Badge className="bg-indigo-soft text-indigo-ink">{t.planSelected}</Badge>}
                     </div>
                     {product.description && (
                       <p className="mt-3 text-sm/[1.7] whitespace-pre-line wrap-anywhere text-muted-foreground">
@@ -765,8 +764,8 @@ export function Shop({ lang }: { lang: Lang }) {
                           ) : (
                             <>
                               {sold(cardFigure) && cardTerms?.currency && (
-                                // Keyed by the amount: a new total rises in, so a change of quantity is seen to land.
-                                <p className="animate-arrive font-medium" key={cardFigure.totalCents}>
+                                // Fade the price in when a quantity change updates the total.
+                                <p className="animate-fade-in font-medium" key={cardFigure.totalCents}>
                                   {intl("seatTotalCard", {
                                     price: formatMoney(cardFigure.totalCents, cardTerms.currency, lang),
                                     days: cardTerms.periodDays,
@@ -776,7 +775,7 @@ export function Shop({ lang }: { lang: Lang }) {
                               {sold(usdtFigure) && usdtTerms && (
                                 <p
                                   className={cn(
-                                    "animate-arrive",
+                                    "animate-fade-in",
                                     sold(cardFigure) ? "text-muted-foreground" : "font-medium",
                                   )}
                                   key={`usdt:${usdtFigure.totalCents}`}
@@ -856,7 +855,7 @@ export function Shop({ lang }: { lang: Lang }) {
       )}
 
       <section className="store-process">
-        <h2 className="text-subhead">{t.processTitle}</h2>
+        <h2 className={shopHeadingClass}>{t.processTitle}</h2>
         <ol className="my-6 grid grid-cols-3 gap-7 max-narrow:grid-cols-[1fr] max-narrow:gap-4">
           {t.steps.map((step, index) => (
             <li className="flex items-start gap-3 text-md/prose" key={step}>

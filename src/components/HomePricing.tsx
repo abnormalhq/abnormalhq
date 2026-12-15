@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "~/components/ui/button";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import type { Lang } from "~/data/site";
@@ -47,14 +48,14 @@ export function HomePricing({
   const failed = isError && !catalog;
 
   const shopLink = (
-    <a className="post-button post-button-paper" href={shop}>
+    <Button size="lg" variant="outline" render={<a href={shop} />}>
       {copy.shopLink} <Icon name="arrow" className="size-3.5" />
-    </a>
+    </Button>
   );
   const pricingLink = (
-    <a className="post-button post-button-paper" href={pricing}>
+    <Button size="lg" variant="outline" render={<a href={pricing} />}>
       {copy.compareLink} <Icon name="arrow" className="size-3.5" />
-    </a>
+    </Button>
   );
 
   if (failed) {
@@ -62,9 +63,9 @@ export function HomePricing({
       <Notice title={copy.errorTitle} role="alert">
         {copy.errorBody}
         <Actions>
-          <button type="button" className="post-button" onClick={() => void refetch()}>
+          <Button type="button" size="lg" onClick={() => void refetch()}>
             {copy.retry}
-          </button>
+          </Button>
           {shopLink}
           {pricingLink}
         </Actions>
@@ -137,14 +138,14 @@ function Plans({ plans, copy }: { plans: readonly PlanView[]; copy: HomePricingC
               ),
             )}
           </ul>
-          <a
-            className={index === 0 ? "post-button" : "post-button post-button-paper"}
-            href={plan.href}
-            aria-label={plan.chooseLabel}
+          <Button
+            size="lg"
+            variant={index === 0 ? "default" : "outline"}
+            render={<a href={plan.href} aria-label={plan.chooseLabel} />}
           >
             {copy.plan.choose}
             <Icon name="arrow" className="size-4" />
-          </a>
+          </Button>
         </article>
       ))}
     </div>

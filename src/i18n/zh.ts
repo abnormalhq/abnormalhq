@@ -11,7 +11,7 @@ export const zh: CopyMessages = {
       "在 Abnormal Mail，一个邮箱就能收发邮件、安排日程和管理联系人。选一个 @abnormalhq.com 地址，或选择支持自有域名的套餐。",
     socialTitle: "Abnormal Mail — 让邮件回归简单。",
     socialDescription: "邮件、日历和通讯录，尽在你的私人邮箱。打开网页或常用的邮件应用就能使用。",
-    socialImageAlt: "Abnormal Mail 让邮件回归简单。长着翅膀的信封飞过晴朗的海湾，岸边立着红色信箱。",
+    socialImageAlt: "Abnormal Mail 让邮件回归简单。收件箱分为文件夹、邮件列表和阅读窗格。",
   },
   skipLink: "跳到主要内容",
   brandLabel: "Abnormal 首页",

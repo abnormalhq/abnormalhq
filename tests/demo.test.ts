@@ -14,10 +14,15 @@ for (const lang of langs) {
       assert.ok(markup.includes(`id="${fragment}"`));
       assert.ok(markup.includes(`href="#${fragment}"`));
     }
-    assert.ok(markup.includes(copies[lang].screens.inbox.alt));
+    for (const screen of ["inbox", "phone"] as const) {
+      const alt = renderToStaticMarkup(copies[lang].screens[screen].alt);
+      assert.ok(markup.includes(`alt="${alt}"`));
+    }
     assert.ok(markup.includes(`/screens/${lang}-inbox-1440.webp`));
     assert.ok(markup.includes(`/screens/${lang}-inbox-dark-1440.webp`));
-    assert.doesNotMatch(markup, /<iframe|<video|calendar-1440.webp/);
+    assert.ok(markup.includes(`/screens/${lang}-phone-390.webp`));
+    assert.ok(markup.includes(`/screens/${lang}-phone-dark-390.webp`));
+    assert.doesNotMatch(markup, /<iframe|<video|calendar-1440.webp|\/coast\//);
     assert.ok(markup.includes(`href="${demoUrl(lang)}"`));
   });
 

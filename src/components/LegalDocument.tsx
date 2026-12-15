@@ -19,7 +19,6 @@ import { legalStructuredData } from "~/lib/structured-data";
 import { Icon } from "./Icon";
 import { PageHeader } from "./PageHeader";
 import { JsonLd } from "~/components/ui/json-ld";
-import { PostageStamp } from "~/components/ui/coast-art";
 import { SectionToc } from "./SectionToc";
 
 export function LegalDocument({
@@ -49,14 +48,7 @@ export function LegalDocument({
     <>
       <JsonLd data={legalStructuredData(lang, currentPage, frontmatter)} />
       <section aria-labelledby="legal-title">
-        <PageHeader
-          id="legal-title"
-          title={title}
-          dot={t.dot}
-          lead={summary}
-          className="page-compact"
-          aside={<PostageStamp motif={currentPage === "/privacy/" ? "lock" : "letter"} />}
-        >
+        <PageHeader id="legal-title" title={title} dot={t.dot} lead={summary} className="page-compact">
           <DescriptionList variant="stacked" className="mt-6 flex flex-wrap gap-x-9 gap-y-3 text-base">
             <DescriptionItem>
               <DescriptionTerm className="text-label/body">{l.effective}</DescriptionTerm>

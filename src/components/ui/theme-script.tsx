@@ -11,7 +11,7 @@ import * as React from "react";
 
 const STORAGE_KEY = "abnormal-theme";
 /** The page's background (--bg) in each theme, for the browser's own chrome through <meta name="theme-color">. */
-const LIGHT = "#fffefb";
+const LIGHT = "#ffffff";
 const DARK = "#101010";
 
 type DefaultTheme = "system" | "light" | "dark";

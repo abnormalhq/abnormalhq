@@ -20,7 +20,7 @@ function Eyebrow({ className, ...props }: React.ComponentProps<"p">) {
 }
 
 /**
- * The headline of a landing page's first screen: 38px on a phone to 72px at 1440, in the display face at weight 500,
+ * The headline of a landing page's first screen: 38px on a phone to 72px at 1440, in the heading face at weight 600,
  * closed up as it grows. Three lines at most at every width: write it short. Chinese keeps normal spacing and opens the
  * leading a little, since its glyphs fill the whole em.
  */
@@ -30,7 +30,7 @@ function HeroTitle({ className, render, ...props }: React.ComponentProps<"h1"> &
     {
       "data-slot": "hero-title",
       className: cn(
-        "font-display text-hero font-medium tracking-hero text-balance [&:lang(zh)]:leading-[1.15] [&:lang(zh)]:tracking-normal",
+        "font-heading text-hero font-semibold tracking-hero text-balance [&:lang(zh)]:leading-[1.15] [&:lang(zh)]:tracking-normal",
         className,
       ),
       ...props,
@@ -40,7 +40,7 @@ function HeroTitle({ className, render, ...props }: React.ComponentProps<"h1"> &
 }
 
 /**
- * A section's title: 30px on a phone to 48px at 1440, in the display face at weight 500. It is the first thing in its
+ * A section's title: 30px on a phone to 48px at 1440, in the heading face at weight 600. It is the first thing in its
  * section and names what the section holds.
  */
 function SectionTitle({ className, render, ...props }: React.ComponentProps<"h2"> & { render?: RenderProp }) {
@@ -49,7 +49,7 @@ function SectionTitle({ className, render, ...props }: React.ComponentProps<"h2"
     {
       "data-slot": "section-title",
       className: cn(
-        "font-display text-section font-medium tracking-section text-balance [&:lang(zh)]:leading-[1.25] [&:lang(zh)]:tracking-normal",
+        "font-heading text-section font-semibold tracking-section text-balance [&:lang(zh)]:leading-[1.25] [&:lang(zh)]:tracking-normal",
         className,
       ),
       ...props,
@@ -68,7 +68,7 @@ function PageTitle({ className, render, ...props }: React.ComponentProps<"h1"> &
     {
       "data-slot": "page-title",
       className: cn(
-        "font-display text-[clamp(2.375rem,1.8rem+2.4vw,3.5rem)] leading-[1.08] font-medium tracking-section text-balance [&:lang(zh)]:leading-[1.2] [&:lang(zh)]:tracking-normal",
+        "font-heading text-[clamp(2.375rem,1.8rem+2.4vw,3.5rem)] leading-[1.08] font-semibold tracking-section text-balance [&:lang(zh)]:leading-[1.2] [&:lang(zh)]:tracking-normal",
         className,
       ),
       ...props,

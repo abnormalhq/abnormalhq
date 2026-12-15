@@ -28,7 +28,7 @@ export function Footer({ lang }: { lang: Lang }) {
 
   return (
     <footer className="site-foot">
-      <div className="coast-wrap foot-columns">
+      <div className="site-wrap foot-columns">
         <div className="foot-identity">
           <Brand lang={lang} />
           <p>{t.hero.mail.titleLines.join(t.space)}</p>
@@ -51,7 +51,7 @@ export function Footer({ lang }: { lang: Lang }) {
           </nav>
         ))}
       </div>
-      <div className="coast-wrap foot-line">
+      <div className="site-wrap foot-line">
         <span>
           {intl.rich("footer.copyright", { year: () => <CurrentYear buildYear={new Date().getFullYear()} /> })}
         </span>

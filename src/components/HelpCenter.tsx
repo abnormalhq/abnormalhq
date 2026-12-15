@@ -4,7 +4,6 @@ import { site, type Lang } from "~/data/site";
 import { getCopy } from "~/i18n";
 import { helpIndexStructuredData } from "~/lib/structured-data";
 import { HelpSearch } from "./HelpSearch";
-import { PostageStamp } from "~/components/ui/coast-art";
 import { Icon } from "./Icon";
 import { JsonLd } from "~/components/ui/json-ld";
 
@@ -48,7 +47,6 @@ export function HelpCenter({ lang }: { lang: Lang }) {
             title: h.title,
             dot: t.dot,
             lead: h.intro,
-            aside: <PostageStamp motif="lighthouse" />,
           }}
         >
           <div className="page-callout">

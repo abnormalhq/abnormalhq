@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "~/components/ui/button";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { ArrowRightIcon, ChevronDownIcon, GlobeIcon, MailIcon, TicketIcon, UserIcon } from "lucide-react";
 import Link from "next/link";
@@ -29,15 +30,6 @@ function readSearch(): string {
 function subscribeToHistory(onChange: () => void): () => void {
   window.addEventListener("popstate", onChange);
   return () => window.removeEventListener("popstate", onChange);
-}
-
-function subscribeToScroll(onChange: () => void) {
-  window.addEventListener("scroll", onChange, { passive: true });
-  return () => window.removeEventListener("scroll", onChange);
-}
-
-function readAtTop() {
-  return window.scrollY <= 12;
 }
 
 export function Header({
@@ -130,12 +122,8 @@ export function Header({
     };
   }, [menuOpen]);
 
-  // Let the landscape reach the top of the home page, then give the bar a solid reading surface.
-  const atTop = useSyncExternalStore(subscribeToScroll, readAtTop, () => true);
-  const overSky = atTop && !menuOpen && normalizedPath === localePath(lang, "/");
-
   return (
-    <header className="masthead fixed inset-x-0 top-0 z-header" data-sky={overSky || undefined} ref={header}>
+    <header className="masthead fixed inset-x-0 top-0 z-header" ref={header}>
       <div className="masthead-row">
         {brand}
         <nav className="masthead-links max-nav:hidden" aria-label={copy.navLabel}>
@@ -196,10 +184,10 @@ export function Header({
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-          <a className="masthead-action max-sm:hidden" href={links.shop}>
+          <Button size="lg" className="max-sm:hidden" render={<a href={links.shop} />}>
             {copy.buy}
             <ArrowRightIcon className="size-4" aria-hidden="true" />
-          </a>
+          </Button>
           <IconButton
             variant="ghost"
             className="hidden size-11 max-nav:inline-flex"
@@ -216,7 +204,7 @@ export function Header({
       </div>
       {/* Below the desktop bar the menu is a full screen under the header: 56px rows, closed by any tap on a row. */}
       <nav
-        className="fixed inset-x-0 top-14 bottom-0 overflow-y-auto overscroll-contain bg-background sm:top-19.75 nav:hidden"
+        className="fixed inset-x-0 top-(--masthead-height) bottom-0 overflow-y-auto overscroll-contain bg-background nav:hidden"
         id="mobile-nav"
         aria-label={copy.mobileNavLabel}
         hidden={!menuOpen}
@@ -248,9 +236,9 @@ export function Header({
           <a className="flex min-h-14 items-center border-b border-border text-lead font-medium" href={links.redeem}>
             {copy.haveCode}
           </a>
-          <a href={links.shop} className="post-button mt-8 w-full">
+          <Button size="lg" className="mt-8 w-full" render={<a href={links.shop} />}>
             {copy.buy}
-          </a>
+          </Button>
         </Container>
       </nav>
     </header>

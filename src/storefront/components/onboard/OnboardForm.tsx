@@ -33,7 +33,6 @@ import { cn } from "~/lib/utils";
 import { useOnboardCopy } from "~/storefront/components/copy/hooks";
 import { useTurnstile } from "~/storefront/components/Turnstile";
 import { AccountRow, fieldLabelClass, type RowInputs } from "./AccountRow";
-import { celebrate } from "./celebrate";
 import { Msg } from "./Msg";
 import { ResultPanel, panelClass } from "./ResultPanel";
 import { submitRedeem } from "./submit";
@@ -50,9 +49,9 @@ import {
   type Focus,
 } from "./reducer";
 
-/** One step of the form: a numbered square on the left; the step being filled in is "current" and its number turns ink-on-highlight-yellow. */
+/** The number on the left identifies the active step when a field has focus. */
 const stepClass =
-  "store-step grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3.5 gap-y-4 border-b border-dashed border-border py-6 [counter-increment:step] before:content-[counter(step,decimal-leading-zero)] max-narrow:gap-x-2.5 max-narrow:gap-y-3.5 max-narrow:py-5";
+  "store-step grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3.5 gap-y-4 border-b border-border py-6 [counter-increment:step] before:content-[counter(step,decimal-leading-zero)] max-narrow:gap-x-2.5 max-narrow:gap-y-3.5 max-narrow:py-5";
 const stepLabelClass =
   "flex min-h-7 flex-wrap items-center gap-2 text-md/[1.4] font-semibold tracking-title max-narrow:min-h-6";
 const stepHintClass = "mt-1 text-sm/[1.6] text-pretty text-muted-foreground";
@@ -317,21 +316,12 @@ export function OnboardForm({ lang, apiBase, defaultDomain, supportEmail, homePa
     focusedSeq.current = state.focus.seq;
     const element = focusElement(state.focus);
     if (state.focus.target === "result") {
-      // Settle the success heading's position first so the confetti does not fire from off-screen during smooth scrolling.
       element?.focus({ preventScroll: true });
       element?.scrollIntoView({ behavior: "instant", block: "center" });
     } else {
       element?.focus();
     }
   }, [state.focus, state.busy, submitWaiting]);
-
-  // Celebrate when everything activated; the focus effect already scrolled the heading into view, and leaving the page stops the confetti.
-  useEffect(() => {
-    if (!state.formHidden) return;
-    const controller = new AbortController();
-    void celebrate(resultTitle.current, controller.signal);
-    return () => controller.abort();
-  }, [state.formHidden]);
 
   /* ---- Submit ---- */
 
@@ -392,7 +382,7 @@ export function OnboardForm({ lang, apiBase, defaultDomain, supportEmail, homePa
               <h2 className="text-subhead max-narrow:text-xl">{t.ui.formTitle}</h2>
               <p className="mt-1.75 text-sm/body text-muted-foreground">{t.ui.formDescription}</p>
             </div>
-            <Badge className="gap-1.5 border-0 bg-highlight-muted text-label/body text-foreground">
+            <Badge className="gap-1.5 border-0 bg-indigo-soft text-label/body text-foreground">
               <span className="size-1.25 rounded-full bg-success" aria-hidden="true" />
               {t.ui.formBadge}
             </Badge>
@@ -499,7 +489,7 @@ export function OnboardForm({ lang, apiBase, defaultDomain, supportEmail, homePa
                   )}
                 </div>
                 <div className={stepControlClass}>
-                  <div className="grid gap-5 [&>*+*]:border-t [&>*+*]:border-dashed [&>*+*]:border-border [&>*+*]:pt-5">
+                  <div className="grid gap-5 [&>*+*]:border-t [&>*+*]:border-border [&>*+*]:pt-5">
                     {state.rows.map((row, index) => (
                       <AccountRow
                         key={row.id}

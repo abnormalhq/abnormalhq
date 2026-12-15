@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckIcon } from "lucide-react";
+import { CircleCheckIcon } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -27,21 +27,14 @@ import {
   formatMoney,
 } from "~/storefront/lib/shop";
 import { orderCoupon, recallCoupon } from "~/storefront/lib/coupon";
-import {
-  CARD_POLL_LIMIT_MS,
-  CARD_POLL_MS,
-  cardPollDelay,
-  markAwaiting,
-  orderSteps,
-  takeAwaiting,
-} from "~/storefront/lib/order-progress";
+import { CARD_POLL_LIMIT_MS, CARD_POLL_MS, cardPollDelay, orderSteps } from "~/storefront/lib/order-progress";
 import { keepConfirmedPayment } from "~/storefront/lib/order-query";
 import { describeShopError } from "~/storefront/lib/shop-error";
 import { useShopCopy } from "./copy/hooks";
 import { cn } from "~/lib/utils";
 import { withBase } from "~/storefront/site";
 import { supportEmail } from "~/storefront/config";
-import { celebrate } from "./onboard/celebrate";
+import { StatusLabel } from "~/components/ui/status-label";
 import { ShopDetails } from "./ShopDetails";
 import {
   ShopActions,
@@ -53,8 +46,6 @@ import {
   ShopOrderCode,
   ShopPanel,
   ShopProgress,
-  shopChipClass,
-  ShopSuccessMark,
   ShopTextLink,
   shopArriveClass,
   shopEmptyStateClass,
@@ -159,9 +150,6 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
   const [pollRound, setPollRound] = useState(0);
   // The round of polling that ran out without a payment: until then the page says it is waiting for the payment.
   const [pollEnded, setPollEnded] = useState(-1);
-  const successMark = useRef<HTMLDivElement>(null);
-  // This tab showed the order waiting for payment (now or before the trip to the payment page): its payment is celebrated.
-  const awaited = useRef(false);
   const order = result?.order;
   const paid = order?.status === "paid";
   const pending = order?.status === "pending";
@@ -173,7 +161,6 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
   const legacy = Boolean(order && isLegacy(order));
   const [usdtWatching, setUsdtWatching] = useState(false);
   const watching = pending && !legacy && (usdt ? usdtWatching : pollEnded !== pollRound);
-  const status = order?.status;
   // The discount code of this order: mail's own fields once it publishes them, until then what the shop page remembered at
   // checkout, as text so the store's value is stable (src/storefront/lib/coupon.ts).
   const remembered = useSyncExternalStore(
@@ -211,22 +198,6 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cardPolling, pollRound, queryClient, orderId, lang]);
 
-  // Confetti for a payment that was just made, once: not for opening an order that was paid some other day.
-  useEffect(() => {
-    if (!validId || !status) return;
-    if (status === "pending") {
-      awaited.current = true;
-      markAwaiting(orderId);
-      return;
-    }
-    if (status !== "paid") return;
-    if (takeAwaiting(orderId)) awaited.current = true;
-    if (!awaited.current) return;
-    const controller = new AbortController();
-    void celebrate(successMark.current, controller.signal);
-    return () => controller.abort();
-  }, [orderId, validId, status]);
-
   async function reconcile() {
     if (checkLock.current) return;
     checkLock.current = true;
@@ -247,7 +218,7 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
   }
 
   /**
-   * pay/usdt says the order is paid: read it again, and the code appears (and is celebrated) as for any other way of paying.
+   * pay/usdt says the order is paid: read it again, and the code appears as for any other way of paying.
    * The USDT panel stops polling once paid and the page's own polling is off for USDT orders, so a read that fails (or that
    * a replica answers with the order still pending) is tried again a few times before the error is shown.
    */
@@ -317,21 +288,13 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
       <ShopSession
         lang={lang}
         onSignedOut={() => {
-          // This order may only be visible to the account: re-read it after logging out. Reading a paid order again is
-          // not a new payment: it is not celebrated a second time.
-          awaited.current = false;
+          // This order may only be visible to the account. Re-read it after logging out.
           setError("");
           void queryClient.resetQueries({ queryKey: orderKey, exact: true });
         }}
       />
       <ShopHero
-        mark={
-          paid && (
-            <div ref={successMark} className="w-fit">
-              <ShopSuccessMark />
-            </div>
-          )
-        }
+        mark={paid && <CircleCheckIcon className="size-5 text-success" aria-hidden="true" />}
         eyebrow={heading.label}
         title={heading.title}
       >
@@ -438,21 +401,9 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
           <ShopPanel>
             <div className={shopHeadingRowClass}>
               <h2 className={shopHeadingClass}>{planName(order.productName)}</h2>
-              {/* Not StatusLabel: this badge draws its own indicator, a tick that pops or a beating dot. */}
-              <Badge className={cn(shopChipClass, paid && "text-success")}>
-                {/* A paid order ticks; one that is being watched for its payment shows a beating dot. */}
-                {paid ? (
-                  <CheckIcon className="size-3 animate-pop" strokeWidth={3} aria-hidden="true" />
-                ) : (
-                  watching && (
-                    <span className="relative grid size-1.5 place-items-center" aria-hidden="true">
-                      <span className="absolute size-full animate-ping rounded-full bg-current opacity-60" />
-                      <span className="size-full rounded-full bg-current" />
-                    </span>
-                  )
-                )}
+              <StatusLabel role="status" tone={paid ? "success" : watching ? "pending" : "muted"}>
                 {order.trial ? t.trial.title : paid ? t.paid : t.pending}
-              </Badge>
+              </StatusLabel>
             </div>
             {order.trial ? (
               <p className={shopTextClass}>{t.trial.title}</p>
@@ -483,7 +434,7 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
               // What the code took off, and the price before it: without this an order with a code looks like a plain
               // lower price (mail publishes such an order's original price as the price paid).
               <p className="mt-3 mb-6.5 flex flex-wrap items-center gap-x-2.5 gap-y-2 text-label/body text-muted-foreground">
-                <Badge variant="brand" className="h-auto border-0 py-0.75 text-label/body font-medium">
+                <Badge variant="success" className="h-auto border-0 py-0.75 text-label/body font-medium">
                   {intl("orderCoupon", {
                     code: couponUsed.code,
                     codeForm: couponUsed.code ? "withCode" : "withoutCode",
@@ -537,7 +488,7 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
               <h2 className={shopHeadingClass}>{t.codeTitle}</h2>
               {result.code ? (
                 <>
-                  <code className="mt-6 block animate-flash rounded-mark border border-dashed border-border bg-muted px-4.5 py-6.5 text-center font-mono text-[clamp(16px,3vw,24px)] tracking-caps wrap-anywhere select-all">
+                  <code className="mt-6 block rounded-mark border border-border bg-muted px-4.5 py-6.5 text-center font-mono text-[clamp(16px,3vw,24px)] tracking-caps wrap-anywhere select-all">
                     {result.code}
                   </code>
                   {result.codeStatus && result.codeStatus in t.statuses && (

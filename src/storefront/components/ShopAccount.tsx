@@ -325,7 +325,7 @@ export function ShopAccount({ lang }: { lang: Lang }) {
   return (
     <div className={cn(shopOrderPageClass, waiting && shopFillClass, showSignIn && "store-signin max-w-250")}>
       <ShopTextLink href={`/${LANG_PATHS[lang]}shop/`}>← {t.backToShop}</ShopTextLink>
-      <ShopHero eyebrow={t.accountEyebrow} title={t.accountTitle} motif="lock">
+      <ShopHero eyebrow={t.accountEyebrow} title={t.accountTitle}>
         {t.accountDescription}
       </ShopHero>
       {error && <ShopAlert>{error}</ShopAlert>}
@@ -567,7 +567,7 @@ export function ShopAccount({ lang }: { lang: Lang }) {
         </ShopPanel>
       ) : (
         <>
-          <ShopPanel className="store-session">
+          <ShopPanel>
             <div className={shopHeadingRowClass}>
               <h2 className={shopHeadingClass}>{intl("signedInAs", { email: account.email })}</h2>
               <ShopButton variant="outline" type="button" onClick={() => void signOut()}>

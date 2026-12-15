@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "~/components/ui/button";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { Label } from "~/components/ui/label";
@@ -77,7 +78,7 @@ export function PriceCalculator({
                       className={cn(
                         "flex min-h-12 w-full items-center flex-wrap justify-between gap-3 rounded-control border px-4 py-3 text-left text-sm/body wrap-anywhere transition-colors duration-150",
                         selected
-                          ? "border-foreground bg-(--sky-soft) font-bold text-foreground"
+                          ? "border-foreground bg-muted font-bold text-foreground"
                           : "border-input text-muted-foreground hover:border-border-strong hover:text-foreground",
                       )}
                     >
@@ -103,7 +104,7 @@ export function PriceCalculator({
         <p className="mt-auto text-label/prose text-muted-foreground">{c.estimate}</p>
       </div>
 
-      <div className="flex min-w-0 flex-col justify-between gap-8 border-dashed border-border bg-(--sky-soft) p-5 max-lg:border-t md:p-8 lg:border-l">
+      <div className="flex min-w-0 flex-col justify-between gap-8 border-border bg-muted p-5 max-lg:border-t md:p-8 lg:border-l">
         {chosen ? (
           <>
             <div>
@@ -142,9 +143,9 @@ export function PriceCalculator({
               </div>
             </div>
 
-            <a className="post-button w-full justify-between" href={chosen.href}>
+            <Button size="lg" className="w-full justify-between" render={<a href={chosen.href} />}>
               {c.checkout} <Icon name="arrow" className="size-4" />
-            </a>
+            </Button>
           </>
         ) : (
           <div className="my-auto text-sm/prose text-muted-foreground">

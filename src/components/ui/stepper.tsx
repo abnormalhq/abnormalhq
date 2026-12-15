@@ -4,9 +4,8 @@ import { cn } from "~/lib/utils";
 /**
  * Where someone is in a fixed sequence: checkout, onboarding, a setup wizard. It is an ordered list, so the count
  * and the position come from the markup, and the current step carries aria-current="step".
- * Each step has a `status`. A complete step shows a check in a filled disc, the current one its number in the signal
- * color (ink in light, yellow in dark and in the ink shell), an upcoming one a quiet outline; the line after a
- * complete step is filled. The check is a picture, so `statusLabel` says the same in words to a screen reader
+ * Each step has a `status`. A completed step shows a check in a filled disc and a filled line after it.
+ * A blue outline marks the current step. Upcoming steps have a neutral outline. The check is a picture, so `statusLabel` says the same in words to a screen reader
  * ("Completed"), in the page's language.
  * It shows progress and holds no state. To let people go back, put a link or a button in StepperTitle.
  * `orientation` is horizontal, for the top of a flow, or vertical, for a side column or a narrow screen. Name the

@@ -202,7 +202,7 @@ export function ShopSeats({
         </p>
       )}
       {stillAwaiting && (
-        <div className="mt-4 rounded-control bg-highlight-muted p-4" role="status">
+        <div className="mt-4 rounded-control bg-indigo-soft p-4" role="status">
           <p className="text-sm/[1.7]">{awaiting.invoiceUrl ? t.seatsPaymentRequired : t.seatsPaymentRequiredNoLink}</p>
           <ShopActions>
             {awaiting.invoiceUrl && (
@@ -264,7 +264,7 @@ export function ShopSeats({
             />
           </ShopField>
           {quote && (
-            <div className="rounded-control bg-highlight-muted p-4 text-sm/[1.7]" role="status">
+            <div className="rounded-control bg-indigo-soft p-4 text-sm/[1.7]" role="status">
               <p>
                 {quote.provider === "usdt"
                   ? intl("seatsQuoteOrder", {

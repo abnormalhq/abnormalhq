@@ -1,7 +1,6 @@
 /** Layout shared by the shop pages: page skeleton, panels, notices and order details. */
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
-import { PostageStamp } from "~/components/ui/coast-art";
 import { Alert } from "~/components/ui/alert";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
@@ -42,19 +41,17 @@ export const shopEmptyTextClass = "mt-2.5 max-w-none text-sm/[1.7]";
 /** One subscription or order block on the account page; from the second block on there is a thin line above. */
 export const shopAccountItemClass = "[&+&]:mt-5 [&+&]:border-t [&+&]:border-border [&+&]:pt-5";
 
-/** Panels and cards rise into place as they appear; the registry's reduced-motion rule leaves them simply shown. */
-export const shopArriveClass = "animate-arrive [animation-duration:0.28s]";
+/** A brief fade keeps layout stable as the catalog and order details load. */
+export const shopArriveClass = "animate-fade-in";
 
 export function ShopHero({
   eyebrow,
   title,
-  motif = "letter",
   mark,
   children,
 }: {
   eyebrow: ReactNode;
   title: ReactNode;
-  motif?: ComponentProps<typeof PostageStamp>["motif"];
   /** The success mark beside the label on a paid order. */
   mark?: ReactNode;
   children: ReactNode;
@@ -63,11 +60,12 @@ export function ShopHero({
     <header className="store-heading">
       <div className="flex items-center gap-3">
         {mark}
-        <Eyebrow className="store-label">{eyebrow}</Eyebrow>
+        <Eyebrow>{eyebrow}</Eyebrow>
       </div>
-      <PageTitle className="mt-3 text-section font-bold tracking-display wrap-anywhere">{title}</PageTitle>
+      <PageTitle className="mt-2 text-3xl font-semibold tracking-display wrap-anywhere max-narrow:text-2xl">
+        {title}
+      </PageTitle>
       {children && <PageLead className="mt-3 max-w-[62ch] text-md/[1.65] text-muted-foreground">{children}</PageLead>}
-      <PostageStamp motif={motif} className="store-postage" />
     </header>
   );
 }
@@ -143,7 +141,7 @@ export function ShopTestnetBadge({ children }: { children: ReactNode }) {
 /** An order's or a subscription's facts: the registry's receipt-style DescriptionList, each value at the end of its row. */
 export function ShopMeta({ children }: { children: ReactNode }) {
   return (
-    <DescriptionList variant="spread" className="mt-5 border-t border-dashed border-border text-sm/body">
+    <DescriptionList variant="spread" className="mt-5 border-t border-border text-sm/body">
       {children}
     </DescriptionList>
   );
@@ -224,37 +222,7 @@ export function ShopPageLoading({ children }: { children: ReactNode }) {
   );
 }
 
-/**
- * Payment went through: a highlighter disc pops in and its check draws itself. Decorative, the heading beside it says
- * the same in words.
- */
-export function ShopSuccessMark({ className }: { className?: string }) {
-  return (
-    <span
-      className={cn(
-        "grid size-12 animate-pop place-items-center rounded-full bg-highlight text-highlight-foreground [animation-duration:0.32s]",
-        className,
-      )}
-      aria-hidden="true"
-    >
-      <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth={2.5}>
-        <path
-          className="animate-draw"
-          d="M5 12.5l4.5 4.5L19 7.5"
-          pathLength={1}
-          strokeDasharray={1}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    </span>
-  );
-}
-
-/**
- * Where the order is: created, paid, and what the payment gives. The line after a step that has just been completed fills
- * from that step (keyed by status, so it runs again when the order turns paid on the open page).
- */
+/** Three steps show the current order state, including the next action after payment. */
 export function ShopProgress({
   label,
   doneLabel,
@@ -269,21 +237,13 @@ export function ShopProgress({
     <Stepper aria-label={label} className="mb-8 max-w-140">
       {steps.map((step, index) => (
         <StepperItem
-          key={`${step.key}:${step.status}`}
+          key={step.key}
           status={step.status}
           statusLabel={step.status === "complete" ? doneLabel : undefined}
-          className="data-[status=complete]:after:animate-fill-line"
         >
-          <StepperIndicator
-            className={cn(
-              "transition-[background-color,border-color,color] duration-300",
-              step.status === "current" && "animate-pop",
-            )}
-          >
-            {index + 1}
-          </StepperIndicator>
+          <StepperIndicator>{index + 1}</StepperIndicator>
           <StepperContent>
-            <StepperTitle className="text-sm/body transition-colors duration-300">{step.title}</StepperTitle>
+            <StepperTitle className="text-sm/body">{step.title}</StepperTitle>
           </StepperContent>
         </StepperItem>
       ))}

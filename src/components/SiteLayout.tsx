@@ -25,7 +25,7 @@ export function SiteLayout({ lang, children }: { lang: Lang; children: ReactNode
     const { label } = t.legalPages.find(({ path: candidate }) => candidate === page)!;
     return { href: path(page), label };
   };
-  // Body copy is Manrope and headings and the wordmark use Bricolage Grotesque, both from the theme's fonts in public/fonts.
+  // The theme supplies Manrope for the interface and Bricolage Grotesque for the wordmark and prices.
   preload("/fonts/Manrope-Variable.woff2", fontOptions);
   preload("/fonts/BricolageGrotesque-Variable.woff2", fontOptions);
   return (

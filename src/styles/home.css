@@ -1,203 +1,70 @@
 @layer components {
-  .seaside {
-    margin-top: calc(-1 * var(--masthead-height));
-    position: relative;
-    isolation: isolate;
+  .mail-intro {
     display: grid;
-    place-items: center;
-    min-height: clamp(max(44rem, 40vw), 100svh, max(54rem, 65vw));
-    padding: var(--masthead-height) var(--gutter) clamp(17rem, 37svh, max(20rem, 24vw));
-    background: var(--sky);
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2rem;
+    align-items: center;
+    padding-block: clamp(3rem, 6vw, 5.5rem) clamp(2rem, 4vw, 3.75rem);
   }
-  .seaside::before,
-  .phone-post > img {
-    filter: var(--coast-filter, none);
-  }
-  /* Keep both landmarks in frame. Cap the crop at about 8% per side and
-     extend the sky above the painting when the content makes the hero taller. */
-  .seaside::before {
-    content: "";
-    position: absolute;
-    inset: auto 0 0;
-    z-index: -1;
-    height: min(100%, 59vw);
-    background: var(--coast-image) center 64% / cover no-repeat;
-    mask-image: linear-gradient(transparent, var(--navy) 12%);
-  }
-  .seaside-copy {
-    position: relative;
-    display: grid;
-    justify-items: center;
-    min-width: 0;
-    text-align: center;
-    color: var(--text);
-  }
-  .flying-letter {
-    width: clamp(6.5rem, 8.6vw, 9rem);
-    margin-bottom: 1.25rem;
-    animation: glide 3.6s ease-in-out infinite;
-  }
-  .flying-letter [data-letter-wing] {
-    transform-origin: 14px 10px;
-    animation: flutter 1.8s ease-in-out infinite;
-  }
-  @keyframes glide {
-    0%,
-    100% {
-      translate: 0 0;
-    }
-    50% {
-      translate: 0 -0.4rem;
-    }
-  }
-  @keyframes flutter {
-    0%,
-    100% {
-      transform: rotate(7deg);
-    }
-    50% {
-      transform: rotate(-13deg);
-    }
-  }
-  .seaside h1 {
-    font-family: var(--display-face);
-    font-weight: 760;
-    font-size: clamp(3.75rem, 6.65vw, 7.75rem);
-    letter-spacing: -0.055em;
-    line-height: 1;
-  }
-  .seaside h1 span {
+  .mail-intro h1 span {
     white-space: nowrap;
   }
-  .seaside h1:lang(zh) {
-    font-size: clamp(3.5rem, 6.2vw, 6.8rem);
-    letter-spacing: -0.045em;
-    line-height: 1.16;
-  }
-  .seaside-lead {
-    margin-block: 1.375rem 2rem;
-    max-width: 29em;
-    font-size: clamp(1.125rem, 1.46vw, 1.45rem);
+  .mail-lead {
+    margin-top: 1.125rem;
+    max-width: 28em;
+    font-size: var(--text-lead);
+    color: var(--text-secondary);
+    line-height: 1.55;
     text-wrap: balance;
-    font-weight: 530;
-    line-height: 1.5;
-    letter-spacing: -0.018em;
   }
-  .seaside-lead:lang(zh) {
-    max-width: 26em;
-    line-height: 1.75;
+  .mail-lead:lang(zh) {
+    max-width: 24em;
+    line-height: 1.7;
   }
-  .seaside-actions {
+  .mail-links {
     display: flex;
-    align-items: center;
-    gap: 1rem;
-  }
-  .seaside-actions .post-button {
-    min-height: 3.375rem;
-    font-size: clamp(1rem, 1.23vw, 1.2rem);
-  }
-  .seaside-actions .post-button-paper svg {
-    width: 0.9em;
-    height: 0.9em;
+    gap: 0.75rem;
+    flex-wrap: wrap;
   }
   .trial-note {
-    position: absolute;
-    top: calc(100% + 1.125rem);
-    padding: 0.3rem 0.8rem;
-    background: color-mix(in srgb, var(--sky-soft) 88%, transparent);
-    border-radius: 0.65rem;
-    text-wrap: balance;
+    margin-top: 0.875rem;
     font-size: var(--text-sm);
+    color: var(--text-secondary);
+    text-wrap: balance;
   }
-  .trial-note .post-link {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
-  .scroll-coast {
-    position: absolute;
-    bottom: 1.75rem;
-    left: 50%;
-    translate: -50%;
-    display: grid;
-    place-items: center;
-    width: 2.875rem;
-    aspect-ratio: 1;
-    background: var(--paper);
-    border: 2px solid var(--ink);
-    border-radius: 50%;
-    color: var(--navy);
-    box-shadow: var(--lift);
-    transition: translate 0.2s;
-  }
-  .scroll-coast:hover {
-    translate: -50% 0.25rem;
-  }
-  /* The portrait's moon sits lower in the sky. On short phones and small
-     tablets in landscape the wider painting keeps it clear of the headline. */
-  @media (width < 26rem), (max-aspect-ratio: 2/3), (width >= 48rem) and (max-aspect-ratio: 4/5) {
-    .seaside::before {
-      height: min(100%, 210vw);
-      background-image: var(--coast-portrait);
-      background-position: center bottom;
+  @media (width < 66rem) {
+    .mail-intro {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.5rem;
     }
   }
-  @media (width < 48rem), (max-aspect-ratio: 4/5) {
-    .seaside {
-      min-height: clamp(40rem, 100svh, 80rem);
-      padding: var(--masthead-height) 1rem clamp(14rem, 31svh, 24rem);
-    }
-    .seaside h1 {
-      font-size: clamp(2.875rem, 14.25vw, 5.625rem);
-      line-height: 0.98;
-    }
-    .seaside h1:lang(zh) {
-      font-size: clamp(2.5rem, 11.25vw, 5.5rem);
-    }
-    .seaside h1:lang(en) span {
+  @media (width < 30rem) {
+    .mail-intro h1:lang(en) span {
       display: block;
     }
-    .seaside-lead {
-      margin-block: 1.25rem 1.625rem;
-      max-width: 24em;
-      font-size: clamp(1rem, 4.25vw, 1.25rem);
+    .mail-lead {
+      font-size: var(--text-md);
     }
-    .seaside-actions {
-      gap: 0.7rem;
-    }
-    .seaside-actions .post-button {
-      min-height: 3rem;
-      padding: 0.7rem clamp(0.55rem, 3.6vw, 1.5rem);
+    .mail-links {
       gap: 0.5rem;
-      font-size: clamp(0.875rem, 3.95vw, 1rem);
-    }
-    .scroll-coast {
-      bottom: 1.1rem;
-      width: 2.5rem;
-    }
-    .trial-note {
-      font-size: var(--text-label);
     }
   }
-}
 
-@layer components {
   .home-section {
-    padding-block: clamp(4rem, 7vw, 6.5rem);
+    padding-block: clamp(3.5rem, 6vw, 5.5rem);
     font-size: var(--text-md);
   }
-  .coast-title {
-    font-family: var(--display-face);
-    font-size: clamp(2.3rem, 4.35vw, 4rem);
-    font-weight: 730;
-    letter-spacing: -0.05em;
-    line-height: 1.06;
+  .section-title {
+    font-size: var(--text-section);
+    font-weight: 650;
+    letter-spacing: var(--tracking-section);
+    line-height: 1.15;
   }
-  .coast-title:lang(zh) {
-    font-size: clamp(1.875rem, 3.8vw, 3.5rem);
+  .section-title:lang(zh) {
     line-height: 1.25;
-    letter-spacing: -0.035em;
+    letter-spacing: 0;
   }
-  .coast-lead {
+  .section-lead {
     margin-top: 1.25rem;
     font-size: var(--text-lead);
     color: var(--text-secondary);
@@ -212,9 +79,8 @@
     margin-bottom: clamp(2rem, 4vw, 3.5rem);
   }
   .home-section h3 {
-    font-family: var(--display-face);
     font-size: var(--text-xl);
-    font-weight: 700;
+    font-weight: 650;
     line-height: 1.2;
     margin-bottom: 0.625rem;
   }
@@ -224,15 +90,15 @@
   }
 
   .tour {
-    position: relative;
-    text-align: center;
-    padding-top: clamp(2.75rem, 5vw, 5rem);
-    padding-bottom: 0;
+    padding-block: 0;
   }
   .tour-controls {
     position: relative;
-    padding-top: 1rem;
-    margin-top: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    padding-block: 0.75rem;
   }
   .tour-anchor {
     position: absolute;
@@ -240,64 +106,62 @@
   }
   .tour-links {
     display: flex;
-    justify-content: center;
-    gap: 0.25rem;
-    margin: 0 auto 1.25rem;
-    padding: 0.375rem;
-    background: var(--sky-soft);
-    border-radius: 1rem;
-    width: fit-content;
-    font-size: var(--text-nav);
-    font-weight: 680;
+    flex-shrink: 0;
+    gap: 0.125rem;
+    padding: 0.25rem;
+    background: var(--control);
+    border-radius: var(--radius-control);
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+    font-weight: 550;
   }
   .tour-links a {
-    padding: 0.75rem 1.25rem;
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 0.6rem;
-    line-height: 1.25;
-    border-radius: 0.7rem;
-    transition: background-color 0.15s;
+    gap: 0.5rem;
+    padding: 0.5rem 0.875rem;
+    line-height: 1.3;
+    border-radius: var(--radius-chip);
+    transition:
+      background-color 0.15s,
+      color 0.15s;
   }
   .tour-links a:hover {
     background: var(--control);
+    color: var(--text);
   }
   .tour-links [aria-current],
   .tour-links [aria-current]:hover {
-    color: var(--navy);
-    background: var(--highlight);
-    box-shadow:
-      0 2px 0 var(--ink),
-      inset 0 0 0 1.5px var(--ink);
+    color: var(--text);
+    background: var(--segment);
+    box-shadow: var(--control-shadow);
   }
   .tour-links svg {
     width: 1.15em;
     height: 1.15em;
   }
   .tour-caption {
-    font-size: var(--text-md);
+    font-size: var(--text-sm);
     color: var(--text-secondary);
-    margin: 0 auto 2.25rem;
-    text-wrap: balance;
+    text-align: end;
+    text-wrap: pretty;
   }
   .tour-frame {
     background: var(--card);
-    border-radius: var(--radius-tile);
-    border: 2px solid var(--ink);
-    box-shadow:
-      0 4px 0 var(--ink),
-      var(--soft-shadow);
+    border-radius: var(--radius-panel);
+    border: 1px solid var(--border);
+    box-shadow: var(--soft-shadow);
     overflow: hidden;
   }
   .mail-screen {
     width: 100%;
     height: auto;
   }
-  /* Keep the night film and its poster close to the page without dimming playback controls. */
-  .tour-frame video {
-    @variant dark {
-      filter: saturate(0.22) brightness(0.94) contrast(1.08);
+  @media (width < 40rem) {
+    .tour-frame[data-view="screens"] {
+      max-width: 24rem;
+      margin-inline: auto;
     }
   }
   .tour-frame .tour-interactive {
@@ -326,7 +190,7 @@
     font-size: var(--text-sm);
   }
   .media-info summary {
-    font-weight: 700;
+    font-weight: 650;
   }
   .transcript {
     text-align: left;
@@ -347,14 +211,14 @@
     column-gap: clamp(1.75rem, 6vw, 5rem);
   }
   :is(.everyday-list, .answer-list) details {
-    border-top: 1px dashed var(--border-strong);
+    border-top: 1px solid var(--border);
   }
   :is(.everyday-list, .answer-list) summary {
     display: flex;
     gap: 1rem;
     align-items: center;
-    padding-block: 1.5rem;
-    font-weight: 700;
+    padding-block: 1.25rem;
+    font-weight: 600;
     font-size: clamp(1rem, 1.35vw, 1.25rem);
     line-height: 1.4;
     letter-spacing: -0.025em;
@@ -389,17 +253,13 @@
   }
 
   .privacy-post {
-    background: var(--sky-soft);
-    border-block: 1px dashed var(--border-strong);
+    background: var(--sidebar);
+    border-block: 1px solid var(--border);
   }
   .privacy-post .home-section {
     padding-block: clamp(2.5rem, 5vw, 4rem);
   }
-  .security-stamp {
-    width: clamp(10rem, 19vw, 16rem);
-    filter: drop-shadow(0 0.35rem 0.4rem var(--input));
-  }
-  .coast-title + .post-link {
+  .pricing-overview .section-title + .post-link {
     margin-top: 1.125rem;
   }
   .protection-list {
@@ -407,7 +267,7 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 2rem;
     padding-top: 2.5rem;
-    border-top: 1px dashed var(--border-strong);
+    border-top: 1px solid var(--border);
   }
 
   .platforms,
@@ -429,7 +289,7 @@
     display: grid;
     place-items: center;
     position: relative;
-    background-color: var(--sky);
+    background-color: var(--sidebar);
     border-radius: var(--radius-tile);
     padding: 2rem 1.25rem;
     overflow: hidden;
@@ -452,7 +312,7 @@
     align-items: flex-start;
     gap: 1rem;
     padding-block: 1.25rem;
-    border-top: 1px dashed var(--border-strong);
+    border-top: 1px solid var(--border);
   }
   .platform-list li:last-child {
     padding-bottom: 0;
@@ -469,8 +329,8 @@
   }
 
   .plan-section {
-    background: var(--sky-soft);
-    border-block: 1px dashed var(--border-strong);
+    background: var(--sidebar);
+    border-block: 1px solid var(--border);
   }
   .pricing-overview {
     display: grid;
@@ -487,7 +347,7 @@
   }
   .address-search > p:first-child {
     font-size: var(--text-md);
-    font-weight: 750;
+    font-weight: 650;
   }
   .plan-trial,
   .plan-notice-actions {
@@ -498,16 +358,16 @@
     margin-block: 1.5rem;
   }
   .plan-trial a {
-    font-weight: 700;
+    font-weight: 650;
     text-decoration: underline;
   }
   .plan-notice {
     padding: 1.5rem;
-    border: 1px dashed var(--border-strong);
+    border: 1px solid var(--border);
     border-radius: var(--radius-panel);
   }
   .plan-notice-title {
-    font-weight: 700;
+    font-weight: 650;
   }
   .plans-grid {
     display: grid;
@@ -519,10 +379,9 @@
     grid-template-rows: subgrid;
     grid-row: span 3;
     padding: clamp(1.25rem, 2vw, 1.75rem);
-    border: 1px solid var(--border-strong);
+    border: 1px solid var(--border);
     border-radius: var(--radius-tile);
     background: var(--card);
-    box-shadow: var(--soft-shadow);
     overflow-wrap: anywhere;
   }
   .plan-price strong {
@@ -540,7 +399,7 @@
     font-size: var(--text-sm);
   }
   .plan-card ul {
-    border-top: 1px dashed var(--border-strong);
+    border-top: 1px solid var(--border);
     padding-block: 1rem 0.5rem;
   }
   .plan-card li {
@@ -568,7 +427,7 @@
     margin-top: 1.25rem;
   }
   .answer-list details:last-child {
-    border-bottom: 1px dashed var(--border-strong);
+    border-bottom: 1px solid var(--border);
   }
 
   @media (width < 64rem) {
@@ -578,9 +437,6 @@
     .phone-post {
       align-self: center;
     }
-    .security-stamp {
-      width: 9rem;
-    }
     .questions {
       grid-template-columns: 1fr;
     }
@@ -589,24 +445,26 @@
     .home-section {
       font-size: var(--text-nav);
     }
-    .tour-links {
-      width: 100%;
-      padding: 0.25rem;
-      gap: 0;
+    .tour-frame[data-view="calendar"] {
+      overflow-x: auto;
+    }
+    .tour-frame[data-view="calendar"] .mail-screen {
+      min-width: 90rem;
+    }
+    .tour-controls {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.75rem;
     }
     .tour-links a {
       flex: 1;
-      padding: 0.625rem 0.15rem;
+      padding: 0.5rem 0.125rem;
       font-size: var(--text-label);
       flex-direction: column;
       gap: 0.35rem;
     }
     .tour-caption {
-      margin-bottom: 1.5rem;
-      font-size: var(--text-sm);
-    }
-    .tour-frame {
-      border-radius: 0.8rem;
+      text-align: start;
     }
     .everyday-list,
     .protection-list,
@@ -617,14 +475,6 @@
     .protection-list {
       padding-top: 1.5rem;
       gap: 1.5rem;
-    }
-    .privacy-post .home-intro {
-      flex-direction: column-reverse;
-      align-items: start;
-    }
-    .security-stamp {
-      align-self: end;
-      margin-bottom: -0.75rem;
     }
     .address-search {
       justify-self: start;
