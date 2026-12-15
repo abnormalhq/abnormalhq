@@ -940,7 +940,7 @@ paid orders in the mock, so set one up on the live domain first.
   the Worker builds the response headers itself, taking only `Content-Type` and `Retry-After` from mail (likewise for the redeem API, just with `Cache-Control: no-store`), and does not expose upstream CORS, CSP, framework or timing headers.
   Product data, orders and redeem codes are never put into the static page build output: the shop and the home page's pricing section
   read the catalog in the browser, and the pricing page (`/pricing/`) is rendered on the Worker for each request, reading `catalog` from
-  mail over the same `MAIL` binding (`src/storefront/lib/catalog-server.ts`: `GET`, `Accept-Language` of the page, no cookie, 3 second
+  mail over the same `MAIL` binding (`src/storefront/lib/catalog-server.ts`: `GET`, `Accept-Language` of the page, no cookie, five-second
   timeout). That one server-side read keeps a validated answer in the Worker's cache for 60 seconds per language, so prices on the
   pricing page can trail a change in the sales settings by up to a minute; checkout always prices the order in mail. Pages use `Referrer-Policy: same-origin`, keeping the Origin of same-origin forms and avoiding sending the referring page cross-site.
 - Order creation, payment, active order lookup, renewal, login and login link verification are each rate limited by mailhq; the proxy preserves `CF-Connecting-IP`. Neither side logs request bodies, response bodies, cookies, signing keys or redeem codes.

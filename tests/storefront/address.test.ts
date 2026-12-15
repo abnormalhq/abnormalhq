@@ -498,6 +498,21 @@ test("pricing catalog: a good answer is reused for a minute per language; nothin
   expect(catalogCacheKey("zh")).not.toBe(catalogCacheKey("en"));
 });
 
+test("a mixed catalog survives a cache round trip without another request or unvalidated fields", async () => {
+  const cache = memoryCache();
+  const seat = { ...catalogResponse.products[0], id: "seatplanabcdefg", kind: "seat", seatMin: 2, seatMax: 50 };
+  const mail = vi.fn(async () => Response.json({ ...catalogResponse, seatProducts: [seat] }));
+  const first = await readCatalog({ fetch: mail }, mailOrigin, "en", cache);
+  expect(first?.seatProducts?.[0]).toMatchObject({ minQuantity: 2, maxQuantity: 50 });
+  const saved = await cache.match(catalogCacheKey("en"));
+  const stored = await saved!.json();
+  expect(stored.seatProducts[0]).toMatchObject({ planKind: "seats" });
+  expect(stored.seatProducts[0]).not.toHaveProperty("enabled");
+  const second = await readCatalog({ fetch: mail }, mailOrigin, "en", cache);
+  expect(second).toStrictEqual(first);
+  expect(mail).toHaveBeenCalledOnce();
+});
+
 test("pricing catalog: an error, a redirect, an unknown shape or a dead binding gives null and caches nothing", async () => {
   vi.spyOn(console, "warn").mockImplementation(() => {});
   const cache = memoryCache();

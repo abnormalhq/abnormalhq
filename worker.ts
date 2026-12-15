@@ -6,7 +6,7 @@
  * The storefront API (/api/onboard/*, /api/shop/*) is a proxy to mail over the MAIL Service Binding (src/storefront/worker/); it never reaches Next.js.
  * The promo videos (/video/*.mp4) are the only static files that pass through here (assets.run_worker_first in wrangler.jsonc): the asset service
  * ignores Range requests, which browsers need to play video, so the Worker cuts the ranges itself (src/lib/range.ts).
- * The pages rendered on every request (/pricing/, /download/) are kept for a minute in the Worker's cache and in browsers (src/lib/edge-cache.ts).
+ * The Worker caches download HTML for one minute. Pricing caches only validated catalog data so a retry can render fresh prices.
  */
 import handler from "./.open-next/worker.js";
 import { revalidateInBrowser } from "./src/lib/cache.ts";
