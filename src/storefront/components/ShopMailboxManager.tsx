@@ -54,8 +54,9 @@ import { LoadingState } from "~/components/ui/spinner";
 /** The action open on one mailbox: only one at a time on the page. */
 type Open = { mailboxId: string; kind: "password" | "delete" } | { orderId: string; kind: "create" } | null;
 
-/** A mailbox just set up: its password is shown this once, like on the redeem page. */
+/** A password just created or reset by the buyer, available in memory until dismissed. */
 interface Created {
+  reset: boolean;
   orderId: string;
   email: string;
   password: string;
@@ -113,7 +114,7 @@ export function ShopMailboxManager({
     return () => controller.abort();
   }, [lang, reload, refresh, t, intl]);
 
-  // The password of a mailbox just created is shown only once: ask before a reload or closed tab drops it.
+  // A newly created or reset password is shown only once: ask before a reload or closed tab drops it.
   useEffect(() => {
     if (!created) return;
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
@@ -224,7 +225,7 @@ export function ShopMailboxManager({
                 act(
                   async () => {
                     const result = await createAccountMailbox({ orderId: group.orderId, ...input }, lang);
-                    setCreated({ orderId: group.orderId, email: result.email, password: input.password });
+                    setCreated({ orderId: group.orderId, email: result.email, password: input.password, reset: false });
                   },
                   { replaceCreated: true },
                 )
@@ -232,7 +233,7 @@ export function ShopMailboxManager({
               onPassword={(mailbox, password) =>
                 act(async () => {
                   await setAccountMailboxPassword(mailbox.id, password, lang);
-                  return intl("mailboxPasswordSaved", { email: mailbox.email });
+                  setCreated({ orderId: group.orderId, email: mailbox.email, password, reset: true });
                 })
               }
               onStatus={(mailbox) =>
@@ -339,7 +340,9 @@ function MailboxGroup({
       )}
       {created && (
         <div className="mt-5 rounded-control border border-border p-4" role="status">
-          <p className="text-sm/[1.7]">{intl("mailboxCreated", { email: created.email })}</p>
+          <p className="text-sm/[1.7]">
+            {intl(created.reset ? "mailboxPasswordSaved" : "mailboxCreated", { email: created.email })}
+          </p>
           <InputGroup size="lg" className="mt-3 max-w-105">
             <InputGroupInput readOnly value={created.password} aria-label={t.mailboxCreatedPassword} />
             <CopyButton

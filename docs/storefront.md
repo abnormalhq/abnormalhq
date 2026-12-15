@@ -23,7 +23,11 @@ The order, renewal and account pages depend on a purchase or login session: they
 
 Buying happens at `/shop/` with a card (Stripe) or USDT on TRON (TRC-20, sent to an address of the order's own and confirmed on chain); the order page collects the code after payment, and "My account" manages mailboxes, orders and subscriptions. Linux DO Credit (LDC) was retired in contract version 4: orders paid with it are published as `legacy` and stay readable, their codes keep working, and a subscription first paid with it is renewed by hand with a card.
 
+The catalog request started by the HTML times out after 15 seconds, just like a normal shop request. If it fails before a response arrives, the shop asks once more after hydration. A trial or upgrade plan with a zero quota setting uses the server's default storage allowance.
+
 The checkout shows skeletons while loading and a spinner on the button while creating an order. A refused checkout scrolls into view. The order page shows three steps (order created, payment and code) from `orderSteps` in `src/storefront/lib/order-progress.ts`. A status label reports the payment state and a check beside the heading confirms success. Payment polling and activation continue to work with reduced motion.
+
+Login, registration, account password changes and resets offer a show/hide control for each password field. A successful mailbox creation or password reset in My account offers the buyer a one-time copy of the password just submitted. That value lives in component state until dismissal or navigation. The account API never needs to return an older password.
 
 ## Discount codes
 

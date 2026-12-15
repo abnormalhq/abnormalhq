@@ -4,11 +4,12 @@ import { Button } from "~/components/ui/button";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { Label } from "~/components/ui/label";
+import { NativeSelect } from "~/components/ui/native-select";
 import type { Lang } from "~/data/site";
 import type { Copy } from "~/i18n/types";
-import { calculatorOptions, calculatorRange } from "~/lib/calculator";
+import { calculatorOptions, calculatorRange, nearbyCounts, OWN_DOMAIN } from "~/lib/calculator";
 import { cn } from "~/lib/utils";
-import type { ShopCatalog } from "~/storefront";
+import { catalogDomains, catalogPlans, type ShopCatalog } from "~/storefront";
 import { ShopSeatStepper } from "~/storefront/components/ShopSeatStepper";
 import { Icon } from "./Icon";
 
@@ -36,9 +37,14 @@ export function PriceCalculator({
   const c = copy.calculator;
   const range = calculatorRange(catalog);
   const [count, setCount] = useState(range?.min ?? 1);
+  const [domain, setDomain] = useState("");
   const [chosenId, setChosenId] = useState<string | null>(null);
   if (!range) return null;
-  const options = calculatorOptions(catalog, count, lang, copy, shop, intl);
+  const domains = catalogDomains(catalog);
+  const own = catalogPlans(catalog).some((product) => product.customDomains);
+  const options = calculatorOptions(catalog, count, lang, copy, shop, intl, domain);
+  const alternatives = options.length ? [] : nearbyCounts(catalog, count, domain);
+  const mailboxCount = (n: number) => (n === 1 ? copy.plan.mailboxOne : intl("pricing.plan.mailboxes", { count: n }));
   // The plan picked stays picked while it still fits the count; otherwise the first plan that fits.
   const chosen = options.find((option) => option.id === chosenId) ?? options[0];
 
@@ -60,6 +66,29 @@ export function PriceCalculator({
             moreLabel={c.more}
           />
         </div>
+
+        {(domains.length > 1 || own) && (
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <Label className="page-subheading" htmlFor={`${id}-domain`}>
+              {c.domain}
+            </Label>
+            <NativeSelect
+              size="lg"
+              className="w-auto max-w-full"
+              id={`${id}-domain`}
+              value={domain}
+              onChange={(event) => setDomain(event.currentTarget.value)}
+            >
+              <option value="">{c.anyDomain}</option>
+              {own && <option value={OWN_DOMAIN}>{c.ownDomain}</option>}
+              {domains.map((value) => (
+                <option key={value} value={value}>
+                  @{value}
+                </option>
+              ))}
+            </NativeSelect>
+          </div>
+        )}
 
         {options.length > 0 ? (
           <div role="group" aria-labelledby={`${id}-plans`}>
@@ -93,12 +122,20 @@ export function PriceCalculator({
             </ul>
           </div>
         ) : (
-          <p
-            className="rounded-mark border border-border bg-muted/60 px-4 py-3 text-sm/prose text-muted-foreground"
-            role="status"
-          >
-            {intl("pricing.calculator.none", { count: String(count) })}
-          </p>
+          <div>
+            <p className="text-sm/prose text-muted-foreground" role="status">
+              {intl("pricing.calculator.none", { count: String(count) })}
+            </p>
+            {alternatives.length > 0 && (
+              <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label={c.nearby}>
+                {alternatives.map((n) => (
+                  <Button type="button" variant="outline" key={n} onClick={() => setCount(n)}>
+                    {mailboxCount(n)}
+                  </Button>
+                ))}
+              </div>
+            )}
+          </div>
         )}
 
         <p className="mt-auto text-label/prose text-muted-foreground">{c.estimate}</p>
@@ -111,7 +148,7 @@ export function PriceCalculator({
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1.5 text-muted-foreground">
                 <span className="text-sm font-bold text-foreground">{c.summaryTitle}</span>
                 <span className="min-w-0 font-mono text-label wrap-anywhere tabular-nums">
-                  {chosen.name} × {count}
+                  {chosen.name} · {mailboxCount(count)}
                 </span>
               </div>
 
@@ -148,8 +185,9 @@ export function PriceCalculator({
             </Button>
           </>
         ) : (
-          <div className="my-auto text-sm/prose text-muted-foreground">
-            {intl("pricing.calculator.none", { count: String(count) })}
+          <div className="my-auto">
+            <p className="text-sm font-bold">{c.summaryTitle}</p>
+            <p className="mt-2 text-sm/prose text-muted-foreground">{c.intro}</p>
           </div>
         )}
       </div>

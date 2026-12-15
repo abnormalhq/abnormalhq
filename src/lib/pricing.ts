@@ -146,9 +146,8 @@ export function planView(
       card: cardRow ?? compare.none,
       usdt: usdtRow ?? compare.none,
       billing: days > 0 ? intl("pricing.plan.billingPeriod", { period }) : t.billingOnce,
-      // A card subscription renews at its card price by itself. USDT renewals are priced by the shop at the time, so a
-      // USDT-only plan states only its period.
-      renewal: days > 0 ? (cardRow ?? intl("pricing.plan.billingPeriod", { period })) : compare.noRenewal,
+      renewal:
+        days > 0 ? [cardRow, usdtRow && t.usdtManual].filter(Boolean).join(" · ") || compare.none : compare.noRenewal,
       mailboxes:
         seat && seat.maxQuantity > seat.minQuantity
           ? intl("pricing.plan.seatMailboxes", { min: seat.minQuantity, max: seat.maxQuantity })

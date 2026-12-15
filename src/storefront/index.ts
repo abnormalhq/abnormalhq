@@ -8,7 +8,7 @@
 
 export { normalizeUsername, usernameProblem } from "./lib/onboard.ts";
 export { planName, sizeLabel } from "./lib/plan-text.ts";
-export { rememberAddress, shopHref, type ChosenAddress } from "./lib/address.ts";
+export { forgetAddress, parseAddress, rememberAddress, shopHref, type ChosenAddress } from "./lib/address.ts";
 export {
   catalogDomains,
   catalogPlans,
@@ -17,6 +17,7 @@ export {
   formatUsdt,
   isSeatProduct,
   seatTotals,
+  SHOP_PRICE_MAX_CENTS,
   ShopApiError,
   type SeatProduct,
   type ShopCatalog,

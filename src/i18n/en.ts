@@ -327,7 +327,7 @@ export const en: CopyMessages = {
     retry: "Try again",
     shopLink: "Open the shop",
     priceNote:
-      "Prices are card prices; plans that take USDT show the USDT price too. You review the order before paying, and nothing is charged until you do.",
+      "Each plan lists the payment methods it accepts. Card subscriptions renew automatically. USDT subscriptions renew manually. Review your order before paying.",
     plan: {
       oneDay: "day",
       days: "{days} days",
@@ -350,6 +350,7 @@ export const en: CopyMessages = {
       cardSeatUnitPeriod: "by card / mailbox / {period}",
       usdtUnitOnce: "USDT / purchase",
       usdtUnitPeriod: "USDT / {period}",
+      usdtManual: "Renew USDT subscriptions manually",
       seatUsdtUnitOnce: "USDT / mailbox",
       seatUsdtUnitPeriod: "USDT / mailbox / {period}",
       seatCardRowOnce: "{price} per mailbox",
@@ -435,6 +436,10 @@ export const en: CopyMessages = {
       fewer: "One mailbox fewer",
       more: "One mailbox more",
       plans: "Plans that fit",
+      domain: "Domain",
+      anyDomain: "Any domain",
+      ownDomain: "Use my own domain",
+      nearby: "Nearest available quantities",
       total: "Total",
       renewal: "Then {price}",
       usdtUnitOnce: "USDT / purchase",
@@ -444,7 +449,7 @@ export const en: CopyMessages = {
       estimate:
         "Worked out from the shop's current prices. The shop confirms the total before checkout, and that is what you pay.",
       checkout: "Check out in the shop",
-      none: "No plan sells exactly {count} mailboxes. Try another number, or ask us for a custom plan.",
+      none: "No plan matches this selection for exactly {count} mailboxes.",
       includes: "This plan includes",
       summaryTitle: "Order estimate",
     },
@@ -599,6 +604,8 @@ export const en: CopyMessages = {
       "Abnormal Mail next to Gmail, Outlook.com, iCloud Mail, Proton Mail and Fastmail, feature by feature: storage, free plans, ads, own domains, masked addresses, end-to-end encryption, mail apps, calendar sync, apps and attachments, with each provider's own pages as sources.",
     navLabel: "Compare",
     reviewedLabel: "Last checked",
+    selectService: "Compare Abnormal Mail with",
+    allServices: "All services",
     legendLabel: "What the marks mean",
     legend: {
       yes: "Included in the plan shown",

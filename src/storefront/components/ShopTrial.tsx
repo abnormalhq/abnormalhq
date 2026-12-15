@@ -54,7 +54,10 @@ export function ShopTrial({ lang, onClaimed }: { lang: Lang; onClaimed: () => vo
       ) : offer ? (
         <>
           <p className={shopTextClass}>
-            {intl("trial.description", { days: offer.days, size: sizeLabel(offer.quotaMb) })}
+            {intl("trial.description", {
+              days: offer.days,
+              size: offer.quotaMb ? sizeLabel(offer.quotaMb) : t.defaultSize,
+            })}
           </p>
           <p className={cn(shopTextClass, "wrap-anywhere")}>
             {offer.domains.map((domain) => `@${domain}`).join(" · ")}
