@@ -1,3 +1,4 @@
+import { Button } from "~/components/ui/button";
 import Link from "next/link";
 import { Container } from "~/components/ui/container";
 import { JsonLd } from "~/components/ui/json-ld";
@@ -13,7 +14,6 @@ import { cn } from "~/lib/utils";
 import type { ShopCatalog } from "~/storefront";
 import { Icon } from "./Icon";
 import { PageHeader } from "./PageHeader";
-import { PostageStamp } from "~/components/ui/coast-art";
 
 const markIcons: Record<Exclude<CompareMark, "partial">, IconName> = { yes: "check", no: "minus" };
 
@@ -62,21 +62,15 @@ export function Compare({ lang, catalog }: { lang: Lang; catalog: ShopCatalog | 
   // The row labels stay put while the services scroll sideways, with a background of their own and a hairline on the right.
   const labelCell =
     "sticky left-0 z-1 w-40 min-w-40 bg-background shadow-[inset_-1px_0_0_var(--border)] max-sm:w-32 max-sm:min-w-32 max-sm:px-3";
-  // Abnormal Mail's column is tinted with the highlighter, so the eye can follow it down the table.
-  const oursCell = "bg-highlight-muted/60";
+  // Abnormal Mail's column is tinted, so the eye can follow it down the table.
+  const oursCell = "bg-indigo-soft/60";
   const email = site.contact.email;
 
   return (
     <>
       <JsonLd data={compareStructuredData(lang)} />
       <section aria-labelledby="compare-title">
-        <PageHeader
-          id="compare-title"
-          title={content.title}
-          dot={t.dot}
-          lead={content.summary}
-          aside={<PostageStamp motif="letter" />}
-        >
+        <PageHeader id="compare-title" title={content.title} dot={t.dot} lead={content.summary}>
           <p className="mt-6 text-sm/body text-muted-foreground">
             {c.reviewedLabel}
             {t.legal.colon}
@@ -175,12 +169,12 @@ export function Compare({ lang, catalog }: { lang: Lang; catalog: ShopCatalog | 
           </div>
 
           <div className="mt-10 flex flex-wrap gap-3">
-            <a className="post-button" href={links.shop}>
+            <Button size="lg" render={<a href={links.shop} />}>
               {c.buy} <Icon name="arrow" className="size-4" />
-            </a>
-            <Link className="post-button post-button-paper" href={path("/pricing/")}>
+            </Button>
+            <Button size="lg" variant="outline" render={<Link href={path("/pricing/")} />}>
               {c.pricingLink} <Icon name="arrow" className="size-4" />
-            </Link>
+            </Button>
           </div>
 
           <div className="mt-16 grid gap-12 border-t border-border pt-12 max-md:mt-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">

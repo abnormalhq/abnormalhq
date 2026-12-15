@@ -1,5 +1,5 @@
 /**
- * Render the live hero artwork and localized headline at card size. Run against
+ * Capture the localized product introduction and inbox at card size. Run against
  * pnpm dev with Playwright in NODE_PATH (see docs/agents-and-seo.md).
  */
 import { mkdirSync } from "node:fs";
@@ -23,11 +23,14 @@ interface Browser {
 }
 
 const { chromium } = createRequire(import.meta.url)("playwright-core") as {
-  chromium: { launch(options: { args: string[] }): Promise<Browser> };
+  chromium: { launch(options: { args: string[]; executablePath?: string }): Promise<Browser> };
 };
 const outDir = new URL("../public/og/", import.meta.url);
 mkdirSync(outDir, { recursive: true });
-const browser = await chromium.launch({ args: ["--force-color-profile=srgb"] });
+const browser = await chromium.launch({
+  args: ["--force-color-profile=srgb"],
+  executablePath: process.env.CHROMIUM_PATH,
+});
 try {
   const page = await browser.newPage({
     viewport: { width: 1200, height: 630 },
@@ -38,19 +41,23 @@ try {
     await page.goto(`http://localhost:4320${localePath(lang, "/")}`);
     await page.addStyleTag({
       content: `
-        .masthead-links, .masthead-tools, .seaside-actions, .scroll-coast, .trial-note { display: none; }
-        .masthead-row { justify-content: center; height: 110px; }
-        .wordmark [data-slot=brand-name] { font-size: 34px; }
-        .seaside { height: 630px; min-height: 0; padding: 90px 0 240px; }
-        .seaside h1 { font-size: 92px; }
-        .seaside-lead { font-size: 24px; margin: 20px 0 0; }
+        .masthead-links, .masthead-tools, .mail-actions, .tour-controls { display: none; }
+        .masthead { position: static; border: none; }
+        .masthead-row { height: auto; padding-top: 50px; }
+        .wordmark [data-slot=brand-name] { font-size: 32px; }
+        .wordmark [data-slot=brand-mark] { width: 42px; height: 42px; }
+        .site-main { padding: 0; }
+        .mail-intro { display: block; padding: 42px 0 38px; }
+        .mail-intro h1 { font-size: 76px; }
+        .mail-lead { font-size: 26px; max-width: 38em; margin-top: 14px; }
       `,
     });
     await page.evaluate(async () => {
-      const art = new Image();
-      art.src = "/coast/day.webp";
-      await Promise.all([document.fonts.ready, art.decode()]);
-      if (!document.querySelector(".seaside h1")) throw new Error("No homepage found. Start pnpm dev on port 4320.");
+      const inbox = Array.from(document.querySelectorAll<HTMLImageElement>(".tour-frame img")).find(
+        (image) => image.clientWidth > 0,
+      );
+      if (!inbox) throw new Error("No inbox found. Start pnpm dev on port 4320.");
+      await Promise.all([document.fonts.ready, inbox.decode()]);
     });
     const path = fileURLToPath(new URL(`${lang}.png`, outDir));
     await page.screenshot({ path, type: "png" });

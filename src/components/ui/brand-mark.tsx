@@ -195,7 +195,7 @@ function BrandName({ className, ...props }: React.ComponentProps<"span">) {
     <span
       data-slot="brand-name"
       // abnormal-allow: the lockup's own size, which follows neither the type scale nor the density.
-      className={cn("font-heading text-[17px] leading-none font-semibold tracking-heading", className)}
+      className={cn("font-display text-[17px] leading-none font-semibold tracking-heading", className)}
       {...props}
     >
       abnormal<span className="text-signal">.</span>

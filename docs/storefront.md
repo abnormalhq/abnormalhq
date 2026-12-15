@@ -19,11 +19,11 @@ The order, renewal and account pages depend on a purchase or login session: they
 2. **Domain and count**: pick a domain when the code allows several, and a count when more than one can be activated (at most 20 per request).
 3. **Accounts**: one row per mailbox; the username is validated live against mailhq's rules, checked for duplicates and, after a half-second pause, for availability; the password is 8 to 128 characters without whitespace, or "generated randomly".
 4. **Notification address** (optional): after activation mailhq sends a copy of the new mailbox's address, password and server addresses there.
-5. **Activate**: successes are listed with the IMAP / SMTP servers and the webmail entry (passwords are shown only this once, with confetti when everything activates; until a copy has been emailed, the browser asks before the page is reloaded, closed or left in the same tab, except by "Redeem again"); failures stay in the form with the reason beside them.
+5. **Activate**: successes are listed with the IMAP / SMTP servers and the webmail entry (passwords are shown only this once; until a copy has been emailed, the browser asks before the page is reloaded, closed or left in the same tab, except by "Redeem again"); failures stay in the form with the reason beside them.
 
 Buying happens at `/shop/` with a card (Stripe) or USDT on TRON (TRC-20, sent to an address of the order's own and confirmed on chain); the order page collects the code after payment, and "My account" manages mailboxes, orders and subscriptions. Linux DO Credit (LDC) was retired in contract version 4: orders paid with it are published as `legacy` and stay readable, their codes keep working, and a subscription first paid with it is renewed by hand with a card.
 
-The checkout shows what it is doing. The shop page and the order page hold the shape of what is loading (grey blocks, not a sentence), plans and panels rise into place, the button that was pressed carries a spinner while the order is created, and a refused checkout is scrolled into view. The order page has a three-step progress line (order created, payment, code; `orderSteps` in `src/storefront/lib/order-progress.ts`) and says so while it is watching for the payment. A payment made in this tab is celebrated once, with the confetti of the redeem page: the order page notes an order it showed as pending in the tab's `sessionStorage` (`abnormal-order-awaiting`), so the celebration survives the trip to the payment page and back, and an order that was paid another day opens without it. All of it stops under reduced motion (the theme's rule in `src/styles/abnormal.css`); the storefront's own keyframes are in `src/styles/global.css`.
+The checkout shows skeletons while loading and a spinner on the button while creating an order. A refused checkout scrolls into view. The order page shows three steps (order created, payment and code) from `orderSteps` in `src/storefront/lib/order-progress.ts`. A status label reports the payment state and a check beside the heading confirms success. Payment polling and activation continue to work with reduced motion.
 
 ## Discount codes
 
@@ -73,7 +73,7 @@ docs/storefront-api.md      API contract with mailhq; docs/onboard-contract.json
 tests/storefront/           Vitest: validation rules, API clients, mock APIs, the Worker proxy, the form state machine and the contract
 ```
 
-`ShopHero` in `src/storefront/components/ShopParts.tsx` pairs storefront headings with the shared `PostageStamp`. `src/styles/storefront.css` styles the storefront layouts using the palette in `src/styles/coast.css`. The storefront's Tailwind breakpoints (`max-narrow:`, `max-tablet:`, `max-desk:`, `max-guide:`, `max-guide-lg:`) and animation keyframes live in `src/styles/global.css`. The Stripe payment form follows the effective theme on `<html data-theme>`.
+`ShopHero` in `src/storefront/components/ShopParts.tsx` groups each page's title, brief introduction and optional success indicator. `src/styles/storefront.css` uses the shared theme. The storefront's Tailwind breakpoints (`max-narrow:`, `max-tablet:`, `max-desk:`, `max-guide:`, `max-guide-lg:`) live in `src/styles/global.css`. The Stripe payment form follows the effective theme on `<html data-theme>`.
 
 ## Backend API
 

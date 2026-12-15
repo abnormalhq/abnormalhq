@@ -4,19 +4,21 @@ import { getCopy } from "~/i18n";
 import { screens, screenSrc, screenSrcSet, type ScreenKey } from "~/lib/screens";
 import { Demo } from "./Demo";
 import { Icon } from "./Icon";
-import { PostageStamp } from "~/components/ui/coast-art";
 import { PromoVideo } from "./PromoVideo";
 import { ThemedImage } from "./ThemedImage";
 import { WebmailDemo } from "./WebmailDemo";
 
-function Screen({ lang, name }: { lang: Lang; name: ScreenKey }) {
+function Screen({ lang, name, preview = false }: { lang: Lang; name: ScreenKey; preview?: boolean }) {
   const screen = screens.find(({ key }) => key === name)!;
   return (
     <ThemedImage
       className="mail-screen"
+      fetchPriority={preview ? "high" : undefined}
       light={{ src: screenSrc(lang, name, screen.width), srcSet: screenSrcSet(lang, screen) }}
       dark={{ src: screenSrc(lang, name, screen.width, "dark"), srcSet: screenSrcSet(lang, screen, "dark") }}
-      sizes={name === "phone" ? "(max-width: 390px) 80vw, 300px" : "(max-width: 1250px) 90vw, 1160px"}
+      sizes={
+        name === "phone" ? (preview ? "(max-width: 425px) 90vw, 384px" : "300px") : "(max-width: 1422px) 90vw, 1280px"
+      }
       width={screen.width}
       height={screen.height}
       alt={getCopy(lang).t.screens[name].alt}
@@ -42,7 +44,17 @@ export function ProductTour({ lang }: { lang: Lang }) {
           id: "screens",
           label: inbox.title,
           description: inbox.description,
-          content: <Screen lang={lang} name="inbox" />,
+          // Both variants are lazy, so the browser loads only the visible layout and theme.
+          content: (
+            <>
+              <div className="max-sm:hidden">
+                <Screen lang={lang} name="inbox" preview />
+              </div>
+              <div className="sm:hidden">
+                <Screen lang={lang} name="phone" preview />
+              </div>
+            </>
+          ),
         },
         {
           id: "calendar",
@@ -96,9 +108,9 @@ export function Features({ lang }: { lang: Lang }) {
 
   return (
     <>
-      <section className="coast-wrap home-section highlights" id="features" aria-labelledby="everyday-title">
+      <section className="site-wrap home-section highlights" id="features" aria-labelledby="everyday-title">
         <div className="home-intro">
-          <h2 id="everyday-title" className="coast-title">
+          <h2 id="everyday-title" className="section-title">
             {f.more.heading}
           </h2>
           <a className="post-link" href={links.compare}>
@@ -134,17 +146,14 @@ export function Features({ lang }: { lang: Lang }) {
       </section>
 
       <section className="privacy-post" id="privacy" aria-labelledby="privacy-title">
-        <div className="coast-wrap home-section">
+        <div className="site-wrap home-section">
           <div className="home-intro">
-            <div>
-              <h2 className="coast-title" id="privacy-title">
-                {privacy.title}
-              </h2>
-              <a href={links.security} className="post-link">
-                {privacy.action} <ArrowRightIcon aria-hidden="true" />
-              </a>
-            </div>
-            <PostageStamp motif="lock" className="security-stamp" />
+            <h2 className="section-title" id="privacy-title">
+              {privacy.title}
+            </h2>
+            <a href={links.security} className="post-link">
+              {privacy.action} <ArrowRightIcon aria-hidden="true" />
+            </a>
           </div>
           <div className="protection-list">
             {privacy.items.map(({ title, description }) => (
@@ -157,20 +166,14 @@ export function Features({ lang }: { lang: Lang }) {
         </div>
       </section>
 
-      <section className="coast-wrap home-section platforms" id="apps" aria-labelledby="platforms-title">
+      <section className="site-wrap home-section platforms" id="apps" aria-labelledby="platforms-title">
         <div className="platform-intro">
-          <h2 className="coast-title" id="platforms-title">
+          <h2 className="section-title" id="platforms-title">
             {f.platformsTitle}
           </h2>
-          <p className="coast-lead">{f.platformsIntro}</p>
+          <p className="section-lead">{f.platformsIntro}</p>
         </div>
-        <div className="phone-post">
-          <ThemedImage
-            className="absolute inset-0 size-full object-cover object-bottom"
-            light={{ src: "/coast/day-mobile.webp" }}
-            dark={{ src: "/coast/night-mobile.webp" }}
-            alt=""
-          />
+        <div className="phone-post max-sm:hidden">
           <div className="phone-preview">
             <Screen lang={lang} name="phone" />
           </div>

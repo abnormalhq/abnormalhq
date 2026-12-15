@@ -78,7 +78,7 @@ export function InquiryForm({
               className="inline-flex items-center gap-2.5 text-label/body font-medium text-muted-foreground"
               lang="en"
             >
-              <IconTile variant="highlight" size="sm">
+              <IconTile size="sm">
                 <Icon name="chat" className="size-4.5" />
               </IconTile>
               {copy.kicker}

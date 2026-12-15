@@ -11,7 +11,7 @@ export const en: CopyMessages = {
       "Abnormal Mail brings email, calendars and contacts together in one private inbox. Choose an @abnormalhq.com address or bring your own domain on eligible plans.",
     socialTitle: "Abnormal Mail — Email, made simple.",
     socialDescription: "A private inbox for your mail, calendar and contacts, on the web and in your favorite apps.",
-    socialImageAlt: "Abnormal Mail — Email, made simple. A winged envelope flies over a sunny bay and a red mailbox.",
+    socialImageAlt: "Abnormal Mail — Email, made simple. An inbox with folders, a message list and a reading pane.",
   },
   skipLink: "Skip to main content",
   brandLabel: "Abnormal home",

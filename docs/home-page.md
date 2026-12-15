@@ -4,7 +4,7 @@
 
 `src/components/Home.tsx` assembles the English and Chinese home pages. Abnormal Mail is the public product. Doppel is private and stays out of the site.
 
-- `Hero` (`#products`) overlays a flying envelope, localized headline and actions on the [coast artwork](coast-art.md). The actions lead to the shop and `#demo`. `HeroTrial` adds the trial terms and a registration link when the catalog offers a trial. The down arrow leads to `#mail`.
+- `Hero` (`#products`) introduces Abnormal Mail and links to the shop and `#demo`. `HeroTrial` adds the trial terms and a registration link when the catalog offers a trial.
 - `ProductTour` in `Features.tsx` presents WebMail, followed by `Features` with expandable feature descriptions and a comparison link (`#features`, `#more`), security highlights (`#privacy`) and app setup links beside the phone screenshot (`#apps`).
 - `PricingSection` (`#pricing`) shows the [address check and live plan cards](pricing.md). Older links to `#start`, `#how-it-works` and `#services` still reach this section.
 - `Faq` (`#faq`) links to the help center and opens the inquiry dialog.
@@ -23,7 +23,7 @@ The film view (`#video`) uses `src/components/PromoVideo.tsx` and `VideoPlayer.t
 
 Browsers request byte ranges for playback and seeking. The static asset service returns the full file for a `Range` request, which can break playback in Safari and Chrome. `run_worker_first` in `wrangler.jsonc` routes `/video/*.mp4` through the Worker. `src/lib/range.ts` streams the requested bytes as a `206` response. The asset service serves the posters directly.
 
-The [Remotion](https://www.remotion.dev/) project in `video/` renders a 35-second film at 1920×1080 and 30 fps for both languages and both themes. The six scenes open on the same [day or night coast](coast-art.md) as the home page. The Abnormal wordmark gives way to the headline and an example address check, followed by an inbox tour, four setup steps and a privacy scene explaining optional OpenPGP encryption. The closing line, links and brand return to the coast.
+The [Remotion](https://www.remotion.dev/) project in `video/` renders a 35-second film at 1920×1080 and 30 fps for both languages and both themes. The six scenes open on the [day or night coast](coast-art.md). The Abnormal wordmark gives way to the headline and an example address check, followed by an inbox tour, four setup steps and a privacy scene explaining optional OpenPGP encryption. The closing line, links and brand return to the coast.
 
 The film has its own theme in `video/src/theme.ts` and copy in `video/src/copy.ts`. Keep its headline, description and buttons aligned with `hero.mail` in both languages. The film offers a naming tip where the live site can show changing trial terms. Update each language's `video.transcript` with the on-screen text and run `pnpm exec vitest run tests/video.test.ts` to check it.
 
@@ -48,7 +48,7 @@ When the machine has no Chrome, Remotion downloads a Chrome Headless Shell of it
 
 ## Screenshots
 
-The product tour shows the real WebMail inbox and calendar. The apps section shows WebMail on a phone. The help center reuses these images through `helpScreenshot` in `src/content/help/illustrations.ts` and `DocFigure`. The `screens` copy supplies localized alternative text. `ThemedImage` uses lazy-loaded `<img>` elements with `srcset` and explicit dimensions, since the Worker has no image service for `next/image`. The dark variant switches the visible picture with the theme.
+The product tour shows the real WebMail inbox and calendar. On narrow screens the inbox uses its phone layout. The calendar opens at midweek and visitors can scroll horizontally to read the rest of the week. Wider screens show this phone screenshot beside the app links. The help center reuses these images through `helpScreenshot` in `src/content/help/illustrations.ts` and `DocFigure`. The `screens` copy supplies localized alternative text. `ThemedImage` loads visible screenshots lazily and gives the first preview high fetch priority. It uses `<img>` elements with `srcset` and explicit dimensions, since the Worker has no image service for `next/image`. The dark variant switches the visible picture with the theme.
 
 The files are `public/screens/{lang}-{inbox,calendar,phone}-{width}.webp` in the light theme and `{lang}-{inbox,calendar,phone}-dark-{width}.webp` in the dark one, each at its viewport width and twice that (1440 and 2880 for the two desktop pictures, 390 and 780 for the phone), listed once in `src/lib/screens.ts`. `tests/screens.test.ts` requires every file the page uses to exist with the width and aspect ratio its name and the layout say, and no other file to be in the folder.
 

@@ -434,7 +434,7 @@ on Ethereum.
 
 ### Checking an address before buying
 
-`POST /api/shop/address` serves "Check your address" in the home page's hero and on the pricing page
+`POST /api/shop/address` serves "Check your address" in the home page's plans section and on the pricing page
 (`src/components/AddressCheck.tsx`): the visitor types a username, picks one of the domains the plans on sale offer, and sees whether
 the address is free, before there is an order or a redeem code. The existing `POST /api/onboard/username` cannot serve this: it
 requires a valid redeem code precisely so that it is not an entry point for probing usernames. This endpoint answers without one, so

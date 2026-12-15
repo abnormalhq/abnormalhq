@@ -1,3 +1,4 @@
+import { Button } from "~/components/ui/button";
 import { Badge } from "~/components/ui/badge";
 import { BrandArrow } from "~/components/ui/brand-mark";
 import { Container } from "~/components/ui/container";
@@ -10,7 +11,6 @@ import { CommandLine } from "./CommandLine";
 import { ForThisComputer, OtherDeviceNote } from "./DownloadHint";
 import { Icon } from "./Icon";
 import { PageHeader } from "./PageHeader";
-import { PostageStamp } from "~/components/ui/coast-art";
 import { JsonLd } from "~/components/ui/json-ld";
 
 /**
@@ -50,18 +50,12 @@ export function Download({ lang, releases }: { lang: Lang; releases?: DesktopRel
   return (
     <section aria-labelledby="download-title">
       <JsonLd data={downloadStructuredData(lang, releases)} />
-      <PageHeader
-        id="download-title"
-        title={d.title}
-        dot={t.dot}
-        lead={d.intro}
-        aside={<PostageStamp motif="desktop" />}
-      >
+      <PageHeader id="download-title" title={d.title} dot={t.dot} lead={d.intro}>
         <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-          <a className="post-button" href={desktopDownloads.macos} download>
+          <Button size="lg" render={<a href={desktopDownloads.macos} download />}>
             <Icon name="download" className="size-4" />
             {mac.download}
-          </a>
+          </Button>
           <p className="text-sm/prose text-muted-foreground">{mac.requirement}</p>
         </div>
         <OtherDeviceNote phone={d.phone} computer={d.otherComputer} webmail={links.webmail} apps={path("/help/")} />
@@ -78,7 +72,7 @@ export function Download({ lang, releases }: { lang: Lang; releases?: DesktopRel
             {releases && (
               <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm/[1.6] text-muted-foreground">
                 <span>{d.currentLabel}</span>
-                <Badge className="font-mono" variant="brand">
+                <Badge className="font-mono" variant="outline">
                   {releases.current.version}
                 </Badge>
                 <span aria-hidden="true">·</span>
@@ -115,7 +109,7 @@ export function Download({ lang, releases }: { lang: Lang; releases?: DesktopRel
         </div>
 
         {releases && (
-          <div className="mt-16 border-t border-dashed border-border pt-12">
+          <div className="mt-16 border-t border-border pt-12">
             <h2 className="page-heading" id="previous-versions">
               {d.historyTitle}
             </h2>

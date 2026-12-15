@@ -2,14 +2,13 @@ import type { ReactNode } from "react";
 import { Container } from "~/components/ui/container";
 import { cn } from "~/lib/utils";
 
-/** A shared letterhead. The stamp sits beside the title on small screens so the lead and controls keep the full width. */
+/** A shared title, breadcrumb, introduction and optional controls. */
 export function PageHeader({
   id,
   title,
   dot,
   lead,
   before,
-  aside,
   children,
   className,
 }: {
@@ -18,7 +17,6 @@ export function PageHeader({
   dot: string;
   lead?: ReactNode;
   before?: ReactNode;
-  aside?: ReactNode;
   children?: ReactNode;
   className?: string;
 }) {
@@ -30,7 +28,6 @@ export function PageHeader({
           {title}
           {dot}
         </h1>
-        {aside}
         {lead && <p className="page-lead">{lead}</p>}
         {children && <div className="page-extra">{children}</div>}
       </Container>

@@ -1,12 +1,10 @@
 # Coast artwork
 
-The homepage uses original landscape backgrounds generated with the built-in imagegen tool. The lettering, buttons, flying envelope and navigation are rendered separately. The images were encoded with cwebp using sharp YUV conversion at quality 94 for the day scene, 93 for night and 92 for portrait. Each description below is the final prompt used with the indicated reference.
+The promotional film uses the original landscape backgrounds generated for the former home page. The current site shows WebMail screenshots in the introduction. The images were encoded with cwebp using sharp YUV conversion at quality 94 for the day scene, 93 for night and 92 for portrait. Each description below is the final prompt used with the indicated reference.
 
 ## Framing
 
-The homepage paints the scene on a bottom-aligned layer with `background-size: cover`. The height limit keeps the lighthouse and postbox visible at opposite edges. On tall screens the solid sky extends above the painting. Short landscape windows use the wide scene to keep the moon clear of the title. Check the day and night views on both sides of the breakpoints when changing the framing.
-
-The 16∶9 film and posters use a centered crop of the 2∶1 landscape. Regenerate the film, posters and social previews after changing the artwork or its framing.
+The 16∶9 film and posters use a centered crop of the 2∶1 landscape. Regenerate the film and posters after changing the artwork or its framing. The portrait versions remain here for reference.
 
 ## public/coast/day.webp
 

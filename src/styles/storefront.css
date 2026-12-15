@@ -1,46 +1,18 @@
 /* Shared by the shop, account, orders, redemption form and mailbox guide. */
 @layer components {
-  .storefront {
-    --store-shadow: 0 3px 0 color-mix(in oklab, var(--text) 8%, transparent);
-    background: linear-gradient(var(--sky-soft), var(--bg) 26rem);
-  }
-
   .storefront :is(h1, h2, h3) {
-    font-family: var(--display-face);
-    font-weight: 700;
+    font-family: var(--font-sans);
+    font-weight: 650;
   }
 
   .store-heading {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) clamp(9rem, 17vw, 14rem);
-    grid-template-rows: auto auto auto;
-    column-gap: 2rem;
     padding-block: 2rem;
     margin-bottom: 2rem;
-    border-bottom: 1px dashed color-mix(in oklab, var(--text) 26%, transparent);
-  }
-
-  .store-label {
-    font-family: var(--font-mono);
-    letter-spacing: 0.07em;
-    text-transform: uppercase;
-  }
-
-  .store-postage {
-    grid-column: 2;
-    grid-row: 1 / -1;
-    align-self: center;
-    width: 100%;
-    filter: drop-shadow(0 3px 2px color-mix(in oklab, var(--text) 12%, transparent));
+    border-bottom: 1px solid var(--border);
   }
 
   .store-panel {
-    box-shadow: var(--store-shadow);
-  }
-
-  .store-buy-link,
-  .store-session {
-    background-image: linear-gradient(var(--sky-soft), transparent);
+    box-shadow: var(--panel-shadow);
   }
 
   .store-products {
@@ -58,18 +30,16 @@
   }
 
   .store-plan[aria-current="true"] {
-    box-shadow:
-      0 0 0 1px var(--brand),
-      var(--store-shadow);
+    border-color: var(--indigo);
+    box-shadow: 0 0 0 1px var(--indigo);
   }
 
   .store-process {
     margin-top: 3.5rem;
-    border-top: 1px dashed var(--border);
+    border-top: 1px solid var(--border);
     padding-top: 2rem;
   }
 
-  /* The numbers on instructions and form steps follow the pixels of the stamps. */
   .store-index,
   .store-step::before {
     display: inline-grid;
@@ -77,33 +47,20 @@
     place-items: center;
     width: 1.75rem;
     height: 1.75rem;
-    background: var(--sky-soft);
+    background: var(--surface);
     color: var(--text);
     font: 600 var(--text-label) / 1 var(--font-mono);
-    clip-path: polygon(
-      10% 0,
-      90% 0,
-      90% 10%,
-      100% 10%,
-      100% 90%,
-      90% 90%,
-      90% 100%,
-      10% 100%,
-      10% 90%,
-      0 90%,
-      0 10%,
-      10% 10%
-    );
+    border-radius: var(--radius-chip);
   }
 
   .store-step:focus-within::before,
   .store-guide-section:target .store-index {
-    background: var(--highlight);
-    color: var(--highlight-foreground);
+    background: var(--indigo-soft);
+    color: var(--indigo-ink);
   }
 
   .store-guide-link[aria-current="location"] {
-    background: var(--sky-soft);
+    background: var(--surface);
     font-weight: 700;
   }
 
@@ -119,7 +76,7 @@
   .store-separator::after {
     content: "";
     flex: 1;
-    border-top: 1px dashed var(--border);
+    border-top: 1px solid var(--border);
   }
 
   /* A login has one task. Keep the introduction next to it on wide screens and return
@@ -140,14 +97,8 @@
     .store-signin > .store-heading {
       grid-column: 1;
       grid-row: 2 / span 3;
-      display: block;
       border: 0;
       padding-top: 1rem;
-    }
-
-    .store-signin .store-postage {
-      width: 13rem;
-      margin: 2rem auto 0;
     }
 
     .store-signin > [data-slot="alert"],
@@ -158,18 +109,8 @@
 
   @media (max-width: 42rem) {
     .store-heading {
-      grid-template-columns: minmax(0, 1fr) clamp(4rem, 20vw, 7rem);
-      column-gap: 0.75rem;
       padding-block: 1.5rem;
       margin-bottom: 1.5rem;
-    }
-
-    .store-postage {
-      grid-row: 1 / 3;
-    }
-
-    .store-heading > [data-slot="page-lead"] {
-      grid-column: 1 / -1;
     }
 
     .store-process {

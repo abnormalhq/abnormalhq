@@ -6,12 +6,12 @@ import { InquiryButton } from "./InquiryDialog";
 export function Faq({ lang }: { lang: Lang }) {
   const { t, links } = getCopy(lang);
   return (
-    <section className="coast-wrap home-section questions" id="faq" aria-labelledby="faq-title">
+    <section className="site-wrap home-section questions" id="faq" aria-labelledby="faq-title">
       <div>
-        <h2 className="coast-title" id="faq-title">
+        <h2 className="section-title" id="faq-title">
           {t.faq.title}
         </h2>
-        <p className="coast-lead">{t.faq.description}</p>
+        <p className="section-lead">{t.faq.description}</p>
         <div className="question-links">
           <InquiryButton className="post-link">
             <MessageCircleIcon aria-hidden="true" /> {t.faq.contact}

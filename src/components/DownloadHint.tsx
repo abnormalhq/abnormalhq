@@ -29,11 +29,7 @@ function useVisitorDevice(): VisitorDevice | null {
 /** Beside a platform card's name: marks the download that fits the computer this page is open on. */
 export function ForThisComputer({ platform, label }: { platform: DesktopPlatform; label: string }) {
   if (useVisitorDevice() !== platform) return null;
-  return (
-    <Badge variant="brand" className="ml-auto">
-      {label}
-    </Badge>
-  );
+  return <Badge className="ml-auto bg-indigo-soft text-indigo-ink">{label}</Badge>;
 }
 
 interface NoteCopy {

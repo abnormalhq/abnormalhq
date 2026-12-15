@@ -67,7 +67,7 @@ test("a picture with a dark version shows one per theme, both lazy, so only the 
   assert.match(source, /"hidden dark:block"\)\}\s+loading="lazy"/);
 });
 
-test("both layouts ship a pair of equal-sized day and night backgrounds", () => {
+test("the archived coast artwork keeps each pair of day and night backgrounds at equal dimensions", () => {
   for (const [suffix, portrait] of [
     ["", false],
     ["-mobile", true],
@@ -83,16 +83,7 @@ test("both layouts ship a pair of equal-sized day and night backgrounds", () => 
   }
 });
 
-test("the homepage and film crop the coast without stretching the artwork", () => {
-  const css = readFileSync("src/styles/home.css", "utf8");
-  const scenes = [...css.matchAll(/\.seaside(?:::before)?\s*\{([^}]+)\}/g)].map((match) => match[1]!);
-  const sizes = scenes.flatMap((rule) =>
-    [...rule.matchAll(/background-size:\s*([^;]+)|background:[^;]*?\/\s*([^;]+)/g)].map((match) =>
-      (match[1] ?? match[2]!).trim(),
-    ),
-  );
-  assert.ok(sizes.length > 0);
-  for (const size of sizes) assert.match(size, /^(?:cover|contain)\b|\bauto\b/);
+test("the promotional film crops the coast without stretching the artwork", () => {
   const film = readFileSync("video/src/Coast.tsx", "utf8");
   assert.match(film, /<Img\b[^>]*objectFit: "cover"/);
 });

@@ -39,7 +39,7 @@ export function Onboard({ lang }: { lang: Lang }) {
           />
         </div>
         <aside className="grid gap-5 max-tablet:grid-cols-2 max-narrow:grid-cols-1" aria-label={t.ui.supportTitle}>
-          <Card className="store-buy-link block p-6 max-narrow:p-5" aria-labelledby="shop-entry-title">
+          <Card className="block p-6 max-narrow:p-5" aria-labelledby="shop-entry-title">
             <h2 className="text-xl" id="shop-entry-title">
               {shopCopy[lang].entryTitle}
             </h2>
@@ -61,16 +61,10 @@ export function Onboard({ lang }: { lang: Lang }) {
             <p className={cn("mt-2.5 max-narrow:max-w-[44ch]", asideTextClass)}>{t.ui.guideDescription}</p>
             <Link
               href={`/${LANG_PATHS[lang]}guide/`}
-              className="group mt-5 flex min-h-11 items-center justify-between gap-3 border-t border-dashed border-border pt-4 text-sm/body font-semibold"
+              className="mt-5 flex min-h-11 items-center justify-between gap-3 border-t border-border pt-4 text-sm/body font-semibold text-indigo hover:underline"
             >
               {t.ui.guideLink}
-              <IconTile
-                variant="highlight"
-                className="size-6.5 rounded-chip text-md transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                aria-hidden="true"
-              >
-                →
-              </IconTile>
+              <span aria-hidden="true">→</span>
             </Link>
           </Card>
           <div className="grid grid-cols-[20px_minmax(0,1fr)] gap-x-2.5 gap-y-2 px-2 py-2">
@@ -115,10 +109,7 @@ export function Onboard({ lang }: { lang: Lang }) {
         <DisclosureList className="border-t-0">
           {t.help.items.map((item, index) => (
             <Disclosure className="first:border-t" key={item.q}>
-              <DisclosureTrigger
-                className="min-h-16 gap-4 py-4.25 leading-body focus-visible:rounded-chip focus-visible:outline-offset-4 max-narrow:min-h-15.5 max-narrow:gap-3 max-[23.4375rem]:gap-3"
-                indicator={<HelpToggle />}
-              >
+              <DisclosureTrigger className="min-h-16 gap-4 py-4.25 leading-body focus-visible:rounded-chip focus-visible:outline-offset-4 max-narrow:min-h-15.5 max-narrow:gap-3 max-[23.4375rem]:gap-3">
                 <span className="text-label/body text-muted-foreground" aria-hidden="true">
                   {String(index + 1).padStart(2, "0")}
                 </span>
@@ -136,15 +127,5 @@ export function Onboard({ lang }: { lang: Lang }) {
         </DisclosureList>
       </section>
     </div>
-  );
-}
-
-/** FAQ toggle: a plus-sign square; the expanded question is "current", the square turns highlight yellow with ink lines inside. */
-function HelpToggle() {
-  return (
-    <span
-      className="relative size-6.25 shrink-0 rounded-chip border border-border transition-colors duration-150 group-open/disclosure:border-highlight-foreground group-open/disclosure:bg-highlight before:absolute before:top-2.75 before:left-1.75 before:h-px before:w-2.25 before:bg-muted-foreground group-open/disclosure:before:bg-highlight-foreground after:absolute after:top-2.75 after:left-1.75 after:h-px after:w-2.25 after:rotate-90 after:bg-muted-foreground after:transition-transform after:duration-150 group-open/disclosure:after:rotate-0 group-open/disclosure:after:bg-highlight-foreground"
-      aria-hidden="true"
-    />
   );
 }

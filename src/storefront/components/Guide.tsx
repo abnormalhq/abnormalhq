@@ -17,13 +17,13 @@ export function Guide({ lang }: { lang: Lang }) {
   return (
     <div className={shopPageClass}>
       <ShopTextLink href={storePath(lang)}>← {t.back}</ShopTextLink>
-      <ShopHero eyebrow={t.eyebrow} title={t.heading} motif="lighthouse">
+      <ShopHero eyebrow={t.eyebrow} title={t.heading}>
         {t.lede}
       </ShopHero>
       <div className="grid grid-cols-[minmax(13rem,1fr)_minmax(0,2.75fr)] gap-x-12 wrap-anywhere max-guide-lg:gap-x-6 max-guide:grid-cols-[minmax(0,1fr)]">
         <aside className="store-panel sticky top-24 max-h-[calc(100svh-7rem)] self-start overflow-y-auto rounded-panel border border-border bg-card p-5 max-guide:static max-guide:mb-7 max-guide:max-h-none">
           <Toc label={t.contents} className="text-[length:inherit]">
-            <p className="flex items-center justify-between gap-3 border-b border-dashed border-border pb-3 text-sm/body font-semibold">
+            <p className="flex items-center justify-between gap-3 border-b border-border pb-3 text-sm/body font-semibold">
               {t.contents}
               <span className="font-mono text-muted-foreground">{String(t.sections.length).padStart(2, "0")}</span>
             </p>
@@ -47,7 +47,7 @@ export function Guide({ lang }: { lang: Lang }) {
         <div className="max-w-200 min-w-0">
           {t.sections.map((section, index) => (
             <section
-              className="store-guide-section scroll-mt-6 border-t border-dashed border-border py-10 first:border-0 first:pt-0 max-guide:py-7"
+              className="store-guide-section scroll-mt-6 border-t border-border py-10 first:border-0 first:pt-0 max-guide:py-7"
               id={`guide-section-${index + 1}`}
               aria-labelledby={`guide-title-${index + 1}`}
               key={section.title}

@@ -285,7 +285,7 @@ export function ShopUsdtCheckout({
   if (phase === "paid") {
     return (
       <p className="flex items-center gap-2 text-success" role="status">
-        <CheckIcon className="size-4 animate-pop" aria-hidden="true" />
+        <CheckIcon className="size-4" aria-hidden="true" />
         {t.usdtPaid}
       </p>
     );

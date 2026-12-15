@@ -14,7 +14,6 @@ import { Icon } from "./Icon";
 import { Included } from "./Included";
 import { JsonLd } from "~/components/ui/json-ld";
 import { PageHeader } from "./PageHeader";
-import { PostageStamp } from "~/components/ui/coast-art";
 import { PlanComparison, PlanNotice } from "./PlanCards";
 import { PriceCalculator } from "./PriceCalculator";
 import { TrialNote } from "./TrialNote";
@@ -42,13 +41,7 @@ export function Pricing({ lang, catalog }: { lang: Lang; catalog: ShopCatalog | 
     <>
       <JsonLd data={pricingStructuredData(lang, plans)} />
       <section aria-labelledby="pricing-title">
-        <PageHeader
-          id="pricing-title"
-          title={p.title}
-          dot={t.dot}
-          lead={p.pageIntro}
-          aside={<PostageStamp motif="coin" />}
-        >
+        <PageHeader id="pricing-title" title={p.title} dot={t.dot} lead={p.pageIntro}>
           {catalog?.available && catalog.addressCheck && (
             <AddressCheck
               className="page-address mt-6 max-w-128"

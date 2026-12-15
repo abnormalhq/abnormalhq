@@ -18,7 +18,6 @@ import { RichText } from "~/components/RichText";
 import { CommandLine } from "./CommandLine";
 import { DocFigure } from "./DocFigure";
 import { PageHeader } from "./PageHeader";
-import { PostageStamp } from "~/components/ui/coast-art";
 import { SectionToc } from "./SectionToc";
 
 /**
@@ -36,7 +35,6 @@ export function DocArticle({
   sections,
   meta,
   crumb,
-  motif = "letter",
   slots,
   children,
 }: {
@@ -50,7 +48,6 @@ export function DocArticle({
   meta?: ReactNode;
   /** The page's name in the breadcrumb, when the title is too long for it. */
   crumb?: string;
-  motif?: "letter" | "lock" | "terminal";
   /** Generated content for the sections that name a slot (DevDocSection.slot), shown after their blocks. */
   slots?: Readonly<Partial<Record<NonNullable<DevDocSection["slot"]>, ReactNode>>>;
   children?: ReactNode;
@@ -65,7 +62,6 @@ export function DocArticle({
         <PageHeader
           id="doc-title"
           className="page-compact"
-          aside={<PostageStamp motif={motif} />}
           title={title}
           dot={t.dot}
           lead={summary}

@@ -160,8 +160,7 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
 
 /**
  * A row. `current` marks the row a list's details pane shows, the one J and K move: it takes the selected tint and a
- * mark in the signal color at its start edge (ink in light, yellow in dark and in the ink shell, so it shows on the
- * tint), and `aria-current`. It is not selection (`data-selected`, the checked rows).
+ * mark in the signal color at its start edge, and `aria-current`. Checked rows use `data-selected`.
  */
 function TableRow({ className, current = false, ...props }: React.ComponentProps<"tr"> & { current?: boolean }) {
   const variant = React.useContext(TableVariantContext);

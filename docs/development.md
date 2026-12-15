@@ -50,7 +50,7 @@ src/
   data/site.ts    Contact details, linksFor, demoUrl, promoVideos and desktopDownloads
   i18n/           Chinese and English copy (zh.ts, en.ts, types.ts) and language path helpers (paths.ts)
   lib/            pricing.ts what the pages, Markdown and structured data say about a plan; inquiry.ts pure functions for inquiry copy and contact details; metadata.ts page SEO and social cards; structured-data.ts structured data (JSON-LD); legal.ts frontmatter validation and table of contents for the legal documents; template.ts copy templates; time.ts media times for the video player; pages.ts page list; markdown.ts and negotiate.ts Markdown and content negotiation for agents; cache.ts browser cache headers; range.ts byte ranges for the promo videos; security.ts security headers of every Worker response
-  styles/         global.css loads the registry theme and fonts, then coast.css, home.css, pages.css and storefront.css
+  styles/         global.css loads the registry theme and fonts, then site.css, home.css, pages.css and storefront.css
 public/           Fonts, coast artwork (coast/), WebMail screenshots (screens/), social images (og/) and promo videos (video/)
 scripts/          og-images.ts: generates the social images in public/og/; alias.ts resolves `~/` for code Node runs directly (tests, scripts)
 video/            Remotion project for the promo video, rendered into public/video/ (see "Promo video" in docs/home-page.md)

@@ -14,10 +14,10 @@ export function PricingSection({ lang }: { lang: Lang }) {
   return (
     <section className="plan-section" id="pricing" aria-labelledby="pricing-title">
       {/* "services" was the mailbox types section this one replaced; the id keeps its saved links landing on the plans. */}
-      <div className="coast-wrap home-section" id="services">
+      <div className="site-wrap home-section" id="services">
         <div className="pricing-overview">
           <div>
-            <h2 className="coast-title" id="pricing-title">
+            <h2 className="section-title" id="pricing-title">
               {p.title}
             </h2>
             <a className="post-link" href={links.pricing}>
