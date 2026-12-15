@@ -18,6 +18,9 @@ updates:
     # minor / patch updates are grouped by dependency type: one PR for production dependencies and one for development dependencies.
     # Majors still get their own PR, so breaking changes can be reviewed one by one.
     groups:
+      # The React bindings and core must use the same prerelease.
+      ui-sdk:
+        patterns: ["@ui-sdk/core", "@ui-sdk/react"]
       npm-production:
         dependency-type: production
         update-types: [minor, patch]
