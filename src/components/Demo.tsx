@@ -21,9 +21,15 @@ const initialFragment = () => "screens";
 
 /** Center two days around Thursday’s launch event. The week starts on Sunday in English and Monday in Chinese. */
 function showMidweek(frame: HTMLDivElement | null) {
-  if (frame && frame.scrollWidth > frame.clientWidth) {
-    frame.scrollLeft = frame.scrollWidth * 0.71 - frame.clientWidth / 2;
-  }
+  if (!frame) return;
+  // Match the scrollable calendar in home.css. A resize within that layout keeps the reader's scroll position.
+  const narrow = window.matchMedia("(width < 48rem)");
+  const center = () => {
+    if (narrow.matches) frame.scrollLeft = frame.scrollWidth * 0.71 - frame.clientWidth / 2;
+  };
+  center();
+  narrow.addEventListener("change", center);
+  return () => narrow.removeEventListener("change", center);
 }
 
 /**
