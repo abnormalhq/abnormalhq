@@ -61,7 +61,7 @@ jobs:
       - name: Lint, typecheck, test, format check, build and validate Worker
         run: pnpm cf:build
       - name: Save the Next.js build cache
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.next-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
         with:
           path: .next/cache

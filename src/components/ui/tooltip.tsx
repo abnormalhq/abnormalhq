@@ -490,7 +490,7 @@ function HoverAnchor({
  * browser's title. With no label, or inside a TooltipTrigger that already gives one, it renders the child alone.
  * The tooltip describes the child (aria-describedby) unless its label is the child's aria-label word for word, when it
  * names it instead, so a screen reader does not read the same words twice; `describe` decides it either way.
- * A child with `disabled` gets no pointer events, so the tooltip then listens on an inline box around it, and still
+ * A disabled child or a loading Button gets no pointer events, so the tooltip listens on an inline box around it and
  * says, say, why it is disabled; the child itself is described by the same words.
  * Props it does not take itself, such as the handlers and ref a menu or popover trigger passes through `render`, go
  * on to the child, so it can stand for the child inside another trigger.
@@ -516,32 +516,30 @@ function LabelTooltip({
   children = useUnwrapped(children);
   const hintId = React.useId();
   const shown = !nested && label !== null && label !== undefined && label !== false && label !== "";
-  const props = (children.props ?? {}) as { "aria-label"?: unknown; disabled?: unknown };
   const forwardedChild = Object.keys(forwarded).length > 0 ? React.cloneElement(children, forwarded) : children;
   if (!shown) return forwardedChild;
+  const props = forwardedChild.props as { "aria-label"?: unknown; disabled?: unknown; loading?: unknown };
   const repeatsName = label === props["aria-label"];
   const describes = describe ?? !repeatsName;
-  const disabled = props.disabled === true;
+  const disabled = props.disabled === true || props.loading === true;
+  if (disabled) {
+    // The box can receive pointer events but has no accessible name. The control owns the description.
+    return (
+      <HoverTooltip
+        label={<span id={hintId}>{label}</span>}
+        side={side}
+        align={align}
+        contentClassName="whitespace-pre-line"
+      >
+        <span data-slot="tooltip-disabled-trigger" className="inline-flex max-w-full">
+          {describes ? React.cloneElement(forwardedChild, { "aria-describedby": hintId } as object) : forwardedChild}
+        </span>
+      </HoverTooltip>
+    );
+  }
   return (
     <Tooltip type={describes ? "description" : "label"}>
-      {disabled ? (
-        // A disabled button gets no pointer events, so the hint (often why it is disabled) listens on a box around it,
-        // and the button points at the hint's words itself, since a screen reader reaches the button, not the box.
-        <TooltipTrigger
-          render={
-            <span
-              data-slot="tooltip-disabled-trigger"
-              className="inline-flex max-w-full"
-              // The box is not focusable and has no role, so the words point from the button instead.
-              {...({ "aria-describedby": null, "aria-labelledby": null } as object)}
-            />
-          }
-        >
-          {describes ? React.cloneElement(forwardedChild, { "aria-describedby": hintId } as object) : forwardedChild}
-        </TooltipTrigger>
-      ) : (
-        <TooltipTrigger render={forwardedChild} />
-      )}
+      <TooltipTrigger render={forwardedChild} />
       <TooltipContent side={side} align={align} className="whitespace-pre-line">
         <span id={hintId}>{label}</span>
       </TooltipContent>

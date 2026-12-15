@@ -29,6 +29,8 @@ concurrency:
 
 jobs:
   deploy:
+    # CI populates the dependency cache. The shared deployment only needs to restore it.
+    cache-mode: read
     permissions:
       contents: read
       actions: read
