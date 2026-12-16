@@ -5,7 +5,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { ShopUsdtCheckout, USDT_POLL_LIMIT_MS, USDT_POLL_MS } from "~/storefront/components/ShopUsdtCheckout";
 import { ShopAccount } from "~/storefront/components/ShopAccount";
+import { ShopMailboxManager } from "~/storefront/components/ShopMailboxManager";
 import { ShopOrder } from "~/storefront/components/ShopOrder";
+import type { AccountSeats } from "~/storefront/lib/shop";
 import { shopCopy, shopIntl } from "~/storefront/lib/shop-copy";
 import { accountResponse, ORDER_ID, orderResponse, usdtPayResponse } from "./fixtures/shop-contract";
 
@@ -46,6 +48,338 @@ async function show(child: ReactNode) {
 function button(label: string) {
   return Array.from(panel.querySelectorAll("button")).find((item) => item.textContent === label);
 }
+
+const periodEnd = "2099-01-01T00:00:00.000Z";
+const quote = { add: 1, seats: 6, provider: "stripe", currency: "usd", priceCents: 100, exact: false, periodEnd };
+const seatGroup = (seats: number, pendingSeatPayment?: AccountSeats["pendingSeatPayment"]) => ({
+  orderId: ORDER_ID,
+  productName: "Team",
+  code: "abc",
+  codeStatus: "available",
+  usesLeft: seats,
+  mailboxLimit: seats,
+  codeExpires: null,
+  domains: [],
+  locked: false,
+  mailboxes: [],
+  seats: {
+    seats,
+    seatsNext: null,
+    min: 1,
+    max: 50,
+    seatPriceCents: 199,
+    provider: "stripe",
+    currency: "usd",
+    periodDays: 30,
+    periodEnd,
+    removing: [],
+    pendingSeatPayment,
+  },
+});
+const list = (seats: number, pendingSeatPayment?: AccountSeats["pendingSeatPayment"]) =>
+  Response.json({
+    groups: [seatGroup(seats, pendingSeatPayment)],
+    servers: {},
+    webmail: null,
+  });
+const click = (label: string) => act(async () => button(label)!.click());
+
+/** The charge is already in progress when a separate change (for example a domain update) refreshes the account. */
+async function delayedCharge(independentRead: Response | Response[], readBack: Response | Error) {
+  const reads = Array.isArray(independentRead) ? independentRead : [independentRead];
+  const charge = Promise.withResolvers<Response>();
+  const fetcher = vi
+    .fn()
+    .mockResolvedValueOnce(list(5, null))
+    .mockResolvedValueOnce(Response.json({ ...quote, quoteId: "first" }))
+    .mockReturnValueOnce(charge.promise);
+  for (const read of reads) fetcher.mockResolvedValueOnce(read);
+  if (readBack instanceof Error) fetcher.mockRejectedValueOnce(readBack);
+  else fetcher.mockResolvedValueOnce(readBack);
+  vi.stubGlobal("fetch", fetcher);
+  await show(createElement(ShopMailboxManager, { lang }));
+  await click(shopCopy.en.seatsAdd);
+  await click(shopCopy.en.seatsQuote);
+  await click(shopCopy.en.seatsConfirmCard);
+  for (const index of reads.keys()) await show(createElement(ShopMailboxManager, { lang, refresh: index + 1 }));
+  return (status: "payment_required" | "applied" = "payment_required") =>
+    act(async () =>
+      charge.resolve(
+        Response.json({
+          status,
+          seats: status === "applied" ? 6 : 5,
+          invoiceUrl: status === "applied" ? null : "https://invoice.stripe.com/i/first",
+        }),
+      ),
+    );
+}
+
+test("a delayed invoice belongs to its quoted period even when the new period omits payment information", async () => {
+  const next = seatGroup(5);
+  next.seats.periodEnd = "2099-02-01T00:00:00.000Z";
+  const renewed = () => Response.json({ groups: [next], servers: {}, webmail: null });
+  const complete = await delayedCharge(renewed(), renewed());
+  await complete();
+  expect(button(shopCopy.en.seatsRefresh)).toBeUndefined();
+  expect(button(shopCopy.en.seatsAdd)?.disabled).toBe(false);
+});
+
+test.each(["payment_required", "applied"] as const)(
+  "a delayed %s reply cannot replace a newer invoice when readback fails",
+  async (status) => {
+    const later = "https://invoice.stripe.com/i/second";
+    const complete = await delayedCharge(list(6, { targetSeats: 8, invoiceUrl: later }), new TypeError("offline"));
+    await complete(status);
+    expect(panel.querySelector("a[href^='https://invoice.stripe.com']")?.getAttribute("href")).toBe(later);
+    expect(button(shopCopy.en.seatsAdd)).toBeUndefined();
+    expect(button(shopCopy.en.retry)).toBeDefined();
+  },
+);
+
+test("a delayed payment notice is obsolete once its target is reached even without a payment field", async () => {
+  const complete = await delayedCharge(list(6), new TypeError("offline"));
+  await complete();
+  expect(button(shopCopy.en.seatsRefresh)).toBeUndefined();
+  expect(button(shopCopy.en.seatsAdd)?.disabled).toBe(true);
+});
+
+test("a null snapshot before invoice creation does not lose the payment link when readback fails", async () => {
+  const complete = await delayedCharge(list(5, null), new TypeError("offline"));
+  await complete();
+  expect(panel.querySelector("a[href^='https://invoice.stripe.com']")?.getAttribute("href")).toBe(
+    "https://invoice.stripe.com/i/first",
+  );
+  expect(button(shopCopy.en.seatsAdd)).toBeUndefined();
+  expect(button(shopCopy.en.seatsRemove)).toBeUndefined();
+  expect(button(shopCopy.en.retry)).toBeDefined();
+});
+
+test.each([null, { targetSeats: 8, invoiceUrl: "https://invoice.stripe.com/i/second" }])(
+  "an account read of %j batched with confirmation preserves the relevant invoice",
+  async (reported) => {
+    const read = Promise.withResolvers<Response>();
+    const charge = Promise.withResolvers<Response>();
+    const invoiceUrl = "https://invoice.stripe.com/i/first";
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(list(5, null))
+      .mockResolvedValueOnce(Response.json({ ...quote, quoteId: "first" }))
+      .mockReturnValueOnce(charge.promise)
+      .mockReturnValueOnce(read.promise)
+      .mockRejectedValueOnce(new TypeError("offline"))
+      .mockResolvedValueOnce(list(5))
+      .mockResolvedValueOnce(list(5, null));
+    vi.stubGlobal("fetch", fetcher);
+    await show(createElement(ShopMailboxManager, { lang }));
+    await click(shopCopy.en.seatsAdd);
+    await click(shopCopy.en.seatsQuote);
+    await click(shopCopy.en.seatsConfirmCard);
+    await show(createElement(ShopMailboxManager, { lang, refresh: 1 }));
+    const group = { ...seatGroup(5, reported), productName: "Independent snapshot" };
+    await act(async () => {
+      // Resolve both requests in order without allowing a render between the two updates.
+      read.resolve(Response.json({ groups: [group], servers: {}, webmail: null }));
+      charge.resolve(Response.json({ status: "payment_required", seats: 5, invoiceUrl }));
+    });
+    expect(panel.textContent).toContain(group.productName);
+    const link = () => panel.querySelector("a[href^='https://invoice.stripe.com']")?.getAttribute("href");
+    expect(link()).toBe(reported?.invoiceUrl ?? invoiceUrl);
+    expect(button(shopCopy.en.retry)).toBeDefined();
+    await click(shopCopy.en.retry);
+    expect(link()).toBe(reported?.invoiceUrl ?? invoiceUrl);
+    await click(shopCopy.en.seatsRefresh);
+    expect(link()).toBeUndefined();
+    expect(button(shopCopy.en.seatsAdd)?.disabled).toBe(false);
+  },
+);
+
+test("a delayed reply cannot restore an invoice the account has already listed and cleared", async () => {
+  const open = list(5, { targetSeats: 6, invoiceUrl: "https://invoice.stripe.com/i/first" });
+  const complete = await delayedCharge([open, list(5, null)], new TypeError("offline"));
+  await complete();
+  expect(button(shopCopy.en.seatsRefresh)).toBeUndefined();
+  expect(button(shopCopy.en.retry)).toBeDefined();
+});
+
+test("a missing payment field keeps a relevant delayed invoice while a post-charge null retires it", async () => {
+  const complete = await delayedCharge(list(5, null), list(5));
+  await complete();
+  expect(button(shopCopy.en.seatsRefresh)).toBeDefined();
+  await show(null);
+  const cancelled = await delayedCharge(list(5), list(5, null));
+  await cancelled();
+  expect(button(shopCopy.en.seatsRefresh)).toBeUndefined();
+  expect(button(shopCopy.en.seatsAdd)?.disabled).toBe(false);
+});
+
+test.each(["before", "after"])(
+  "an account change %s the quote arrives invalidates its confirmation",
+  async (timing) => {
+    const pricing = Promise.withResolvers<Response>();
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(list(5))
+      .mockReturnValueOnce(pricing.promise)
+      .mockResolvedValueOnce(list(6));
+    vi.stubGlobal("fetch", fetcher);
+    await show(createElement(ShopMailboxManager, { lang }));
+    await click(shopCopy.en.seatsAdd);
+    await click(shopCopy.en.seatsQuote);
+    const finishQuote = () => act(async () => pricing.resolve(Response.json({ ...quote, quoteId: "first" })));
+    if (timing === "after") {
+      await finishQuote();
+      expect(button(shopCopy.en.seatsConfirmCard)).toBeDefined();
+    }
+    await show(createElement(ShopMailboxManager, { lang, refresh: 1 }));
+    if (timing === "before") await finishQuote();
+    expect(button(shopCopy.en.seatsConfirmCard)).toBeUndefined();
+    expect(panel.textContent).toContain(shopCopy.en.seatsQuoteChanged);
+    expect(button(shopCopy.en.seatsAdd)?.disabled).toBe(false);
+  },
+);
+
+test("an invoice for eight seats stays visible at six and blocks more changes until all eight are there", async () => {
+  const fetcher = vi
+    .fn()
+    .mockResolvedValueOnce(list(5, null))
+    .mockResolvedValueOnce(Response.json({ ...quote, quoteId: "eight", add: 3, seats: 8 }))
+    .mockResolvedValueOnce(
+      Response.json({ status: "payment_required", seats: 5, invoiceUrl: "https://invoice.stripe.com/i/demo" }),
+    )
+    .mockResolvedValueOnce(list(6))
+    .mockResolvedValueOnce(list(8));
+  vi.stubGlobal("fetch", fetcher);
+  await show(createElement(ShopMailboxManager, { lang }));
+  await click(shopCopy.en.seatsAdd);
+  await click("+");
+  await click("+");
+  await click(shopCopy.en.seatsQuote);
+  await click(shopCopy.en.seatsConfirmCard);
+  expect(panel.textContent).toContain("0 of 6 seats used");
+  expect(panel.textContent).toContain(shopCopy.en.seatsPaymentRequired);
+  expect(button(shopCopy.en.seatsAdd)).toBeUndefined();
+  expect(button(shopCopy.en.seatsRemove)).toBeUndefined();
+  await click(shopCopy.en.seatsRefresh);
+  expect(panel.textContent).toContain("0 of 8 seats used");
+  expect(button(shopCopy.en.seatsRefresh)).toBeUndefined();
+  expect(button(shopCopy.en.seatsAdd)?.disabled).toBe(false);
+});
+
+test("a reopened account recovers the invoice and only a confirmed end to the payment releases the seat controls", async () => {
+  const invoice = { targetSeats: 8, invoiceUrl: "https://invoice.stripe.com/i/active" };
+  const fetcher = vi
+    .fn()
+    .mockResolvedValueOnce(list(5, null))
+    .mockResolvedValueOnce(Response.json({ ...quote, quoteId: "new" }))
+    .mockResolvedValueOnce(list(5, invoice))
+    .mockResolvedValueOnce(list(5, invoice))
+    .mockResolvedValueOnce(list(6))
+    .mockResolvedValueOnce(list(6, null));
+  vi.stubGlobal("fetch", fetcher);
+  await show(createElement(ShopMailboxManager, { lang }));
+  await click(shopCopy.en.seatsAdd);
+  await click(shopCopy.en.seatsQuote);
+  expect(button(shopCopy.en.seatsConfirmCard)).toBeDefined();
+  // Another tab opened a payment. The new read invalidates the confirmation already on screen.
+  await show(createElement(ShopMailboxManager, { lang, refresh: 1 }));
+  expect(button(shopCopy.en.seatsConfirmCard)).toBeUndefined();
+  const checkPending = () => {
+    expect(panel.querySelector("a[href^='https://invoice.stripe.com']")?.getAttribute("href")).toBe(invoice.invoiceUrl);
+    expect(button(shopCopy.en.seatsAdd)).toBeUndefined();
+    expect(button(shopCopy.en.seatsRemove)).toBeUndefined();
+  };
+  checkPending();
+  await show(null);
+  await show(createElement(ShopMailboxManager, { lang }));
+  checkPending();
+  await click(shopCopy.en.seatsRefresh);
+  checkPending();
+  await click(shopCopy.en.seatsRefresh);
+  expect(button(shopCopy.en.seatsRefresh)).toBeUndefined();
+  expect(button(shopCopy.en.seatsAdd)?.disabled).toBe(false);
+});
+
+test("a failed card-seat refresh does not block a separate manual subscription", async () => {
+  const other = seatGroup(5);
+  other.orderId = "manualorder0001";
+  other.seats.provider = "manual";
+  const fetcher = vi
+    .fn()
+    .mockResolvedValueOnce(Response.json({ groups: [seatGroup(5), other], servers: {}, webmail: null }))
+    .mockResolvedValueOnce(Response.json({ ...quote, quoteId: "lost" }))
+    .mockRejectedValueOnce(new TypeError("lost reply"))
+    .mockRejectedValueOnce(new TypeError("offline"))
+    .mockResolvedValueOnce(Response.json({ ...quote, provider: "manual", exact: true }));
+  vi.stubGlobal("fetch", fetcher);
+  await show(createElement(ShopMailboxManager, { lang }));
+  await click(shopCopy.en.seatsAdd);
+  await click(shopCopy.en.seatsQuote);
+  await click(shopCopy.en.seatsConfirmCard);
+  const add = Array.from(panel.querySelectorAll("button")).filter((item) => item.textContent === shopCopy.en.seatsAdd);
+  expect(add.map((item) => item.disabled)).toEqual([true, false]);
+  await act(async () => add[1]!.click());
+  await click(shopCopy.en.seatsQuote);
+  expect(button(shopCopy.en.seatsConfirmOrder)?.disabled).toBe(false);
+});
+
+test("an account read started before confirmation cannot clear a new invoice when its own refresh fails", async () => {
+  const stale = Promise.withResolvers<Response>();
+  const invoiceUrl = "https://invoice.stripe.com/i/active";
+  const fetcher = vi
+    .fn()
+    .mockResolvedValueOnce(list(5, null))
+    .mockResolvedValueOnce(Response.json({ ...quote, quoteId: "new" }))
+    .mockReturnValueOnce(stale.promise)
+    .mockResolvedValueOnce(Response.json({ status: "payment_required", seats: 5, invoiceUrl }))
+    .mockRejectedValueOnce(new TypeError("offline"))
+    .mockResolvedValueOnce(list(6, null));
+  vi.stubGlobal("fetch", fetcher);
+  await show(createElement(ShopMailboxManager, { lang }));
+  await click(shopCopy.en.seatsAdd);
+  await click(shopCopy.en.seatsQuote);
+  await show(createElement(ShopMailboxManager, { lang, refresh: 1 }));
+  await click(shopCopy.en.seatsConfirmCard);
+  await act(async () => stale.resolve(list(5, null)));
+  expect(panel.querySelector("a[href^='https://invoice.stripe.com']")?.getAttribute("href")).toBe(invoiceUrl);
+  expect(button(shopCopy.en.seatsRefresh)?.disabled).toBe(true);
+  expect(button(shopCopy.en.seatsAdd)).toBeUndefined();
+  await click(shopCopy.en.retry);
+  expect(button(shopCopy.en.seatsRefresh)).toBeUndefined();
+  expect(button(shopCopy.en.seatsAdd)?.disabled).toBe(false);
+});
+
+test("a card charge needs a current quote and a lost reply requires reading back the seats before another quote", async () => {
+  const fetcher = vi
+    .fn()
+    .mockResolvedValueOnce(list(5))
+    .mockResolvedValueOnce(Response.json(quote)) // An older server.
+    .mockResolvedValueOnce(Response.json({ ...quote, quoteId: "charged-once" }))
+    .mockRejectedValueOnce(new TypeError("lost reply"))
+    .mockRejectedValueOnce(new TypeError("offline"))
+    .mockResolvedValueOnce(list(6));
+  vi.stubGlobal("fetch", fetcher);
+  await show(createElement(ShopMailboxManager, { lang }));
+  await click(shopCopy.en.seatsAdd);
+  await click(shopCopy.en.seatsQuote);
+  expect(button(shopCopy.en.seatsConfirmCard)).toBeUndefined();
+  expect(panel.textContent).toContain(shopCopy.en.seatsQuoteUnavailable);
+  await click(shopCopy.en.seatsQuote);
+  await click(shopCopy.en.seatsConfirmCard);
+  expect(JSON.parse(fetcher.mock.calls[3]![1].body)).toEqual({
+    orderId: ORDER_ID,
+    targetSeats: 6,
+    quoteId: "charged-once",
+  });
+  expect(panel.textContent).toContain(shopCopy.en.seatsCheckBeforeRetry);
+  expect(button(shopCopy.en.seatsConfirmCard)).toBeUndefined();
+  expect(button(shopCopy.en.seatsAdd)?.disabled).toBe(true);
+  await click(shopCopy.en.retry);
+  expect(panel.textContent).toContain("0 of 6 seats used");
+  expect(button(shopCopy.en.seatsAdd)?.disabled).toBe(false);
+  await click(shopCopy.en.seatsAdd);
+  expect(button(shopCopy.en.seatsQuote)).toBeDefined();
+  expect(fetcher).toHaveBeenCalledTimes(6);
+});
 
 test("the amount shown, copied and requested is the balance, including transfers awaiting confirmation", async () => {
   const write = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue(undefined);

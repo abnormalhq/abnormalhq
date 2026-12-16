@@ -12,6 +12,7 @@ import {
   keepSeats,
   quoteSeats,
   removeSeats,
+  ShopApiError,
   type AccountMailbox,
   type AccountSeats,
   type SeatQuote,
@@ -20,6 +21,18 @@ import { describeShopError } from "~/storefront/lib/shop-error";
 import { useShopCopy } from "./copy/hooks";
 import { ShopActions, ShopAlert, ShopButton, ShopField, ShopMeta, ShopMetaRow, shopTextClass } from "./ShopParts";
 import { ShopSeatStepper } from "./ShopSeatStepper";
+
+type PaymentRequired = { periodEnd: string; invoice: NonNullable<AccountSeats["pendingSeatPayment"]> };
+
+function accountPayment(seats: AccountSeats) {
+  return { periodEnd: seats.periodEnd, invoice: seats.pendingSeatPayment ?? null, confirmedAfter: 0 };
+}
+
+function matchesSubscription(quote: SeatQuote, seats: AccountSeats) {
+  return (
+    quote.provider === seats.provider && quote.seats === seats.seats + quote.add && quote.periodEnd === seats.periodEnd
+  );
+}
 
 /**
  * The seats of one seat subscription, inside its group of "My mailboxes": how many are used, adding seats for the rest of the
@@ -35,6 +48,7 @@ export function ShopSeats({
   lang,
   orderId,
   seats,
+  readId,
   mailboxes,
   locked,
   disabled,
@@ -44,13 +58,15 @@ export function ShopSeats({
   /** The subscription's purchase order: what the seat routes take. */
   orderId: string;
   seats: AccountSeats;
+  /** Request that produced this account snapshot. */
+  readId: number;
   mailboxes: readonly AccountMailbox[];
   /** The subscription is suspended or awaiting removal: nothing can be changed until it is renewed. */
   locked: boolean;
   /** Another change is running in the manager. */
   disabled: boolean;
-  /** The seats changed (or may have): read the list again. */
-  onChanged: () => void;
+  /** Read the list again and return the last request started before this change. */
+  onChanged: () => number;
 }) {
   const { t, intl } = useShopCopy();
   const router = useRouter();
@@ -61,8 +77,9 @@ export function ShopSeats({
   const [busy, setBusy] = useState<"quote" | "add" | "remove" | "keep" | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  // The card needs the buyer at the bank: kept on screen until the seats have risen. `null` link: Stripe gave no invoice page.
-  const [awaiting, setAwaiting] = useState<{ invoiceUrl: string | null; seats: number } | null>(null);
+  const [lastRead, setLastRead] = useState(seats);
+  const [payment, setPayment] = useState(() => accountPayment(seats));
+  const awaiting = payment.invoice;
   const quoteRequest = useRef<AbortController | null>(null);
   const mounted = useRef(true);
   useEffect(() => {
@@ -86,24 +103,34 @@ export function ShopSeats({
   // A manual subscription without a card price cannot take seats online: a mail at contract version 4 refuses, and one before it
   // (whose LDC subscription is read as manual with no price) would open an order in the retired currency that no page can pay.
   const unpriced = seats.provider === "manual" && !seats.currency;
-  // A refreshed list can show the subscription unpriced while the add form is open: the form closes with its quote, so the
-  // actions and the reason it cannot take seats show again, and a later price does not bring back the old quote.
-  const [wasUnpriced, setWasUnpriced] = useState(unpriced);
-  if (wasUnpriced !== unpriced) {
-    setWasUnpriced(unpriced);
-    if (unpriced && mode === "add") {
-      setMode(null);
-      setQuote(null);
-    }
+  // React can batch an earlier account read with the charge reply. Only a read started after the
+  // charge can clear its invoice. A reported payment, renewal or fulfilled target still takes priority.
+  const freshRead = lastRead !== seats;
+  if (freshRead) setLastRead(seats);
+  const reported = seats.pendingSeatPayment;
+  const clearsInvoice = reported === null && readId > payment.confirmedAfter;
+  if (
+    (freshRead && (reported || clearsInvoice) && reported !== awaiting) ||
+    lastRead.provider !== seats.provider ||
+    payment.periodEnd !== seats.periodEnd ||
+    (awaiting && seats.seats >= awaiting.targetSeats)
+  ) {
+    setPayment(accountPayment(seats));
   }
-  // The quote that was being asked for when it became unpriced is not waited for.
+  // A newly discovered invoice or withdrawn price invalidates any open form and its quote.
+  if ((awaiting && mode !== null) || (unpriced && mode === "add")) {
+    setMode(null);
+    setQuote(null);
+  } else if (quote && busy !== "add" && !matchesSubscription(quote, seats)) {
+    setMode(null);
+    setQuote(null);
+    setError(t.seatsQuoteChanged);
+  }
   useEffect(() => {
-    if (unpriced) quoteRequest.current?.abort();
-  }, [unpriced]);
+    if (unpriced || awaiting) quoteRequest.current?.abort();
+  }, [unpriced, awaiting]);
   const removable = seats.seats - seats.min;
   const pending = seats.seatsNext !== null;
-  // Once the count the bank was asked about is there, the notice has done its job.
-  const stillAwaiting = awaiting !== null && seats.seats <= awaiting.seats;
   const leaving = mailboxes.filter((mailbox) => seats.removing.includes(mailbox.id));
 
   function open(next: "add" | "remove" | null) {
@@ -116,20 +143,35 @@ export function ShopSeats({
     setNotice("");
   }
 
-  async function run(kind: "add" | "remove" | "keep", work: () => Promise<string | void>) {
+  async function run(kind: "add" | "remove" | "keep", work: () => Promise<string | PaymentRequired | void>) {
     if (busy) return;
     setBusy(kind);
     setError("");
     setNotice("");
     try {
-      const message = await work();
+      const result = await work();
       if (!mounted.current) return;
       setMode(null);
       setQuote(null);
-      if (message) setNotice(message);
-      onChanged();
+      const confirmedAfter = onChanged();
+      if (typeof result === "string") setNotice(result);
+      else if (result) {
+        // A newer payment read from the account wins even if this reply arrived last.
+        setPayment((current) => (current === payment ? { ...result, confirmedAfter } : current));
+      }
     } catch (cause) {
-      if (mounted.current) setError(describeShopError(cause, lang, { t, intl }));
+      if (!mounted.current) return;
+      if (kind === "add" && card) {
+        // A charge can succeed even if the reply is lost. Never keep the old confirmation on screen.
+        setMode(null);
+        setQuote(null);
+        onChanged();
+        if (!(cause instanceof ShopApiError) || !cause.status || cause.status >= 500) {
+          setError(t.seatsCheckBeforeRetry);
+          return;
+        }
+      }
+      setError(describeShopError(cause, lang, { t, intl }));
     } finally {
       if (mounted.current) setBusy(null);
     }
@@ -144,7 +186,17 @@ export function ShopSeats({
     setError("");
     try {
       const next = await quoteSeats(orderId, count, controller.signal, lang);
-      if (!controller.signal.aborted) setQuote(next);
+      if (controller.signal.aborted) return;
+      if (!matchesSubscription(next, seats)) {
+        setMode(null);
+        setError(t.seatsQuoteChanged);
+        onChanged();
+      } else if (card && !next.quoteId) {
+        // A server before quote IDs cannot distinguish a retry from the next purchase.
+        setError(t.seatsQuoteUnavailable);
+      } else {
+        setQuote(next);
+      }
     } catch (cause) {
       if (!controller.signal.aborted) setError(describeShopError(cause, lang, { t, intl }));
     } finally {
@@ -201,7 +253,7 @@ export function ShopSeats({
           {notice}
         </p>
       )}
-      {stillAwaiting && (
+      {awaiting && (
         <div className="mt-4 rounded-control bg-indigo-soft p-4" role="status">
           <p className="text-sm/[1.7]">{awaiting.invoiceUrl ? t.seatsPaymentRequired : t.seatsPaymentRequiredNoLink}</p>
           <ShopActions>
@@ -222,20 +274,19 @@ export function ShopSeats({
         <form
           onSubmit={(event) => {
             event.preventDefault();
-            if (unpriced) return;
+            if (unpriced || disabled) return;
             if (!quote) return void askQuote();
             void run("add", async () => {
-              const result = await addSeats(orderId, quote.add, lang);
+              const result = await addSeats(orderId, quote, lang);
               if (result.kind === "order") {
                 // An order to pay, like a renewal order: the seats rise when it is paid.
                 router.push(`/${LANG_PATHS[lang]}shop/orders/?id=${encodeURIComponent(result.orderId)}`);
                 return;
               }
               if (result.kind === "payment_required") {
-                setAwaiting({ invoiceUrl: result.invoiceUrl, seats: result.seats });
-                return;
+                const invoice = { invoiceUrl: result.invoiceUrl, targetSeats: quote.seats };
+                return { periodEnd: quote.periodEnd, invoice };
               }
-              setAwaiting(null);
               return intl("seatsApplied", { n: result.seats });
             });
           }}
@@ -388,7 +439,7 @@ export function ShopSeats({
         </form>
       )}
 
-      {mode === null && !locked && (
+      {mode === null && !locked && !awaiting && (
         <>
           <ShopActions>
             {pending ? (

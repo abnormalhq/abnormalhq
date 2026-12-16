@@ -17,7 +17,7 @@ export const MAIL_STATUS_PATH = "/api/status/summary";
 
 const UNAVAILABLE_HEADERS = { "Cache-Control": "no-store", "Retry-After": String(STATUS_MAX_AGE_SECONDS) };
 
-let cached: { at: number; summary: StatusSummary } | null = null;
+let cached: { at: number; observed: number; summary: StatusSummary } | null = null;
 
 /** For tests: forget the summary this instance holds. */
 export function forgetStatus(): void {
@@ -42,7 +42,7 @@ async function readFromMail(env: StorefrontEnv): Promise<StatusSummary | null> {
   return readStatusSummary(await upstream.json());
 }
 
-export async function proxyStatus(request: Request, env: StorefrontEnv, now: number = Date.now()): Promise<Response> {
+export async function proxyStatus(request: Request, env: StorefrontEnv, clock = Date.now): Promise<Response> {
   const localize = localizer(request);
   if (request.method !== "GET" && request.method !== "HEAD") {
     return Response.json(
@@ -50,8 +50,9 @@ export async function proxyStatus(request: Request, env: StorefrontEnv, now: num
       { status: 405, headers: { Allow: "GET", "Cache-Control": "no-store" } },
     );
   }
-  const expired = cached;
-  if (!cached || now - cached.at >= STATUS_MAX_AGE_SECONDS * 1000) {
+  const lifetime = STATUS_MAX_AGE_SECONDS * 1000;
+  const started = clock();
+  if (!cached || started - cached.at >= lifetime) {
     let summary: StatusSummary | null = null;
     try {
       summary = await readFromMail(env);
@@ -60,25 +61,28 @@ export async function proxyStatus(request: Request, env: StorefrontEnv, now: num
       // A misconfigured MAIL_ORIGIN lands here too.
       console.error({ event: "mail_unavailable", path: "/api/status" });
     }
-    // A summary that could not be refreshed is not served past its minute: a stale "all systems operational" during an
-    // outage of mail itself would be the wrong thing to say.
-    // Requests that overlap at expiry each ask mail (a promise is not shared between requests: one awaited from another
-    // request is dropped if the request that started it ends first). So a failure here only clears the summary it set out
-    // to replace, never a newer one another request has saved meanwhile.
-    if (summary) cached = { at: now, summary };
-    else if (cached === expired) cached = null;
+    // Overlapping reads can finish out of order and different console instances can have different snapshots.
+    // Keep the last observation time even after expiry, so a slower replica cannot revive an older all-clear.
+    if (summary) {
+      const observed = Date.parse(summary.updatedAt);
+      if (!cached || observed > cached.observed || (observed === cached.observed && started > cached.at)) {
+        cached = { at: started, observed, summary };
+      }
+    }
   }
-  if (!cached) {
+  // A competing request may have filled the cache while this one was waiting. Recheck its lifetime at response time.
+  const completed = clock();
+  if (!cached || completed - cached.at >= lifetime) {
     return Response.json(
       { error: unavailableMessage(localize), kind: "unavailable" },
       { status: 503, headers: UNAVAILABLE_HEADERS },
     );
   }
-  const age = Math.max(0, Math.floor((now - cached.at) / 1000));
+  const remaining = lifetime - Math.max(0, completed - cached.at);
   return Response.json(cached.summary, {
     headers: {
       // The browser keeps it for what is left of this instance's minute, so a page never shows it older than two.
-      "Cache-Control": `public, max-age=${Math.max(1, STATUS_MAX_AGE_SECONDS - age)}`,
+      "Cache-Control": `public, max-age=${Math.floor(remaining / 1000)}`,
       "X-Content-Type-Options": "nosniff",
     },
   });

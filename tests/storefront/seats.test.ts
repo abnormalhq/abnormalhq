@@ -314,6 +314,19 @@ test("account: a group's seats are read as mail sends them; null and absent mean
   }
 });
 
+test("account: a pending seat invoice keeps its target even when the returned link cannot be trusted", async () => {
+  const card = { ...seats, provider: "stripe", currency: "usd" };
+  const read = async (targetSeats: number, invoiceUrl: unknown) => {
+    const pendingSeatPayment = { targetSeats, invoiceUrl };
+    respond({ ...mailboxes, groups: [{ ...group, seats: { ...card, pendingSeatPayment } }] });
+    return (await getAccountMailboxes())!.groups[0]!.seats!.pendingSeatPayment;
+  };
+  for (const url of ["https://invoice.stripe.com.example/i/demo", "http://invoice.stripe.com/i/demo", null]) {
+    await expect(read(8, url)).resolves.toEqual({ targetSeats: 8, invoiceUrl: null });
+  }
+  for (const target of [5, 6.5, 1001]) await expect(read(target, null)).rejects.toBeInstanceOf(ShopApiError);
+});
+
 test("account: the quote, adding, removing and keeping are read strictly, each from its own route", async () => {
   const quote = {
     add: 2,
@@ -323,7 +336,7 @@ test("account: the quote, adding, removing and keeping are read strictly, each f
     priceCents: 412,
     exact: true,
     periodEnd: "2026-10-22T00:00:00.000Z",
-  };
+  } as const;
   let calls = respond(quote);
   expect(await quoteSeats("abcdefghijklmno", 2, undefined, "en")).toStrictEqual(quote);
   expect(calls[0]).toMatchObject({ body: { orderId: "abcdefghijklmno", add: 2 } });
@@ -342,13 +355,17 @@ test("account: the quote, adding, removing and keeping are read strictly, each f
 
   // Paid by hand (USDT, or a card for a manual subscription): an order to pay.
   calls = respond({ orderId: "seatorderabcdef" }, 201);
-  expect(await addSeats("abcdefghijklmno", 2)).toStrictEqual({ kind: "order", orderId: "seatorderabcdef" });
+  expect(await addSeats("abcdefghijklmno", quote)).toStrictEqual({ kind: "order", orderId: "seatorderabcdef" });
+  expect(calls[0]!.body).toEqual({ orderId: "abcdefghijklmno", add: 2 });
   expect(calls[0]!.url).toMatch(/\/api\/shop\/account\/seats\/add$/);
   // Card: charged at once, or waiting for the buyer at the bank with Stripe's invoice page.
-  respond({ status: "applied", seats: 7, invoiceUrl: null });
-  expect(await addSeats("abcdefghijklmno", 2)).toStrictEqual({ kind: "applied", seats: 7 });
+  const card = { ...quote, provider: "stripe", currency: "usd", exact: false, quoteId: "current" } as const;
+  calls = respond({ status: "applied", seats: 7, invoiceUrl: null });
+  await expect(addSeats("abcdefghijklmno", { ...card, quoteId: undefined })).rejects.toBeInstanceOf(ShopApiError);
+  expect(calls).toHaveLength(0);
+  expect(await addSeats("abcdefghijklmno", card)).toStrictEqual({ kind: "applied", seats: 7 });
   respond({ status: "payment_required", seats: 5, invoiceUrl: "https://invoice.stripe.com/i/acct_1/test_abc" });
-  expect(await addSeats("abcdefghijklmno", 2)).toStrictEqual({
+  expect(await addSeats("abcdefghijklmno", card)).toStrictEqual({
     kind: "payment_required",
     seats: 5,
     invoiceUrl: "https://invoice.stripe.com/i/acct_1/test_abc",
@@ -363,7 +380,7 @@ test("account: the quote, adding, removing and keeping are read strictly, each f
     7,
   ]) {
     respond({ status: "payment_required", seats: 5, invoiceUrl });
-    expect(await addSeats("abcdefghijklmno", 2), String(invoiceUrl)).toStrictEqual({
+    expect(await addSeats("abcdefghijklmno", card), String(invoiceUrl)).toStrictEqual({
       kind: "payment_required",
       seats: 5,
       invoiceUrl: null,
@@ -371,7 +388,7 @@ test("account: the quote, adding, removing and keeping are read strictly, each f
   }
   for (const body of [{}, { status: "done", seats: 7 }, { status: "applied" }, { orderId: "short" }]) {
     respond(body);
-    await expect(addSeats("abcdefghijklmno", 2), JSON.stringify(body)).rejects.toBeInstanceOf(ShopApiError);
+    await expect(addSeats("abcdefghijklmno", card), JSON.stringify(body)).rejects.toBeInstanceOf(ShopApiError);
   }
 
   const removal = { seats: 5, seatsNext: 3, effective: "2026-10-22T00:00:00.000Z", removing: ["mailboxabcdefgh"] };
@@ -515,7 +532,7 @@ test("dev shop: seats are added to a USDT subscription through an order for the 
   expect(quote).toMatchObject({ add: 2, seats: 5, provider: "usdt", currency: "usdt", priceCents: 60, exact: true });
   expect((await getAccountMailboxes())!.groups[0]!.seats!.seats).toBe(3);
 
-  const added = await addSeats(client.orderId, 2, "en");
+  const added = await addSeats(client.orderId, quote, "en");
   expect(added.kind).toBe("order");
   const seatOrderId = (added as { orderId: string }).orderId;
   // The public kind is unchanged, but the order and account now identify the seats added.
@@ -547,10 +564,10 @@ test("dev shop: seats are added to a USDT subscription through an order for the 
     status: 409,
     message: "This plan allows at most 50 seats.",
   });
-  await expect(addSeats("nosuchorder0001", 1, "en")).rejects.toMatchObject({ status: 404 });
+  await expect(addSeats("nosuchorder0001", quote, "en")).rejects.toMatchObject({ status: 404 });
   await expect(quoteSeats(client.orderId, 0)).rejects.toMatchObject({ status: 400 });
   now = NOW + 31 * DAY;
-  await expect(addSeats(client.orderId, 1, "en")).rejects.toMatchObject({
+  await expect(addSeats(client.orderId, quote, "en")).rejects.toMatchObject({
     status: 409,
     message: "The current period has ended. Renew the subscription before adding seats.",
   });
@@ -559,7 +576,8 @@ test("dev shop: seats are added to a USDT subscription through an order for the 
 test("dev shop: seats priced before a renewal can no longer be paid; the pay form returns with the payment error", async () => {
   const store = new MockShopStore(() => NOW);
   const client = await seatSubscription(store, 3);
-  const added = (await addSeats(client.orderId, 1, "en")) as { orderId: string };
+  const quote = await quoteSeats(client.orderId, 1);
+  const added = (await addSeats(client.orderId, quote, "en")) as { orderId: string };
   // A renewal is paid in between: the period end the seats were priced to has moved.
   const renewal = await client.send("renew", {
     body: { token: `demo-${client.orderId}`, periods: 1, provider: "usdt" },
@@ -584,27 +602,38 @@ test("dev shop: a card subscription is charged at once, and seats rise only afte
   expect([initial.provider, initial.currency, initial.seatPriceCents]).toStrictEqual(["stripe", "usd", 199]);
 
   // The quote is an estimate for a card subscription: Stripe's invoice has the final amount.
-  expect(await quoteSeats(client.orderId, 2, undefined, "en")).toMatchObject({
+  const quote = await quoteSeats(client.orderId, 2, undefined, "en");
+  expect(quote).toMatchObject({
     provider: "stripe",
     currency: "usd",
     priceCents: 398,
     exact: false,
   });
-  expect(await addSeats(client.orderId, 2, "en")).toStrictEqual({ kind: "applied", seats: 5 });
+  const legacy = await client.send("account/seats/add", { body: { orderId: client.orderId, add: 2 } });
+  expect(legacy.status).toBe(409);
+  expect(await addSeats(client.orderId, quote, "en")).toStrictEqual({ kind: "applied", seats: 5 });
+  await expect(addSeats(client.orderId, quote, "en")).rejects.toMatchObject({ status: 409 });
   expect((await getAccountMailboxes())!.groups[0]!.seats!.seats).toBe(5);
 
   // The bank wants the buyer: nothing changed, the invoice page is given, and the seats follow once Stripe reports the payment.
-  const waiting = await addSeats(client.orderId, MOCK_SEATS_PAYMENT_REQUIRED, "en");
+  const pending = await quoteSeats(client.orderId, MOCK_SEATS_PAYMENT_REQUIRED);
+  const waiting = await addSeats(client.orderId, pending, "en");
+  const otherTarget = await quoteSeats(client.orderId, 1);
+  await expect(addSeats(client.orderId, otherTarget, "en")).rejects.toMatchObject({ status: 409 });
   expect(waiting).toStrictEqual({
     kind: "payment_required",
     seats: 5,
     invoiceUrl: "https://invoice.stripe.com/i/demo",
   });
-  expect((await getAccountMailboxes())!.groups[0]!.seats!.seats).toBe(5);
-  expect((await getAccountMailboxes())!.groups[0]!.seats!.seats).toBe(12);
+  expect((await getAccountMailboxes())!.groups[0]!.seats).toMatchObject({
+    seats: 5,
+    pendingSeatPayment: { targetSeats: 12, invoiceUrl: "https://invoice.stripe.com/i/demo" },
+  });
+  expect((await getAccountMailboxes())!.groups[0]!.seats).toMatchObject({ seats: 12, pendingSeatPayment: null });
 
   // A card that cannot be charged is the buyer's answer, in the page language.
-  await expect(addSeats(client.orderId, MOCK_SEATS_CARD_DECLINED, "zh")).rejects.toMatchObject({ status: 409 });
+  const declined = await quoteSeats(client.orderId, MOCK_SEATS_CARD_DECLINED);
+  await expect(addSeats(client.orderId, declined, "zh")).rejects.toMatchObject({ status: 409 });
   expect((await getAccountMailboxes())!.groups[0]!.seats!.seats).toBe(12);
 });
 
@@ -625,6 +654,7 @@ test("dev shop: seats are removed at the next renewal with the chosen mailboxes,
   await expect(removeSeats(client.orderId, 2, ["someoneelses001"], "en")).rejects.toMatchObject({ status: 400 });
   await expect(removeSeats(client.orderId, 2, [anna, anna], "en")).rejects.toMatchObject({ status: 400 });
 
+  const quote = await quoteSeats(client.orderId, 1);
   const removal = await removeSeats(client.orderId, 2, [cleo], "en");
   expect(removal).toStrictEqual({
     seats: 4,
@@ -637,7 +667,7 @@ test("dev shop: seats are removed at the next renewal with the chosen mailboxes,
   expect([scheduled.seats!.seats, scheduled.seats!.seatsNext, scheduled.seats!.removing]).toStrictEqual([4, 2, [cleo]]);
   expect([scheduled.mailboxes.length, scheduled.usesLeft]).toStrictEqual([3, 0]);
   // No seats are added while a removal is scheduled.
-  await expect(addSeats(client.orderId, 1, "en")).rejects.toMatchObject({
+  await expect(addSeats(client.orderId, quote, "en")).rejects.toMatchObject({
     status: 409,
     message: "Seats are being removed at the next renewal. Take that back before adding seats.",
   });

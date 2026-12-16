@@ -209,8 +209,8 @@ so the browser never makes cross-origin requests to mailhq directly. The Stripe 
 | POST   | `/api/shop/account/mailboxes/password`     | JSON: `{ mailboxId, password }`                                                            | `200`, `{ email }`                                                                     |
 | POST   | `/api/shop/account/mailboxes/status`       | JSON: `{ mailboxId, status }` (`active` / `disabled`)                                      | `200`, `{ status }`                                                                    |
 | POST   | `/api/shop/account/mailboxes/delete`       | JSON: `{ mailboxId, confirm }` (`confirm` repeats the email address)                       | `200`, `{ "ok": true }`                                                                |
-| POST   | `/api/shop/account/seats/quote`            | JSON: `{ orderId, add }` (see "Seat plans")                                                | `200`, `{ add, seats, provider, currency, priceCents, exact, periodEnd }`              |
-| POST   | `/api/shop/account/seats/add`              | JSON: `{ orderId, add }`                                                                   | By hand `201`, `{ orderId }` and the buyer cookie; card `200`, `{ status, seats, … }`  |
+| POST   | `/api/shop/account/seats/quote`            | JSON: `{ orderId, add }` (see "Seat plans")                                                | `200`, `{ add, seats, provider, currency, priceCents, exact, periodEnd, quoteId? }`    |
+| POST   | `/api/shop/account/seats/add`              | JSON: `{ orderId, add }` by hand or `{ orderId, targetSeats, quoteId }` for Stripe         | By hand `201`, `{ orderId }` and the buyer cookie; card `200`, `{ status, seats, … }`  |
 | POST   | `/api/shop/account/seats/remove`           | JSON: `{ orderId, remove, mailboxIds }`                                                    | `200`, `{ seats, seatsNext, effective, removing }`                                     |
 | POST   | `/api/shop/account/seats/keep`             | JSON: `{ orderId }`                                                                        | `200`, `{ seats, seatsNext: null, effective, removing: [] }`                           |
 | GET    | `/api/shop/account/domains`                | Account cookie (see "Buyer domains")                                                       | `200`, `{ limit, domains }`; `401` when not logged in                                  |
@@ -686,22 +686,39 @@ with it and "per period" on a mail that sends none). `mailboxLimit` and
 backend before seat plans sends no `seats` key. The page (`ShopSeats.tsx`, inside the group in "My mailboxes") shows seats used
 of total, the price of a seat, the period end and a scheduled removal with its mailboxes.
 
+Stripe subscriptions may also include `groups[].seats.pendingSeatPayment`. A value of `{ targetSeats, invoiceUrl }`
+restores the pending payment and its hosted invoice when the buyer reopens the account. The page checks that URL just
+as it checks the link returned by `add`. It does not store invoice links in browser storage. Only a read started after
+the charge reply can clear its invoice with an explicit `null`. A previous read may share a render with the charge reply.
+The page keeps the link in that case even if the following refresh fails. If the field is absent, the page keeps a known payment until the full
+target is reached or the billing period changes. Each payment belongs to its quoted period. A delayed charge reply cannot restore a settled
+invoice or replace a more recent account payment. A failed account refresh blocks seat changes only on the subscriptions
+waiting for that read. Use the account's retry button to refresh them.
+
 The four routes take `orderId`, the subscription's **purchase order** (the group's `orderId`), need the account session, and are
 proxied like `account/mailboxes/create` (`SEAT_ROUTES` in `src/storefront/worker/shop.ts`): same-origin `Origin`, JSON, the client
 IP kept, the `mailhq_shop` and `mailhq_customer` cookies forwarded, never cached, nothing logged but the route name.
 
-- **`quote`** `{ orderId, add }` → `{ add, seats, provider, currency, priceCents, exact, periodEnd }`. `priceCents` is what the
+- **`quote`** `{ orderId, add }` → `{ add, seats, provider, currency, priceCents, exact, periodEnd, quoteId? }`. `priceCents` is what the
   added seats cost for the rest of the period (`seats × seat price × time left ÷ period length`, rounded **down** to 0.01 and
   never below it), `seats` the count after adding. `exact` is `true` for a subscription renewed by hand (USDT, or by card for a
   manual one: the order's price if placed at once, it falls as the period runs down) and `false` for a Stripe subscription, where it is mail's estimate and Stripe's invoice has the final
   amount. It reserves nothing. The page asks for it on "See the price" and shows it before the confirm button appears.
-- **`add`** `{ orderId, add }`. Renewed by hand: `201 { orderId }`, a new order paid on the order page with the `pay` form like a renewal
-  order; the Worker rebuilds the buyer cookie as for `renew`; the seats and the code's allowance rise when it is paid. Card:
+- **`add`**. For a subscription renewed by hand, `{ orderId, add }` returns `201 { orderId }`, a new order paid on the order page with the `pay` form like a renewal
+  order. The Worker rebuilds the buyer cookie as for `renew`. The seats and the code's allowance rise when it is paid.
+  For Stripe the page sends `{ orderId, targetSeats: quote.seats, quoteId: quote.quoteId }`. Stripe quotes include an opaque
+  `quoteId` for this subscription revision and seat count. A missing or stale confirmation gets `409` before any charge.
+  The page discards the confirmation after any charge error and refreshes the seat count before offering a fresh quote.
+  Deploy the storefront first. An old server's quote has no ID, so the buyer can retry the quote once mail is updated.
+  A confirmation contains no relative `add`, so an older server also rejects it if a rollout is reversed. Success returns
   `200 { status: "applied", seats, invoiceUrl: null }` when the card was charged (`seats` is the new count), or
   `{ status: "payment_required", seats, invoiceUrl }` when the bank wants the buyer: **nothing has changed**, `seats` is still the
   old count, and the seats rise only when Stripe reports the paid invoice to mail. The page keeps a notice with a link to
   `invoiceUrl` (Stripe's hosted invoice page; accepted only on an `https` `stripe.com` host, otherwise treated as `null` and the
-  notice points at "Manage auto-renewal") and a "Refresh seats" button until the list shows the new count.
+  notice points at "Manage auto-renewal") and a "Refresh seats" button. It withholds further changes while the invoice
+  is pending. An increase from five seats to six cannot by itself clear a notice for eight.
+  Concurrent changes get `409` while mail confirms a charge with Stripe. An unanswered charge can hold that claim for up
+  to two minutes. Confirming the same target during a pending payment returns the existing invoice.
 - **`remove`** `{ orderId, remove, mailboxIds }` → `{ seats, seatsNext, effective, removing }`. Takes effect at the next renewal,
   never before, and nothing is refunded. `mailboxIds` are the mailboxes that go with the seats: at most `remove` of them, and
   enough for the remaining ones to fit the new count (it may be empty, or absent, when they already fit). Scheduling again
@@ -967,6 +984,7 @@ The footer of every page and the home page's hero show the live service status a
   - `updatedAt`: when mail read the data (ISO 8601).
 - **This site to mail**: the Worker (`src/storefront/worker/status.ts`) reads mail's `GET /api/status/summary` through the `MAIL` binding. Nothing of the browser's request is sent on (no cookie, client IP, language or body): the answer is the same for everyone. mail's `src/proxy.ts` lets the route through signed out, and mail reads its database for it at most once a minute.
 - **Caching**: a Worker instance keeps the summary for 60 seconds and answers with `Cache-Control: public, max-age=<what is left of them>`; a tab also shares one request between the footer and the hero and reuses it for a minute across pages (`src/lib/status.ts`). While a page stays open the status is read again every minute (not in a background tab, which reads as soon as it is shown again), and a refresh that fails clears what is shown, so a page left open does not keep saying "All systems operational" through a later outage. What is shown is at most a few minutes old.
+- **Overlapping reads**. Each Worker instance compares `updatedAt` before caching a response. A late reply from an older snapshot cannot replace the latest state or extend its lifetime. The Worker checks expiry again at response time and rounds the remaining browser lifetime down to whole seconds. If only older snapshots are available after expiry the Worker returns `503`.
 - **Failure**: the Worker passes on only a summary it has checked, rebuilt from the four fields. Anything else (mail unreachable, a mail before the endpoint answering `401`, a redirect, a non-JSON or malformed body, an unknown state, a figure outside 0 to 100) is a JSON `503` with `kind: "unavailable"`, `Cache-Control: no-store` and `Retry-After: 60`, and a summary that could not be refreshed is not served past its minute. The pages then show nothing, as they do for `pending`; the footer's "Service status" link stays.
 - **Contract**: the route, method, states, fields, days and cache lifetime are in `docs/onboard-contract.json` (`status`), checked by `tests/storefront/status.test.ts` here and by mail's contract test.
 - Other methods get `405` with `Allow: GET`; nothing else under `/api/status` exists here (mail's subscription endpoints are not proxied).

@@ -1364,6 +1364,13 @@ export class MockShopStore {
                       ...(this.v3 ? { periodDays: subscription.periodDays } : {}),
                       periodEnd: new Date(subscription.end).toISOString(),
                       removing: [...seats.removing],
+                      ...(subscription.stripe
+                        ? {
+                            pendingSeatPayment: seats.awaitingPayment
+                              ? { targetSeats: seats.awaitingPayment.seats, invoiceUrl: MOCK_INVOICE_URL }
+                              : null,
+                          }
+                        : {}),
                     }
                   : null,
             }
@@ -1667,8 +1674,26 @@ export class MockShopStore {
     const badCount = () => failure(400, say("请填写整数的席位数量。", "Enter a whole number of seats."));
     const missing = () => failure(404, say("这个订阅没有可调整的席位。", "This subscription has no seats to change."));
     if (action === "quote" || action === "add") {
-      if (!count(body.add)) return badCount();
       if (!order || !subscription || !seats) return missing();
+      const quoteId = (target: number) => hash(JSON.stringify([order.id, seats.seats, target, subscription.end]));
+      const changed = () =>
+        failure(
+          409,
+          say("订阅的席位刚刚发生变化，请刷新后重试。", "The subscription's seats just changed. Reload and try again."),
+        );
+      let add = body.add;
+      if (action === "add" && subscription.stripe) {
+        if (
+          !count(body.targetSeats) ||
+          body.add !== undefined ||
+          body.targetSeats <= seats.seats ||
+          (seats.awaitingPayment && body.targetSeats !== seats.awaitingPayment.seats) ||
+          body.quoteId !== quoteId(body.targetSeats)
+        )
+          return changed();
+        add = body.targetSeats - seats.seats;
+      } else if (action === "add" && (body.targetSeats !== undefined || body.quoteId !== undefined)) return changed();
+      if (!count(add)) return badCount();
       if (subscription.end <= this.now())
         return failure(
           409,
@@ -1685,14 +1710,16 @@ export class MockShopStore {
             "Seats are being removed at the next renewal. Take that back before adding seats.",
           ),
         );
-      if (seats.seats + body.add > seats.max)
+      const target = seats.seats + add;
+      if (target > seats.max)
         return failure(409, say(`这个套餐最多 ${seats.max} 个席位。`, `This plan allows at most ${seats.max} seats.`));
-      const priceCents = this.prorated(subscription, body.add);
+      const priceCents = this.prorated(subscription, add);
       const periodEnd = new Date(subscription.end).toISOString();
       if (action === "quote")
         return json({
-          add: body.add,
-          seats: seats.seats + body.add,
+          add,
+          seats: target,
+          ...(subscription.stripe ? { quoteId: quoteId(target) } : {}),
           provider: subscription.stripe ? "stripe" : subscription.usdt ? "usdt" : "manual",
           currency: subscription.usdt ? "usdt" : "usd",
           priceCents,
@@ -1702,7 +1729,7 @@ export class MockShopStore {
           periodEnd,
         });
       if (subscription.stripe) {
-        if (body.add === MOCK_SEATS_CARD_DECLINED)
+        if (add === MOCK_SEATS_CARD_DECLINED)
           return failure(
             409,
             say(
@@ -1710,12 +1737,12 @@ export class MockShopStore {
               "The charge for this change didn't go through. Check your card in the customer portal and try again.",
             ),
           );
-        if (body.add === MOCK_SEATS_PAYMENT_REQUIRED) {
+        if (add === MOCK_SEATS_PAYMENT_REQUIRED) {
           // The bank wants the buyer: nothing changes until the invoice is paid.
-          seats.awaitingPayment = { seats: seats.seats + body.add, reads: 1 };
+          seats.awaitingPayment ??= { seats: target, reads: 1 };
           return json({ status: "payment_required", seats: seats.seats, invoiceUrl: MOCK_INVOICE_URL });
         }
-        this.raiseSeats(subscription, seats.seats + body.add);
+        this.raiseSeats(subscription, target);
         return json({ status: "applied", seats: subscription.seats!.seats, invoiceUrl: null });
       }
       // USDT, or a card for a manual subscription: an order for the prorated amount, paid on the order page like a renewal order; it starts a purchase session like renew.
@@ -1738,8 +1765,8 @@ export class MockShopStore {
           originalPriceCents: priceCents,
           discountPercent: 0,
           priceCents,
-          seatsAdded: body.add,
-          mailboxCount: body.add,
+          seatsAdded: add,
+          mailboxCount: add,
           quotaMb: 0,
           codeExpiresDays: 0,
           domains: [],
