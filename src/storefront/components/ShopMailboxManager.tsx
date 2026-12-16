@@ -80,7 +80,8 @@ export function ShopMailboxManager({
 }) {
   const { t, intl } = useShopCopy();
   // undefined: still loading; null: unavailable (logged out or old backend), this block is hidden.
-  const [data, setData] = useState<AccountMailboxes | null | undefined>(undefined);
+  const [data, setData] = useState<(AccountMailboxes & { readId: number }) | null | undefined>(undefined);
+  const lastRequest = useRef(0);
   const [reload, setReload] = useState(0);
   const [refreshingSeats, setRefreshingSeats] = useState<ReadonlySet<string>>(() => new Set());
   const listRequest = useRef<AbortController | null>(null);
@@ -101,11 +102,12 @@ export function ShopMailboxManager({
 
   useEffect(() => {
     const controller = new AbortController();
+    const readId = ++lastRequest.current;
     listRequest.current = controller;
     getAccountMailboxes(controller.signal, lang)
       .then((next) => {
         if (controller.signal.aborted) return;
-        setData(next);
+        setData(next && { ...next, readId });
         setRefreshingSeats(new Set());
         setLoadError("");
       })
@@ -215,6 +217,7 @@ export function ShopMailboxManager({
               key={group.orderId}
               lang={lang}
               group={group}
+              readId={data.readId}
               open={open}
               busy={busy}
               refreshingSeats={refreshingSeats.has(group.orderId)}
@@ -224,6 +227,8 @@ export function ShopMailboxManager({
                 listRequest.current?.abort();
                 setRefreshingSeats((orders) => new Set(orders).add(group.orderId));
                 setReload((value) => value + 1);
+                // A response may already be queued in React when the charge completes.
+                return lastRequest.current;
               }}
               onOpen={(next) => {
                 if (next !== null && !releaseCreated()) return;
@@ -273,6 +278,7 @@ export function ShopMailboxManager({
 function MailboxGroup({
   lang,
   group,
+  readId,
   open,
   busy,
   refreshingSeats,
@@ -287,8 +293,9 @@ function MailboxGroup({
 }: {
   lang: Lang;
   group: AccountMailboxGroup;
-  /** Read the list again: the seats panel changed something. */
-  onReload: () => void;
+  readId: number;
+  /** Refresh the list and return the last request started before the change. */
+  onReload: () => number;
   open: Open;
   busy: boolean;
   refreshingSeats: boolean;
@@ -326,6 +333,7 @@ function MailboxGroup({
           lang={lang}
           orderId={group.orderId}
           seats={group.seats}
+          readId={readId}
           mailboxes={group.mailboxes}
           locked={group.locked}
           disabled={busy || refreshingSeats}

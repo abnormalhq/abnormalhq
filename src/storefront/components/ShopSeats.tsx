@@ -22,8 +22,10 @@ import { useShopCopy } from "./copy/hooks";
 import { ShopActions, ShopAlert, ShopButton, ShopField, ShopMeta, ShopMetaRow, shopTextClass } from "./ShopParts";
 import { ShopSeatStepper } from "./ShopSeatStepper";
 
+type PaymentRequired = { periodEnd: string; invoice: NonNullable<AccountSeats["pendingSeatPayment"]> };
+
 function accountPayment(seats: AccountSeats) {
-  return { periodEnd: seats.periodEnd, invoice: seats.pendingSeatPayment ?? null };
+  return { periodEnd: seats.periodEnd, invoice: seats.pendingSeatPayment ?? null, confirmedAfter: 0 };
 }
 
 function matchesSubscription(quote: SeatQuote, seats: AccountSeats) {
@@ -46,6 +48,7 @@ export function ShopSeats({
   lang,
   orderId,
   seats,
+  readId,
   mailboxes,
   locked,
   disabled,
@@ -55,13 +58,15 @@ export function ShopSeats({
   /** The subscription's purchase order: what the seat routes take. */
   orderId: string;
   seats: AccountSeats;
+  /** Request that produced this account snapshot. */
+  readId: number;
   mailboxes: readonly AccountMailbox[];
   /** The subscription is suspended or awaiting removal: nothing can be changed until it is renewed. */
   locked: boolean;
   /** Another change is running in the manager. */
   disabled: boolean;
-  /** The seats changed (or may have): read the list again. */
-  onChanged: () => void;
+  /** Read the list again and return the last request started before this change. */
+  onChanged: () => number;
 }) {
   const { t, intl } = useShopCopy();
   const router = useRouter();
@@ -98,13 +103,14 @@ export function ShopSeats({
   // A manual subscription without a card price cannot take seats online: a mail at contract version 4 refuses, and one before it
   // (whose LDC subscription is read as manual with no price) would open an order in the retired currency that no page can pay.
   const unpriced = seats.provider === "manual" && !seats.currency;
-  // Consume each account snapshot once. Null ends a known invoice, but before Stripe creates one it only
-  // confirms what we already knew. It must not supersede the reply to the charge in progress.
+  // React can batch an earlier account read with the charge reply. Only a read started after the
+  // charge can clear its invoice. A reported payment, renewal or fulfilled target still takes priority.
   const freshRead = lastRead !== seats;
   if (freshRead) setLastRead(seats);
   const reported = seats.pendingSeatPayment;
+  const clearsInvoice = reported === null && readId > payment.confirmedAfter;
   if (
-    (freshRead && reported !== undefined && reported !== awaiting) ||
+    (freshRead && (reported || clearsInvoice) && reported !== awaiting) ||
     lastRead.provider !== seats.provider ||
     payment.periodEnd !== seats.periodEnd ||
     (awaiting && seats.seats >= awaiting.targetSeats)
@@ -137,18 +143,22 @@ export function ShopSeats({
     setNotice("");
   }
 
-  async function run(kind: "add" | "remove" | "keep", work: () => Promise<string | void>) {
+  async function run(kind: "add" | "remove" | "keep", work: () => Promise<string | PaymentRequired | void>) {
     if (busy) return;
     setBusy(kind);
     setError("");
     setNotice("");
     try {
-      const message = await work();
+      const result = await work();
       if (!mounted.current) return;
       setMode(null);
       setQuote(null);
-      if (message) setNotice(message);
-      onChanged();
+      const confirmedAfter = onChanged();
+      if (typeof result === "string") setNotice(result);
+      else if (result) {
+        // A newer payment read from the account wins even if this reply arrived last.
+        setPayment((current) => (current === payment ? { ...result, confirmedAfter } : current));
+      }
     } catch (cause) {
       if (!mounted.current) return;
       if (kind === "add" && card) {
@@ -274,12 +284,8 @@ export function ShopSeats({
                 return;
               }
               if (result.kind === "payment_required") {
-                // A newer account payment belongs to the current subscription even if this response arrived last.
                 const invoice = { invoiceUrl: result.invoiceUrl, targetSeats: quote.seats };
-                setPayment((current) =>
-                  current === payment ? { ...current, periodEnd: quote.periodEnd, invoice } : current,
-                );
-                return;
+                return { periodEnd: quote.periodEnd, invoice };
               }
               return intl("seatsApplied", { n: result.seats });
             });

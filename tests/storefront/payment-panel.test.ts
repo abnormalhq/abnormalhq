@@ -154,31 +154,44 @@ test("a null snapshot before invoice creation does not lose the payment link whe
   expect(button(shopCopy.en.retry)).toBeDefined();
 });
 
-test("an empty account read batched with confirmation cannot hide the invoice", async () => {
-  const read = Promise.withResolvers<Response>();
-  const charge = Promise.withResolvers<Response>();
-  const invoiceUrl = "https://invoice.stripe.com/i/first";
-  const fetcher = vi
-    .fn()
-    .mockResolvedValueOnce(list(5, null))
-    .mockResolvedValueOnce(Response.json({ ...quote, quoteId: "first" }))
-    .mockReturnValueOnce(charge.promise)
-    .mockReturnValueOnce(read.promise)
-    .mockRejectedValueOnce(new TypeError("offline"));
-  vi.stubGlobal("fetch", fetcher);
-  await show(createElement(ShopMailboxManager, { lang }));
-  await click(shopCopy.en.seatsAdd);
-  await click(shopCopy.en.seatsQuote);
-  await click(shopCopy.en.seatsConfirmCard);
-  await show(createElement(ShopMailboxManager, { lang, refresh: 1 }));
-  await act(async () => {
-    read.resolve(list(5, null));
-    await vi.advanceTimersByTimeAsync(1);
-    charge.resolve(Response.json({ status: "payment_required", seats: 5, invoiceUrl }));
-  });
-  expect(panel.querySelector("a[href^='https://invoice.stripe.com']")?.getAttribute("href")).toBe(invoiceUrl);
-  expect(button(shopCopy.en.retry)).toBeDefined();
-});
+test.each([null, { targetSeats: 8, invoiceUrl: "https://invoice.stripe.com/i/second" }])(
+  "an account read of %j batched with confirmation preserves the relevant invoice",
+  async (reported) => {
+    const read = Promise.withResolvers<Response>();
+    const charge = Promise.withResolvers<Response>();
+    const invoiceUrl = "https://invoice.stripe.com/i/first";
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(list(5, null))
+      .mockResolvedValueOnce(Response.json({ ...quote, quoteId: "first" }))
+      .mockReturnValueOnce(charge.promise)
+      .mockReturnValueOnce(read.promise)
+      .mockRejectedValueOnce(new TypeError("offline"))
+      .mockResolvedValueOnce(list(5))
+      .mockResolvedValueOnce(list(5, null));
+    vi.stubGlobal("fetch", fetcher);
+    await show(createElement(ShopMailboxManager, { lang }));
+    await click(shopCopy.en.seatsAdd);
+    await click(shopCopy.en.seatsQuote);
+    await click(shopCopy.en.seatsConfirmCard);
+    await show(createElement(ShopMailboxManager, { lang, refresh: 1 }));
+    const group = { ...seatGroup(5, reported), productName: "Independent snapshot" };
+    await act(async () => {
+      // Resolve both requests in order without allowing a render between the two updates.
+      read.resolve(Response.json({ groups: [group], servers: {}, webmail: null }));
+      charge.resolve(Response.json({ status: "payment_required", seats: 5, invoiceUrl }));
+    });
+    expect(panel.textContent).toContain(group.productName);
+    const link = () => panel.querySelector("a[href^='https://invoice.stripe.com']")?.getAttribute("href");
+    expect(link()).toBe(reported?.invoiceUrl ?? invoiceUrl);
+    expect(button(shopCopy.en.retry)).toBeDefined();
+    await click(shopCopy.en.retry);
+    expect(link()).toBe(reported?.invoiceUrl ?? invoiceUrl);
+    await click(shopCopy.en.seatsRefresh);
+    expect(link()).toBeUndefined();
+    expect(button(shopCopy.en.seatsAdd)?.disabled).toBe(false);
+  },
+);
 
 test("a delayed reply cannot restore an invoice the account has already listed and cleared", async () => {
   const open = list(5, { targetSeats: 6, invoiceUrl: "https://invoice.stripe.com/i/first" });
