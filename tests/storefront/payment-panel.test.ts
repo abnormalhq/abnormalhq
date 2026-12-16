@@ -85,14 +85,15 @@ const list = (seats: number, pendingSeatPayment?: AccountSeats["pendingSeatPayme
 const click = (label: string) => act(async () => button(label)!.click());
 
 /** The charge is already in progress when a separate change (for example a domain update) refreshes the account. */
-async function delayedCharge(independentRead: Response, readBack: Response | Error) {
+async function delayedCharge(independentRead: Response | Response[], readBack: Response | Error) {
+  const reads = Array.isArray(independentRead) ? independentRead : [independentRead];
   const charge = Promise.withResolvers<Response>();
   const fetcher = vi
     .fn()
     .mockResolvedValueOnce(list(5, null))
     .mockResolvedValueOnce(Response.json({ ...quote, quoteId: "first" }))
-    .mockReturnValueOnce(charge.promise)
-    .mockResolvedValueOnce(independentRead);
+    .mockReturnValueOnce(charge.promise);
+  for (const read of reads) fetcher.mockResolvedValueOnce(read);
   if (readBack instanceof Error) fetcher.mockRejectedValueOnce(readBack);
   else fetcher.mockResolvedValueOnce(readBack);
   vi.stubGlobal("fetch", fetcher);
@@ -100,7 +101,7 @@ async function delayedCharge(independentRead: Response, readBack: Response | Err
   await click(shopCopy.en.seatsAdd);
   await click(shopCopy.en.seatsQuote);
   await click(shopCopy.en.seatsConfirmCard);
-  await show(createElement(ShopMailboxManager, { lang, refresh: 1 }));
+  for (const index of reads.keys()) await show(createElement(ShopMailboxManager, { lang, refresh: index + 1 }));
   return (status: "payment_required" | "applied" = "payment_required") =>
     act(async () =>
       charge.resolve(
@@ -142,12 +143,57 @@ test("a delayed payment notice is obsolete once its target is reached even witho
   expect(button(shopCopy.en.seatsAdd)?.disabled).toBe(true);
 });
 
-test("a missing payment field keeps a relevant delayed invoice while explicit null retires it", async () => {
-  const complete = await delayedCharge(list(5), list(5));
+test("a null snapshot before invoice creation does not lose the payment link when readback fails", async () => {
+  const complete = await delayedCharge(list(5, null), new TypeError("offline"));
+  await complete();
+  expect(panel.querySelector("a[href^='https://invoice.stripe.com']")?.getAttribute("href")).toBe(
+    "https://invoice.stripe.com/i/first",
+  );
+  expect(button(shopCopy.en.seatsAdd)).toBeUndefined();
+  expect(button(shopCopy.en.seatsRemove)).toBeUndefined();
+  expect(button(shopCopy.en.retry)).toBeDefined();
+});
+
+test("an empty account read batched with confirmation cannot hide the invoice", async () => {
+  const read = Promise.withResolvers<Response>();
+  const charge = Promise.withResolvers<Response>();
+  const invoiceUrl = "https://invoice.stripe.com/i/first";
+  const fetcher = vi
+    .fn()
+    .mockResolvedValueOnce(list(5, null))
+    .mockResolvedValueOnce(Response.json({ ...quote, quoteId: "first" }))
+    .mockReturnValueOnce(charge.promise)
+    .mockReturnValueOnce(read.promise)
+    .mockRejectedValueOnce(new TypeError("offline"));
+  vi.stubGlobal("fetch", fetcher);
+  await show(createElement(ShopMailboxManager, { lang }));
+  await click(shopCopy.en.seatsAdd);
+  await click(shopCopy.en.seatsQuote);
+  await click(shopCopy.en.seatsConfirmCard);
+  await show(createElement(ShopMailboxManager, { lang, refresh: 1 }));
+  await act(async () => {
+    read.resolve(list(5, null));
+    await vi.advanceTimersByTimeAsync(1);
+    charge.resolve(Response.json({ status: "payment_required", seats: 5, invoiceUrl }));
+  });
+  expect(panel.querySelector("a[href^='https://invoice.stripe.com']")?.getAttribute("href")).toBe(invoiceUrl);
+  expect(button(shopCopy.en.retry)).toBeDefined();
+});
+
+test("a delayed reply cannot restore an invoice the account has already listed and cleared", async () => {
+  const open = list(5, { targetSeats: 6, invoiceUrl: "https://invoice.stripe.com/i/first" });
+  const complete = await delayedCharge([open, list(5, null)], new TypeError("offline"));
+  await complete();
+  expect(button(shopCopy.en.seatsRefresh)).toBeUndefined();
+  expect(button(shopCopy.en.retry)).toBeDefined();
+});
+
+test("a missing payment field keeps a relevant delayed invoice while a post-charge null retires it", async () => {
+  const complete = await delayedCharge(list(5, null), list(5));
   await complete();
   expect(button(shopCopy.en.seatsRefresh)).toBeDefined();
   await show(null);
-  const cancelled = await delayedCharge(list(5, null), list(5));
+  const cancelled = await delayedCharge(list(5), list(5, null));
   await cancelled();
   expect(button(shopCopy.en.seatsRefresh)).toBeUndefined();
   expect(button(shopCopy.en.seatsAdd)?.disabled).toBe(false);

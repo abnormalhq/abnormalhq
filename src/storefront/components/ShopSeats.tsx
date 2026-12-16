@@ -23,7 +23,7 @@ import { ShopActions, ShopAlert, ShopButton, ShopField, ShopMeta, ShopMetaRow, s
 import { ShopSeatStepper } from "./ShopSeatStepper";
 
 function accountPayment(seats: AccountSeats) {
-  return { read: seats, periodEnd: seats.periodEnd, invoice: seats.pendingSeatPayment ?? null };
+  return { periodEnd: seats.periodEnd, invoice: seats.pendingSeatPayment ?? null };
 }
 
 function matchesSubscription(quote: SeatQuote, seats: AccountSeats) {
@@ -72,6 +72,7 @@ export function ShopSeats({
   const [busy, setBusy] = useState<"quote" | "add" | "remove" | "keep" | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [lastRead, setLastRead] = useState(seats);
   const [payment, setPayment] = useState(() => accountPayment(seats));
   const awaiting = payment.invoice;
   const quoteRequest = useRef<AbortController | null>(null);
@@ -97,11 +98,14 @@ export function ShopSeats({
   // A manual subscription without a card price cannot take seats online: a mail at contract version 4 refuses, and one before it
   // (whose LDC subscription is read as manual with no price) would open an order in the retired currency that no page can pay.
   const unpriced = seats.provider === "manual" && !seats.currency;
-  // Explicit payment information (including null) supersedes a charge in flight. Older servers may omit it.
-  // Check the invoice itself on every render, including when the charge arrives after a renewal or its own payment.
+  // Consume each account snapshot once. Null ends a known invoice, but before Stripe creates one it only
+  // confirms what we already knew. It must not supersede the reply to the charge in progress.
+  const freshRead = lastRead !== seats;
+  if (freshRead) setLastRead(seats);
+  const reported = seats.pendingSeatPayment;
   if (
-    (payment.read !== seats && seats.pendingSeatPayment !== undefined) ||
-    payment.read.provider !== seats.provider ||
+    (freshRead && reported !== undefined && reported !== awaiting) ||
+    lastRead.provider !== seats.provider ||
     payment.periodEnd !== seats.periodEnd ||
     (awaiting && seats.seats >= awaiting.targetSeats)
   ) {

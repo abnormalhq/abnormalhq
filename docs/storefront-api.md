@@ -688,9 +688,10 @@ of total, the price of a seat, the period end and a scheduled removal with its m
 
 Stripe subscriptions may also include `groups[].seats.pendingSeatPayment`. A value of `{ targetSeats, invoiceUrl }`
 restores the pending payment and its hosted invoice when the buyer reopens the account. The page checks that URL just
-as it checks the link returned by `add`. It does not store invoice links in browser storage. An explicit `null` means
-there is no outstanding payment. If the field is absent, the page keeps a known payment until the full target is reached
-or the billing period changes. Each payment belongs to its quoted period. A delayed charge reply cannot restore a settled
+as it checks the link returned by `add`. It does not store invoice links in browser storage. An explicit `null` clears a
+known invoice. A read before the invoice exists can also return `null`. In that case the page keeps the link from the
+charge reply even if the following refresh fails. If the field is absent, the page keeps a known payment until the full
+target is reached or the billing period changes. Each payment belongs to its quoted period. A delayed charge reply cannot restore a settled
 invoice or replace a more recent account payment. A failed account refresh blocks seat changes only on the subscriptions
 waiting for that read. Use the account's retry button to refresh them.
 
