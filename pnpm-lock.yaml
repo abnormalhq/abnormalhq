@@ -198,8 +198,8 @@ importers:
         specifier: ^3.1.1
         version: 3.1.1(@types/react@19.3.3)(react@19.3.1)
       '@opennextjs/cloudflare':
-        specifier: ^1.20.20
-        version: 1.20.20(next@16.5.1(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(supports-color@10.2.2)(wrangler@4.173.1(@types/node@26.6.12)(vitest@5.1.2(@types/node@26.6.12)(happy-dom@21.0.4)(vite@8.3.8(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))))
+        specifier: ^1.21.0
+        version: 1.21.0(next@16.5.1(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(supports-color@10.2.2)(wrangler@4.173.1(@types/node@26.6.12)(vitest@5.1.2(@types/node@26.6.12)(happy-dom@21.0.4)(vite@8.3.8(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))))
       '@stripe/stripe-js':
         specifier: ^10.5.0
         version: 10.5.0
@@ -207,8 +207,8 @@ importers:
         specifier: ^0.23.1
         version: 0.23.1
       '@tanstack/react-hotkeys':
-        specifier: ^0.35.0
-        version: 0.35.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^0.37.0
+        version: 0.37.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-pacer':
         specifier: ^0.24.1
         version: 0.24.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -228,8 +228,8 @@ importers:
         specifier: ^0.5.2
         version: 0.5.2
       lucide-react:
-        specifier: ^1.90.0
-        version: 1.90.0(@types/react@19.3.3)(react@19.3.1)
+        specifier: ^1.91.0
+        version: 1.91.0(@types/react@19.3.3)(react@19.3.1)
       next:
         specifier: ^16.5.1
         version: 16.5.1(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1526,8 +1526,8 @@ packages:
     resolution: {integrity: sha512-oGB+UxlgWcgQkgwo8GcEGwemoTFt3FIO9ababBmaGwXIoBKZ+GTy0pP185beGg7Llih/NSHSV2XAs1lnznocSg==}
     engines: {node: '>= 8'}
 
-  '@opennextjs/aws@4.2.2':
-    resolution: {integrity: sha512-Q2zVGGctmye30Jf5LLj26e2oTDVQIx9++3+Ftyp1rvOc6H7FspHoxYamhO8CPvKI5iSZaDXC+HmSPleg18Mmxw==}
+  '@opennextjs/aws@4.3.0':
+    resolution: {integrity: sha512-/Qun0gd39H7qlypEjVKMu4QOoypOp4wN2o8tJEscKJKhkihFMOrRqls6lpMbRMd4+jwsj3C7RUGVutkRJR+aXQ==}
     hasBin: true
     peerDependencies:
       diff: ^9.0.0
@@ -1536,13 +1536,13 @@ packages:
       diff:
         optional: true
 
-  '@opennextjs/cloudflare@1.20.20':
-    resolution: {integrity: sha512-qVATnpmNR7IjSB9xX5iUPKlqDJ0083lC20WkgI2Nxc1aKuLABuu2OoEJ701xdsFdCdArA6WJc9e5jd52jjNSUQ==}
+  '@opennextjs/cloudflare@1.21.0':
+    resolution: {integrity: sha512-fD9OmYLvGMDPfj/gb0C9lm1SgUm2BQhI9krR/k1KFUi4tl1/k/mP5Mkny+ek4dW77bjlJuoPp4UKnX6W18S8jw==}
     hasBin: true
     peerDependencies:
       next: '>=15.5.29 <16 || >=16.4.5'
       rclone.js: ^0.6.6
-      wrangler: ^4.148.0
+      wrangler: ^4.160.1
     peerDependenciesMeta:
       rclone.js:
         optional: true
@@ -2619,8 +2619,8 @@ packages:
     resolution: {integrity: sha512-MiBx6Ybr65MFatCnk8IJzhGxd4hvsvEap4aT0gXOC274rV4hm0UPNHxznB5KGYtu84aXrIAsJEBElqzdPe+eeg==}
     engines: {node: '>=18'}
 
-  '@tanstack/hotkeys@0.47.0':
-    resolution: {integrity: sha512-sDJDDtwrO2ezL/1uGr7F9eAunopEELdzztG7E2NIRqnLPN8q1/sgTZdakwzufKxELh/yrtkl2CxAst2R6xhC7w==}
+  '@tanstack/hotkeys@0.49.0':
+    resolution: {integrity: sha512-3aZbEBJeI7grV1YZetoyJFyEMBPFf8fu/JmQoxVtE4ka7AwUAv+ER6VLpJHmnqXkRUnWOxfQh/EKmR8gwpHfMw==}
     engines: {node: '>=20'}
 
   '@tanstack/pacer@0.23.1':
@@ -2630,8 +2630,8 @@ packages:
   '@tanstack/query-core@5.108.7':
     resolution: {integrity: sha512-xtKF9iDnfshAv9PCytGLAjt7CmZASPhDLa+7CacrrvvAo4ZEMyIlYxM0hcXHsWjoMzbLuPlqcgungQibpaDsyA==}
 
-  '@tanstack/react-hotkeys@0.35.0':
-    resolution: {integrity: sha512-ephOz+COfh+KGCMSjQDr3Nbv3Aq2dhfGmWv95OLPEvWuNVDCpI/se0sMqtA+GAOhrkmeXiesB+FPqQAtOnwqgw==}
+  '@tanstack/react-hotkeys@0.37.0':
+    resolution: {integrity: sha512-BGd53JM58b8+OtsE9+O2RTUSaVZHQW9xs6fIGAZdPWvi6HVfu5JhsICIUjAONslr3JZuhmGB3ro7zMvOwZaazA==}
     engines: {node: '>=20'}
     peerDependencies:
       react: '>=18.0.0'
@@ -3139,9 +3139,6 @@ packages:
   cliui@9.0.1:
     resolution: {integrity: sha512-k7ndgKhwoQveBL+/1tqGJYNz097I7WOvwbmmU2AR5+magtbjPWQTS1C5vzGkBC8Ym8UWRzfKUzUUqFLypY4Q+w==}
     engines: {node: '>=20'}
-
-  cloudflare@4.5.0:
-    resolution: {integrity: sha512-fPcbPKx4zF45jBvQ0z7PCdgejVAPBBCZxwqk1k7krQNfpM07Cfj97/Q6wBzvYqlWXx/zt1S9+m8vnfCe06umbQ==}
 
   cloudflare@5.2.0:
     resolution: {integrity: sha512-dVzqDpPFYR9ApEC9e+JJshFJZXcw4HzM8W+3DHzO5oy9+8rLC53G7x6fEf9A7/gSuSCxuvndzui5qJKftfIM9A==}
@@ -3769,8 +3766,8 @@ packages:
     resolution: {integrity: sha512-U4N8FgzmWxc8k1VH8Kr6lQg18U7Fjvby6wXHVRX/ZZ7IwWbRMgrRbP0Wrb5q5NVinryp4SQampHKdvtecItxUg==}
     engines: {node: 20 || >=22}
 
-  lucide-react@1.90.0:
-    resolution: {integrity: sha512-XI8n7p0/a/mayznuOyYTGudRESzIJcjJfQkZw7/leue3gAjr7wQYcSNnrI1ZY05avg9c1mbyOm+JobTKmfq5nw==}
+  lucide-react@1.91.0:
+    resolution: {integrity: sha512-v8ouIvdloBZ/EMVvyCNvQ9wipkMRlo0XKEotm8cQdquuZOwfhUdh8WFSdCJpejPrFGC6Pjv2PbFajRVH8oZ7Ug==}
     peerDependencies:
       '@types/react': '*'
       react: ^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
@@ -6270,7 +6267,7 @@ snapshots:
       '@nodelib/fs.scandir': 2.1.5
       fastq: 1.20.3
 
-  '@opennextjs/aws@4.2.2(next@16.5.1(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(supports-color@10.2.2)':
+  '@opennextjs/aws@4.3.0(next@16.5.1(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(supports-color@10.2.2)':
     dependencies:
       '@ast-grep/napi': 0.45.3
       '@aws-sdk/client-cloudfront': 3.984.0
@@ -6293,13 +6290,12 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@opennextjs/cloudflare@1.20.20(next@16.5.1(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(supports-color@10.2.2)(wrangler@4.173.1(@types/node@26.6.12)(vitest@5.1.2(@types/node@26.6.12)(happy-dom@21.0.4)(vite@8.3.8(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))))':
+  '@opennextjs/cloudflare@1.21.0(next@16.5.1(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(supports-color@10.2.2)(wrangler@4.173.1(@types/node@26.6.12)(vitest@5.1.2(@types/node@26.6.12)(happy-dom@21.0.4)(vite@8.3.8(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))))':
     dependencies:
       '@ast-grep/napi': 0.45.3
       '@dotenvx/dotenvx': 2.38.2
-      '@opennextjs/aws': 4.2.2(next@16.5.1(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(supports-color@10.2.2)
+      '@opennextjs/aws': 4.3.0(next@16.5.1(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(supports-color@10.2.2)
       ci-info: 4.5.0
-      cloudflare: 4.5.0
       comment-json: 4.6.2
       enquirer: 2.4.1
       esbuild: 0.28.2
@@ -6311,7 +6307,6 @@ snapshots:
       yargs: 18.2.0
     transitivePeerDependencies:
       - diff
-      - encoding
       - supports-color
 
   '@oxc-parser/binding-android-arm-eabi@0.161.0':
@@ -7041,7 +7036,7 @@ snapshots:
 
   '@tanstack/devtools-event-client@0.5.1': {}
 
-  '@tanstack/hotkeys@0.47.0': {}
+  '@tanstack/hotkeys@0.49.0': {}
 
   '@tanstack/pacer@0.23.1':
     dependencies:
@@ -7050,9 +7045,9 @@ snapshots:
 
   '@tanstack/query-core@5.108.7': {}
 
-  '@tanstack/react-hotkeys@0.35.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@tanstack/react-hotkeys@0.37.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@tanstack/hotkeys': 0.47.0
+      '@tanstack/hotkeys': 0.49.0
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
@@ -7492,18 +7487,6 @@ snapshots:
       string-width: 7.2.0
       strip-ansi: 7.2.0
       wrap-ansi: 9.0.2
-
-  cloudflare@4.5.0:
-    dependencies:
-      '@types/node': 18.19.130
-      '@types/node-fetch': 2.6.13
-      abort-controller: 3.0.0
-      agentkeepalive: 4.6.0
-      form-data-encoder: 1.7.2
-      formdata-node: 4.4.1
-      node-fetch: 2.7.0
-    transitivePeerDependencies:
-      - encoding
 
   cloudflare@5.2.0:
     dependencies:
@@ -8176,7 +8159,7 @@ snapshots:
 
   lru-cache@11.5.3: {}
 
-  lucide-react@1.90.0(@types/react@19.3.3)(react@19.3.1):
+  lucide-react@1.91.0(@types/react@19.3.3)(react@19.3.1):
     dependencies:
       react: 19.3.1
     optionalDependencies:
