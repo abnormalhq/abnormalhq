@@ -62,12 +62,8 @@ export function ShopSeats({
   const [busy, setBusy] = useState<"quote" | "add" | "remove" | "keep" | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  // The card needs the buyer at the bank: kept on screen until the seats have risen. `null` link: Stripe gave no invoice page.
-  const [awaiting, setAwaiting] = useState<{
-    invoiceUrl: string | null;
-    targetSeats: number;
-    periodEnd: string;
-  } | null>(null);
+  const [lastRead, setLastRead] = useState(seats);
+  const [awaiting, setAwaiting] = useState(seats.pendingSeatPayment ?? null);
   const quoteRequest = useRef<AbortController | null>(null);
   const mounted = useRef(true);
   useEffect(() => {
@@ -91,26 +87,23 @@ export function ShopSeats({
   // A manual subscription without a card price cannot take seats online: a mail at contract version 4 refuses, and one before it
   // (whose LDC subscription is read as manual with no price) would open an order in the retired currency that no page can pay.
   const unpriced = seats.provider === "manual" && !seats.currency;
-  // A refreshed list can show the subscription unpriced while the add form is open: the form closes with its quote, so the
-  // actions and the reason it cannot take seats show again, and a later price does not bring back the old quote.
-  const [wasUnpriced, setWasUnpriced] = useState(unpriced);
-  if (wasUnpriced !== unpriced) {
-    setWasUnpriced(unpriced);
-    if (unpriced && mode === "add") {
-      setMode(null);
-      setQuote(null);
-    }
+  // Only a new account read can clear a payment just reported by the charge. Older servers may omit the field.
+  if (lastRead !== seats) {
+    setLastRead(seats);
+    if (seats.pendingSeatPayment !== undefined) setAwaiting(seats.pendingSeatPayment);
+    else if (awaiting && (!card || seats.periodEnd !== lastRead.periodEnd || seats.seats >= awaiting.targetSeats))
+      setAwaiting(null);
   }
-  // The quote that was being asked for when it became unpriced is not waited for.
+  // A newly discovered invoice or withdrawn price invalidates any open form and its quote.
+  if ((awaiting && mode !== null) || (unpriced && mode === "add")) {
+    setMode(null);
+    setQuote(null);
+  }
   useEffect(() => {
-    if (unpriced) quoteRequest.current?.abort();
-  }, [unpriced]);
+    if (unpriced || awaiting) quoteRequest.current?.abort();
+  }, [unpriced, awaiting]);
   const removable = seats.seats - seats.min;
   const pending = seats.seatsNext !== null;
-  // A partial increase does not settle the invoice for the full target.
-  const stillAwaiting =
-    awaiting !== null && seats.seats < awaiting.targetSeats && seats.periodEnd === awaiting.periodEnd;
-  if (awaiting && !stillAwaiting) setAwaiting(null);
   const leaving = mailboxes.filter((mailbox) => seats.removing.includes(mailbox.id));
 
   function open(next: "add" | "remove" | null) {
@@ -233,7 +226,7 @@ export function ShopSeats({
           {notice}
         </p>
       )}
-      {stillAwaiting && (
+      {awaiting && (
         <div className="mt-4 rounded-control bg-indigo-soft p-4" role="status">
           <p className="text-sm/[1.7]">{awaiting.invoiceUrl ? t.seatsPaymentRequired : t.seatsPaymentRequiredNoLink}</p>
           <ShopActions>
@@ -264,7 +257,7 @@ export function ShopSeats({
                 return;
               }
               if (result.kind === "payment_required") {
-                setAwaiting({ invoiceUrl: result.invoiceUrl, targetSeats: quote.seats, periodEnd: quote.periodEnd });
+                setAwaiting({ invoiceUrl: result.invoiceUrl, targetSeats: quote.seats });
                 return;
               }
               setAwaiting(null);
@@ -420,7 +413,7 @@ export function ShopSeats({
         </form>
       )}
 
-      {mode === null && !locked && !stillAwaiting && (
+      {mode === null && !locked && !awaiting && (
         <>
           <ShopActions>
             {pending ? (

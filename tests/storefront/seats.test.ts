@@ -314,6 +314,19 @@ test("account: a group's seats are read as mail sends them; null and absent mean
   }
 });
 
+test("account: a pending seat invoice keeps its target even when the returned link cannot be trusted", async () => {
+  const card = { ...seats, provider: "stripe", currency: "usd" };
+  const read = async (targetSeats: number, invoiceUrl: unknown) => {
+    const pendingSeatPayment = { targetSeats, invoiceUrl };
+    respond({ ...mailboxes, groups: [{ ...group, seats: { ...card, pendingSeatPayment } }] });
+    return (await getAccountMailboxes())!.groups[0]!.seats!.pendingSeatPayment;
+  };
+  for (const url of ["https://invoice.stripe.com.example/i/demo", "http://invoice.stripe.com/i/demo", null]) {
+    await expect(read(8, url)).resolves.toEqual({ targetSeats: 8, invoiceUrl: null });
+  }
+  for (const target of [5, 6.5, 1001]) await expect(read(target, null)).rejects.toBeInstanceOf(ShopApiError);
+});
+
 test("account: the quote, adding, removing and keeping are read strictly, each from its own route", async () => {
   const quote = {
     add: 2,
@@ -612,8 +625,11 @@ test("dev shop: a card subscription is charged at once, and seats rise only afte
     seats: 5,
     invoiceUrl: "https://invoice.stripe.com/i/demo",
   });
-  expect((await getAccountMailboxes())!.groups[0]!.seats!.seats).toBe(5);
-  expect((await getAccountMailboxes())!.groups[0]!.seats!.seats).toBe(12);
+  expect((await getAccountMailboxes())!.groups[0]!.seats).toMatchObject({
+    seats: 5,
+    pendingSeatPayment: { targetSeats: 12, invoiceUrl: "https://invoice.stripe.com/i/demo" },
+  });
+  expect((await getAccountMailboxes())!.groups[0]!.seats).toMatchObject({ seats: 12, pendingSeatPayment: null });
 
   // A card that cannot be charged is the buyer's answer, in the page language.
   const declined = await quoteSeats(client.orderId, MOCK_SEATS_CARD_DECLINED);

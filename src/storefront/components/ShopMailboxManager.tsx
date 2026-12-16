@@ -82,7 +82,8 @@ export function ShopMailboxManager({
   // undefined: still loading; null: unavailable (logged out or old backend), this block is hidden.
   const [data, setData] = useState<AccountMailboxes | null | undefined>(undefined);
   const [reload, setReload] = useState(0);
-  const [refreshingSeats, setRefreshingSeats] = useState(false);
+  const [refreshingSeats, setRefreshingSeats] = useState<ReadonlySet<string>>(() => new Set());
+  const listRequest = useRef<AbortController | null>(null);
   // Why the list could not be read; shown with a retry button, apart from the error of a change (error).
   const [loadError, setLoadError] = useState("");
   const [error, setError] = useState("");
@@ -100,11 +101,12 @@ export function ShopMailboxManager({
 
   useEffect(() => {
     const controller = new AbortController();
+    listRequest.current = controller;
     getAccountMailboxes(controller.signal, lang)
       .then((next) => {
         if (controller.signal.aborted) return;
         setData(next);
-        setRefreshingSeats(false);
+        setRefreshingSeats(new Set());
         setLoadError("");
       })
       .catch((cause: unknown) => {
@@ -215,10 +217,12 @@ export function ShopMailboxManager({
               group={group}
               open={open}
               busy={busy}
-              refreshingSeats={refreshingSeats}
+              refreshingSeats={refreshingSeats.has(group.orderId)}
               created={created?.orderId === group.orderId ? created : null}
               onReload={() => {
-                setRefreshingSeats(true);
+                // An older response cannot verify this change. A failed read blocks only the groups waiting for it.
+                listRequest.current?.abort();
+                setRefreshingSeats((orders) => new Set(orders).add(group.orderId));
                 setReload((value) => value + 1);
               }}
               onOpen={(next) => {

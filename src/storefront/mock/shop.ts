@@ -1364,6 +1364,13 @@ export class MockShopStore {
                       ...(this.v3 ? { periodDays: subscription.periodDays } : {}),
                       periodEnd: new Date(subscription.end).toISOString(),
                       removing: [...seats.removing],
+                      ...(subscription.stripe
+                        ? {
+                            pendingSeatPayment: seats.awaitingPayment
+                              ? { targetSeats: seats.awaitingPayment.seats, invoiceUrl: MOCK_INVOICE_URL }
+                              : null,
+                          }
+                        : {}),
                     }
                   : null,
             }

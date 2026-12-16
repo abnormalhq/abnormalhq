@@ -42,7 +42,7 @@ async function readFromMail(env: StorefrontEnv): Promise<StatusSummary | null> {
   return readStatusSummary(await upstream.json());
 }
 
-export async function proxyStatus(request: Request, env: StorefrontEnv, now: number = Date.now()): Promise<Response> {
+export async function proxyStatus(request: Request, env: StorefrontEnv, clock = Date.now): Promise<Response> {
   const localize = localizer(request);
   if (request.method !== "GET" && request.method !== "HEAD") {
     return Response.json(
@@ -51,7 +51,8 @@ export async function proxyStatus(request: Request, env: StorefrontEnv, now: num
     );
   }
   const lifetime = STATUS_MAX_AGE_SECONDS * 1000;
-  if (!cached || now - cached.at >= lifetime) {
+  const started = clock();
+  if (!cached || started - cached.at >= lifetime) {
     let summary: StatusSummary | null = null;
     try {
       summary = await readFromMail(env);
@@ -64,22 +65,24 @@ export async function proxyStatus(request: Request, env: StorefrontEnv, now: num
     // Keep the last observation time even after expiry, so a slower replica cannot revive an older all-clear.
     if (summary) {
       const observed = Date.parse(summary.updatedAt);
-      if (!cached || observed > cached.observed || (observed === cached.observed && now > cached.at)) {
-        cached = { at: now, observed, summary };
+      if (!cached || observed > cached.observed || (observed === cached.observed && started > cached.at)) {
+        cached = { at: started, observed, summary };
       }
     }
   }
-  if (!cached || now - cached.at >= lifetime) {
+  // A competing request may have filled the cache while this one was waiting. Recheck its lifetime at response time.
+  const completed = clock();
+  if (!cached || completed - cached.at >= lifetime) {
     return Response.json(
       { error: unavailableMessage(localize), kind: "unavailable" },
       { status: 503, headers: UNAVAILABLE_HEADERS },
     );
   }
-  const age = Math.max(0, Math.floor((now - cached.at) / 1000));
+  const remaining = lifetime - Math.max(0, completed - cached.at);
   return Response.json(cached.summary, {
     headers: {
       // The browser keeps it for what is left of this instance's minute, so a page never shows it older than two.
-      "Cache-Control": `public, max-age=${Math.max(1, STATUS_MAX_AGE_SECONDS - age)}`,
+      "Cache-Control": `public, max-age=${Math.floor(remaining / 1000)}`,
       "X-Content-Type-Options": "nosniff",
     },
   });

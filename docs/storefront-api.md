@@ -686,6 +686,13 @@ with it and "per period" on a mail that sends none). `mailboxLimit` and
 backend before seat plans sends no `seats` key. The page (`ShopSeats.tsx`, inside the group in "My mailboxes") shows seats used
 of total, the price of a seat, the period end and a scheduled removal with its mailboxes.
 
+Stripe subscriptions may also include `groups[].seats.pendingSeatPayment`. A value of `{ targetSeats, invoiceUrl }`
+restores the pending payment and its hosted invoice when the buyer reopens the account. The page checks that URL just
+as it checks the link returned by `add`. It does not store invoice links in browser storage. An explicit `null` means
+there is no outstanding payment. If the field is absent, the page keeps a known payment until the full target is reached
+or the billing period changes. A failed account refresh blocks seat changes only on the subscriptions waiting for that
+read. Use the account's retry button to refresh them.
+
 The four routes take `orderId`, the subscription's **purchase order** (the group's `orderId`), need the account session, and are
 proxied like `account/mailboxes/create` (`SEAT_ROUTES` in `src/storefront/worker/shop.ts`): same-origin `Origin`, JSON, the client
 IP kept, the `mailhq_shop` and `mailhq_customer` cookies forwarded, never cached, nothing logged but the route name.
@@ -706,8 +713,8 @@ IP kept, the `mailhq_shop` and `mailhq_customer` cookies forwarded, never cached
   `{ status: "payment_required", seats, invoiceUrl }` when the bank wants the buyer: **nothing has changed**, `seats` is still the
   old count, and the seats rise only when Stripe reports the paid invoice to mail. The page keeps a notice with a link to
   `invoiceUrl` (Stripe's hosted invoice page; accepted only on an `https` `stripe.com` host, otherwise treated as `null` and the
-  notice points at "Manage auto-renewal") and a "Refresh seats" button. It withholds further changes until the list shows
-  the full target or a new billing period. An increase from five seats to six cannot clear a notice for eight.
+  notice points at "Manage auto-renewal") and a "Refresh seats" button. It withholds further changes while the invoice
+  is pending. An increase from five seats to six cannot by itself clear a notice for eight.
   Concurrent changes get `409` while mail confirms a charge with Stripe. An unanswered charge can hold that claim for up
   to two minutes. Confirming the same target during a pending payment returns the existing invoice.
 - **`remove`** `{ orderId, remove, mailboxIds }` → `{ seats, seatsNext, effective, removing }`. Takes effect at the next renewal,
@@ -975,7 +982,7 @@ The footer of every page and the home page's hero show the live service status a
   - `updatedAt`: when mail read the data (ISO 8601).
 - **This site to mail**: the Worker (`src/storefront/worker/status.ts`) reads mail's `GET /api/status/summary` through the `MAIL` binding. Nothing of the browser's request is sent on (no cookie, client IP, language or body): the answer is the same for everyone. mail's `src/proxy.ts` lets the route through signed out, and mail reads its database for it at most once a minute.
 - **Caching**: a Worker instance keeps the summary for 60 seconds and answers with `Cache-Control: public, max-age=<what is left of them>`; a tab also shares one request between the footer and the hero and reuses it for a minute across pages (`src/lib/status.ts`). While a page stays open the status is read again every minute (not in a background tab, which reads as soon as it is shown again), and a refresh that fails clears what is shown, so a page left open does not keep saying "All systems operational" through a later outage. What is shown is at most a few minutes old.
-- **Overlapping reads**. Each Worker instance compares `updatedAt` before caching a response. A late reply from an older snapshot cannot replace the latest state or extend its lifetime. If only older snapshots are available after expiry the Worker returns `503`.
+- **Overlapping reads**. Each Worker instance compares `updatedAt` before caching a response. A late reply from an older snapshot cannot replace the latest state or extend its lifetime. The Worker checks expiry again at response time and rounds the remaining browser lifetime down to whole seconds. If only older snapshots are available after expiry the Worker returns `503`.
 - **Failure**: the Worker passes on only a summary it has checked, rebuilt from the four fields. Anything else (mail unreachable, a mail before the endpoint answering `401`, a redirect, a non-JSON or malformed body, an unknown state, a figure outside 0 to 100) is a JSON `503` with `kind: "unavailable"`, `Cache-Control: no-store` and `Retry-After: 60`, and a summary that could not be refreshed is not served past its minute. The pages then show nothing, as they do for `pending`; the footer's "Service status" link stays.
 - **Contract**: the route, method, states, fields, days and cache lifetime are in `docs/onboard-contract.json` (`status`), checked by `tests/storefront/status.test.ts` here and by mail's contract test.
 - Other methods get `405` with `Allow: GET`; nothing else under `/api/status` exists here (mail's subscription endpoints are not proxied).

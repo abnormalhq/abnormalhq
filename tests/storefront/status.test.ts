@@ -40,6 +40,7 @@ test("contract: the status route, states, fields, days and cache lifetime match 
 });
 
 test("the Worker reads mail's summary over the binding and sends nothing of the browser's request on", async () => {
+  vi.spyOn(Date, "now").mockReturnValue(1_800_000_000_000);
   const mail = vi.fn(async (request: Request) => {
     expect(request.url).toBe(`${mailOrigin}/api/status/summary`);
     expect(request.method).toBe("GET");
@@ -63,12 +64,12 @@ test("one Worker instance asks mail once a minute, and browsers keep the answer 
   const mail = vi.fn(async () => Response.json(summary));
   const env = bindings(mail);
   const start = 1_800_000_000_000;
-  expect((await proxyStatus(get(), env, start)).headers.get("cache-control")).toBe("public, max-age=60");
-  const later = await proxyStatus(get(), env, start + 45_000);
+  expect((await proxyStatus(get(), env, () => start)).headers.get("cache-control")).toBe("public, max-age=60");
+  const later = await proxyStatus(get(), env, () => start + 45_000);
   expect(later.headers.get("cache-control")).toBe("public, max-age=15");
   expect(await later.json()).toEqual(summary);
   expect(mail).toHaveBeenCalledOnce();
-  await proxyStatus(get(), env, start + 60_000);
+  await proxyStatus(get(), env, () => start + 60_000);
   expect(mail).toHaveBeenCalledTimes(2);
 });
 
@@ -104,10 +105,10 @@ test("anything but a checked summary is a JSON 503, and an old summary is not se
   let up = true;
   const env = bindings(async () => (up ? Response.json(summary) : new Response(null, { status: 503 })));
   const start = 1_800_000_000_000;
-  expect((await proxyStatus(get(), env, start)).status).toBe(200);
+  expect((await proxyStatus(get(), env, () => start)).status).toBe(200);
   up = false;
-  expect((await proxyStatus(get(), env, start + 30_000)).status).toBe(200);
-  expect((await proxyStatus(get(), env, start + 61_000)).status).toBe(503);
+  expect((await proxyStatus(get(), env, () => start + 30_000)).status).toBe(200);
+  expect((await proxyStatus(get(), env, () => start + 61_000)).status).toBe(503);
 });
 
 test("only GET is accepted, and nothing else under /api/status exists", async () => {
@@ -158,26 +159,45 @@ test("the figure reads 100 only when no check failed", () => {
 test("a late all-clear cannot replace a newer outage or extend its cache lifetime", async () => {
   const start = 1_800_000_000_000;
   const answer = Promise.withResolvers<Response>();
+  const expired = Promise.withResolvers<Response>();
+  let now = start;
+  const clock = () => now;
   const slow = proxyStatus(
     get(),
     bindings(() => answer.promise),
-    start,
+    clock,
   );
+  const tooLate = proxyStatus(
+    get(),
+    bindings(() => expired.promise),
+    clock,
+  );
+  now += 2_000;
   const outage = { ...summary, status: "down", updatedAt: "2026-11-10T12:00:02.000Z" };
   const latest = await proxyStatus(
     get(),
     bindings(async () => Response.json(outage)),
-    start + 2_000,
+    clock,
   );
   expect(await latest.json()).toEqual(outage);
+  now += 2_000;
   answer.resolve(Response.json(summary));
-  expect(await (await slow).json()).toEqual(outage);
+  const retained = await slow;
+  expect(await retained.json()).toEqual(outage);
+  expect(retained.headers.get("cache-control")).toBe("public, max-age=58");
   const older = vi.fn(async () => Response.json(summary));
-  const hit = await proxyStatus(get(), bindings(older), start + 4_000);
+  const hit = await proxyStatus(get(), bindings(older), clock);
   expect(older).not.toHaveBeenCalled();
   expect(await hit.json()).toEqual(outage);
   expect(hit.headers.get("cache-control")).toBe("public, max-age=58");
-  expect((await proxyStatus(get(), bindings(older), start + 62_000)).status).toBe(503);
+  now = start + 61_999;
+  expect((await proxyStatus(get(), bindings(older), clock)).headers.get("cache-control")).toBe("public, max-age=0");
+  now += 1;
+  expired.resolve(Response.json(summary));
+  const unavailable = await tooLate;
+  expect(unavailable.status).toBe(503);
+  expect(unavailable.headers.get("cache-control")).toBe("no-store");
+  expect((await proxyStatus(get(), bindings(older), clock)).status).toBe(503);
   expect(older).toHaveBeenCalledOnce();
 });
 
@@ -186,8 +206,8 @@ test("requests that overlap at expiry do not erase each other's answer", async (
   const start = 1_800_000_000_000;
   const pending: ((response: Response) => void)[] = [];
   const env = bindings(() => new Promise<Response>((resolve) => pending.push(resolve)));
-  const first = proxyStatus(get(), env, start);
-  const second = proxyStatus(get(), env, start);
+  const first = proxyStatus(get(), env, () => start);
+  const second = proxyStatus(get(), env, () => start);
   await vi.waitFor(() => expect(pending).toHaveLength(2));
   // The first is answered, then the second fails: the summary the first saved stays.
   pending[0]!(Response.json(summary));
@@ -195,5 +215,5 @@ test("requests that overlap at expiry do not erase each other's answer", async (
   pending[1]!(new Response(null, { status: 503 }));
   expect((await second).status).toBe(200);
   const up = bindings(async () => expect.unreachable("the saved summary is still fresh"));
-  expect(await (await proxyStatus(get(), up, start + 1000)).json()).toEqual(summary);
+  expect(await (await proxyStatus(get(), up, () => start + 1000)).json()).toEqual(summary);
 });
