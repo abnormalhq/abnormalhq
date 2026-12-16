@@ -425,6 +425,9 @@ export const zh = {
   seatsEnded: "当前周期已结束，续费后才能增加席位。",
   seatsUnpriced: "这个订阅有了银行卡价格后，才能在线增加席位。",
   seatsQuote: "查看价格",
+  seatsQuoteChanged: "你的订阅已变更，请核对当前席位数后重新查看价格。",
+  seatsQuoteUnavailable: "暂时无法通过银行卡增加席位，请稍后重新查看价格。",
+  seatsCheckBeforeRetry: "暂时无法确认扣款结果，请先核对当前席位数和银行卡扣款记录，再决定是否重试。",
   seatsQuoting: "正在计算…",
   seatsQuoteOrder: "增加 {n} 个席位，按本期剩余时间（到 {date}）计费：{price}。现在下单就是这个价格，时间越晚越少。",
   seatsQuoteCard:

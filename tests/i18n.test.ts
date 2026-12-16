@@ -8,7 +8,7 @@ import type { Copy } from "~/i18n/types.ts";
 import { zh } from "~/i18n/zh.ts";
 import { describeContact, formatInquiry } from "~/lib/inquiry.ts";
 import { pages, sessionPagePaths } from "~/lib/pages.ts";
-import type { TemplateSlot } from "~/lib/template.ts";
+import type { TemplateSlot } from "~/i18n/template.ts";
 
 test("English is the default at the root and Chinese lives under /zh/", () => {
   assert.equal(defaultLang, "en");

@@ -17,7 +17,7 @@ export const MAIL_STATUS_PATH = "/api/status/summary";
 
 const UNAVAILABLE_HEADERS = { "Cache-Control": "no-store", "Retry-After": String(STATUS_MAX_AGE_SECONDS) };
 
-let cached: { at: number; summary: StatusSummary } | null = null;
+let cached: { at: number; observed: number; summary: StatusSummary } | null = null;
 
 /** For tests: forget the summary this instance holds. */
 export function forgetStatus(): void {
@@ -50,8 +50,8 @@ export async function proxyStatus(request: Request, env: StorefrontEnv, now: num
       { status: 405, headers: { Allow: "GET", "Cache-Control": "no-store" } },
     );
   }
-  const expired = cached;
-  if (!cached || now - cached.at >= STATUS_MAX_AGE_SECONDS * 1000) {
+  const lifetime = STATUS_MAX_AGE_SECONDS * 1000;
+  if (!cached || now - cached.at >= lifetime) {
     let summary: StatusSummary | null = null;
     try {
       summary = await readFromMail(env);
@@ -60,15 +60,16 @@ export async function proxyStatus(request: Request, env: StorefrontEnv, now: num
       // A misconfigured MAIL_ORIGIN lands here too.
       console.error({ event: "mail_unavailable", path: "/api/status" });
     }
-    // A summary that could not be refreshed is not served past its minute: a stale "all systems operational" during an
-    // outage of mail itself would be the wrong thing to say.
-    // Requests that overlap at expiry each ask mail (a promise is not shared between requests: one awaited from another
-    // request is dropped if the request that started it ends first). So a failure here only clears the summary it set out
-    // to replace, never a newer one another request has saved meanwhile.
-    if (summary) cached = { at: now, summary };
-    else if (cached === expired) cached = null;
+    // Overlapping reads can finish out of order and different console instances can have different snapshots.
+    // Keep the last observation time even after expiry, so a slower replica cannot revive an older all-clear.
+    if (summary) {
+      const observed = Date.parse(summary.updatedAt);
+      if (!cached || observed > cached.observed || (observed === cached.observed && now > cached.at)) {
+        cached = { at: now, observed, summary };
+      }
+    }
   }
-  if (!cached) {
+  if (!cached || now - cached.at >= lifetime) {
     return Response.json(
       { error: unavailableMessage(localize), kind: "unavailable" },
       { status: 503, headers: UNAVAILABLE_HEADERS },

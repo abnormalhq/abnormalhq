@@ -155,6 +155,32 @@ test("the figure reads 100 only when no check failed", () => {
   expect(formatUptime(99.996)).toBe("99.99");
 });
 
+test("a late all-clear cannot replace a newer outage or extend its cache lifetime", async () => {
+  const start = 1_800_000_000_000;
+  const answer = Promise.withResolvers<Response>();
+  const slow = proxyStatus(
+    get(),
+    bindings(() => answer.promise),
+    start,
+  );
+  const outage = { ...summary, status: "down", updatedAt: "2026-11-10T12:00:02.000Z" };
+  const latest = await proxyStatus(
+    get(),
+    bindings(async () => Response.json(outage)),
+    start + 2_000,
+  );
+  expect(await latest.json()).toEqual(outage);
+  answer.resolve(Response.json(summary));
+  expect(await (await slow).json()).toEqual(outage);
+  const older = vi.fn(async () => Response.json(summary));
+  const hit = await proxyStatus(get(), bindings(older), start + 4_000);
+  expect(older).not.toHaveBeenCalled();
+  expect(await hit.json()).toEqual(outage);
+  expect(hit.headers.get("cache-control")).toBe("public, max-age=58");
+  expect((await proxyStatus(get(), bindings(older), start + 62_000)).status).toBe(503);
+  expect(older).toHaveBeenCalledOnce();
+});
+
 test("requests that overlap at expiry do not erase each other's answer", async () => {
   vi.spyOn(console, "error").mockImplementation(() => {});
   const start = 1_800_000_000_000;

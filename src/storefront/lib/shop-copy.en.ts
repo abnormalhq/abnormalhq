@@ -466,6 +466,9 @@ export const en = {
   seatsEnded: "The current period has ended. Renew the subscription before adding seats.",
   seatsUnpriced: "Seats can be added online once this subscription has a card price.",
   seatsQuote: "See the price",
+  seatsQuoteChanged: "Your subscription changed. Check the current seats and get a new quote.",
+  seatsQuoteUnavailable: "Card seat changes are temporarily unavailable. Get a new quote in a moment.",
+  seatsCheckBeforeRetry: "We couldn’t confirm the charge. Check your seats and card activity before trying again.",
   seatsQuoting: "Working it out…",
   seatsQuoteOrder:
     "{n} more {n, plural, one {seat} other {seats}} for the rest of this period (until {date}): {price}. That is the price if you order now; it falls as the period runs down.",

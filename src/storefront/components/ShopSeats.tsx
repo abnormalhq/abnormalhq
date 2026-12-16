@@ -12,6 +12,7 @@ import {
   keepSeats,
   quoteSeats,
   removeSeats,
+  ShopApiError,
   type AccountMailbox,
   type AccountSeats,
   type SeatQuote,
@@ -62,7 +63,11 @@ export function ShopSeats({
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   // The card needs the buyer at the bank: kept on screen until the seats have risen. `null` link: Stripe gave no invoice page.
-  const [awaiting, setAwaiting] = useState<{ invoiceUrl: string | null; seats: number } | null>(null);
+  const [awaiting, setAwaiting] = useState<{
+    invoiceUrl: string | null;
+    targetSeats: number;
+    periodEnd: string;
+  } | null>(null);
   const quoteRequest = useRef<AbortController | null>(null);
   const mounted = useRef(true);
   useEffect(() => {
@@ -102,8 +107,10 @@ export function ShopSeats({
   }, [unpriced]);
   const removable = seats.seats - seats.min;
   const pending = seats.seatsNext !== null;
-  // Once the count the bank was asked about is there, the notice has done its job.
-  const stillAwaiting = awaiting !== null && seats.seats <= awaiting.seats;
+  // A partial increase does not settle the invoice for the full target.
+  const stillAwaiting =
+    awaiting !== null && seats.seats < awaiting.targetSeats && seats.periodEnd === awaiting.periodEnd;
+  if (awaiting && !stillAwaiting) setAwaiting(null);
   const leaving = mailboxes.filter((mailbox) => seats.removing.includes(mailbox.id));
 
   function open(next: "add" | "remove" | null) {
@@ -129,7 +136,18 @@ export function ShopSeats({
       if (message) setNotice(message);
       onChanged();
     } catch (cause) {
-      if (mounted.current) setError(describeShopError(cause, lang, { t, intl }));
+      if (!mounted.current) return;
+      if (kind === "add" && card) {
+        // A charge can succeed even if the reply is lost. Never keep the old confirmation on screen.
+        setMode(null);
+        setQuote(null);
+        onChanged();
+        if (!(cause instanceof ShopApiError) || !cause.status || cause.status >= 500) {
+          setError(t.seatsCheckBeforeRetry);
+          return;
+        }
+      }
+      setError(describeShopError(cause, lang, { t, intl }));
     } finally {
       if (mounted.current) setBusy(null);
     }
@@ -144,7 +162,21 @@ export function ShopSeats({
     setError("");
     try {
       const next = await quoteSeats(orderId, count, controller.signal, lang);
-      if (!controller.signal.aborted) setQuote(next);
+      if (controller.signal.aborted) return;
+      if (
+        next.provider !== seats.provider ||
+        next.seats !== seats.seats + count ||
+        next.periodEnd !== seats.periodEnd
+      ) {
+        setMode(null);
+        setError(t.seatsQuoteChanged);
+        onChanged();
+      } else if (card && !next.quoteId) {
+        // A server before quote IDs cannot distinguish a retry from the next purchase.
+        setError(t.seatsQuoteUnavailable);
+      } else {
+        setQuote(next);
+      }
     } catch (cause) {
       if (!controller.signal.aborted) setError(describeShopError(cause, lang, { t, intl }));
     } finally {
@@ -222,17 +254,17 @@ export function ShopSeats({
         <form
           onSubmit={(event) => {
             event.preventDefault();
-            if (unpriced) return;
+            if (unpriced || disabled) return;
             if (!quote) return void askQuote();
             void run("add", async () => {
-              const result = await addSeats(orderId, quote.add, lang);
+              const result = await addSeats(orderId, quote, lang);
               if (result.kind === "order") {
                 // An order to pay, like a renewal order: the seats rise when it is paid.
                 router.push(`/${LANG_PATHS[lang]}shop/orders/?id=${encodeURIComponent(result.orderId)}`);
                 return;
               }
               if (result.kind === "payment_required") {
-                setAwaiting({ invoiceUrl: result.invoiceUrl, seats: result.seats });
+                setAwaiting({ invoiceUrl: result.invoiceUrl, targetSeats: quote.seats, periodEnd: quote.periodEnd });
                 return;
               }
               setAwaiting(null);
@@ -388,7 +420,7 @@ export function ShopSeats({
         </form>
       )}
 
-      {mode === null && !locked && (
+      {mode === null && !locked && !stillAwaiting && (
         <>
           <ShopActions>
             {pending ? (

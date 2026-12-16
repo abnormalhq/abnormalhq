@@ -1287,6 +1287,8 @@ export async function deleteAccountMailbox(mailboxId: string, confirm: string, l
 /** What adding seats would cost for the rest of the current period, as mail quotes it. Reserves nothing. */
 export interface SeatQuote {
   add: number;
+  /** Required to charge a Stripe subscription. Older servers cannot safely confirm a charge. */
+  quoteId?: string;
   /** The seat count after adding. */
   seats: number;
   provider: SubscriptionProvider;
@@ -1304,6 +1306,7 @@ export interface SeatQuote {
 const seatQuote = z
   .object({
     add: z.number(),
+    quoteId: z.optional(z.string().check(z.minLength(1))),
     seats: seatCount,
     provider: z.enum(SUBSCRIPTION_PROVIDERS),
     currency: z.string(),
@@ -1348,8 +1351,12 @@ function invoicePage(value: unknown): string | null {
   }
 }
 
-export async function addSeats(orderId: string, add: number, lang?: Lang): Promise<SeatAddition> {
-  const body = await request("account/seats/add", { orderId, add }, undefined, lang);
+/** An immediate Stripe charge confirms the quoted absolute target. A manual order takes the quantity to buy. */
+export async function addSeats(orderId: string, quote: SeatQuote, lang?: Lang): Promise<SeatAddition> {
+  const card = quote.provider === "stripe";
+  if (card && !quote.quoteId) throw new ShopApiError("");
+  const payload = card ? { orderId, targetSeats: quote.seats, quoteId: quote.quoteId } : { orderId, add: quote.add };
+  const body = await request("account/seats/add", payload, undefined, lang);
   if (!record(body)) throw new ShopApiError("");
   if (typeof body.orderId === "string" && /^[a-z0-9]{15}$/.test(body.orderId))
     return { kind: "order", orderId: body.orderId };

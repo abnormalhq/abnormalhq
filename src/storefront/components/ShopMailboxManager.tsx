@@ -82,6 +82,7 @@ export function ShopMailboxManager({
   // undefined: still loading; null: unavailable (logged out or old backend), this block is hidden.
   const [data, setData] = useState<AccountMailboxes | null | undefined>(undefined);
   const [reload, setReload] = useState(0);
+  const [refreshingSeats, setRefreshingSeats] = useState(false);
   // Why the list could not be read; shown with a retry button, apart from the error of a change (error).
   const [loadError, setLoadError] = useState("");
   const [error, setError] = useState("");
@@ -103,6 +104,7 @@ export function ShopMailboxManager({
       .then((next) => {
         if (controller.signal.aborted) return;
         setData(next);
+        setRefreshingSeats(false);
         setLoadError("");
       })
       .catch((cause: unknown) => {
@@ -213,8 +215,12 @@ export function ShopMailboxManager({
               group={group}
               open={open}
               busy={busy}
+              refreshingSeats={refreshingSeats}
               created={created?.orderId === group.orderId ? created : null}
-              onReload={() => setReload((value) => value + 1)}
+              onReload={() => {
+                setRefreshingSeats(true);
+                setReload((value) => value + 1);
+              }}
               onOpen={(next) => {
                 if (next !== null && !releaseCreated()) return;
                 setOpen(next);
@@ -265,6 +271,7 @@ function MailboxGroup({
   group,
   open,
   busy,
+  refreshingSeats,
   created,
   onReload,
   onOpen,
@@ -280,6 +287,7 @@ function MailboxGroup({
   onReload: () => void;
   open: Open;
   busy: boolean;
+  refreshingSeats: boolean;
   created: Created | null;
   onOpen: (next: Open) => void;
   onDismissCreated: () => void;
@@ -316,7 +324,7 @@ function MailboxGroup({
           seats={group.seats}
           mailboxes={group.mailboxes}
           locked={group.locked}
-          disabled={busy}
+          disabled={busy || refreshingSeats}
           onChanged={onReload}
         />
       )}

@@ -1,7 +1,7 @@
 declare const slotNames: unique symbol;
 
 /**
- * A copy string with ICU {name} arguments, such as "Showing {count} results.", formatted with next-intl's translator. Slot
+ * A marketing message with ICU {name} arguments, such as "Showing {count} results.", formatted with next-intl's translator. Slot
  * names the arguments it takes, so the i18n tests can check that each language's string uses exactly those. The slot list
  * exists only in the type; at run time it is a plain string.
  */

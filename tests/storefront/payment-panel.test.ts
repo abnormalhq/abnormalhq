@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { ShopUsdtCheckout, USDT_POLL_LIMIT_MS, USDT_POLL_MS } from "~/storefront/components/ShopUsdtCheckout";
 import { ShopAccount } from "~/storefront/components/ShopAccount";
+import { ShopMailboxManager } from "~/storefront/components/ShopMailboxManager";
 import { ShopOrder } from "~/storefront/components/ShopOrder";
 import { shopCopy, shopIntl } from "~/storefront/lib/shop-copy";
 import { accountResponse, ORDER_ID, orderResponse, usdtPayResponse } from "./fixtures/shop-contract";
@@ -46,6 +47,101 @@ async function show(child: ReactNode) {
 function button(label: string) {
   return Array.from(panel.querySelectorAll("button")).find((item) => item.textContent === label);
 }
+
+const periodEnd = "2099-01-01T00:00:00.000Z";
+const quote = { add: 1, seats: 6, provider: "stripe", currency: "usd", priceCents: 100, exact: false, periodEnd };
+const list = (seats: number) =>
+  Response.json({
+    groups: [
+      {
+        orderId: ORDER_ID,
+        productName: "Team",
+        code: "abc",
+        codeStatus: "available",
+        usesLeft: seats,
+        mailboxLimit: seats,
+        codeExpires: null,
+        domains: [],
+        locked: false,
+        mailboxes: [],
+        seats: {
+          seats,
+          seatsNext: null,
+          min: 1,
+          max: 50,
+          seatPriceCents: 199,
+          provider: "stripe",
+          currency: "usd",
+          periodDays: 30,
+          periodEnd,
+          removing: [],
+        },
+      },
+    ],
+    servers: {},
+    webmail: null,
+  });
+const click = (label: string) => act(async () => button(label)!.click());
+
+test("an invoice for eight seats stays visible at six and blocks more changes until all eight are there", async () => {
+  const fetcher = vi
+    .fn()
+    .mockResolvedValueOnce(list(5))
+    .mockResolvedValueOnce(Response.json({ ...quote, quoteId: "eight", add: 3, seats: 8 }))
+    .mockResolvedValueOnce(
+      Response.json({ status: "payment_required", seats: 5, invoiceUrl: "https://invoice.stripe.com/i/demo" }),
+    )
+    .mockResolvedValueOnce(list(6))
+    .mockResolvedValueOnce(list(8));
+  vi.stubGlobal("fetch", fetcher);
+  await show(createElement(ShopMailboxManager, { lang }));
+  await click(shopCopy.en.seatsAdd);
+  await click("+");
+  await click("+");
+  await click(shopCopy.en.seatsQuote);
+  await click(shopCopy.en.seatsConfirmCard);
+  expect(panel.textContent).toContain("0 of 6 seats used");
+  expect(panel.textContent).toContain(shopCopy.en.seatsPaymentRequired);
+  expect(button(shopCopy.en.seatsAdd)).toBeUndefined();
+  expect(button(shopCopy.en.seatsRemove)).toBeUndefined();
+  await click(shopCopy.en.seatsRefresh);
+  expect(panel.textContent).toContain("0 of 8 seats used");
+  expect(button(shopCopy.en.seatsRefresh)).toBeUndefined();
+  expect(button(shopCopy.en.seatsAdd)?.disabled).toBe(false);
+});
+
+test("a card charge needs a current quote and a lost reply requires reading back the seats before another quote", async () => {
+  const fetcher = vi
+    .fn()
+    .mockResolvedValueOnce(list(5))
+    .mockResolvedValueOnce(Response.json(quote)) // An older server.
+    .mockResolvedValueOnce(Response.json({ ...quote, quoteId: "charged-once" }))
+    .mockRejectedValueOnce(new TypeError("lost reply"))
+    .mockRejectedValueOnce(new TypeError("offline"))
+    .mockResolvedValueOnce(list(6));
+  vi.stubGlobal("fetch", fetcher);
+  await show(createElement(ShopMailboxManager, { lang }));
+  await click(shopCopy.en.seatsAdd);
+  await click(shopCopy.en.seatsQuote);
+  expect(button(shopCopy.en.seatsConfirmCard)).toBeUndefined();
+  expect(panel.textContent).toContain(shopCopy.en.seatsQuoteUnavailable);
+  await click(shopCopy.en.seatsQuote);
+  await click(shopCopy.en.seatsConfirmCard);
+  expect(JSON.parse(fetcher.mock.calls[3]![1].body)).toEqual({
+    orderId: ORDER_ID,
+    targetSeats: 6,
+    quoteId: "charged-once",
+  });
+  expect(panel.textContent).toContain(shopCopy.en.seatsCheckBeforeRetry);
+  expect(button(shopCopy.en.seatsConfirmCard)).toBeUndefined();
+  expect(button(shopCopy.en.seatsAdd)?.disabled).toBe(true);
+  await click(shopCopy.en.retry);
+  expect(panel.textContent).toContain("0 of 6 seats used");
+  expect(button(shopCopy.en.seatsAdd)?.disabled).toBe(false);
+  await click(shopCopy.en.seatsAdd);
+  expect(button(shopCopy.en.seatsQuote)).toBeDefined();
+  expect(fetcher).toHaveBeenCalledTimes(6);
+});
 
 test("the amount shown, copied and requested is the balance, including transfers awaiting confirmation", async () => {
   const write = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue(undefined);
