@@ -690,8 +690,9 @@ Stripe subscriptions may also include `groups[].seats.pendingSeatPayment`. A val
 restores the pending payment and its hosted invoice when the buyer reopens the account. The page checks that URL just
 as it checks the link returned by `add`. It does not store invoice links in browser storage. An explicit `null` means
 there is no outstanding payment. If the field is absent, the page keeps a known payment until the full target is reached
-or the billing period changes. A failed account refresh blocks seat changes only on the subscriptions waiting for that
-read. Use the account's retry button to refresh them.
+or the billing period changes. Each payment belongs to its quoted period. A delayed charge reply cannot restore a settled
+invoice or replace a more recent account payment. A failed account refresh blocks seat changes only on the subscriptions
+waiting for that read. Use the account's retry button to refresh them.
 
 The four routes take `orderId`, the subscription's **purchase order** (the group's `orderId`), need the account session, and are
 proxied like `account/mailboxes/create` (`SEAT_ROUTES` in `src/storefront/worker/shop.ts`): same-origin `Origin`, JSON, the client

@@ -84,6 +84,101 @@ const list = (seats: number, pendingSeatPayment?: AccountSeats["pendingSeatPayme
   });
 const click = (label: string) => act(async () => button(label)!.click());
 
+/** The charge is already in progress when a separate change (for example a domain update) refreshes the account. */
+async function delayedCharge(independentRead: Response, readBack: Response | Error) {
+  const charge = Promise.withResolvers<Response>();
+  const fetcher = vi
+    .fn()
+    .mockResolvedValueOnce(list(5, null))
+    .mockResolvedValueOnce(Response.json({ ...quote, quoteId: "first" }))
+    .mockReturnValueOnce(charge.promise)
+    .mockResolvedValueOnce(independentRead);
+  if (readBack instanceof Error) fetcher.mockRejectedValueOnce(readBack);
+  else fetcher.mockResolvedValueOnce(readBack);
+  vi.stubGlobal("fetch", fetcher);
+  await show(createElement(ShopMailboxManager, { lang }));
+  await click(shopCopy.en.seatsAdd);
+  await click(shopCopy.en.seatsQuote);
+  await click(shopCopy.en.seatsConfirmCard);
+  await show(createElement(ShopMailboxManager, { lang, refresh: 1 }));
+  return (status: "payment_required" | "applied" = "payment_required") =>
+    act(async () =>
+      charge.resolve(
+        Response.json({
+          status,
+          seats: status === "applied" ? 6 : 5,
+          invoiceUrl: status === "applied" ? null : "https://invoice.stripe.com/i/first",
+        }),
+      ),
+    );
+}
+
+test("a delayed invoice belongs to its quoted period even when the new period omits payment information", async () => {
+  const next = seatGroup(5);
+  next.seats.periodEnd = "2099-02-01T00:00:00.000Z";
+  const renewed = () => Response.json({ groups: [next], servers: {}, webmail: null });
+  const complete = await delayedCharge(renewed(), renewed());
+  await complete();
+  expect(button(shopCopy.en.seatsRefresh)).toBeUndefined();
+  expect(button(shopCopy.en.seatsAdd)?.disabled).toBe(false);
+});
+
+test.each(["payment_required", "applied"] as const)(
+  "a delayed %s reply cannot replace a newer invoice when readback fails",
+  async (status) => {
+    const later = "https://invoice.stripe.com/i/second";
+    const complete = await delayedCharge(list(6, { targetSeats: 8, invoiceUrl: later }), new TypeError("offline"));
+    await complete(status);
+    expect(panel.querySelector("a[href^='https://invoice.stripe.com']")?.getAttribute("href")).toBe(later);
+    expect(button(shopCopy.en.seatsAdd)).toBeUndefined();
+    expect(button(shopCopy.en.retry)).toBeDefined();
+  },
+);
+
+test("a delayed payment notice is obsolete once its target is reached even without a payment field", async () => {
+  const complete = await delayedCharge(list(6), new TypeError("offline"));
+  await complete();
+  expect(button(shopCopy.en.seatsRefresh)).toBeUndefined();
+  expect(button(shopCopy.en.seatsAdd)?.disabled).toBe(true);
+});
+
+test("a missing payment field keeps a relevant delayed invoice while explicit null retires it", async () => {
+  const complete = await delayedCharge(list(5), list(5));
+  await complete();
+  expect(button(shopCopy.en.seatsRefresh)).toBeDefined();
+  await show(null);
+  const cancelled = await delayedCharge(list(5, null), list(5));
+  await cancelled();
+  expect(button(shopCopy.en.seatsRefresh)).toBeUndefined();
+  expect(button(shopCopy.en.seatsAdd)?.disabled).toBe(false);
+});
+
+test.each(["before", "after"])(
+  "an account change %s the quote arrives invalidates its confirmation",
+  async (timing) => {
+    const pricing = Promise.withResolvers<Response>();
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(list(5))
+      .mockReturnValueOnce(pricing.promise)
+      .mockResolvedValueOnce(list(6));
+    vi.stubGlobal("fetch", fetcher);
+    await show(createElement(ShopMailboxManager, { lang }));
+    await click(shopCopy.en.seatsAdd);
+    await click(shopCopy.en.seatsQuote);
+    const finishQuote = () => act(async () => pricing.resolve(Response.json({ ...quote, quoteId: "first" })));
+    if (timing === "after") {
+      await finishQuote();
+      expect(button(shopCopy.en.seatsConfirmCard)).toBeDefined();
+    }
+    await show(createElement(ShopMailboxManager, { lang, refresh: 1 }));
+    if (timing === "before") await finishQuote();
+    expect(button(shopCopy.en.seatsConfirmCard)).toBeUndefined();
+    expect(panel.textContent).toContain(shopCopy.en.seatsQuoteChanged);
+    expect(button(shopCopy.en.seatsAdd)?.disabled).toBe(false);
+  },
+);
+
 test("an invoice for eight seats stays visible at six and blocks more changes until all eight are there", async () => {
   const fetcher = vi
     .fn()

@@ -22,6 +22,16 @@ import { useShopCopy } from "./copy/hooks";
 import { ShopActions, ShopAlert, ShopButton, ShopField, ShopMeta, ShopMetaRow, shopTextClass } from "./ShopParts";
 import { ShopSeatStepper } from "./ShopSeatStepper";
 
+function accountPayment(seats: AccountSeats) {
+  return { read: seats, periodEnd: seats.periodEnd, invoice: seats.pendingSeatPayment ?? null };
+}
+
+function matchesSubscription(quote: SeatQuote, seats: AccountSeats) {
+  return (
+    quote.provider === seats.provider && quote.seats === seats.seats + quote.add && quote.periodEnd === seats.periodEnd
+  );
+}
+
 /**
  * The seats of one seat subscription, inside its group of "My mailboxes": how many are used, adding seats for the rest of the
  * period and removing seats at the next renewal ("Seat plans" in docs/storefront-api.md). Every rule is mail's: this shows its
@@ -62,8 +72,8 @@ export function ShopSeats({
   const [busy, setBusy] = useState<"quote" | "add" | "remove" | "keep" | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [lastRead, setLastRead] = useState(seats);
-  const [awaiting, setAwaiting] = useState(seats.pendingSeatPayment ?? null);
+  const [payment, setPayment] = useState(() => accountPayment(seats));
+  const awaiting = payment.invoice;
   const quoteRequest = useRef<AbortController | null>(null);
   const mounted = useRef(true);
   useEffect(() => {
@@ -87,17 +97,24 @@ export function ShopSeats({
   // A manual subscription without a card price cannot take seats online: a mail at contract version 4 refuses, and one before it
   // (whose LDC subscription is read as manual with no price) would open an order in the retired currency that no page can pay.
   const unpriced = seats.provider === "manual" && !seats.currency;
-  // Only a new account read can clear a payment just reported by the charge. Older servers may omit the field.
-  if (lastRead !== seats) {
-    setLastRead(seats);
-    if (seats.pendingSeatPayment !== undefined) setAwaiting(seats.pendingSeatPayment);
-    else if (awaiting && (!card || seats.periodEnd !== lastRead.periodEnd || seats.seats >= awaiting.targetSeats))
-      setAwaiting(null);
+  // Explicit payment information (including null) supersedes a charge in flight. Older servers may omit it.
+  // Check the invoice itself on every render, including when the charge arrives after a renewal or its own payment.
+  if (
+    (payment.read !== seats && seats.pendingSeatPayment !== undefined) ||
+    payment.read.provider !== seats.provider ||
+    payment.periodEnd !== seats.periodEnd ||
+    (awaiting && seats.seats >= awaiting.targetSeats)
+  ) {
+    setPayment(accountPayment(seats));
   }
   // A newly discovered invoice or withdrawn price invalidates any open form and its quote.
   if ((awaiting && mode !== null) || (unpriced && mode === "add")) {
     setMode(null);
     setQuote(null);
+  } else if (quote && busy !== "add" && !matchesSubscription(quote, seats)) {
+    setMode(null);
+    setQuote(null);
+    setError(t.seatsQuoteChanged);
   }
   useEffect(() => {
     if (unpriced || awaiting) quoteRequest.current?.abort();
@@ -156,11 +173,7 @@ export function ShopSeats({
     try {
       const next = await quoteSeats(orderId, count, controller.signal, lang);
       if (controller.signal.aborted) return;
-      if (
-        next.provider !== seats.provider ||
-        next.seats !== seats.seats + count ||
-        next.periodEnd !== seats.periodEnd
-      ) {
+      if (!matchesSubscription(next, seats)) {
         setMode(null);
         setError(t.seatsQuoteChanged);
         onChanged();
@@ -257,10 +270,13 @@ export function ShopSeats({
                 return;
               }
               if (result.kind === "payment_required") {
-                setAwaiting({ invoiceUrl: result.invoiceUrl, targetSeats: quote.seats });
+                // A newer account payment belongs to the current subscription even if this response arrived last.
+                const invoice = { invoiceUrl: result.invoiceUrl, targetSeats: quote.seats };
+                setPayment((current) =>
+                  current === payment ? { ...current, periodEnd: quote.periodEnd, invoice } : current,
+                );
                 return;
               }
-              setAwaiting(null);
               return intl("seatsApplied", { n: result.seats });
             });
           }}
