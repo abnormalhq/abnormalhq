@@ -10,18 +10,23 @@ const markdownByUrl = new Map(pages.map((page) => [page.url, page.markdown]));
 function parseAccept(accept: string | null): MediaRange[] {
   const ranges: MediaRange[] = [];
   if (!accept) return ranges;
-  // content-type finds the next unquoted comma. MIMEType keeps parameters in wire order, even numeric names.
   for (let start = 0; start < accept.length;) {
-    const index = accept.includes(",", start) ? parse(accept, { comma: true, start }).index : accept.length;
-    const mime = MIMEType.parse(accept.slice(start, index));
-    start = index + 1;
-    if (!mime) continue;
+    // Stop at the next unquoted comma and keep explicit empty values (q= has weight zero).
+    const { type, parameters, index } = parse(accept, { comma: true, start });
+    const fields = Object.entries(parameters);
+    // Order only matters across the q boundary. MIMEType preserves numeric names in wire order,
+    // but drops malformed fields such as charset=. Keep the original fields if that would lose one.
+    const ordered =
+      parameters.q !== undefined && fields.length > 1
+        ? MIMEType.parse(accept.slice(start, index))?.parameters
+        : undefined;
     const params: string[] = [];
-    for (const [name, value] of mime.parameters) {
+    for (const [name, value] of ordered?.size === fields.length ? ordered : fields) {
       if (name === "q") break; // Later parameters are accept extensions.
       params.push(name + "=" + value.toLowerCase());
     }
-    ranges.push({ type: mime.essence, params, q: Number(mime.parameters.get("q") ?? 1) });
+    ranges.push({ type, params, q: Number(parameters.q ?? 1) });
+    start = index + 1;
   }
   return ranges;
 }
