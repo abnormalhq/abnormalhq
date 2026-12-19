@@ -457,10 +457,10 @@ export function ShopSeats({
         </form>
       )}
 
-      {mode === null && !locked && (!awaiting || change) && (
+      {mode === null && !locked && !awaiting && (
         <>
           <ShopActions>
-            {change && !awaiting && (
+            {change && (
               <ShopButton variant="outline" type="button" disabled={busy !== null || disabled} onClick={onChanged}>
                 {t.seatsRefresh}
               </ShopButton>

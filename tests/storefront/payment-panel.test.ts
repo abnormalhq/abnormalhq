@@ -299,6 +299,56 @@ test("a reopened account recovers the invoice and only a confirmed end to the pa
   expect(button(shopCopy.en.seatsAdd)?.disabled).toBe(false);
 });
 
+test.each(["account", "local"])(
+  "a pending reduction cannot be cancelled while the %s invoice awaits payment",
+  async (source) => {
+    const invoice = { targetSeats: 6, invoiceUrl: "https://invoice.stripe.com/i/active" };
+    const proposal = (seats: number, payment?: AccountSeats["pendingSeatPayment"]) => {
+      const group = seatGroup(seats, payment);
+      const pendingSeatChange = { targetSeats: 4, removing: [] };
+      return Response.json({
+        groups: [{ ...group, seats: { ...group.seats, pendingSeatChange } }],
+        servers: {},
+        webmail: null,
+      });
+    };
+    const fetcher = vi.fn();
+    if (source === "local") {
+      fetcher
+        .mockResolvedValueOnce(list(5, null))
+        .mockResolvedValueOnce(Response.json({ ...quote, quoteId: "new" }))
+        .mockResolvedValueOnce(Response.json({ status: "payment_required", seats: 5, invoiceUrl: invoice.invoiceUrl }));
+    }
+    fetcher
+      .mockResolvedValueOnce(proposal(5, source === "account" ? invoice : undefined))
+      .mockResolvedValueOnce(proposal(6, null))
+      .mockResolvedValueOnce(Response.json({ seats: 6, seatsNext: null, removing: [], effective: periodEnd }))
+      .mockResolvedValueOnce(list(6, null));
+    vi.stubGlobal("fetch", fetcher);
+    await show(createElement(ShopMailboxManager, { lang }));
+    if (source === "local") {
+      await click(shopCopy.en.seatsAdd);
+      await click(shopCopy.en.seatsQuote);
+      await click(shopCopy.en.seatsConfirmCard);
+    }
+    expect(panel.textContent).toContain("Reduction to 4 seats");
+    expect(panel.querySelector("a[href^='https://invoice.stripe.com']")?.getAttribute("href")).toBe(invoice.invoiceUrl);
+    expect(button(shopCopy.en.seatsKeep)).toBeUndefined();
+    expect(button(shopCopy.en.seatsAdd)).toBeUndefined();
+    expect(button(shopCopy.en.seatsRemove)).toBeUndefined();
+    const refresh = Array.from(panel.querySelectorAll("button")).filter(
+      (item) => item.textContent === shopCopy.en.seatsRefresh,
+    );
+    expect(refresh).toHaveLength(1);
+    await click(shopCopy.en.seatsRefresh);
+    expect(panel.querySelector("a[href^='https://invoice.stripe.com']")).toBeNull();
+    expect(button(shopCopy.en.seatsKeep)?.disabled).toBe(false);
+    await click(shopCopy.en.seatsKeep);
+    expect(button(shopCopy.en.seatsKeep)).toBeUndefined();
+    expect(button(shopCopy.en.seatsAdd)?.disabled).toBe(false);
+  },
+);
+
 test("a failed card-seat refresh does not block a separate manual subscription", async () => {
   const other = seatGroup(5);
   other.orderId = "manualorder0001";
