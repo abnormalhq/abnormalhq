@@ -306,6 +306,12 @@ test("contact channels skip what isn't configured and keep the order of the lega
 test("Markdown is served only when the Accept header prefers it", () => {
   const cases: [string | null, boolean][] = [
     ["text/markdown", true],
+    ["not-a-media-type", false],
+    ["not-a-media-type, text/markdown", true],
+    ['application/json;profile="a,text/markdown,b", text/html;q=0.8', false],
+    ['application/json;profile="a;\\"b,text/markdown,c", text/html', false],
+    ['text/html;profile="a,b;c", text/markdown;q=0.5', true],
+    ['text/markdown;q=0.2;ext="a,text/html,b", text/html;q=0.1', true],
     ["TEXT/Markdown", true],
     ["text/markdown, text/html;q=0.9", true],
     ["text/html;q=0.9, text/markdown", true],

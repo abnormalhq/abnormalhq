@@ -1150,6 +1150,8 @@ export interface AccountSeats {
   periodEnd: string;
   /** Ids of the mailboxes that go with the scheduled removal. */
   removing: string[];
+  /** Stripe renewal change awaiting confirmation. A target equal to the current count is a cancellation. */
+  pendingSeatChange?: { targetSeats: number; removing: string[] } | null;
   /** Stripe only. Null clears an open invoice. A missing field gives no update about a known payment. */
   pendingSeatPayment?: { targetSeats: number; invoiceUrl: string | null } | null;
 }
@@ -1171,6 +1173,7 @@ const accountSeatFields = z
     periodDays: z.optional(atLeastOne),
     periodEnd: z.string(),
     removing: strings,
+    pendingSeatChange: z.optional(z.nullable(z.object({ targetSeats: seatCount, removing: strings }))),
     pendingSeatPayment: z.optional(
       z.nullable(
         z.object({
@@ -1185,6 +1188,8 @@ const accountSeatFields = z
     z.refine(
       (seats) =>
         seats.max >= seats.min &&
+        (!seats.pendingSeatChange ||
+          (seats.provider === "stripe" && seats.pendingSeatChange.targetSeats <= seats.seats)) &&
         (!seats.pendingSeatPayment ||
           (seats.provider === "stripe" && seats.pendingSeatPayment.targetSeats > seats.seats)) &&
         (seats.provider === "ldc" || subscriptionCurrencyFits(seats.provider, seats.currency)),

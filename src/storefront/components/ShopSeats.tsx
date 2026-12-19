@@ -92,6 +92,9 @@ export function ShopSeats({
 
   const id = `seats-${orderId}`;
   const card = seats.provider === "stripe";
+  const change = seats.pendingSeatChange;
+  const pending = Boolean(change) || seats.seatsNext !== null;
+  const cancelling = change?.targetSeats === seats.seats;
   // A manual subscription without a card price has none to show (mail then refuses to add seats, in its own words).
   const money = (cents: number) =>
     seats.provider === "usdt" ? formatUsdt(cents) : seats.currency ? formatMoney(cents, seats.currency, lang) : "";
@@ -118,7 +121,7 @@ export function ShopSeats({
     setPayment(accountPayment(seats));
   }
   // A newly discovered invoice or withdrawn price invalidates any open form and its quote.
-  if ((awaiting && mode !== null) || (unpriced && mode === "add")) {
+  if (((awaiting || pending) && mode !== null) || (unpriced && mode === "add")) {
     setMode(null);
     setQuote(null);
   } else if (quote && busy !== "add" && !matchesSubscription(quote, seats)) {
@@ -127,11 +130,22 @@ export function ShopSeats({
     setError(t.seatsQuoteChanged);
   }
   useEffect(() => {
-    if (unpriced || awaiting) quoteRequest.current?.abort();
-  }, [unpriced, awaiting]);
+    if (unpriced || awaiting || pending) quoteRequest.current?.abort();
+  }, [unpriced, awaiting, pending]);
   const removable = seats.seats - seats.min;
-  const pending = seats.seatsNext !== null;
-  const leaving = mailboxes.filter((mailbox) => seats.removing.includes(mailbox.id));
+  function mailboxList(ids: readonly string[], empty: string) {
+    const leaving = mailboxes.filter((mailbox) => ids.includes(mailbox.id));
+    if (leaving.length === 0) return empty;
+    return (
+      <ul className="grid gap-0.5 text-right">
+        {leaving.map((mailbox) => (
+          <li className="font-mono wrap-anywhere" key={mailbox.id}>
+            {mailbox.email}
+          </li>
+        ))}
+      </ul>
+    );
+  }
 
   function open(next: "add" | "remove" | null) {
     quoteRequest.current?.abort();
@@ -161,13 +175,14 @@ export function ShopSeats({
       }
     } catch (cause) {
       if (!mounted.current) return;
-      if (kind === "add" && card) {
-        // A charge can succeed even if the reply is lost. Never keep the old confirmation on screen.
+      const uncertain = !(cause instanceof ShopApiError) || !cause.status || cause.status >= 500;
+      if (card && (kind === "add" || uncertain)) {
+        // A charge or renewal change may have succeeded even if its reply was lost.
         setMode(null);
         setQuote(null);
         onChanged();
-        if (!(cause instanceof ShopApiError) || !cause.status || cause.status >= 500) {
-          setError(t.seatsCheckBeforeRetry);
+        if (uncertain) {
+          setError(kind === "add" ? t.seatsCheckBeforeRetry : t.seatsCheckChange);
           return;
         }
       }
@@ -226,29 +241,32 @@ export function ShopSeats({
           {intl("seatsPriceValue", { price: money(seats.seatPriceCents), days: seats.periodDays ?? 0 })}
         </ShopMetaRow>
         <ShopMetaRow label={t.seatsPeriodEnd}>{periodEnd}</ShopMetaRow>
-        {pending && (
+        {/* A replacement can still fail, or the renewal can already have been invoiced under the confirmed plan. */}
+        {seats.seatsNext !== null && (
           <>
-            <ShopMetaRow label={t.seatsRemove}>
-              {intl("seatsPending", { next: seats.seatsNext!, date: periodEnd })}
+            <ShopMetaRow label={change ? t.seatsConfirmed : t.seatsRemove}>
+              {intl("seatsPending", { next: seats.seatsNext, date: periodEnd })}
             </ShopMetaRow>
             <ShopMetaRow label={t.seatsPendingMailboxes}>
-              {leaving.length > 0 ? (
-                <ul className="grid gap-0.5 text-right">
-                  {leaving.map((mailbox) => (
-                    <li className="font-mono wrap-anywhere" key={mailbox.id}>
-                      {mailbox.email}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                t.seatsPendingNoMailboxes
-              )}
+              {mailboxList(seats.removing, t.seatsPendingNoMailboxes)}
             </ShopMetaRow>
+          </>
+        )}
+        {change && (
+          <>
+            <ShopMetaRow label={t.seatsRequested}>
+              {cancelling
+                ? t.seatsKeepUnconfirmed
+                : intl("seatsRemovalUnconfirmed", { next: change.targetSeats, date: periodEnd })}
+            </ShopMetaRow>
+            {!cancelling && (
+              <ShopMetaRow label={t.seatsAffected}>{mailboxList(change.removing, t.seatsNoneSelected)}</ShopMetaRow>
+            )}
           </>
         )}
       </ShopMeta>
       {error && <ShopAlert className="mt-4 mb-0">{error}</ShopAlert>}
-      {notice && (
+      {notice && !change && (
         <p className="mt-4 text-sm/[1.7]" role="status">
           {notice}
         </p>
@@ -439,9 +457,14 @@ export function ShopSeats({
         </form>
       )}
 
-      {mode === null && !locked && !awaiting && (
+      {mode === null && !locked && (!awaiting || change) && (
         <>
           <ShopActions>
+            {change && !awaiting && (
+              <ShopButton variant="outline" type="button" disabled={busy !== null || disabled} onClick={onChanged}>
+                {t.seatsRefresh}
+              </ShopButton>
+            )}
             {pending ? (
               <ShopButton
                 variant="outline"

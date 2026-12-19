@@ -145,6 +145,7 @@ function useTurnstile({
   const shown = useSyncExternalStore(subscribeToTheme, pageTheme, () => "light" as const);
   const theme = themeOption ?? shown;
   const widget = useRef<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const token = useRef("");
   // The status belongs to one widget: a widget with other options starts out pending without an effect having to say
   // so, and removing a widget forgets its status.
@@ -157,7 +158,7 @@ function useTurnstile({
     report.current = onStatusChange;
   });
   // What the widget was rendered with: the status of a widget rendered with anything else is not this one's.
-  const identity = [siteKey, action, cData, appearance, size, language, theme, fieldName].join("|");
+  const identity = JSON.stringify([siteKey, action, cData, appearance, size, language, theme, fieldName, attempt]);
 
   useEffect(() => {
     if (!siteKey || !container) return;
@@ -170,8 +171,16 @@ function useTurnstile({
       report.current?.(status);
     };
     report.current?.("pending");
-    loadTurnstile(nonce).then(
-      (api) => {
+    const failed = () => {
+      if (cancelled) return;
+      // render can leave an empty response field in our mount without returning a widget to remove.
+      container.replaceChildren();
+      set("failed");
+      // An incomplete render can still deliver a late callback. A retry owns a new widget.
+      cancelled = true;
+    };
+    void loadTurnstile(nonce)
+      .then((api) => {
         if (cancelled) return;
         widget.current =
           api.render(container, {
@@ -196,28 +205,39 @@ function useTurnstile({
               return true;
             },
           }) ?? null;
-      },
-      () => set("failed"),
-    );
+        if (!widget.current) failed();
+      })
+      .catch(failed);
     return () => {
       cancelled = true;
-      if (widget.current) window.turnstile?.remove(widget.current);
+      try {
+        if (widget.current) window.turnstile?.remove(widget.current);
+      } catch {
+        // A broken SDK must not prevent cleanup or leave a response field ahead of the next widget's.
+        container.replaceChildren();
+      }
       widget.current = null;
       token.current = "";
       // The status went with the widget: one rendered again, even with the same options (the mount element shown
       // again, the key turned off and back on), waits for a token of its own.
       setState({ widget: null, status: "pending" });
     };
-    // identity stands for the options it is made of.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [identity, container, nonce]);
+  }, [identity, container, nonce, siteKey, action, cData, appearance, size, language, theme, fieldName]);
 
   const reset = useCallback(() => {
     token.current = "";
-    if (!widget.current || !window.turnstile) return;
-    window.turnstile.reset(widget.current);
+    if (!widget.current || !window.turnstile) {
+      setAttempt((current) => current + 1);
+      return;
+    }
     setState((current) => ({ ...current, status: "pending" }));
     report.current?.("pending");
+    try {
+      // The SDK may report the next token or error synchronously.
+      window.turnstile.reset(widget.current);
+    } catch {
+      setAttempt((current) => current + 1);
+    }
   }, []);
   const read = useCallback(() => token.current, []);
 

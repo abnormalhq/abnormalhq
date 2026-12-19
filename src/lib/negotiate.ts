@@ -1,30 +1,26 @@
+import { parse } from "content-type";
 import { site } from "~/data/site.ts";
 import { pages } from "./pages.ts";
 
-interface MediaRange {
-  type: string;
-  params: string[];
-  q: number;
-}
+type MediaRange = { type: string; params: string[]; q: number };
 
 const markdownByUrl = new Map(pages.map((page) => [page.url, page.markdown]));
 
 function parseAccept(accept: string | null): MediaRange[] {
-  return (accept ?? "")
-    .toLowerCase()
-    .split(",")
-    .map((part) => {
-      const [type = "", ...rest] = part.split(";").map((value) => value.trim());
-      const qIndex = rest.findIndex((param) => param.startsWith("q="));
-      // Everything after q is accept-ext, not media type parameters.
-      const params = qIndex < 0 ? rest : rest.slice(0, qIndex);
-      return {
-        type,
-        // RFC 9110 allows empty parameters, such as a stray trailing semicolon in text/markdown;.
-        params: params.filter(Boolean).map((param) => param.replaceAll('"', "")),
-        q: qIndex < 0 ? 1 : Number(rest[qIndex]!.slice(2)),
-      };
-    });
+  const ranges: MediaRange[] = [];
+  if (!accept) return ranges;
+  // The parser stops at the next unquoted comma, handling quoted pairs and semicolons in parameter values.
+  for (let start = 0; start < accept.length;) {
+    const { type, parameters, index } = parse(accept, { comma: true, start });
+    const params: string[] = [];
+    for (const [name, value] of Object.entries(parameters)) {
+      if (name === "q") break; // Later parameters are accept extensions.
+      params.push(name + "=" + value.toLowerCase());
+    }
+    ranges.push({ type, params, q: Number(parameters.q ?? 1) });
+    start = index + 1;
+  }
+  return ranges;
 }
 
 /**

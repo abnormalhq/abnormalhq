@@ -686,6 +686,13 @@ with it and "per period" on a mail that sends none). `mailboxLimit` and
 backend before seat plans sends no `seats` key. The page (`ShopSeats.tsx`, inside the group in "My mailboxes") shows seats used
 of total, the price of a seat, the period end and a scheduled removal with its mailboxes.
 
+Stripe may return `groups[].seats.pendingSeatChange` as `{ targetSeats, removing }` while a renewal change awaits confirmation.
+The page shows the proposed count and affected mailboxes alongside any confirmed reduction, which can still take effect.
+The buyer can refresh or keep all seats. A target equal to the
+current count means a cancellation is still pending. `seatsNext` and `removing` describe the last confirmed plan. If a card
+change loses its response, the page reloads that group before allowing another change. An absent or null proposal leaves
+the existing plan in effect.
+
 Stripe subscriptions may also include `groups[].seats.pendingSeatPayment`. A value of `{ targetSeats, invoiceUrl }`
 restores the pending payment and its hosted invoice when the buyer reopens the account. The page checks that URL just
 as it checks the link returned by `add`. It does not store invoice links in browser storage. Only a read started after

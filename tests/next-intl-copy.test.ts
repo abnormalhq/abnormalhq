@@ -1316,6 +1316,7 @@ const shopAdapters: Record<string, Adapter> = {
   seatsRemoveChooseFewer: named("n"),
   seatsRemovalScheduled: named("next", "date"),
   seatsPending: named("next", "date"),
+  seatsRemovalUnconfirmed: named("next", "date"),
   domainsCount: named("n", "limit"),
   domainAdded: named("name"),
   domainCopyName: named("what"),

@@ -40,6 +40,7 @@
     "@ui-sdk/react": "0.1.0-beta.25",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
+    "content-type": "^2.1.0",
     "lucide-react": "^1.91.0",
     "next": "^16.5.1",
     "next-intl": "^4.17.2",
