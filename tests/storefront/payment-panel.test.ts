@@ -299,6 +299,56 @@ test("a reopened account recovers the invoice and only a confirmed end to the pa
   expect(button(shopCopy.en.seatsAdd)?.disabled).toBe(false);
 });
 
+test.each(["account", "local"])(
+  "a pending reduction cannot be cancelled while the %s invoice awaits payment",
+  async (source) => {
+    const invoice = { targetSeats: 6, invoiceUrl: "https://invoice.stripe.com/i/active" };
+    const proposal = (seats: number, payment?: AccountSeats["pendingSeatPayment"]) => {
+      const group = seatGroup(seats, payment);
+      const pendingSeatChange = { targetSeats: 4, removing: [] };
+      return Response.json({
+        groups: [{ ...group, seats: { ...group.seats, pendingSeatChange } }],
+        servers: {},
+        webmail: null,
+      });
+    };
+    const fetcher = vi.fn();
+    if (source === "local") {
+      fetcher
+        .mockResolvedValueOnce(list(5, null))
+        .mockResolvedValueOnce(Response.json({ ...quote, quoteId: "new" }))
+        .mockResolvedValueOnce(Response.json({ status: "payment_required", seats: 5, invoiceUrl: invoice.invoiceUrl }));
+    }
+    fetcher
+      .mockResolvedValueOnce(proposal(5, source === "account" ? invoice : undefined))
+      .mockResolvedValueOnce(proposal(6, null))
+      .mockResolvedValueOnce(Response.json({ seats: 6, seatsNext: null, removing: [], effective: periodEnd }))
+      .mockResolvedValueOnce(list(6, null));
+    vi.stubGlobal("fetch", fetcher);
+    await show(createElement(ShopMailboxManager, { lang }));
+    if (source === "local") {
+      await click(shopCopy.en.seatsAdd);
+      await click(shopCopy.en.seatsQuote);
+      await click(shopCopy.en.seatsConfirmCard);
+    }
+    expect(panel.textContent).toContain("Reduction to 4 seats");
+    expect(panel.querySelector("a[href^='https://invoice.stripe.com']")?.getAttribute("href")).toBe(invoice.invoiceUrl);
+    expect(button(shopCopy.en.seatsKeep)).toBeUndefined();
+    expect(button(shopCopy.en.seatsAdd)).toBeUndefined();
+    expect(button(shopCopy.en.seatsRemove)).toBeUndefined();
+    const refresh = Array.from(panel.querySelectorAll("button")).filter(
+      (item) => item.textContent === shopCopy.en.seatsRefresh,
+    );
+    expect(refresh).toHaveLength(1);
+    await click(shopCopy.en.seatsRefresh);
+    expect(panel.querySelector("a[href^='https://invoice.stripe.com']")).toBeNull();
+    expect(button(shopCopy.en.seatsKeep)?.disabled).toBe(false);
+    await click(shopCopy.en.seatsKeep);
+    expect(button(shopCopy.en.seatsKeep)).toBeUndefined();
+    expect(button(shopCopy.en.seatsAdd)?.disabled).toBe(false);
+  },
+);
+
 test("a failed card-seat refresh does not block a separate manual subscription", async () => {
   const other = seatGroup(5);
   other.orderId = "manualorder0001";
@@ -573,3 +623,96 @@ for (const locale of ["en", "zh"] as const) {
     });
   }
 }
+
+test("a lost Stripe removal reply refreshes the proposal and lets the buyer keep every seat", async () => {
+  const group = seatGroup(5);
+  const proposed = (targetSeats: number) =>
+    Response.json({
+      groups: [{ ...group, seats: { ...group.seats, pendingSeatChange: { targetSeats, removing: [] } } }],
+      servers: {},
+      webmail: null,
+    });
+  const fetcher = vi
+    .fn()
+    .mockResolvedValueOnce(list(5))
+    .mockRejectedValueOnce(new TypeError("lost response"))
+    .mockResolvedValueOnce(proposed(4))
+    .mockResolvedValueOnce(Response.json({}, { status: 503 }))
+    .mockResolvedValueOnce(proposed(5))
+    .mockResolvedValueOnce(Response.json({ seats: 5, seatsNext: null, removing: [], effective: periodEnd }))
+    .mockResolvedValueOnce(list(5));
+  vi.stubGlobal("fetch", fetcher);
+  await show(createElement(ShopMailboxManager, { lang }));
+  await click(shopCopy.en.seatsRemove);
+  await click(shopCopy.en.seatsRemoveSubmit);
+  expect(panel.textContent).toContain("Reduction to 4 seats");
+  expect(button(shopCopy.en.seatsAdd)).toBeUndefined();
+  expect(button(shopCopy.en.seatsRefresh)).toBeDefined();
+  await click(shopCopy.en.seatsKeep);
+  expect(panel.textContent).toContain(shopCopy.en.seatsKeepUnconfirmed);
+  expect(button(shopCopy.en.seatsRemove)).toBeUndefined();
+  await click(shopCopy.en.seatsKeep);
+  expect(button(shopCopy.en.seatsKeep)).toBeUndefined();
+  expect(button(shopCopy.en.seatsAdd)?.disabled).toBe(false);
+  expect(fetcher).toHaveBeenCalledTimes(7);
+});
+
+test("an unconfirmed removal interrupts a quote and identifies the affected mailbox", async () => {
+  const first = seatGroup(5);
+  const mailbox = {
+    id: "mailboxabcdefgh",
+    email: "person@example.test",
+    status: "active",
+    quotaMb: 2048,
+    usageMb: 1,
+    created: "2026-10-01",
+  };
+  const pendingSeatChange = { targetSeats: 4, removing: [mailbox.id] };
+  const updated = { ...first, mailboxes: [mailbox], seats: { ...first.seats, pendingSeatChange } };
+  vi.stubGlobal(
+    "fetch",
+    vi
+      .fn()
+      .mockResolvedValueOnce(list(5))
+      .mockResolvedValueOnce(Response.json({ ...quote, quoteId: "hold" }))
+      .mockResolvedValueOnce(Response.json({ groups: [updated], servers: {}, webmail: null })),
+  );
+  await show(createElement(ShopMailboxManager, { lang }));
+  await click(shopCopy.en.seatsAdd);
+  await click(shopCopy.en.seatsQuote);
+  expect(button(shopCopy.en.seatsConfirmCard)).toBeDefined();
+  await show(createElement(ShopMailboxManager, { lang, refresh: 1 }));
+  expect(button(shopCopy.en.seatsConfirmCard)).toBeUndefined();
+  expect(button(shopCopy.en.seatsKeep)).toBeDefined();
+  expect(panel.textContent).toContain(shopCopy.en.seatsAffected);
+  expect(panel.textContent?.split(mailbox.email).length).toBeGreaterThanOrEqual(3);
+});
+
+test("a pending replacement leaves the confirmed reduction and mailbox visible", async () => {
+  const group = seatGroup(5);
+  const mailbox = {
+    id: "mailboxabcdefgh",
+    email: "confirmed@example.test",
+    status: "active",
+    quotaMb: 2048,
+    usageMb: 1,
+    created: "2026-10-01",
+  };
+  const seats = {
+    ...group.seats,
+    seatsNext: 3,
+    removing: [mailbox.id],
+    pendingSeatChange: { targetSeats: 4, removing: [] },
+  };
+  const updated = { ...group, mailboxes: [mailbox], seats };
+  vi.stubGlobal(
+    "fetch",
+    vi.fn().mockResolvedValueOnce(Response.json({ groups: [updated], servers: {}, webmail: null })),
+  );
+  await show(createElement(ShopMailboxManager, { lang }));
+  expect(panel.textContent).toContain("Reduction to 4 seats");
+  expect(panel.textContent).toContain("Down to 3 seats");
+  expect(panel.textContent).toContain(shopCopy.en.seatsPendingMailboxes);
+  expect(panel.textContent?.split(mailbox.email).length).toBeGreaterThanOrEqual(3);
+  expect(button(shopCopy.en.seatsKeep)).toBeDefined();
+});
