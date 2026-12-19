@@ -312,6 +312,11 @@ test("Markdown is served only when the Accept header prefers it", () => {
     ['application/json;profile="a;\\"b,text/markdown,c", text/html', false],
     ['text/html;profile="a,b;c", text/markdown;q=0.5', true],
     ['text/markdown;q=0.2;ext="a,text/html,b", text/html;q=0.1', true],
+    // A numeric name before q constrains the response, but after q it is an extension.
+    ["text/markdown;0=foo;q=1", false],
+    ["text/markdown;q=1;0=foo", true],
+    ['text/markdown;q=0.5, text/html;5="a,b;c";q=1', true],
+    ['text/markdown;q=0.5, text/html;q=1;5="a,b;c"', false],
     ["TEXT/Markdown", true],
     ["text/markdown, text/html;q=0.9", true],
     ["text/html;q=0.9, text/markdown", true],

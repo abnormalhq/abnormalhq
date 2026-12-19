@@ -1,4 +1,5 @@
 import { parse } from "content-type";
+import MIMEType from "whatwg-mimetype";
 import { site } from "~/data/site.ts";
 import { pages } from "./pages.ts";
 
@@ -9,16 +10,18 @@ const markdownByUrl = new Map(pages.map((page) => [page.url, page.markdown]));
 function parseAccept(accept: string | null): MediaRange[] {
   const ranges: MediaRange[] = [];
   if (!accept) return ranges;
-  // The parser stops at the next unquoted comma, handling quoted pairs and semicolons in parameter values.
+  // content-type finds the next unquoted comma. MIMEType keeps parameters in wire order, even numeric names.
   for (let start = 0; start < accept.length;) {
-    const { type, parameters, index } = parse(accept, { comma: true, start });
+    const index = accept.includes(",", start) ? parse(accept, { comma: true, start }).index : accept.length;
+    const mime = MIMEType.parse(accept.slice(start, index));
+    start = index + 1;
+    if (!mime) continue;
     const params: string[] = [];
-    for (const [name, value] of Object.entries(parameters)) {
+    for (const [name, value] of mime.parameters) {
       if (name === "q") break; // Later parameters are accept extensions.
       params.push(name + "=" + value.toLowerCase());
     }
-    ranges.push({ type, params, q: Number(parameters.q ?? 1) });
-    start = index + 1;
+    ranges.push({ type: mime.essence, params, q: Number(mime.parameters.get("q") ?? 1) });
   }
   return ranges;
 }
