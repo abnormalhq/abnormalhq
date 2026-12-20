@@ -1,15 +1,36 @@
+import { cn } from "~/lib/utils";
 import Link from "next/link";
 import { Icon } from "./Icon";
 
 type Entries = readonly { href: string; title: string; summary: string }[];
 
 /** Every article link has the same generous target, on the help index and under related pages. */
-export function HelpEntries({ entries }: { entries: Entries }) {
+export function HelpEntries({
+  entries,
+  columns,
+  directory,
+}: {
+  entries: Entries;
+  columns?: boolean;
+  directory?: boolean;
+}) {
   return (
-    <ul className="help-entries">
+    <ul className={cn((columns || directory) && "lg:grid lg:grid-cols-2 lg:gap-x-11")}>
       {entries.map((entry) => (
-        <li key={entry.href}>
-          <Link className="group/entry flex h-full items-start gap-4 py-5" href={entry.href}>
+        <li
+          className={cn(
+            "border-t border-border",
+            directory && "first:border-0 lg:nth-2:border-0 lg:only:col-span-full lg:only:max-w-168",
+          )}
+          key={entry.href}
+        >
+          <Link
+            className={cn(
+              "group/entry flex h-full items-start gap-4 py-5",
+              directory && "[li:first-child>&]:pt-1 lg:[li:nth-child(2)>&]:pt-1 lg:[li:last-child>&]:pb-0",
+            )}
+            href={entry.href}
+          >
             <span className="min-w-0 flex-1">
               <span className="block text-md/normal font-bold group-hover/entry:underline group-hover/entry:underline-offset-4">
                 {entry.title}
@@ -29,12 +50,14 @@ export function HelpLinks({
   id,
   title,
   entries,
+  columns,
   className,
   children,
 }: {
   id: string;
   title: string;
   entries: Entries;
+  columns?: boolean;
   className?: string;
   children?: React.ReactNode;
 }) {
@@ -43,7 +66,7 @@ export function HelpLinks({
       <h2 className="page-heading mb-5" id={id}>
         {title}
       </h2>
-      <HelpEntries entries={entries} />
+      <HelpEntries entries={entries} columns={columns} />
       {children}
     </nav>
   );

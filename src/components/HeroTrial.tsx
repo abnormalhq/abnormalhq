@@ -1,5 +1,6 @@
 "use client";
 
+import { postLinkClass } from "./site-classes";
 import { useQuery } from "@tanstack/react-query";
 import type { Lang } from "~/data/site";
 import { sizeLabel } from "~/lib/pricing";
@@ -28,9 +29,9 @@ export function HeroTrial({
     .replace("{size}", trial.quotaMb === 0 ? copy.defaultSize : sizeLabel(trial.quotaMb))
     .replace("{days}", String(trial.days));
   return (
-    <p className="trial-note">
+    <p className="mt-3.5 text-sm/body text-balance text-muted-foreground">
       {fact}{" "}
-      <a className="post-link" href={register}>
+      <a className={postLinkClass} href={register}>
         {copy.action} <Icon name="arrow" className="inline size-3.5" />
       </a>
     </p>

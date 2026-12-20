@@ -61,7 +61,7 @@ export function DocArticle({
       <section aria-labelledby="doc-title">
         <PageHeader
           id="doc-title"
-          className="page-compact"
+          compact
           title={title}
           dot={t.dot}
           lead={summary}

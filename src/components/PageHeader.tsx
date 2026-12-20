@@ -10,7 +10,7 @@ export function PageHeader({
   lead,
   before,
   children,
-  className,
+  compact,
 }: {
   id: string;
   title: ReactNode;
@@ -18,18 +18,32 @@ export function PageHeader({
   lead?: ReactNode;
   before?: ReactNode;
   children?: ReactNode;
-  className?: string;
+  compact?: boolean;
 }) {
   return (
-    <header className={cn("page-letterhead", className)}>
-      <Container className="page-letterhead-grid">
-        {before && <div className="page-trail">{before}</div>}
-        <h1 className="page-title" id={id}>
+    <header className="border-b border-border bg-sidebar [&_[data-slot=alert]]:bg-card">
+      <Container
+        className={cn("page-column", compact ? "py-[clamp(2rem,4vw,3.5rem)]" : "py-[clamp(2rem,4vw,3.75rem)]")}
+      >
+        {before && <div className="mb-6 wrap-anywhere">{before}</div>}
+        <h1
+          className={cn("page-title max-w-[24em]", compact ? "text-[clamp(1.875rem,3vw,2.5rem)]" : "text-section")}
+          id={id}
+        >
           {title}
           {dot}
         </h1>
-        {lead && <p className="page-lead">{lead}</p>}
-        {children && <div className="page-extra">{children}</div>}
+        {lead && (
+          <p
+            className={cn(
+              "mt-5 max-w-172 text-muted-foreground",
+              compact ? "text-md/prose" : "text-lead/body max-[46rem]:text-md/body",
+            )}
+          >
+            {lead}
+          </p>
+        )}
+        {children && <div className="min-w-0">{children}</div>}
       </Container>
     </header>
   );

@@ -39,7 +39,7 @@ export function Compare({ lang, catalog }: { lang: Lang; catalog: ShopCatalog | 
         </PageHeader>
 
         <Container className="page-body">
-          <div className="page-fit">
+          <div className="page-columns">
             <section aria-labelledby="compare-fit">
               <h2 id="compare-fit" className="page-subheading">
                 {content.fit.title}
@@ -47,7 +47,10 @@ export function Compare({ lang, catalog }: { lang: Lang; catalog: ShopCatalog | 
               <ul className="mt-5 grid gap-4 text-md/prose">
                 {content.fit.items.map((item) => (
                   <li className="flex items-start gap-3" key={item}>
-                    <Icon name="check" className="mt-1 size-4 shrink-0" />
+                    <Icon
+                      name="check"
+                      className="mt-1 box-content size-4 shrink-0 rounded-chip bg-indigo-soft p-0.5 text-indigo-ink"
+                    />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -60,7 +63,7 @@ export function Compare({ lang, catalog }: { lang: Lang; catalog: ShopCatalog | 
               <ul className="mt-5 grid gap-4 text-md/prose text-muted-foreground">
                 {view.notFit.map((item) => (
                   <li className="flex items-start gap-3" key={item}>
-                    <Icon name="minus" className="mt-1 size-4 shrink-0" />
+                    <Icon name="minus" className="mt-1 box-content size-4 shrink-0 rounded-chip bg-sidebar p-0.5" />
                     <span>{item}</span>
                   </li>
                 ))}

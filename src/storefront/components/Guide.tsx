@@ -21,7 +21,7 @@ export function Guide({ lang }: { lang: Lang }) {
         {t.lede}
       </ShopHero>
       <div className="grid grid-cols-[minmax(13rem,1fr)_minmax(0,2.75fr)] gap-x-12 wrap-anywhere max-guide-lg:gap-x-6 max-guide:grid-cols-[minmax(0,1fr)]">
-        <aside className="store-panel sticky top-24 max-h-[calc(100svh-7rem)] self-start overflow-y-auto rounded-panel border border-border bg-card p-5 max-guide:static max-guide:mb-7 max-guide:max-h-none">
+        <aside className="shadow-panel sticky top-24 max-h-[calc(100svh-7rem)] self-start overflow-y-auto rounded-panel border border-border bg-card p-5 max-guide:static max-guide:mb-7 max-guide:max-h-none">
           <Toc label={t.contents} className="text-[length:inherit]">
             <p className="flex items-center justify-between gap-3 border-b border-border pb-3 text-sm/body font-semibold">
               {t.contents}
@@ -31,7 +31,7 @@ export function Guide({ lang }: { lang: Lang }) {
               {t.sections.map((section, index) => (
                 <li key={section.title}>
                   <a
-                    className="store-guide-link flex min-h-11 items-baseline gap-3 rounded-control px-2.5 py-2.5 text-sm/[1.6] text-muted-foreground transition-colors hover:bg-control hover:text-foreground aria-[current=location]:text-foreground focus-visible:bg-control focus-visible:text-foreground max-guide-lg:gap-2 max-guide-lg:px-1.5"
+                    className="aria-[current=location]:bg-muted aria-[current=location]:font-bold flex min-h-11 items-baseline gap-3 rounded-control px-2.5 py-2.5 text-sm/[1.6] text-muted-foreground transition-colors hover:bg-control hover:text-foreground aria-[current=location]:text-foreground focus-visible:bg-control focus-visible:text-foreground max-guide-lg:gap-2 max-guide-lg:px-1.5"
                     href={`#guide-section-${index + 1}`}
                   >
                     <span className="shrink-0 font-mono text-label/[1.6]" aria-hidden="true">
@@ -47,13 +47,16 @@ export function Guide({ lang }: { lang: Lang }) {
         <div className="max-w-200 min-w-0">
           {t.sections.map((section, index) => (
             <section
-              className="store-guide-section scroll-mt-6 border-t border-border py-10 first:border-0 first:pt-0 max-guide:py-7"
+              className="group scroll-mt-6 border-t border-border py-10 first:border-0 first:pt-0 max-guide:py-7"
               id={`guide-section-${index + 1}`}
               aria-labelledby={`guide-title-${index + 1}`}
               key={section.title}
             >
               <div className="mb-5 flex items-center gap-3">
-                <span className="store-index" aria-hidden="true">
+                <span
+                  className="store-index group-target:bg-indigo-soft group-target:text-indigo-ink"
+                  aria-hidden="true"
+                >
                   {String(index + 1).padStart(2, "0")}
                 </span>
                 <h2 className="text-subhead max-guide:text-xl" id={`guide-title-${index + 1}`}>

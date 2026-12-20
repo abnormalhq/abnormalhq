@@ -1,3 +1,4 @@
+import { homeSectionClass, postLinkClass, sectionTitleClass } from "./site-classes";
 import type { Lang } from "~/data/site";
 import { getCopy } from "~/i18n";
 import { AddressCheck } from "./AddressCheck";
@@ -12,20 +13,20 @@ export function PricingSection({ lang }: { lang: Lang }) {
   const { t, links } = getCopy(lang);
   const p = t.pricing;
   return (
-    <section className="plan-section" id="pricing" aria-labelledby="pricing-title">
+    <section className="border-y border-border bg-sidebar" id="pricing" aria-labelledby="pricing-title">
       {/* "services" was the mailbox types section this one replaced; the id keeps its saved links landing on the plans. */}
-      <div className="site-wrap home-section" id="services">
-        <div className="pricing-overview">
+      <div className={homeSectionClass} id="services">
+        <div className="mb-12 grid grid-cols-[1fr_1fr] items-center gap-8 max-md:grid-cols-1">
           <div>
-            <h2 className="section-title" id="pricing-title">
+            <h2 className={sectionTitleClass} id="pricing-title">
               {p.title}
             </h2>
-            <a className="post-link" href={links.pricing}>
+            <a className={`${postLinkClass} mt-4.5`} href={links.pricing}>
               {p.compareLink} <Icon name="arrow" className="size-4" />
             </a>
           </div>
           <AddressCheck
-            className="address-search"
+            className="w-full max-w-120 min-w-0 justify-self-end max-md:justify-self-start"
             lang={lang}
             copy={p.check}
             shop={links.shop}

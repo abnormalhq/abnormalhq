@@ -1,5 +1,6 @@
 "use client";
 
+import { columnClass } from "./site-classes";
 import { Button } from "~/components/ui/button";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { ArrowRightIcon, ChevronDownIcon, GlobeIcon, MailIcon, TicketIcon, UserIcon } from "lucide-react";
@@ -21,6 +22,9 @@ import type { Copy } from "~/i18n/types";
 import { Icon } from "./Icon";
 import { ThemePicker } from "./ThemePicker";
 import { IconButton } from "~/components/ui/icon-button";
+
+const navLinkClass =
+  "flex min-h-11 items-center gap-1.5 whitespace-nowrap decoration-[1.5px] underline-offset-[0.3em] hover:underline aria-[current=page]:underline";
 
 /** The query string of the current address; history changes outside Next.js's router (back / forward) re-render the header. */
 function readSearch(): string {
@@ -123,19 +127,27 @@ export function Header({
   }, [menuOpen]);
 
   return (
-    <header className="masthead fixed inset-x-0 top-0 z-header" ref={header}>
-      <div className="masthead-row">
+    <header
+      className="fixed inset-x-0 top-0 z-header border-b border-border bg-background text-foreground"
+      ref={header}
+    >
+      <div
+        className={`${columnClass} flex h-[calc(var(--masthead-height)-1px)] items-center justify-between gap-4 text-sm/body font-[550] tracking-[-0.015em] max-sm:w-[calc(100%-1.625rem)] max-sm:gap-[0.3rem]`}
+      >
         {brand}
-        <nav className="masthead-links max-nav:hidden" aria-label={copy.navLabel}>
+        <nav
+          className="flex items-center gap-[clamp(1rem,2vw,2rem)] whitespace-nowrap max-nav:hidden"
+          aria-label={copy.navLabel}
+        >
           {nav.map(({ NavLink, href, label, current }) => (
-            <NavLink className="masthead-link" href={href} aria-current={current ? "page" : undefined} key={href}>
+            <NavLink className={navLinkClass} href={href} aria-current={current ? "page" : undefined} key={href}>
               {label}
             </NavLink>
           ))}
         </nav>
-        <div className="masthead-tools">
+        <div className="flex items-center gap-1.5 whitespace-nowrap max-sm:gap-0">
           <a
-            className="language-switch"
+            className={`${navLinkClass} text-sm/body max-sm:min-w-10 max-sm:justify-center`}
             href={otherPath}
             onPointerDown={refreshOtherPath}
             onClick={refreshOtherPath}
@@ -145,7 +157,7 @@ export function Header({
             lang={otherHtmlLang}
             aria-label={langToggle.aria}
           >
-            <GlobeIcon className="size-4" aria-hidden="true" />
+            <GlobeIcon className="size-4 max-sm:hidden" aria-hidden="true" />
             {langToggle.label}
           </a>
           <ThemePicker copy={themeCopy} onOpen={closeMenu} />
@@ -154,7 +166,7 @@ export function Header({
               render={
                 <button
                   type="button"
-                  className="masthead-link login-menu max-nav:hidden"
+                  className={`${navLinkClass} ms-[0.55rem] me-3.5 max-nav:hidden`}
                   aria-current={onAccount ? "page" : undefined}
                 />
               }

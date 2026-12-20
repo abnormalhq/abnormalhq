@@ -57,7 +57,7 @@ export function ShopHero({
   children: ReactNode;
 }) {
   return (
-    <header className="store-heading">
+    <header className="mb-8 border-b border-border py-8 max-[42.0625rem]:mb-6 max-[42.0625rem]:py-6">
       <div className="flex items-center gap-3">
         {mark}
         <Eyebrow>{eyebrow}</Eyebrow>
@@ -90,7 +90,7 @@ export function ShopButton({ className, ...props }: ComponentProps<typeof Button
 }
 
 export function ShopPanel({ className, ...props }: ComponentProps<typeof Card>) {
-  return <Card className={cn("store-panel mb-6 block p-8 max-narrow:p-5", className)} {...props} />;
+  return <Card className={cn("shadow-panel mb-6 block p-8 max-narrow:p-5", className)} {...props} />;
 }
 
 export function ShopAlert({ className, ...props }: ComponentProps<typeof Alert>) {

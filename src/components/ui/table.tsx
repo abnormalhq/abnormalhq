@@ -126,9 +126,9 @@ function Table({
 const pinnedEnd =
   "sticky right-0 z-[1] in-data-[overflow=end]:shadow-[inset_1px_0_0_var(--border),-10px_0_12px_-10px_rgb(0_0_0/0.18)]";
 
-/** Pinned column of a plain table: there are no row lines to connect to, so no separator is drawn; on overflow a fade in the page color is laid on the left so scrolled-past content fades out naturally. */
+/** Pinned column of a plain table: there are no row lines to connect to, so no separator is drawn; on overflow a fade in the table's surface color is laid on the left so scrolled-past content fades out naturally. */
 const pinnedPlain =
-  "sticky right-0 z-[1] in-data-[overflow=end]:before:pointer-events-none in-data-[overflow=end]:before:absolute in-data-[overflow=end]:before:inset-y-0 in-data-[overflow=end]:before:-left-6 in-data-[overflow=end]:before:w-6 in-data-[overflow=end]:before:bg-linear-to-r in-data-[overflow=end]:before:from-transparent in-data-[overflow=end]:before:to-background [tr:hover>&]:before:hidden [tr:has([aria-expanded=true])>&]:before:hidden";
+  "sticky right-0 z-[1] in-data-[overflow=end]:before:pointer-events-none in-data-[overflow=end]:before:absolute in-data-[overflow=end]:before:inset-y-0 in-data-[overflow=end]:before:-left-6 in-data-[overflow=end]:before:w-6 in-data-[overflow=end]:before:bg-linear-to-r in-data-[overflow=end]:before:from-transparent in-data-[overflow=end]:before:to-table-surface in-data-[overflow=end]:[tfoot_&]:before:to-table-header [tr:is(:hover,[data-selected],[aria-current=true])>&]:before:hidden [tr:has([aria-expanded=true])>&]:before:hidden";
 
 function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
   const variant = React.useContext(TableVariantContext);
@@ -136,7 +136,9 @@ function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
     <thead
       data-slot="table-header"
       className={cn(
-        variant === "plain" ? "[&_tr]:hover:bg-transparent" : "bg-muted/50 [&_tr]:border-b [&_tr]:hover:bg-transparent",
+        variant === "plain"
+          ? "[&_tr]:hover:bg-transparent"
+          : "bg-table-header [&_tr]:border-b [&_tr]:hover:bg-transparent",
         className,
       )}
       {...props}
@@ -152,7 +154,7 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
   return (
     <tfoot
       data-slot="table-footer"
-      className={cn("border-t bg-muted/50 font-medium [&>tr]:last:border-b-0", className)}
+      className={cn("border-t bg-table-header font-medium [&>tr]:last:border-b-0", className)}
       {...props}
     />
   );
@@ -208,12 +210,9 @@ function TableHead({
         // The plain header sticks to the top of the table container (when the container has no height limit it does not scroll, so it is effectively not sticky); it needs its own background to cover the rows scrolled past.
         // Each sticky cell is its own stacking layer, so the next cell's background covers a focus outline that spills past this cell's edge (the select-all checkbox column has no right padding): the cell holding keyboard focus is raised above its siblings (to the pinned column's level, which comes later and so still stays on top).
         plain
-          ? "sticky top-0 z-[2] h-8 bg-background text-xs font-normal in-data-scrolled:shadow-[inset_0_-1px_0_var(--border)] has-[:focus-visible]:z-[3]"
+          ? "sticky top-0 z-[2] h-8 bg-table-surface text-xs font-normal in-data-scrolled:shadow-[inset_0_-1px_0_var(--border)] has-[:focus-visible]:z-[3]"
           : "h-9 text-sm font-medium",
-        pinned &&
-          (plain
-            ? [pinnedPlain, "z-[3] bg-background"]
-            : [pinnedEnd, "bg-[color-mix(in_oklab,var(--muted)_50%,var(--card))]"]),
+        pinned && (plain ? [pinnedPlain, "z-[3]"] : [pinnedEnd, "bg-table-header"]),
         className,
       )}
       {...props}
@@ -289,7 +288,7 @@ function SortableHead({
 
 /** Cell background of a plain table: hover, menu-open and selected are all drawn on the cells (a current or checked row keeps its tint under the pointer and while its menu is open), with the first and last cells rounded so together they form one rounded row; rows such as empty states carry `data-static` and do not respond to hover. */
 const plainCell =
-  "transition-colors duration-100 first:rounded-l-control last:rounded-r-control [tr:not([data-static]):not([data-current]):not([data-selected]):hover>&]:bg-accent [tr:not([data-current]):not([data-selected]):has([aria-expanded=true])>&]:bg-accent [tr[data-selected]>&]:bg-selected";
+  "transition-colors duration-100 first:rounded-l-control last:rounded-r-control [tr:not([data-static]):not([data-current]):not([data-selected]):hover>&]:bg-accent [tr:not([data-static]):not([data-current]):not([data-selected]):has([aria-expanded=true])>&]:bg-accent [tr[data-selected]>&]:bg-selected";
 
 function TableCell({ className, pinned = false, ...props }: React.ComponentProps<"td"> & { pinned?: boolean }) {
   const plain = React.useContext(TableVariantContext) === "plain";
@@ -301,11 +300,8 @@ function TableCell({ className, pinned = false, ...props }: React.ComponentProps
         "align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0",
         compact ? "px-3 py-1.5" : "px-4 py-2",
         plain && plainCell,
-        pinned &&
-          plain && [
-            pinnedPlain,
-            "bg-background [tr:not([data-current]):not([data-selected]):has([aria-expanded=true])>&]:bg-accent [tr:not([data-static]):not([data-current]):not([data-selected]):hover>&]:bg-accent [tr[data-current]>&]:bg-selected [tr[data-selected]>&]:bg-selected",
-          ],
+        pinned && "bg-table-surface [tfoot_&]:bg-table-header [tr[data-current]>&]:bg-selected",
+        pinned && plain && pinnedPlain,
         pinned &&
           !plain && [
             pinnedEnd,
@@ -313,7 +309,7 @@ function TableCell({ className, pinned = false, ...props }: React.ComponentProps
             "shadow-[inset_0_-1px_0_var(--border)] [tr:last-child>&]:shadow-none",
             "in-data-[overflow=end]:shadow-[inset_1px_0_0_var(--border),inset_0_-1px_0_var(--border),-10px_0_12px_-10px_rgb(0_0_0/0.18)]",
             "in-data-[overflow=end]:[tr:last-child>&]:shadow-[inset_1px_0_0_var(--border),-10px_0_12px_-10px_rgb(0_0_0/0.18)]",
-            "bg-card transition-colors duration-100 [tr:not([data-current]):not([data-selected]):has([aria-expanded=true])>&]:bg-accent [tr:not([data-current]):not([data-selected]):hover>&]:bg-accent [tr[data-current]>&]:bg-selected [tr[data-selected]>&]:bg-selected",
+            "transition-colors duration-100 [tr:not([data-current]):not([data-selected]):has([aria-expanded=true])>&]:bg-accent [tr:not([data-current]):not([data-selected]):hover>&]:bg-accent [tr[data-selected]>&]:bg-selected",
           ],
         className,
       )}

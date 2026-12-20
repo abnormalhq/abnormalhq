@@ -10,10 +10,6 @@
  * the slices of the characters it shows.
  */
 @import "@fontsource-variable/noto-sans-sc/wght.css";
-@import "./site.css";
-@import "./home.css";
-@import "./pages.css";
-@import "./storefront.css";
 /* Tailwind would treat repository config (such as version-update:semver-major in dependabot.yml) as arbitrary property classes, so it is not scanned. */
 @source not "../../.github";
 
@@ -36,28 +32,36 @@
   --breakpoint-desk: 62.5625rem; /* <= 1000px */
 }
 
+/* Keep the theme's font stacks, adding the locally served Chinese face. */
+:root {
+  --font-manrope: "Manrope Variable", "PingFang SC", "Noto Sans SC Variable";
+  --display-face: "Bricolage Grotesque", "PingFang SC", "Noto Sans SC Variable", sans-serif;
+  --gutter: clamp(1.25rem, 5vw, 5rem);
+  --masthead-height: 4.25rem;
+
+  @variant max-sm {
+    --masthead-height: 3.5rem;
+  }
+}
+
 @layer base {
   html {
-    scroll-padding-top: var(--masthead-height);
-  }
-  .site-main {
-    padding-top: var(--masthead-height);
+    @apply scroll-pt-(--masthead-height);
   }
   body {
-    margin: 0;
-    min-width: 320px;
+    @apply m-0 min-w-80;
   }
   h1,
   h2,
   h3 {
-    text-wrap: balance;
+    @apply text-balance;
   }
   p {
-    text-wrap: pretty;
+    @apply text-pretty;
   }
-  /* Tailwind's preflight resets the font features of code; keep the body's (redeem codes and server addresses on the storefront pages). */
+  /* Keep the body's font features for redeem codes and server addresses. */
   code {
-    font-feature-settings: inherit;
+    @apply [font-feature-settings:inherit];
   }
   button,
   summary {
@@ -67,15 +71,102 @@
     @apply cursor-wait;
   }
   [hidden] {
-    display: none !important;
+    @apply hidden!;
   }
 }
 
-/*
- * Chinese display headings set their punctuation half-width (OpenType halt), as Chinese print does at display sizes:
- * a full-width comma in the middle of a 40px title otherwise leaves a gap wider than the characters around it. It only
- * applies to the display headings; running text keeps full-width punctuation.
- */
+@layer components {
+  .storefront :is(h1, h2, h3) {
+    @apply font-sans font-[650];
+  }
+
+  /* A numbered step can be a visible index or the redemption form's counter. */
+  .store-index,
+  .store-step::before {
+    @apply inline-grid size-7 flex-none place-items-center rounded-chip bg-muted font-mono text-label/none font-semibold text-foreground;
+  }
+  .store-step:focus-within::before {
+    @apply bg-indigo-soft text-indigo-ink;
+  }
+}
+
+/* Keep the login introduction beside the form when there is room for two columns. */
+@variant min-[58rem] {
+  .store-signin {
+    @apply grid grid-cols-[minmax(0,1fr)_minmax(24rem,1.08fr)] items-start gap-x-[clamp(2rem,6vw,5rem)];
+  }
+  .store-signin > [data-slot="text-link"] {
+    @apply col-span-full mb-10;
+  }
+  .store-signin > header {
+    @apply col-start-1 row-span-3 row-start-2 border-0 pt-4;
+  }
+  .store-signin > [data-slot="alert"] {
+    @apply col-start-2;
+  }
+}
+
+/* Align the header and reading column across the registry Container breakpoints. */
+.page-column,
+.page-body {
+  @apply w-[min(80rem,100%-2*var(--gutter))];
+}
+.page-body {
+  @apply pt-[clamp(2.5rem,5vw,4.5rem)] pb-[clamp(4rem,7vw,7rem)];
+}
+.page-body [data-slot="button"] {
+  @apply rounded-control font-[650];
+}
+.page-title,
+.page-heading,
+.page-subheading,
+.page-reader [data-slot="prose"] h2 {
+  @apply font-sans leading-[1.14] font-[650] tracking-display wrap-anywhere text-foreground;
+}
+.page-heading {
+  @apply text-3xl/[1.14] max-[46rem]:text-subhead/[1.14];
+}
+.page-subheading,
+.page-reader [data-slot="prose"] h2 {
+  @apply text-subhead/[1.14] tracking-heading;
+}
+
+/* Chinese display type uses half-width punctuation. Keep full-width punctuation in running text. */
 :is(h1, h2, h3):is(.font-serif, .font-display):lang(zh) {
-  font-feature-settings: "halt";
+  @apply [font-feature-settings:'halt'];
+}
+:is(.page-heading, .page-subheading, .page-title, .page-reader [data-slot="prose"] h2):lang(zh) {
+  @apply leading-[1.25] tracking-normal [font-feature-settings:'halt'];
+}
+
+.page-callout {
+  @apply rounded-tile bg-sidebar p-[clamp(1.5rem,3vw,2.5rem)];
+}
+.page-related {
+  @apply mt-12 flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-border pt-8;
+}
+
+.page-reader {
+  @apply grid grid-cols-[minmax(0,17rem)_minmax(0,46rem)] gap-[clamp(2rem,6vw,6rem)] max-lg:grid-cols-1 max-lg:gap-10;
+}
+.page-outline {
+  @apply sticky top-[calc(var(--masthead-height)+1.5rem)] max-h-[calc(100svh-var(--masthead-height)-3rem)] self-start overflow-y-auto rounded-panel bg-sidebar px-3 py-6 max-lg:static max-lg:max-h-none max-lg:py-3;
+}
+.page-reader [data-slot="prose"] {
+  @apply leading-prose wrap-anywhere text-[color-mix(in_srgb,var(--text)_70%,var(--text-secondary))];
+}
+.page-reader [data-slot="prose"] h2 {
+  @apply scroll-mt-6;
+}
+.page-reader [data-slot="prose"] h2::before,
+.page-step {
+  @apply inline-grid h-8 min-w-8 shrink-0 place-items-center rounded-chip bg-muted font-mono text-sm/none font-semibold tracking-normal text-foreground;
+}
+
+/* The comparison and download pages both put two sections side by side. */
+.page-columns {
+  @apply grid grid-cols-2 gap-[clamp(3rem,6vw,6rem)] max-[52rem]:grid-cols-1 max-[52rem]:gap-y-6;
+}
+.page-columns > section + section {
+  @apply border-border max-[52rem]:border-t max-[52rem]:pt-8 min-[52rem]:border-l min-[52rem]:pl-[clamp(3rem,6vw,6rem)];
 }

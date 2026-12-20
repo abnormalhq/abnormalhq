@@ -73,6 +73,10 @@ function readSearch(): string {
   return window.location.search;
 }
 
+// Keep four offers in two even rows until all four fit side by side.
+const productsClass =
+  "mt-6 grid grid-cols-[repeat(auto-fit,minmax(min(100%,17rem),1fr))] gap-5 min-[43rem]:max-[82.0625rem]:data-[count=4]:grid-cols-2";
+
 const ADDRESS_DISMISSED = "abnormal-address-dismissed";
 
 function subscribeToHistory(onChange: () => void): () => void {
@@ -408,7 +412,7 @@ export function Shop({ lang }: { lang: Lang }) {
       </ShopHero>
       {catalog?.trial && (
         // A banner above the plans: the offer on the left, its one action on the right; stacked on a phone.
-        <Card className="store-panel mb-9 flex-row flex-wrap items-center justify-between gap-x-8 gap-y-4 px-7 py-5 max-narrow:mb-7 max-narrow:p-5">
+        <Card className="shadow-panel mb-9 flex-row flex-wrap items-center justify-between gap-x-8 gap-y-4 px-7 py-5 max-narrow:mb-7 max-narrow:p-5">
           <div className="max-w-180 min-w-0 flex-[1_1_320px]">
             <h2 className={shopHeadingClass}>{t.trial.title}</h2>
             <p className={shopTextClass}>
@@ -446,7 +450,7 @@ export function Shop({ lang }: { lang: Lang }) {
         </EmptyState>
       ) : !catalog ? (
         // The shape of the plans to come, so the page does not jump when they arrive.
-        <div className="store-products" role="status" aria-busy="true">
+        <div className={productsClass} role="status" aria-busy="true">
           <span className="sr-only">{t.loading}</span>
           {[0, 1, 2].map((index) => (
             <Card className="block p-7 max-narrow:px-5 max-narrow:py-5.5" key={index}>
@@ -593,7 +597,7 @@ export function Shop({ lang }: { lang: Lang }) {
           )}
           {/* Each card spans four rows of the shared grid (heading, price, details, actions) through subgrid, so
               prices, detail lists and buttons line up across the cards in a row whatever the description length. */}
-          <div className="store-products" data-count={plans.length}>
+          <div className={productsClass} data-count={plans.length}>
             {plans.map((product, planIndex) => {
               const stripeCurrency = catalog.payment.stripe?.currency;
               const cardPrice =
@@ -665,7 +669,7 @@ export function Shop({ lang }: { lang: Lang }) {
                   // Only the plan the visitor picked stands out, with its "Your pick" badge: an unlabeled default would read as a recommendation.
                   variant={selected ? "featured" : "default"}
                   className={cn(
-                    "store-panel store-plan row-span-4 grid scroll-mt-24 grid-rows-subgrid gap-y-0 p-6 max-narrow:p-5",
+                    "shadow-panel aria-[current=true]:border-indigo aria-[current=true]:shadow-[0_0_0_1px_var(--indigo)] row-span-4 grid scroll-mt-24 grid-rows-subgrid gap-y-0 p-6 max-narrow:p-5",
                     shopArriveClass,
                   )}
                   // One after another, so the eye is led across the plans.
@@ -878,7 +882,7 @@ export function Shop({ lang }: { lang: Lang }) {
         </section>
       )}
 
-      <section className="store-process">
+      <section className="mt-14 border-t border-border pt-8 max-[42.0625rem]:mt-8">
         <h2 className={shopHeadingClass}>{t.processTitle}</h2>
         <ol className="my-6 grid grid-cols-3 gap-7 max-narrow:grid-cols-[1fr] max-narrow:gap-4">
           {t.steps.map((step, index) => (

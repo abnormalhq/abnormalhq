@@ -473,6 +473,7 @@
 /* The shell's own fill and text color are defaults, in the base layer, so a utility on the same element (bg-*, text-*) still wins. */
 @layer base {
   .ink {
+    --table-surface: var(--bg);
     color-scheme: dark;
     background-color: var(--bg);
     color: var(--text);
@@ -579,6 +580,8 @@
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
+  --color-table-surface: var(--table-surface, var(--background));
+  --color-table-header: color-mix(in oklab, var(--muted) 50%, var(--table-surface, var(--background)));
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
@@ -820,11 +823,11 @@
 
 @layer base {
   * {
-    border-color: var(--border);
+    @apply border-border;
     scrollbar-color: var(--scrollbar-thumb) transparent;
     /* Native checkboxes, radios, ranges and progress bars take the brand ink (paper inside the ink shell). Set on every
        element rather than inherited from :root, so the shell's own --brand applies inside it. */
-    accent-color: var(--brand);
+    @apply accent-primary;
   }
   html {
     -webkit-text-size-adjust: 100%;
@@ -836,13 +839,9 @@
    * list, a stat) ask for tabular-nums themselves; the components that show such numbers already do.
    */
   body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: var(--font-sans);
+    @apply bg-background font-sans text-foreground antialiased;
     font-size: var(--text-base);
     line-height: var(--leading-body);
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
   }
   /* Hovered and highlighted rows inside anything painted with the popover color use popover-hover. */
   .bg-popover {
@@ -863,7 +862,7 @@
   }
   /* The moving line takes over from the server-rendered tab's own underline once it has a position. */
   [data-slot="tabs-list"]:has(> [data-slot="tabs-indicator"][data-visible]) > [role="tab"]::after {
-    display: none;
+    @apply hidden;
   }
   /* Headings are the text face, set apart by size and weight; a public page's title adds font-serif or font-display itself. */
   h1,
@@ -871,18 +870,17 @@
   h3,
   h4 {
     font-weight: 600;
-    letter-spacing: var(--tracking-heading);
+    @apply tracking-heading;
     /* A heading that wraps splits into lines of about the same length instead of leaving one word on the last line. */
-    text-wrap: balance;
+    @apply text-balance;
   }
   /* Paragraphs avoid a lone word on their last line. A browser without it wraps as before. */
   p {
-    text-wrap: pretty;
+    @apply text-pretty;
   }
   /* Text selection stays distinct from a search match on the same line. */
   ::selection {
-    background: var(--signal);
-    color: var(--background);
+    @apply bg-signal text-background;
   }
   a,
   button,
@@ -898,11 +896,11 @@
   select:focus-visible,
   textarea:focus-visible,
   [data-slot="select-trigger"]:focus-visible {
-    outline-offset: -1px;
+    @apply -outline-offset-1;
   }
   /* Keep the error visible while the field is being corrected. The solid outline never waits for a transition. */
   :is(input, select, textarea, [data-slot="select-trigger"])[aria-invalid="true"]:focus-visible {
-    outline-color: var(--destructive);
+    @apply outline-destructive;
   }
   /*
    * Reduced motion stops enter, exit and attention animations. A waiting indicator is essential, not decoration: a
@@ -912,7 +910,7 @@
    */
   @media (prefers-reduced-motion: reduce) {
     html {
-      scroll-behavior: auto;
+      @apply scroll-auto;
     }
     *:not([data-slot="spinner"], .animate-spin, .animate-progress-sweep, [data-scroll-fade]),
     *::before,
@@ -1253,6 +1251,18 @@
     background-color: Canvas;
     box-shadow: inset 0 0 0 1px CanvasText;
   }
+}
+
+/* Sticky cells must cover the content scrolling underneath. Carry the nearest opaque surface through wrappers,
+ * including cards inside dialogs and panels that return to the page color. */
+@utility bg-background {
+  --table-surface: var(--background);
+}
+@utility bg-card {
+  --table-surface: var(--card);
+}
+@utility bg-popover {
+  --table-surface: var(--popover);
 }
 
 /* A recessed surface for a product preview inside a feature card. */

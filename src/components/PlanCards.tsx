@@ -32,24 +32,24 @@ export function PlanComparison({
   // Table pins columns on the right only, so this one is pinned here: a background of its own to cover the cells sliding
   // under it, and a hairline on the right to show the edge.
   const labelCell =
-    "sticky left-0 z-1 bg-background shadow-[inset_-1px_0_0_var(--border)] max-sm:w-34 max-sm:px-4 md:shadow-none";
+    "sticky left-0 z-1 bg-table-surface shadow-[inset_-1px_0_0_var(--border)] max-sm:w-34 max-sm:px-4 md:shadow-none";
   const rows = planRowsFor(plans);
   return (
     <div className="overflow-hidden rounded-panel border border-border">
-      <Table className="min-w-136 text-sm/body" aria-labelledby={labelledBy}>
-        {/* No header tint and no row hover: the comparison is read, not acted on, and the pinned labels keep one background. */}
+      <Table className="min-w-136 bg-card text-sm/body" aria-labelledby={labelledBy}>
+        {/* Keep each pinned label opaque and match its row, including the tinted header. */}
         <TableHeader className="bg-transparent">
           <TableRow className="hover:bg-transparent">
             <TableHead
               scope="col"
-              className={cn(cell, labelCell, "w-44 text-sm/body font-normal text-muted-foreground")}
+              className={cn(cell, labelCell, "w-44 bg-table-header text-sm/body font-[650] text-muted-foreground")}
             >
               {copy.compare.feature}
             </TableHead>
             {plans.map((plan) => (
               <TableHead
                 scope="col"
-                className={cn(cell, "text-base font-medium wrap-anywhere text-foreground")}
+                className={cn(cell, "bg-table-header text-base font-[650] wrap-anywhere text-foreground")}
                 key={plan.id}
               >
                 {planName(plan.name)}

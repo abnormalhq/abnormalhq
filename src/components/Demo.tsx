@@ -1,5 +1,6 @@
 "use client";
 
+import { columnClass } from "./site-classes";
 import { CalendarDaysIcon, ClapperboardIcon, InboxIcon, MousePointer2Icon } from "lucide-react";
 import { useSyncExternalStore, type ReactNode } from "react";
 
@@ -22,7 +23,7 @@ const initialFragment = () => "screens";
 /** Center two days around Thursday’s launch event. The week starts on Sunday in English and Monday in Chinese. */
 function showMidweek(frame: HTMLDivElement | null) {
   if (!frame) return;
-  // Match the scrollable calendar in home.css. A resize within that layout keeps the reader's scroll position.
+  // Match the calendar's max-md overflow breakpoint. A resize within that layout keeps the reader's scroll position.
   const narrow = window.matchMedia("(width < 48rem)");
   const center = () => {
     if (narrow.matches) frame.scrollLeft = frame.scrollWidth * 0.71 - frame.clientWidth / 2;
@@ -41,31 +42,39 @@ export function Demo({ title, views, fallback }: { title: string; views: [View, 
   const active = views.find(({ id }) => id === fragment) ?? views[0];
 
   return (
-    <section id="mail" className="site-wrap home-section tour" aria-labelledby="tour-heading">
+    <section id="mail" className={`${columnClass} text-md/body max-md:text-sm/body`} aria-labelledby="tour-heading">
       <h2 className="sr-only" id="tour-heading">
         {title}
       </h2>
-      <div className="tour-controls">
+      <div className="relative flex items-center justify-between gap-5 py-3 max-md:grid max-md:grid-cols-1 max-md:gap-3">
         {views.map(({ id }) => (
-          <span key={id} className="tour-anchor" id={id} />
+          <span key={id} className="absolute top-0 left-0" id={id} />
         ))}
-        <nav className="tour-links" aria-label={title}>
+        <nav
+          className="flex shrink-0 gap-0.5 rounded-control bg-control p-1 text-sm/body font-[550] text-muted-foreground [@media(scripting:none)]:hidden"
+          aria-label={title}
+        >
           {views.map(({ id, label }) => {
             const Icon = icons[id];
             return (
-              <a key={id} href={`#${id}`} aria-current={active.id === id ? "location" : undefined}>
-                <Icon aria-hidden="true" /> {label}
+              <a
+                key={id}
+                className="flex items-center justify-center gap-2 rounded-chip px-3.5 py-2 leading-[1.3] transition-colors hover:bg-control hover:text-foreground aria-[current=location]:bg-segment aria-[current=location]:text-foreground aria-[current=location]:shadow-control max-md:flex-1 max-md:flex-col max-md:gap-[0.35rem] max-md:px-0.5 max-md:text-label/[1.3]"
+                href={`#${id}`}
+                aria-current={active.id === id ? "location" : undefined}
+              >
+                <Icon className="size-[1.15em]" aria-hidden="true" /> {label}
               </a>
             );
           })}
         </nav>
-        <p aria-live="polite" className="tour-caption">
+        <p aria-live="polite" className="text-end text-sm/body text-pretty text-muted-foreground max-md:text-start">
           {active.description}
         </p>
       </div>
       <div
         key={active.id}
-        className="tour-frame"
+        className="overflow-hidden rounded-panel border border-border bg-card shadow-(--soft-shadow) max-sm:data-[view=screens]:mx-auto max-sm:data-[view=screens]:max-w-96 max-md:data-[view=calendar]:overflow-x-auto"
         data-view={active.id}
         ref={active.id === "calendar" ? showMidweek : undefined}
       >

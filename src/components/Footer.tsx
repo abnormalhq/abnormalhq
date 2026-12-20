@@ -1,3 +1,4 @@
+import { columnClass, postLinkClass } from "./site-classes";
 import { site, type Lang } from "~/data/site";
 import { getCopy } from "~/i18n";
 import { Brand } from "./Brand";
@@ -27,36 +28,46 @@ export function Footer({ lang }: { lang: Lang }) {
   ];
 
   return (
-    <footer className="site-foot">
-      <div className="site-wrap foot-columns">
-        <div className="foot-identity">
+    <footer className="border-t border-border bg-sidebar">
+      <div
+        className={`${columnClass} grid grid-cols-[2fr_repeat(3,1fr)] gap-8 py-18 text-muted-foreground max-lg:grid-cols-[repeat(3,1fr)] max-sm:grid-cols-[1fr_1fr] max-sm:gap-x-4 max-sm:py-10`}
+      >
+        <div className="max-lg:col-span-full">
           <Brand lang={lang} />
-          <p>{t.hero.mail.titleLines.join(t.space)}</p>
+          <p className="my-4 text-md/body">{t.hero.mail.titleLines.join(t.space)}</p>
           {email && (
-            <a className="post-link" href={`mailto:${email}`} aria-label={intl("footer.emailAria", { email })}>
+            <a className={postLinkClass} href={`mailto:${email}`} aria-label={intl("footer.emailAria", { email })}>
               {email}
             </a>
           )}
         </div>
         {groups.map(({ title, items }) => (
           <nav key={title} aria-label={title}>
-            <h2>{title}</h2>
+            <h2 className="mb-4 text-md/body font-[650] text-foreground">{title}</h2>
             <ul>
               {items.map(({ href, label }) => (
-                <li key={href}>
-                  <a href={href}>{label}</a>
+                <li key={href} className="not-first:mt-2.5">
+                  <a href={href} className="decoration-[1.5px] underline-offset-[0.3em] hover:underline">
+                    {label}
+                  </a>
                 </li>
               ))}
             </ul>
           </nav>
         ))}
       </div>
-      <div className="site-wrap foot-line">
+      <div
+        className={`${columnClass} flex flex-wrap items-center gap-x-8 gap-y-[0.65rem] border-t border-border py-5.5 text-sm/body text-muted-foreground max-sm:gap-x-2 max-sm:[&>span]:basis-full`}
+      >
         <span>
           {intl.rich("footer.copyright", { year: () => <CurrentYear buildYear={new Date().getFullYear()} /> })}
         </span>
         <ServiceStatus copy={t.serviceStatus} href={links.status} />
-        <a href="#main" aria-label={f.backToTop} className="foot-back">
+        <a
+          href="#main"
+          aria-label={f.backToTop}
+          className="ms-auto grid size-10 place-items-center rounded-control border border-border bg-background text-foreground"
+        >
           <svg viewBox="0 0 16 16" fill="currentColor" className="size-4" aria-hidden="true">
             <path d="M7 1h2v2h2v2h2v2h2v2h-2V7h-2V5H9v10H7V5H5v2H3v2H1V7h2V5h2V3h2z" />
           </svg>

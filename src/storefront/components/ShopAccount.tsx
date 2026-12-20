@@ -378,7 +378,7 @@ export function ShopAccount({ lang }: { lang: Lang }) {
       ) : account === undefined ? (
         <LoadingState>{t.loading}</LoadingState>
       ) : account === null ? (
-        <ShopPanel className="store-signin-form">
+        <ShopPanel className="min-[58rem]:col-start-2">
           <ToggleGroup
             variant="outline"
             size="lg"
@@ -555,7 +555,9 @@ export function ShopAccount({ lang }: { lang: Lang }) {
           </form>
           {(method === "password" || method === "register") && !sentMessage && (
             <div className="mt-5">
-              <p className="store-separator">{t.googleOr}</p>
+              <p className="flex items-center gap-3 text-sm/body text-muted-foreground before:flex-1 before:border-t before:border-border after:flex-1 after:border-t after:border-border">
+                {t.googleOr}
+              </p>
               <ShopButton
                 className="mt-5 w-full"
                 variant="outline"

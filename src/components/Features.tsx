@@ -1,3 +1,13 @@
+import {
+  columnClass,
+  postLinkClass,
+  homeSectionClass,
+  sectionTitleClass,
+  sectionLeadClass,
+  mediaInfoClass,
+  summaryClass,
+  disclosureClass,
+} from "./site-classes";
 import { ArrowRightIcon, ArrowUpRightIcon, PlusIcon } from "lucide-react";
 import { configuredVideo, demoUrl, type Lang } from "~/data/site";
 import { getCopy } from "~/i18n";
@@ -12,7 +22,7 @@ function Screen({ lang, name, preview = false }: { lang: Lang; name: ScreenKey; 
   const screen = screens.find(({ key }) => key === name)!;
   return (
     <ThemedImage
-      className="mail-screen"
+      className={name === "calendar" ? "h-auto w-full max-md:min-w-360" : "h-auto w-full"}
       fetchPriority={preview ? "high" : undefined}
       light={{ src: screenSrc(lang, name, screen.width), srcSet: screenSrcSet(lang, screen) }}
       dark={{ src: screenSrc(lang, name, screen.width, "dark"), srcSet: screenSrcSet(lang, screen, "dark") }}
@@ -31,7 +41,7 @@ export function ProductTour({ lang }: { lang: Lang }) {
   const video = configuredVideo(lang);
   const { inbox, calendar } = t.screens;
   const openDemo = (
-    <a className="post-link" href={demoUrl(lang)} target="_blank" rel="noopener">
+    <a className={postLinkClass} href={demoUrl(lang)} target="_blank" rel="noopener">
       {t.demo.open} <ArrowUpRightIcon aria-hidden="true" />
     </a>
   );
@@ -68,8 +78,8 @@ export function ProductTour({ lang }: { lang: Lang }) {
           description: t.demo.description,
           content: (
             <>
-              <WebmailDemo lang={lang} copy={t.demo} className="tour-interactive rounded-none border-0" />
-              <div className="media-info">{openDemo}</div>
+              <WebmailDemo lang={lang} copy={t.demo} className="rounded-none border-0" />
+              <div className={mediaInfoClass}>{openDemo}</div>
             </>
           ),
         },
@@ -85,10 +95,10 @@ export function ProductTour({ lang }: { lang: Lang }) {
           : []),
       ]}
       fallback={
-        <div className="media-info">
+        <div className={mediaInfoClass}>
           {openDemo}
           {video && (
-            <a className="post-link" href={video.src}>
+            <a className={postLinkClass} href={video.src}>
               {t.video.label} <ArrowUpRightIcon aria-hidden="true" />
             </a>
           )}
@@ -97,6 +107,10 @@ export function ProductTour({ lang }: { lang: Lang }) {
     />
   );
 }
+
+const introClass = "mb-[clamp(2rem,4vw,3.5rem)] flex flex-wrap items-center justify-between gap-5";
+const detailsClass = "group border-t border-border";
+const answerClass = "ml-9 pr-6 pb-6 leading-[1.7] text-muted-foreground";
 
 // The three privacy topics have a dedicated section below.
 const everyday = new Set(["undo", "search", "import", "filter", "spark", "inbox", "calendar", "key", "install"]);
@@ -108,35 +122,35 @@ export function Features({ lang }: { lang: Lang }) {
 
   return (
     <>
-      <section className="site-wrap home-section highlights" id="features" aria-labelledby="everyday-title">
-        <div className="home-intro">
-          <h2 id="everyday-title" className="section-title">
+      <section className={homeSectionClass} id="features" aria-labelledby="everyday-title">
+        <div className={introClass}>
+          <h2 id="everyday-title" className={sectionTitleClass}>
             {f.more.heading}
           </h2>
-          <a className="post-link" href={links.compare}>
+          <a className={postLinkClass} href={links.compare}>
             {f.compareLink} <ArrowRightIcon aria-hidden="true" />
           </a>
         </div>
-        <div className="everyday-list" id="more">
+        <div className="grid grid-cols-2 gap-x-[clamp(1.75rem,6vw,5rem)] max-md:grid-cols-1" id="more">
           {f.items
             .filter(({ icon }) => everyday.has(icon))
             .map(({ title, description, icon }) => (
-              <details key={icon}>
-                <summary>
-                  <Icon name={icon} className="size-5" />
+              <details className={detailsClass} key={icon}>
+                <summary className={summaryClass}>
+                  <Icon name={icon} className="size-5 shrink-0 text-indigo" />
                   {title}
-                  <PlusIcon className="disclosure" aria-hidden="true" />
+                  <PlusIcon className={disclosureClass} aria-hidden="true" />
                 </summary>
-                <p>{description}</p>
+                <p className={answerClass}>{description}</p>
               </details>
             ))}
-          <details>
-            <summary>
-              <Icon name="mail" className="size-5" />
+          <details className={detailsClass}>
+            <summary className={summaryClass}>
+              <Icon name="mail" className="size-5 shrink-0 text-indigo" />
               {f.more.title}
-              <PlusIcon className="disclosure" aria-hidden="true" />
+              <PlusIcon className={disclosureClass} aria-hidden="true" />
             </summary>
-            <ul>
+            <ul className={answerClass}>
               {f.more.items.map((item) => (
                 <li key={item}>{item}</li>
               ))}
@@ -145,47 +159,55 @@ export function Features({ lang }: { lang: Lang }) {
         </div>
       </section>
 
-      <section className="privacy-post" id="privacy" aria-labelledby="privacy-title">
-        <div className="site-wrap home-section">
-          <div className="home-intro">
-            <h2 className="section-title" id="privacy-title">
+      <section className="border-y border-border bg-sidebar" id="privacy" aria-labelledby="privacy-title">
+        <div className={`${columnClass} py-[clamp(2.5rem,5vw,4rem)] text-md/body max-md:text-sm/body`}>
+          <div className={introClass}>
+            <h2 className={sectionTitleClass} id="privacy-title">
               {privacy.title}
             </h2>
-            <a href={links.security} className="post-link">
+            <a href={links.security} className={postLinkClass}>
               {privacy.action} <ArrowRightIcon aria-hidden="true" />
             </a>
           </div>
-          <div className="protection-list">
+          <div className="grid grid-cols-3 gap-8 border-t border-border pt-10 max-md:grid-cols-1 max-md:gap-6 max-md:pt-6">
             {privacy.items.map(({ title, description }) => (
               <div key={title}>
-                <h3>{title}</h3>
-                <p>{description}</p>
+                <h3 className="mb-2.5 text-xl/[1.2] font-[650]">{title}</h3>
+                <p className="leading-[1.7] text-muted-foreground">{description}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="site-wrap home-section platforms" id="apps" aria-labelledby="platforms-title">
-        <div className="platform-intro">
-          <h2 className="section-title" id="platforms-title">
+      <section
+        className={`${homeSectionClass} grid grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] items-center gap-x-[clamp(3rem,7vw,7rem)] gap-y-8 max-lg:gap-x-10 max-md:grid-cols-1`}
+        id="apps"
+        aria-labelledby="platforms-title"
+      >
+        <div className="self-end">
+          <h2 className={sectionTitleClass} id="platforms-title">
             {f.platformsTitle}
           </h2>
-          <p className="section-lead">{f.platformsIntro}</p>
+          <p className={sectionLeadClass}>{f.platformsIntro}</p>
         </div>
-        <div className="phone-post max-sm:hidden">
-          <div className="phone-preview">
+        <div className="relative col-start-1 row-span-2 row-start-1 grid place-items-center self-stretch overflow-hidden rounded-tile bg-sidebar px-5 py-8 max-lg:self-center max-md:col-auto max-md:row-auto max-md:py-6 max-sm:hidden">
+          {/* Follow the 390 × 844 screen so the corner controls stay inside the bezel. */}
+          <div className="relative w-[min(100%,19.5rem)] overflow-hidden rounded-[9%/4.25%] border-[0.375rem] border-ink bg-card shadow-(--soft-shadow)">
             <Screen lang={lang} name="phone" />
           </div>
         </div>
-        <ul className="platform-list">
+        <ul className="self-start">
           {f.platforms.map(({ name, icon, action, path: page, link, description }) => (
-            <li key={name}>
-              <Icon name={icon} className="size-6" />
+            <li className="flex items-start gap-4 border-t border-border py-5 last:pb-0" key={name}>
+              <Icon name={icon} className="size-6 shrink-0" />
               <div>
-                <h3>{name}</h3>
-                <p>{description}</p>
-                <a className="post-link" href={link ? links[link] : path(page ?? "/")}>
+                <h3 className="mb-1 text-xl/[1.2] font-[650]">{name}</h3>
+                <p className="leading-[1.7] text-muted-foreground">{description}</p>
+                <a
+                  className={`${postLinkClass} mt-[0.65rem] text-sm/body`}
+                  href={link ? links[link] : path(page ?? "/")}
+                >
                   {action}
                   {link === "webmail" ? <ArrowUpRightIcon aria-hidden="true" /> : <ArrowRightIcon aria-hidden="true" />}
                 </a>
