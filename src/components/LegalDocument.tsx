@@ -48,7 +48,7 @@ export function LegalDocument({
     <>
       <JsonLd data={legalStructuredData(lang, currentPage, frontmatter)} />
       <section aria-labelledby="legal-title">
-        <PageHeader id="legal-title" title={title} dot={t.dot} lead={summary} className="page-compact">
+        <PageHeader id="legal-title" title={title} dot={t.dot} lead={summary} compact>
           <DescriptionList variant="stacked" className="mt-6 flex flex-wrap gap-x-9 gap-y-3 text-base">
             <DescriptionItem>
               <DescriptionTerm className="text-label/body">{l.effective}</DescriptionTerm>

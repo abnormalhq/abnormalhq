@@ -16,7 +16,7 @@ export function ThemePicker({ copy, onOpen }: { copy: Copy["theme"]; onOpen: () 
   return (
     <DropdownMenu modal={false} onOpenChange={(open) => open && onOpen()}>
       <DropdownMenuTrigger
-        className="theme-switch grid place-items-center rounded-control hover:bg-control"
+        className="grid size-10 place-items-center rounded-control text-inherit hover:bg-control"
         title={intl("theme.titleTemplate", { label })}
         aria-label={intl("theme.ariaTemplate", { label })}
       >

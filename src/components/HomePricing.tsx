@@ -86,9 +86,9 @@ export function HomePricing({
   const trial = trialText(catalog.trial, copy.trial, intl);
   // The trial is its own offer: the shop shows it even when no paid plan is on sale, and so does this section.
   const trialLine = trial && (
-    <div className="plan-trial">
+    <div className="my-6 flex flex-wrap items-center gap-4">
       <span>{trial.title}</span>
-      <a href={account}>
+      <a className="font-[650] underline" href={account}>
         {copy.trial.action} <Icon name="arrow" className="inline size-3" />
       </a>
     </div>
@@ -105,7 +105,7 @@ export function HomePricing({
     <>
       {trialLine}
       <Plans plans={plans} copy={copy} />
-      <p className="price-note">{copy.priceNote}</p>
+      <p className="mt-7 text-sm/body text-muted-foreground">{copy.priceNote}</p>
     </>
   );
 }
@@ -113,25 +113,31 @@ export function HomePricing({
 /** Preserve the order and prices from the catalog, including plans billed per mailbox. */
 function Plans({ plans, copy }: { plans: readonly PlanView[]; copy: HomePricingCopy }) {
   return (
-    <div className="plans-grid" data-count={plans.length}>
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,15.25rem),1fr))] gap-5">
       {plans.map((plan, index) => (
-        <article className="plan-card" key={plan.id}>
+        <article
+          className="row-span-3 grid grid-rows-subgrid wrap-anywhere rounded-tile border border-border bg-card p-[clamp(1.25rem,2vw,1.75rem)]"
+          key={plan.id}
+        >
           <div>
-            <h3>{planName(plan.name)}</h3>
-            <div className="plan-price">
-              <strong>{plan.amount}</strong> <span>{plan.unit}</span>
+            <h3 className="mb-2.5 text-xl/[1.2] font-[650]">{planName(plan.name)}</h3>
+            <div>
+              <strong className="mt-4 mb-1 block font-display text-[clamp(2.25rem,3vw,3rem)]/none tracking-[-0.045em]">
+                {plan.amount}
+              </strong>{" "}
+              <span className="text-sm/body text-muted-foreground">{plan.unit}</span>
             </div>
             {plan.usdt && plan.rows.card !== copy.compare.none && (
-              <p className="plan-note">
+              <p className="text-sm/body text-muted-foreground">
                 {copy.compare.rows.usdt} · {plan.usdt}
               </p>
             )}
-            {plan.note && <p className="plan-note">{plan.note}</p>}
+            {plan.note && <p className="text-sm/body text-muted-foreground">{plan.note}</p>}
           </div>
-          <ul>
+          <ul className="border-t border-border pt-4 pb-2">
             {[plan.rows.mailboxes, plan.rows.storage, ...(plan.customDomains ? [plan.rows.ownDomains] : [])].map(
               (row) => (
-                <li key={row}>
+                <li className="flex items-center gap-2 text-sm/body not-first:mt-2" key={row}>
                   <Icon name="check" className="size-4 shrink-0" />
                   {row}
                 </li>
@@ -155,13 +161,13 @@ function Plans({ plans, copy }: { plans: readonly PlanView[]; copy: HomePricingC
 /** Shown instead of plans: loading, shop closed, or catalog unreadable. */
 function Notice({ title, role, children }: { title?: string; role?: "status" | "alert"; children: ReactNode }) {
   return (
-    <div className="plan-notice" role={role}>
-      {title && <p className="plan-notice-title">{title}</p>}
-      <div className="plan-notice-body">{children}</div>
+    <div className="rounded-panel border border-border p-6" role={role}>
+      {title && <p className="font-[650]">{title}</p>}
+      <div>{children}</div>
     </div>
   );
 }
 
 function Actions({ children }: { children: ReactNode }) {
-  return <div className="plan-notice-actions">{children}</div>;
+  return <div className="my-6 flex flex-wrap items-center gap-4">{children}</div>;
 }

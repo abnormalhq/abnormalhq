@@ -17,16 +17,11 @@ The navigation bar offers "System", "Light" and "Dark", with System marked ã€Œé»
 
 ## Components and styling
 
-`src/styles/global.css` loads the registry theme, fonts and site styles. It also defines the Tailwind breakpoints in rem and the base rules. Keep breakpoints in the same unit so Tailwind can sort them.
+Use Tailwind utilities in each component. `src/components/site-classes.ts` shares layout and typography across the home page and navigation. Storefront components share their classes in `src/storefront/components/ShopParts.tsx`.
 
-| File in `src/styles/` | Responsibility                                                                       |
-| --------------------- | ------------------------------------------------------------------------------------ |
-| `site.css`            | Display face, content width, shared links, header and footer                         |
-| `home.css`            | Introduction, product tour, feature sections, plans and FAQ                          |
-| `pages.css`           | Inner pages, article navigation, help search, price calculator and comparison tables |
-| `storefront.css`      | Shop, account, order, renewal, redemption and guide layouts                          |
+`src/styles/global.css` loads Tailwind, the registry theme and the fonts. It applies shared styles to page headings, rendered prose and registry slots with `@apply`. Keep breakpoints in rem so Tailwind can sort them. `--masthead-height` keeps content and anchor targets clear of the fixed header. `--gutter` aligns the navigation, page content and footer.
 
-Use the shared `@abnormal/theme` tokens such as `--text`, `--bg`, `--card`, `--sidebar` and `--indigo` in CSS and their mapped Tailwind utilities in components. `--masthead-height` keeps content and anchor targets clear of the fixed header. `--gutter` controls the margins of `.site-wrap`.
+Use the registry's semantic colors. In a `bg-card` table, give sticky row labels `bg-table-surface` so horizontal scrolling hides the cells underneath and the pinned column matches the card in both themes.
 
 `pnpm lint` checks classes and inline styles with `abnormal/no-hardcoded-classes` and CSS declarations with `abnormal/no-hardcoded-css` from `eslint/eslint-plugin-abnormal.mjs`. For a required fixed value, such as the white background of a QR code, document the reason in an `abnormal-allow:` comment on that line or the preceding one.
 

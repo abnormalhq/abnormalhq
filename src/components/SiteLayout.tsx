@@ -61,7 +61,7 @@ export function SiteLayout({ lang, children }: { lang: Lang; children: ReactNode
                 langToggle={t.langToggle}
               />
               {/* The header is fixed over the page; the main column starts under it. */}
-              <main id="main" tabIndex={-1} className="site-main">
+              <main id="main" tabIndex={-1} className="pt-(--masthead-height)">
                 {children}
               </main>
               <Footer lang={lang} />

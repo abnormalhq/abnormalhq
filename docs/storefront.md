@@ -77,7 +77,7 @@ docs/storefront-api.md      API contract with mailhq; docs/onboard-contract.json
 tests/storefront/           Vitest: validation rules, API clients, mock APIs, the Worker proxy, the form state machine and the contract
 ```
 
-`ShopHero` in `src/storefront/components/ShopParts.tsx` groups each page's title, brief introduction and optional success indicator. `src/styles/storefront.css` uses the shared theme. The storefront's Tailwind breakpoints (`max-narrow:`, `max-tablet:`, `max-desk:`, `max-guide:`, `max-guide-lg:`) live in `src/styles/global.css`. The Stripe payment form follows the effective theme on `<html data-theme>`.
+`ShopHero` in `src/storefront/components/ShopParts.tsx` groups each page's title, brief introduction and optional success indicator. Storefront components use Tailwind utilities from the shared theme. The storefront's Tailwind breakpoints (`max-narrow:`, `max-tablet:`, `max-desk:`, `max-guide:`, `max-guide-lg:`) live in `src/styles/global.css`. The Stripe payment form follows the effective theme on `<html data-theme>`.
 
 ## Backend API
 

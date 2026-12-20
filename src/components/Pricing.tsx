@@ -44,7 +44,7 @@ export function Pricing({ lang, catalog }: { lang: Lang; catalog: ShopCatalog | 
         <PageHeader id="pricing-title" title={p.title} dot={t.dot} lead={p.pageIntro}>
           {catalog?.available && catalog.addressCheck && (
             <AddressCheck
-              className="page-address mt-6 max-w-128"
+              className="mt-6 max-w-128 [&>p:first-child]:text-md/body [&>p:first-child]:font-[650] [&_[data-slot=input-group]]:bg-card [&_select]:bg-card max-[46rem]:[&_input]:text-md"
               lang={lang}
               copy={p.check}
               shop={links.shop}
@@ -85,7 +85,7 @@ export function Pricing({ lang, catalog }: { lang: Lang; catalog: ShopCatalog | 
             {/* The trial is its own offer: the shop shows it even when no paid plan is on sale, and so does this page. */}
             {catalog && (
               <TrialNote
-                className="page-trial mt-6"
+                className="mt-6 border-transparent bg-indigo-soft [&>div>p:first-child]:font-sans [&>div>p:first-child]:font-[650]"
                 trial={catalog.trial}
                 copy={p.trial}
                 account={links.account}
@@ -94,7 +94,7 @@ export function Pricing({ lang, catalog }: { lang: Lang; catalog: ShopCatalog | 
             )}
           </div>
           {catalog && plans.length > 0 && (
-            <div className="page-plan-table">
+            <div>
               {/* Every plan once, as the comparison: the calculator above already answers "what does it cost me". */}
               <h2 className="page-heading mt-16 max-md:mt-12" id="pricing-compare-title">
                 {p.compare.title}
@@ -111,7 +111,8 @@ export function Pricing({ lang, catalog }: { lang: Lang; catalog: ShopCatalog | 
 
           {/* Renewals, codes, team plans and deleting a mailbox are answered in the help center; link them where the question comes up. */}
           <HelpLinks
-            className="page-billing mt-16 max-md:mt-12"
+            columns
+            className="mt-16 max-md:mt-12"
             id="pricing-questions-title"
             title={p.questions.title}
             entries={billingArticles}

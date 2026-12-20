@@ -13,6 +13,7 @@ import { usePageTheme } from "./use-page-theme";
  */
 /** How long the frame may take, once it is on screen, before the visitor is offered the demo in a tab of its own. */
 const SLOW_MS = 10_000;
+const loadingClass = "absolute inset-0 grid place-items-center content-center gap-3 p-5";
 
 export interface WebmailDemoCopy {
   /** The frame's title, its accessible name. */
@@ -72,7 +73,7 @@ export function WebmailDemo({
     extra,
   );
   const openLink = (
-    <a href={demoUrl(lang)} target="_blank" rel="noopener">
+    <a className="underline" href={demoUrl(lang)} target="_blank" rel="noopener">
       {copy.open}
     </a>
   );
@@ -94,7 +95,7 @@ export function WebmailDemo({
         />
       )}
       {src && !loaded && (
-        <div className="demo-loading" role="status">
+        <div className={loadingClass} role="status">
           <LoaderCircleIcon className="size-5 motion-safe:animate-spin" aria-hidden="true" />
           <p>{copy.loading}</p>
           {slow && (
@@ -106,7 +107,7 @@ export function WebmailDemo({
       )}
       {!src && (
         <noscript>
-          <div className="demo-loading">
+          <div className={loadingClass}>
             <p>{openLink}</p>
           </div>
         </noscript>

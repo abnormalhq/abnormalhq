@@ -11,6 +11,8 @@ import { Icon } from "./Icon";
 import { PageHeader } from "./PageHeader";
 
 /** Fired after the query is written into the address, which replaceState does not announce by itself. */
+const topicClass =
+  "grid grid-cols-[minmax(13rem,1fr)_minmax(0,3fr)] gap-x-10 gap-y-5 border-t border-border py-10 first:border-0 first:pt-0 max-[52rem]:grid-cols-1 max-[52rem]:gap-y-6";
 const QUERY_EVENT = "abnormal-help-query";
 
 function readQuery(): string {
@@ -105,14 +107,14 @@ export function HelpSearch({
         </p>
       </PageHeader>
       <Container className="page-body">
-        <div className="help-directory" id={`${id}-results`}>
+        <div id={`${id}-results`}>
           {visible.map((group) => (
-            <section aria-labelledby={`${id}-${group.id}`} key={group.id}>
-              <h2 className="page-subheading" id={`${id}-${group.id}`}>
-                <Icon name={group.icon} className="size-6" />
+            <section aria-labelledby={`${id}-${group.id}`} key={group.id} className={topicClass}>
+              <h2 className="page-subheading flex items-start gap-3.5" id={`${id}-${group.id}`}>
+                <Icon name={group.icon} className="-mt-0.5 box-content size-6 rounded-control bg-sidebar p-1.5" />
                 {group.title}
               </h2>
-              <HelpEntries entries={group.entries} />
+              <HelpEntries entries={group.entries} directory />
             </section>
           ))}
         </div>

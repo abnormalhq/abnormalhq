@@ -67,8 +67,8 @@ export function CompareTable({
   );
   // The row labels stay put while the services scroll sideways, with a background of their own and a hairline on the right.
   const labelCell = selected
-    ? "w-1/4 bg-background"
-    : "sticky left-0 z-1 w-40 min-w-40 bg-background shadow-[inset_-1px_0_0_var(--border)] max-sm:w-32 max-sm:min-w-32 max-sm:px-3";
+    ? "w-1/4"
+    : "sticky left-0 z-1 w-40 min-w-40 bg-table-surface shadow-[inset_-1px_0_0_var(--border)] max-sm:w-32 max-sm:min-w-32 max-sm:px-3";
   // Abnormal Mail's column is tinted, so the eye can follow it down the table.
   const oursCell = "bg-indigo-soft/60";
   return (

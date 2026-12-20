@@ -1,3 +1,4 @@
+import { mediaInfoClass, postLinkClass } from "./site-classes";
 import { configuredVideo, videoMimeType, type Lang, type PromoVideo as Video } from "~/data/site";
 import { getCopy } from "~/i18n";
 import { Icon } from "./Icon";
@@ -29,13 +30,13 @@ export function PromoVideo({ lang, video = configuredVideo(lang) }: { lang: Lang
           volume: v.volume,
         }}
       />
-      <figcaption className="media-info">
-        <a className="post-link" href={video.src} download>
+      <figcaption className={mediaInfoClass}>
+        <a className={postLinkClass} href={video.src} download>
           {v.download} <Icon name="download" className="size-4" />
         </a>
         <details>
-          <summary>{v.transcriptTitle}</summary>
-          <div className="transcript">
+          <summary className="font-[650]">{v.transcriptTitle}</summary>
+          <div className="mx-auto my-4 max-w-184 text-left [&_p]:leading-[1.7] [&_p]:text-muted-foreground [&_p+p]:mt-4">
             {v.transcript.map((line) => (
               <p key={line}>{line}</p>
             ))}

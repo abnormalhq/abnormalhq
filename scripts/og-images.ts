@@ -9,7 +9,6 @@ import { langs, localePath } from "~/i18n/paths.ts";
 
 interface Page {
   goto(url: string): Promise<unknown>;
-  addStyleTag(options: { content: string }): Promise<unknown>;
   evaluate(fn: () => Promise<unknown>): Promise<unknown>;
   screenshot(options: { path: string; type: "png" }): Promise<unknown>;
 }
@@ -39,21 +38,25 @@ try {
   });
   for (const lang of langs) {
     await page.goto(`http://localhost:4320${localePath(lang, "/")}`);
-    await page.addStyleTag({
-      content: `
-        .masthead-links, .masthead-tools, .mail-actions, .tour-controls { display: none; }
-        .masthead { position: static; border: none; }
-        .masthead-row { height: auto; padding-top: 50px; }
-        .wordmark [data-slot=brand-name] { font-size: 32px; }
-        .wordmark [data-slot=brand-mark] { width: 42px; height: 42px; }
-        .site-main { padding: 0; }
-        .mail-intro { display: block; padding: 42px 0 38px; }
-        .mail-intro h1 { font-size: 76px; }
-        .mail-lead { font-size: 26px; max-width: 38em; margin-top: 14px; }
-      `,
-    });
     await page.evaluate(async () => {
-      const inbox = Array.from(document.querySelectorAll<HTMLImageElement>(".tour-frame img")).find(
+      // Tailwind scans this script too. Fit the hero to the 1200 × 630 card without the interactive controls.
+      const apply = (selector: string, classes: string) => {
+        const elements = document.querySelectorAll(selector);
+        if (!elements.length) throw new Error(`Missing preview element: ${selector}`);
+        for (const element of elements) element.classList.add(...classes.split(" "));
+      };
+      apply("header:has([data-slot=brand-mark])", "static! border-none!");
+      apply("header > div:has([data-slot=brand-mark])", "h-auto! pt-12.5!");
+      apply("header nav, header nav + div, #products > div:last-child, #mail > div:has(#screens)", "hidden!");
+      apply("header [data-slot=brand-name]", "text-3xl!");
+      apply("header [data-slot=brand-mark]", "size-10.5!");
+      apply("#main", "p-0!");
+      apply("#products", "block! pt-10.5! pb-9.5!");
+      // abnormal-allow: fixed headline size for the 1200 × 630 Open Graph image.
+      apply("#hero-title", "text-[76px]!");
+      // abnormal-allow: fixed caption size for the same image.
+      apply("#hero-title + p", "mt-3.5! max-w-[38em]! text-[26px]!");
+      const inbox = Array.from(document.querySelectorAll<HTMLImageElement>("[data-view=screens] img")).find(
         (image) => image.clientWidth > 0,
       );
       if (!inbox) throw new Error("No inbox found. Start pnpm dev on port 4320.");

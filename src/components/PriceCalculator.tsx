@@ -49,7 +49,7 @@ export function PriceCalculator({
   const chosen = options.find((option) => option.id === chosenId) ?? options[0];
 
   return (
-    <div className="page-calculator grid overflow-hidden rounded-tile border border-border bg-card lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+    <div className="grid overflow-hidden rounded-tile border border-border bg-card lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
       {/* Left: interactive configuration (quantity + matching plans). */}
       <div className="flex min-w-0 flex-col gap-7 p-5 md:p-8">
         <div className="flex flex-wrap items-center justify-between gap-4">

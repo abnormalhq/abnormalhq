@@ -61,7 +61,7 @@ export function Download({ lang, releases }: { lang: Lang; releases?: DesktopRel
         <OtherDeviceNote phone={d.phone} computer={d.otherComputer} webmail={links.webmail} apps={path("/help/")} />
       </PageHeader>
       <Container className="page-body">
-        <div className="page-setup">
+        <div className="page-columns">
           <section aria-labelledby="install-title">
             <div className="flex flex-wrap items-center gap-3">
               <h2 className="page-heading" id="install-title">
