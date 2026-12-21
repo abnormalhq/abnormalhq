@@ -64,7 +64,7 @@ src/storefront/
   index.ts, content.ts,       The only modules the rest of the site imports (with the page components): catalog, address check and username
     server.ts                 rules; copy and Markdown; live catalog and metadata. oxlint.config.ts keeps the rest private
   i18n.ts, lib/shop-copy.ts   Copy of the redeem page and guide, and of the shop pages (both languages)
-  config.ts, site.ts          Support email, default domain, webmail address; site address and the same-origin API prefix
+  config.ts                   Support email, default domain, webmail address
   metadata.ts                 <head> of the storefront pages, through pageMetadata in src/lib/metadata.ts
   components/                 Onboard (redeem page), Guide, Shop, ShopOrder, ShopRenew, ShopAccount and their parts; onboard/ holds the redeem form's state machine
   lib/                        API clients (api.ts, shop.ts; catalog.ts is the part without a session: catalog, address check, money), redeem code / username / password rules (onboard.ts),

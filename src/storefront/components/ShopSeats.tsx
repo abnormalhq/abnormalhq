@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Checkbox } from "~/components/ui/checkbox";
-import { LANG_PATHS, type Lang } from "~/storefront/i18n";
+import { localePath } from "~/i18n/paths";
+import type { Lang } from "~/storefront/i18n";
 import {
   addSeats,
   formatDateTime,
@@ -298,7 +299,7 @@ export function ShopSeats({
               const result = await addSeats(orderId, quote, lang);
               if (result.kind === "order") {
                 // An order to pay, like a renewal order: the seats rise when it is paid.
-                router.push(`/${LANG_PATHS[lang]}shop/orders/?id=${encodeURIComponent(result.orderId)}`);
+                router.push(localePath(lang, `/shop/orders/?id=${encodeURIComponent(result.orderId)}`));
                 return;
               }
               if (result.kind === "payment_required") {

@@ -1,39 +1,22 @@
 /**
- * The storefront's languages, paths and copy types. Client components use the messages for their active locale from NextIntlClientProvider.
+ * The storefront's language and copy types. Client components use the messages for their active locale from NextIntlClientProvider.
  * Tone follows the design system's content guidelines: short sentences ending in full stops, no exclamation marks or emoji; full-width punctuation in Chinese; product names are not translated.
  */
 
+import type { Lang } from "~/data/site.ts";
+import type { TextBlock } from "~/content/help/types.ts";
 import { localDate } from "~/lib/dates.ts";
 import type { useTranslations } from "next-intl";
 import type { MessageTree } from "~/i18n/message-types.ts";
 
-export type Lang = "zh" | "en";
-export const LANGS: readonly Lang[] = ["en", "zh"];
-
-/**
- * Language root of each language's pages, relative to the site root, as the rest of the site: English (the default) at the root, Chinese under /zh/.
- * Copy links such as [guide](guide/) are relative to it.
- */
-export const LANG_PATHS: Record<Lang, string> = { zh: "zh/", en: "" };
-
-/** The redeem page, relative to the language root: the standalone onboard site had it at the language root itself. */
-export const REDEEM_PATH = "redeem/";
-
-/** Absolute path of a storefront page in a language: storePath("zh", "shop/") -> /zh/shop/, storePath("en") -> /redeem/. */
-export function storePath(lang: Lang, page: string = REDEEM_PATH): string {
-  return `/${LANG_PATHS[lang]}${page}`;
-}
+export type { Lang } from "~/data/site.ts";
 
 /**
  * One block of guide body: a paragraph, an ordered or an unordered list, or a table of mail server settings. Text may contain
  * [text](link) and **bold**, rendered by RichText; links may be paths relative to the language root. In a settings table, a row
  * with `copy` gets a button that copies its value, for the host names people otherwise retype into a mail app.
  */
-export type GuideBlock =
-  | { p: string }
-  | { ol: readonly string[] }
-  | { ul: readonly string[] }
-  | { settings: readonly { label: string; value: string; copy?: boolean }[] };
+export type GuideBlock = TextBlock | { settings: readonly { label: string; value: string; copy?: boolean }[] };
 
 export interface GuideCopy {
   title: string;
@@ -51,7 +34,7 @@ export interface GuideCopy {
   sections: readonly { title: string; blocks: readonly GuideBlock[] }[];
 }
 
-export interface Copy {
+interface Copy {
   title: string;
   description: string;
   eyebrow: string;

@@ -12,7 +12,7 @@ import { Steps } from "./scenes/Steps";
 import { color, themeStyle, type Theme } from "./theme";
 
 /** Duration of each scene (frames at 30fps); neighbouring scenes cross-fade over FADE frames, and durationInFrames() gives the total. */
-export const SCENES = [
+const SCENES = [
   { Scene: Intro, frames: 105 },
   { Scene: Headline, frames: 195 },
   { Scene: Chapters, frames: 255 },

@@ -35,11 +35,11 @@ export const DOMAIN_STATUSES = ["pending", "provisioning", "review", "live", "su
 export type DomainStatus = (typeof DOMAIN_STATUSES)[number];
 
 export const DNS_RECORD_TYPES = ["MX", "TXT", "CNAME", "SRV"] as const;
-export type DnsRecordType = (typeof DNS_RECORD_TYPES)[number];
+type DnsRecordType = (typeof DNS_RECORD_TYPES)[number];
 
 /** What public DNS says about a record: matched, missing, conflict (something else is published under the name), error (the lookup failed, which is not "missing") or pending. */
 export const DNS_RECORD_STATUSES = ["matched", "missing", "conflict", "error", "pending"] as const;
-export type DnsRecordStatus = (typeof DNS_RECORD_STATUSES)[number];
+type DnsRecordStatus = (typeof DNS_RECORD_STATUSES)[number];
 
 /** The purposes mail names today (`shop.buyerDomains.recordPurposes`); a record with one the page does not know is still shown, by its type. */
 export const DNS_RECORD_PURPOSES = [
@@ -55,7 +55,7 @@ export const DNS_RECORD_PURPOSES = [
   "autoconfig-host",
   "client-discovery",
 ] as const;
-export type DnsRecordPurpose = (typeof DNS_RECORD_PURPOSES)[number];
+type DnsRecordPurpose = (typeof DNS_RECORD_PURPOSES)[number];
 
 /** Where the buyer's plans that allow own domains stand (`shop.buyerDomains.phases`): the states of a subscription. */
 export const DOMAIN_PHASES: readonly SubscriptionState[] = ["active", "grace", "suspended", "expired"];

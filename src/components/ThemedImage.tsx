@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
 import { cn } from "~/lib/utils";
 
-export interface ImageSource {
+interface ImageSource {
   src: string;
   srcSet?: string;
 }

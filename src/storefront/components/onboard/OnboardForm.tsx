@@ -17,6 +17,7 @@ import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { NativeSelect } from "~/components/ui/native-select";
 import { Spinner } from "~/components/ui/spinner";
+import { defaultDomain } from "~/storefront/config";
 import { formatDate, type Lang } from "~/storefront/i18n";
 import { recallAddress } from "~/storefront/lib/address";
 import { ApiError, NetworkError, REDEEM_TURNSTILE_ACTION, createApi, type CdkInfo } from "~/storefront/lib/api";
@@ -62,20 +63,10 @@ const inputClass =
 const LOOKUP_DELAY_MS = 350;
 const USERNAME_DELAY_MS = 500;
 
-interface Props {
-  lang: Lang;
-  /** mailhq's address (no trailing slash); in local development it is this site's mock API. */
-  apiBase: string;
-  defaultDomain: string;
-  supportEmail: string;
-  /** This page's path, which the "Redeem again" link points back to. */
-  homePath: string;
-}
-
-export function OnboardForm({ lang, apiBase, defaultDomain, supportEmail, homePath }: Props) {
+export function OnboardForm({ lang }: { lang: Lang }) {
   const text = useOnboardCopy();
   const { t, intl } = text;
-  const api = useMemo(() => createApi(apiBase, undefined, lang), [apiBase, lang]);
+  const api = useMemo(() => createApi("", undefined, lang), [lang]);
   const reducer = useMemo(() => createReducer(text), [text]);
   const [state, dispatch] = useReducer(reducer, defaultDomain, initialState);
   // The redeem code check came back with a site key, so activation requires Turnstile first.
@@ -586,15 +577,7 @@ export function OnboardForm({ lang, apiBase, defaultDomain, supportEmail, homePa
           </noscript>
         </Card>
       </div>
-      <ResultPanel
-        t={t}
-        intl={intl}
-        issued={state.issued}
-        outcome={state.outcome}
-        supportEmail={supportEmail}
-        homePath={homePath}
-        titleRef={resultTitle}
-      />
+      <ResultPanel t={t} intl={intl} issued={state.issued} outcome={state.outcome} lang={lang} titleRef={resultTitle} />
     </>
   );
 }

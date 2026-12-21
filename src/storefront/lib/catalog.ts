@@ -6,7 +6,6 @@
  * This file does not depend on the DOM and must not use TypeScript syntax Node cannot run directly; tests and the Worker run it as is.
  */
 import type { Lang } from "~/storefront/i18n.ts";
-import { apiBase } from "~/storefront/site.ts";
 
 export interface ShopProduct {
   id: string;
@@ -96,9 +95,9 @@ export type UsdtNetwork = (typeof USDT_NETWORKS)[number];
 /** A TRON address in base58check: `T` and 33 more characters of the base58 alphabet (no 0, O, I or l). */
 export const TRON_ADDRESS = /^T[1-9A-HJ-NP-Za-km-z]{33}$/;
 /** An EVM address (BNB Smart Chain, Ethereum): 0x and 40 hex digits. */
-export const EVM_ADDRESS = /^0x[0-9a-fA-F]{40}$/;
+const EVM_ADDRESS = /^0x[0-9a-fA-F]{40}$/;
 /** A Solana address: 32 bytes in base58, 32 to 44 characters. */
-export const SOLANA_ADDRESS = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+const SOLANA_ADDRESS = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const BASE58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
 
 /** Whether a base58 string decodes to exactly 32 bytes (a TRON address, 25 bytes, does not, though it looks alike). */
@@ -174,7 +173,7 @@ export interface ShopCatalog {
   coupons?: boolean;
 }
 
-export const shopApiRoot = `${apiBase}/api/shop`;
+export const shopApiRoot = "/api/shop";
 
 /**
  * The refusals of mail's shop API that carry a stable code, with the status of each (`shop.refusalCodes` in
@@ -418,7 +417,7 @@ export function parseEntitlements(value: Fields): Entitlements | null {
   };
 }
 
-export function parseProduct(value: unknown): ShopProduct | null {
+function parseProduct(value: unknown): ShopProduct | null {
   if (!record(value) || !isString(value.id) || !isString(value.name) || !isString(value.description)) return null;
   const entitlements = parseEntitlements(value);
   return entitlements && compact({ id: value.id, name: value.name, description: value.description, ...entitlements });
@@ -432,7 +431,7 @@ export function parseProduct(value: unknown): ShopProduct | null {
  * numbers (`seatMin`, `seatMax` and the plan's own price fields). A field that is present must be usable: a range mail
  * itself would accept (1 to SEAT_MAX, min not above max) and whole prices.
  */
-export function parseSeatProduct(value: unknown): SeatProduct | null {
+function parseSeatProduct(value: unknown): SeatProduct | null {
   const product = parseProduct(value);
   if (!product || !record(value)) return null;
   if (value.planKind === undefined ? value.kind !== "seat" : value.planKind !== "seats") return null;

@@ -62,7 +62,7 @@ function website(lang: Lang): Node {
   };
 }
 
-function webPage(lang: Lang, path: string, name: string, description: string): Node {
+function webPage(lang: Lang, path: string, name: string, description: string) {
   const url = absolute(localePath(lang, path));
   return {
     "@id": `${url}#webpage`,
@@ -76,7 +76,22 @@ function webPage(lang: Lang, path: string, name: string, description: string): N
   };
 }
 
-const graph = (nodes: Node[]) => ({ "@context": "https://schema.org", "@graph": nodes });
+function graph(lang: Lang, nodes: Node[]) {
+  return { "@context": "https://schema.org", "@graph": [organization(), website(lang), ...nodes] };
+}
+
+function breadcrumb(lang: Lang, ...items: { name: string; url: string }[]): Node {
+  const home = { name: site.name, url: absolute(localePath(lang, "/")) };
+  return {
+    "@type": "BreadcrumbList",
+    itemListElement: [home, ...items].map(({ name, url }, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name,
+      item: url,
+    })),
+  };
+}
 
 /** The home page's promo video (only when an address is configured): name and description from the section copy, poster and upload date from the configuration. */
 function videoObject(lang: Lang, pageUrl: string, video: PromoVideo): Node {
@@ -100,10 +115,8 @@ function videoObject(lang: Lang, pageUrl: string, video: PromoVideo): Node {
 export function homeStructuredData(lang: Lang, video: PromoVideo | null = configuredVideo(lang)) {
   const t = copies[lang];
   const page = webPage(lang, "/", t.meta.title, t.meta.description);
-  const videoNode = video && videoObject(lang, page.url as string, video);
-  return graph([
-    organization(),
-    website(lang),
+  const videoNode = video && videoObject(lang, page.url, video);
+  return graph(lang, [
     {
       "@type": ["WebPage", "FAQPage"],
       ...page,
@@ -122,21 +135,13 @@ export function homeStructuredData(lang: Lang, video: PromoVideo | null = config
 /** Legal pages: effective and revision dates, plus a "Home > this page" breadcrumb. */
 export function legalStructuredData(lang: Lang, path: string, frontmatter: LegalFrontmatter) {
   const page = webPage(lang, path, frontmatter.title, frontmatter.description);
-  return graph([
-    organization(),
-    website(lang),
+  return graph(lang, [
     {
       "@type": "WebPage",
       ...page,
       datePublished: frontmatter.effective,
       dateModified: frontmatter.updated,
-      breadcrumb: {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: site.name, item: absolute(localePath(lang, "/")) },
-          { "@type": "ListItem", position: 2, name: frontmatter.title, item: page.url },
-        ],
-      },
+      breadcrumb: breadcrumb(lang, { name: frontmatter.title, url: page.url }),
     },
   ]);
 }
@@ -150,78 +155,63 @@ export function legalStructuredData(lang: Lang, path: string, frontmatter: Legal
 export function pricingStructuredData(lang: Lang, plans: readonly PlanView[]) {
   const t = copies[lang];
   const page = webPage(lang, "/pricing/", t.pricing.metaTitle, t.pricing.metaDescription);
-  const products = plans
-    .filter((plan) => plan.offer)
-    .map((plan) => ({
-      "@type": "Product",
-      "@id": `${page.url as string}#plan-${plan.id}`,
-      name: plan.name,
-      description: plan.description || plan.rows.mailboxes,
-      brand: { "@id": organizationId },
-      offers: {
-        "@type": "Offer",
-        // A plan sold per mailbox: the price is for one mailbox, stated as a unit price with how many can be bought, so the
-        // offer never reads as the price of the whole plan.
-        ...(plan.offer!.seats
-          ? {
-              priceSpecification: {
-                "@type": "UnitPriceSpecification",
-                price: plan.offer!.price,
-                priceCurrency: plan.offer!.currency,
-                unitText: plan.offer!.seats.unit,
-                referenceQuantity: { "@type": "QuantitativeValue", value: 1, unitText: plan.offer!.seats.unit },
-              },
-              eligibleQuantity: {
-                "@type": "QuantitativeValue",
-                minValue: plan.offer!.seats.min,
-                maxValue: plan.offer!.seats.max,
-                unitText: plan.offer!.seats.unit,
-              },
-            }
-          : { price: plan.offer!.price, priceCurrency: plan.offer!.currency }),
-        availability: "https://schema.org/InStock",
-        url: absolute(plan.href),
-        seller: { "@id": organizationId },
+  const products = plans.flatMap(({ id, name, description, rows, offer, href }) => {
+    if (!offer) return [];
+    return [
+      {
+        "@type": "Product",
+        "@id": `${page.url}#plan-${id}`,
+        name,
+        description: description || rows.mailboxes,
+        brand: { "@id": organizationId },
+        offers: {
+          "@type": "Offer",
+          // A plan sold per mailbox: the price is for one mailbox, stated as a unit price with how many can be bought, so the
+          // offer never reads as the price of the whole plan.
+          ...(offer.seats
+            ? {
+                priceSpecification: {
+                  "@type": "UnitPriceSpecification",
+                  price: offer.price,
+                  priceCurrency: offer.currency,
+                  unitText: offer.seats.unit,
+                  referenceQuantity: { "@type": "QuantitativeValue", value: 1, unitText: offer.seats.unit },
+                },
+                eligibleQuantity: {
+                  "@type": "QuantitativeValue",
+                  minValue: offer.seats.min,
+                  maxValue: offer.seats.max,
+                  unitText: offer.seats.unit,
+                },
+              }
+            : { price: offer.price, priceCurrency: offer.currency }),
+          availability: "https://schema.org/InStock",
+          url: absolute(href),
+          seller: { "@id": organizationId },
+        },
       },
-    }));
-  return graph([
-    organization(),
-    website(lang),
+    ];
+  });
+  return graph(lang, [
     {
       "@type": "WebPage",
       ...page,
-      breadcrumb: {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: site.name, item: absolute(localePath(lang, "/")) },
-          { "@type": "ListItem", position: 2, name: t.pricing.title, item: page.url },
-        ],
-      },
+      breadcrumb: breadcrumb(lang, { name: t.pricing.title, url: page.url }),
       ...(products.length > 0 && { mainEntity: products.map((product) => ({ "@id": product["@id"] })) }),
     },
     ...products,
   ]);
 }
 
-const breadcrumb = (items: readonly { name: string; url: string }[]): Node => ({
-  "@type": "BreadcrumbList",
-  itemListElement: items.map(({ name, url }, index) => ({ "@type": "ListItem", position: index + 1, name, item: url })),
-});
-
 /** The help center's index: a collection page with a breadcrumb, listing the articles the page links to. */
 export function helpIndexStructuredData(lang: Lang) {
   const t = copies[lang];
   const page = webPage(lang, "/help/", t.help.metaTitle, t.help.metaDescription);
-  return graph([
-    organization(),
-    website(lang),
+  return graph(lang, [
     {
       "@type": "CollectionPage",
       ...page,
-      breadcrumb: breadcrumb([
-        { name: site.name, url: absolute(localePath(lang, "/")) },
-        { name: t.help.navLabel, url: page.url as string },
-      ]),
+      breadcrumb: breadcrumb(lang, { name: t.help.navLabel, url: page.url }),
       hasPart: helpArticles(lang).map((article) => ({
         "@type": "WebPage",
         name: article.title,
@@ -239,7 +229,7 @@ export function helpIndexStructuredData(lang: Lang) {
 export function helpArticleStructuredData(lang: Lang, article: HelpArticle) {
   const t = copies[lang];
   const page = webPage(lang, helpPath(article.slug), article.title, article.summary);
-  const url = page.url as string;
+  const url = page.url;
   const howTos = article.sections.flatMap((section, index) => {
     const steps = section.howTo ? section.blocks.flatMap((block) => ("ol" in block ? block.ol : [])) : [];
     return steps.length > 0
@@ -258,78 +248,40 @@ export function helpArticleStructuredData(lang: Lang, article: HelpArticle) {
         ]
       : [];
   });
-  return graph([
-    organization(),
-    website(lang),
+  return graph(lang, [
     {
       "@type": "WebPage",
       ...page,
-      breadcrumb: breadcrumb([
-        { name: site.name, url: absolute(localePath(lang, "/")) },
+      breadcrumb: breadcrumb(
+        lang,
         { name: t.help.navLabel, url: absolute(localePath(lang, "/help/")) },
         { name: article.title, url },
-      ]),
+      ),
       ...(howTos.length > 0 && { mainEntity: howTos.map((howTo) => ({ "@id": howTo["@id"] })) }),
     },
     ...howTos,
   ]);
 }
 
-/** The security and privacy overview: the page, when its statements were last checked, and a breadcrumb. No certification or rating is claimed. */
+/** Pages whose statements and sources have an explicit review date. */
+function reviewedPage(lang: Lang, section: "security" | "compare" | "claude", dateModified: string) {
+  const { metaTitle, metaDescription, navLabel } = copies[lang][section];
+  const page = webPage(lang, `/${section}/`, metaTitle, metaDescription);
+  return graph(lang, [
+    { "@type": "WebPage", ...page, dateModified, breadcrumb: breadcrumb(lang, { name: navLabel, url: page.url }) },
+  ]);
+}
+
 export function securityStructuredData(lang: Lang) {
-  const t = copies[lang];
-  const page = webPage(lang, "/security/", t.security.metaTitle, t.security.metaDescription);
-  return graph([
-    organization(),
-    website(lang),
-    {
-      "@type": "WebPage",
-      ...page,
-      dateModified: securityContent[lang].reviewed,
-      breadcrumb: breadcrumb([
-        { name: site.name, url: absolute(localePath(lang, "/")) },
-        { name: t.security.navLabel, url: page.url as string },
-      ]),
-    },
-  ]);
+  return reviewedPage(lang, "security", securityContent[lang].reviewed);
 }
 
-/** The comparison with other mail services: the page, when its cells were last checked, and a breadcrumb. */
 export function compareStructuredData(lang: Lang) {
-  const t = copies[lang];
-  const page = webPage(lang, "/compare/", t.compare.metaTitle, t.compare.metaDescription);
-  return graph([
-    organization(),
-    website(lang),
-    {
-      "@type": "WebPage",
-      ...page,
-      dateModified: compareReviewed,
-      breadcrumb: breadcrumb([
-        { name: site.name, url: absolute(localePath(lang, "/")) },
-        { name: t.compare.navLabel, url: page.url as string },
-      ]),
-    },
-  ]);
+  return reviewedPage(lang, "compare", compareReviewed);
 }
 
-/** The Claude connector page: the page, when its statements were last checked, and a breadcrumb. */
 export function claudeStructuredData(lang: Lang) {
-  const t = copies[lang];
-  const page = webPage(lang, "/claude/", t.claude.metaTitle, t.claude.metaDescription);
-  return graph([
-    organization(),
-    website(lang),
-    {
-      "@type": "WebPage",
-      ...page,
-      dateModified: claudeContent[lang].reviewed,
-      breadcrumb: breadcrumb([
-        { name: site.name, url: absolute(localePath(lang, "/")) },
-        { name: t.claude.navLabel, url: page.url as string },
-      ]),
-    },
-  ]);
+  return reviewedPage(lang, "claude", claudeContent[lang].reviewed);
 }
 
 /**
@@ -341,7 +293,7 @@ export function downloadStructuredData(lang: Lang, releases: DesktopReleases | u
   const t = copies[lang];
   const d = t.download;
   const page = webPage(lang, "/download/", d.metaTitle, d.metaDescription);
-  const url = page.url as string;
+  const url = page.url;
   const app: Node = {
     "@type": "SoftwareApplication",
     "@id": `${url}#app`,
@@ -354,16 +306,11 @@ export function downloadStructuredData(lang: Lang, releases: DesktopReleases | u
     inLanguage: langs.map((lang) => copies[lang].htmlLang),
     publisher: { "@id": organizationId },
   };
-  return graph([
-    organization(),
-    website(lang),
+  return graph(lang, [
     {
       "@type": "WebPage",
       ...page,
-      breadcrumb: breadcrumb([
-        { name: site.name, url: absolute(localePath(lang, "/")) },
-        { name: d.navLabel, url },
-      ]),
+      breadcrumb: breadcrumb(lang, { name: d.navLabel, url }),
       mainEntity: { "@id": app["@id"] },
     },
     app,
@@ -402,7 +349,7 @@ export function storeStructuredData(lang: Lang, path: StoreMarkdownPath) {
   const t = copies[lang];
   const { title, description } = storePage(lang, path);
   const page = webPage(lang, path, title, description);
-  const url = page.url as string;
+  const url = page.url;
   const procedure = storeSteps(lang, path);
   const howTo: Node | undefined = procedure && {
     "@type": "HowTo",
@@ -411,16 +358,11 @@ export function storeStructuredData(lang: Lang, path: StoreMarkdownPath) {
     inLanguage: t.htmlLang,
     step: procedure.steps.map((text, index) => ({ "@type": "HowToStep", position: index + 1, text })),
   };
-  return graph([
-    organization(),
-    website(lang),
+  return graph(lang, [
     {
       "@type": "WebPage",
       ...page,
-      breadcrumb: breadcrumb([
-        { name: site.name, url: absolute(localePath(lang, "/")) },
-        { name: title.replace(` · ${site.name}`, ""), url },
-      ]),
+      breadcrumb: breadcrumb(lang, { name: title.replace(` · ${site.name}`, ""), url }),
       ...(howTo && { mainEntity: { "@id": howTo["@id"] } }),
     },
     ...(howTo ? [howTo] : []),

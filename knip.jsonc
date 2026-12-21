@@ -1,6 +1,5 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "ignoreExportsUsedInFile": true,
   "entry": [
     "open-next.config.ts",
     // Vitest aliases the generated .open-next/worker.js to this module for Worker entry tests.

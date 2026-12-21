@@ -46,7 +46,7 @@ const ID = /^[a-z0-9]{15}$/;
 /** mail's LOCAL_PART_PATTERN: lower-case letters, digits and . _ -, starting and ending with a letter or digit. */
 const LOCAL_PART = /^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$/;
 /** mail's BUYER_ALIASES_MAX, BUYER_GROUPS_MAX and BUYER_GROUP_MEMBERS_MAX (apps/console/src/lib/shop/buyer-addresses.ts). */
-export const MOCK_ADDRESS_LIMITS = { aliases: 50, groups: 20, members: 50 };
+const MOCK_ADDRESS_LIMITS = { aliases: 50, groups: 20, members: 50 };
 
 /** The aliases, group addresses and catch-all of one live domain. */
 interface StoredAddresses {

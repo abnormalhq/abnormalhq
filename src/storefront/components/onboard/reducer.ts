@@ -216,7 +216,7 @@ export function duplicateOf(rows: readonly Row[], row: Row): number {
 }
 
 /** This row has something entered (username or password). */
-export function rowFilled(row: Row): boolean {
+function rowFilled(row: Row): boolean {
   return row.username.trim() !== "" || row.password !== "";
 }
 

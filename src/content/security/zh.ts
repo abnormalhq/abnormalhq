@@ -3,12 +3,12 @@
  * 并明确说明不提供什么。来源有变化时，两种语言逐句核对，并更新 `reviewed`。
  */
 import { site } from "~/data/site.ts";
-import type { SecurityContent } from "~/content/help/types.ts";
+import type { ReviewedContent } from "~/content/help/types.ts";
 
 /** The report address with the subject the paragraph asks for already filled in. */
 const supportReport = `[${site.contact.email}](mailto:${site.contact.email}?subject=%E5%AE%89%E5%85%A8)`;
 
-export const securityZh: SecurityContent = {
+export const securityZh: ReviewedContent = {
   title: "把安全与隐私说清楚",
   summary:
     "什么在保护你的邮箱、我们能看到什么和看不到什么、数据在哪里处理，以及如何报告问题。本页只是概览，以隐私政策为准。",

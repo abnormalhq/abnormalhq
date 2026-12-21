@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { TextLink } from "~/components/ui/text-link";
 import { Button } from "~/components/ui/button";
-import { LANG_PATHS, type Lang } from "~/storefront/i18n";
+import { localePath } from "~/i18n/paths";
+import type { Lang } from "~/storefront/i18n";
 import { getAccount, logoutAccount } from "~/storefront/lib/shop";
 import { describeShopError } from "~/storefront/lib/shop-error";
 import { useShopCopy } from "./copy/hooks";
@@ -49,7 +50,7 @@ export function ShopSession({ lang, onSignedOut }: { lang: Lang; onSignedOut?: (
   return (
     <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm/body text-muted-foreground">
       <span>
-        <TextLink variant="inline" render={<Link href={`/${LANG_PATHS[lang]}shop/account/`} />}>
+        <TextLink variant="inline" render={<Link href={localePath(lang, "/shop/account/")} />}>
           {intl("signedInAs", { email })}
         </TextLink>
         {" · "}

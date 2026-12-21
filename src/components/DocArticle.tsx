@@ -10,11 +10,11 @@ import {
 } from "~/components/ui/breadcrumb";
 import { Container } from "~/components/ui/container";
 import { Prose } from "~/components/ui/prose";
-import type { DevDocBlock, DevDocSection, DocSection } from "~/content/help/types";
+import type { DocBlock, DocSection } from "~/content/help/types";
 import type { Lang } from "~/data/site";
 import { getCopy } from "~/i18n";
 import { docBase, sectionId } from "~/lib/docs";
-import { RichText } from "~/components/RichText";
+import { RichTextBlock } from "~/components/RichText";
 import { CommandLine } from "./CommandLine";
 import { DocFigure } from "./DocFigure";
 import { PageHeader } from "./PageHeader";
@@ -22,9 +22,8 @@ import { SectionToc } from "./SectionToc";
 
 /**
  * A page of long-form content written as sections of paragraphs, lists and commands (src/content/): a help article, the
- * security overview, the Claude connector page or the developer documentation (which also has multi-line code blocks). The
- * layout is the legal pages': a header with the title and lead, then a table of contents beside the reading
- * column, which is the registry's Prose (numbered second-level headings). A breadcrumb says where the page sits.
+ * security overview or the Claude connector page. The layout matches the legal pages. A header with a title and lead
+ * precedes a table of contents beside the reading column, using the registry's Prose for numbered headings.
  * `children` follows the sections in the reading column: what to do next, or who to ask.
  */
 export function DocArticle({
@@ -35,7 +34,6 @@ export function DocArticle({
   sections,
   meta,
   crumb,
-  slots,
   children,
 }: {
   lang: Lang;
@@ -43,13 +41,11 @@ export function DocArticle({
   summary: string;
   /** The pages above this one, nearest last; the home page comes first by itself. Paths without the language prefix. */
   trail: readonly { label: string; path: string }[];
-  sections: readonly (DocSection | DevDocSection)[];
+  sections: readonly DocSection[];
   /** A line under the lead, such as the date the page was last reviewed. */
   meta?: ReactNode;
   /** The page's name in the breadcrumb, when the title is too long for it. */
   crumb?: string;
-  /** Generated content for the sections that name a slot (DevDocSection.slot), shown after their blocks. */
-  slots?: Readonly<Partial<Record<NonNullable<DevDocSection["slot"]>, ReactNode>>>;
   children?: ReactNode;
 }) {
   const { t, path } = getCopy(lang);
@@ -104,7 +100,6 @@ export function DocArticle({
                 {section.blocks.map((block, blockIndex) => (
                   <Block block={block} base={base} lang={lang} commands={t.download} key={blockIndex} />
                 ))}
-                {"slot" in section && section.slot ? slots?.[section.slot] : null}
               </section>
             ))}
           </Prose>
@@ -121,25 +116,13 @@ function Block({
   lang,
   commands,
 }: {
-  block: DevDocBlock;
+  block: DocBlock;
   base: string;
   lang: Lang;
   /** The copy button's words, the download page's: a command is copied the same way there. */
   commands: { copyCommand: string; copiedCommand: string; copyFailed: string };
 }) {
   if ("image" in block) return <DocFigure image={block.image} base={base} lang={lang} />;
-  if ("language" in block) {
-    // Multi-line code (the developer documentation). Prose gives every <code> the inline chip; inside a block the panel is
-    // the frame, so the chip is taken off again.
-    return (
-      <pre
-        className="overflow-x-auto rounded-panel border border-border p-4 text-sm/[1.65]"
-        data-language={block.language}
-      >
-        <code className="rounded-none! bg-transparent! p-0!">{block.code}</code>
-      </pre>
-    );
-  }
   if ("code" in block) {
     return (
       <CommandLine
@@ -151,22 +134,5 @@ function Block({
       />
     );
   }
-  if ("p" in block) {
-    return (
-      <p>
-        <RichText text={block.p} base={base} code />
-      </p>
-    );
-  }
-  const items = "ol" in block ? block.ol : block.ul;
-  const List = "ol" in block ? "ol" : "ul";
-  return (
-    <List>
-      {items.map((item, index) => (
-        <li key={index}>
-          <RichText text={item} base={base} code />
-        </li>
-      ))}
-    </List>
-  );
+  return <RichTextBlock block={block} base={base} />;
 }

@@ -13,7 +13,8 @@ import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { Skeleton } from "~/components/ui/skeleton";
 import { Spinner } from "~/components/ui/spinner";
-import { LANG_PATHS, storePath, type Lang } from "~/storefront/i18n";
+import { localePath } from "~/i18n/paths";
+import type { Lang } from "~/storefront/i18n";
 import {
   getShopOrder,
   reconcileShopOrder,
@@ -32,7 +33,6 @@ import { keepConfirmedPayment } from "~/storefront/lib/order-query";
 import { describeShopError } from "~/storefront/lib/shop-error";
 import { useShopCopy } from "./copy/hooks";
 import { cn } from "~/lib/utils";
-import { withBase } from "~/storefront/site";
 import { supportEmail } from "~/storefront/config";
 import { StatusLabel } from "~/components/ui/status-label";
 import { ShopDetails } from "./ShopDetails";
@@ -280,11 +280,29 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
   }
 
   const heading = orderHeading();
-  const date = (value: string) => formatDateTime(value);
+  const refreshButton = (
+    <ShopButton variant="outline" type="button" loading={checking} onClick={() => void reconcile()}>
+      {checking ? t.refreshing : t.refresh}
+    </ShopButton>
+  );
+  const paymentFeedback = (
+    <>
+      {error && <ShopAlert className={shopArriveClass}>{error}</ShopAlert>}
+      {!usdt && watching && !checking && !notice && (
+        <p className={cn(shopTextClass, "flex items-center gap-2")}>
+          <Spinner className="size-3" />
+          {t.watching}
+        </p>
+      )}
+      <p className={shopTextClass} role="status">
+        {notice}
+      </p>
+    </>
+  );
 
   return (
     <div className={shopOrderPageClass}>
-      <ShopTextLink href={`/${LANG_PATHS[lang]}shop/`}>← {t.backToShop}</ShopTextLink>
+      <ShopTextLink href={localePath(lang, "/shop/")}>← {t.backToShop}</ShopTextLink>
       <ShopSession
         lang={lang}
         onSignedOut={() => {
@@ -306,7 +324,7 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
           <p className={shopTextClass}>{t.searchHint}</p>
           {paymentError && <ShopAlert>{t.paymentError}</ShopAlert>}
           {orderId && <ShopAlert>{t.invalidId}</ShopAlert>}
-          <form method="get" action={withBase(`${LANG_PATHS[lang]}shop/orders/`)} className="mt-6 grid gap-3">
+          <form method="get" action={localePath(lang, "/shop/orders/")} className="mt-6 grid gap-3">
             <Label className="block text-sm/body font-normal" htmlFor="shop-order-id">
               {t.orderId}
             </Label>
@@ -331,7 +349,7 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
           <EmptyStateActions className="mt-4.5">
             {missing ? (
               <>
-                <ShopButton render={<Link href={`/${LANG_PATHS[lang]}shop/account/`} />}>
+                <ShopButton render={<Link href={localePath(lang, "/shop/account/")} />}>
                   {t.notFoundSignIn}
                   <span aria-hidden="true">→</span>
                 </ShopButton>
@@ -391,7 +409,7 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
                 <>
                   {" "}
                   {t.seatsOrderHint}{" "}
-                  <Link className="underline underline-offset-4" href={`/${LANG_PATHS[lang]}shop/account/`}>
+                  <Link className="underline underline-offset-4" href={localePath(lang, "/shop/account/")}>
                     {t.accountNav}
                   </Link>
                 </>
@@ -478,8 +496,8 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
               <ShopMetaRow label={t.orderId}>
                 <ShopOrderCode>{order.id}</ShopOrderCode>
               </ShopMetaRow>
-              <ShopMetaRow label={t.createdAt}>{date(order.created)}</ShopMetaRow>
-              {order.paidAt && <ShopMetaRow label={t.paidAt}>{date(order.paidAt)}</ShopMetaRow>}
+              <ShopMetaRow label={t.createdAt}>{formatDateTime(order.created)}</ShopMetaRow>
+              {order.paidAt && <ShopMetaRow label={t.paidAt}>{formatDateTime(order.paidAt)}</ShopMetaRow>}
             </ShopMeta>
           </ShopPanel>
           {paid && renewal ? null : paid ? (
@@ -512,11 +530,11 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
                     </CopyButton>
                     {result.codeStatus === "available" && (
                       <>
-                        <ShopButton render={<Link href={`/${LANG_PATHS[lang]}shop/account/`} />}>
+                        <ShopButton render={<Link href={localePath(lang, "/shop/account/")} />}>
                           {t.setUpInAccount}
                           <span aria-hidden="true">→</span>
                         </ShopButton>
-                        <ShopButton variant="outline" render={<Link href={storePath(lang)} />}>
+                        <ShopButton variant="outline" render={<Link href={localePath(lang, "/redeem/")} />}>
                           {t.redeem}
                           <span aria-hidden="true">→</span>
                         </ShopButton>
@@ -527,7 +545,7 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
               ) : order.trial ? (
                 <>
                   <p className={shopTextClass}>{t.trial.claimed}</p>
-                  <ShopButton render={<Link href={`/${LANG_PATHS[lang]}shop/account/`} />}>
+                  <ShopButton render={<Link href={localePath(lang, "/shop/account/")} />}>
                     {t.setUpInAccount}
                   </ShopButton>
                 </>
@@ -541,7 +559,7 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
             <ShopPanel key="legacy">
               <p className={shopTextClass}>{t.legacyOrderNote}</p>
               <ShopActions>
-                <ShopButton render={<Link href={`/${LANG_PATHS[lang]}shop/`} />}>
+                <ShopButton render={<Link href={localePath(lang, "/shop/")} />}>
                   {t.backToShop}
                   <span aria-hidden="true">→</span>
                 </ShopButton>
@@ -558,15 +576,8 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
                 onPaid={refreshOrder}
                 onWatching={setUsdtWatching}
               />
-              <ShopActions>
-                <ShopButton variant="outline" type="button" loading={checking} onClick={() => void reconcile()}>
-                  {checking ? t.refreshing : t.refresh}
-                </ShopButton>
-              </ShopActions>
-              {error && <ShopAlert className={shopArriveClass}>{error}</ShopAlert>}
-              <p className={shopTextClass} role="status">
-                {notice}
-              </p>
+              <ShopActions>{refreshButton}</ShopActions>
+              {paymentFeedback}
             </ShopPanel>
           ) : embeddedCard ? (
             <ShopPanel key="card">
@@ -581,21 +592,8 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
                 }}
                 onHosted={() => setHostedCard(true)}
               />
-              <ShopActions>
-                <ShopButton variant="outline" type="button" loading={checking} onClick={() => void reconcile()}>
-                  {checking ? t.refreshing : t.refresh}
-                </ShopButton>
-              </ShopActions>
-              {error && <ShopAlert className={shopArriveClass}>{error}</ShopAlert>}
-              {watching && !checking && !notice && (
-                <p className={cn(shopTextClass, "flex items-center gap-2")}>
-                  <Spinner className="size-3" />
-                  {t.watching}
-                </p>
-              )}
-              <p className={shopTextClass} role="status">
-                {notice}
-              </p>
+              <ShopActions>{refreshButton}</ShopActions>
+              {paymentFeedback}
             </ShopPanel>
           ) : (
             <ShopPanel key="pay">
@@ -611,27 +609,18 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
                     <span aria-hidden="true">↗</span>
                   </ShopButton>
                 </form>
-                <ShopButton variant="outline" type="button" loading={checking} onClick={() => void reconcile()}>
-                  {checking ? t.refreshing : t.refresh}
-                </ShopButton>
+                {refreshButton}
               </ShopActions>
-              {error && <ShopAlert className={shopArriveClass}>{error}</ShopAlert>}
-              {watching && !checking && !notice && (
-                <p className={cn(shopTextClass, "flex items-center gap-2")}>
-                  <Spinner className="size-3" />
-                  {t.watching}
-                </p>
-              )}
-              <p className={shopTextClass} role="status">
-                {notice}
-              </p>
+              {paymentFeedback}
             </ShopPanel>
           )}
           {paid && result.subscription && (
             <ShopPanel className={shopArriveClass}>
               <h2 className={shopHeadingClass}>{t.subscriptionTitle}</h2>
               <ShopMeta>
-                <ShopMetaRow label={t.subscriptionEnds}>{date(result.subscription.currentPeriodEnd)}</ShopMetaRow>
+                <ShopMetaRow label={t.subscriptionEnds}>
+                  {formatDateTime(result.subscription.currentPeriodEnd)}
+                </ShopMetaRow>
                 <ShopMetaRow label={t.subscriptionState}>
                   {t.subscriptionStates[result.subscription.state]}
                   {result.subscription.provider === "stripe" &&
@@ -644,7 +633,7 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
                     {result.subscription.autoRenew ? t.autoRenewNote : t.autoRenewOffNote}
                   </p>
                   <ShopActions>
-                    <ShopButton variant="outline" render={<Link href={`/${LANG_PATHS[lang]}shop/account/`} />}>
+                    <ShopButton variant="outline" render={<Link href={localePath(lang, "/shop/account/")} />}>
                       {t.manageInAccount}
                       <span aria-hidden="true">→</span>
                     </ShopButton>
@@ -658,7 +647,10 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
                       variant="outline"
                       render={
                         <Link
-                          href={`/${LANG_PATHS[lang]}shop/renew/?t=${encodeURIComponent(result.subscription.renewToken)}`}
+                          href={localePath(
+                            lang,
+                            `/shop/renew/?t=${encodeURIComponent(result.subscription.renewToken)}`,
+                          )}
                         />
                       }
                     >

@@ -6,7 +6,8 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { EmptyState, EmptyStateDescription } from "~/components/ui/empty-state";
 import { Input } from "~/components/ui/input";
 import { NativeSelect } from "~/components/ui/native-select";
-import { LANG_PATHS, type Lang } from "~/storefront/i18n";
+import { localePath } from "~/i18n/paths";
+import type { Lang } from "~/storefront/i18n";
 import {
   createRenewalOrder,
   formatMoney,
@@ -142,7 +143,7 @@ function ShopRenewContent({ lang, token }: { lang: Lang; token: string }) {
         summary?.trial ? normalizeCoupon(coupon) : "",
         selected ? { productId: selected.id, quantity } : undefined,
       );
-      router.push(`/${LANG_PATHS[lang]}shop/orders/?id=${encodeURIComponent(id)}`);
+      router.push(localePath(lang, `/shop/orders/?id=${encodeURIComponent(id)}`));
     } catch (cause) {
       setError(renewalError(cause, lang, { t, intl }));
       setCreating(false);
@@ -154,7 +155,7 @@ function ShopRenewContent({ lang, token }: { lang: Lang; token: string }) {
 
   return (
     <div className={cn(shopOrderPageClass, !loadError && !summary && shopFillClass)}>
-      <ShopTextLink href={`/${LANG_PATHS[lang]}shop/`}>← {t.backToShop}</ShopTextLink>
+      <ShopTextLink href={localePath(lang, "/shop/")}>← {t.backToShop}</ShopTextLink>
       <ShopSession lang={lang} />
       <ShopHero
         eyebrow={summary?.trial ? trial.upgradeOrder : t.renewEyebrow}
@@ -200,7 +201,7 @@ function ShopRenewContent({ lang, token }: { lang: Lang; token: string }) {
             <ShopPanel>
               <p className={shopTextClass}>{t.renewalStripeNote}</p>
               <ShopActions>
-                <ShopButton render={<Link href={`/${LANG_PATHS[lang]}shop/account/`} />}>
+                <ShopButton render={<Link href={localePath(lang, "/shop/account/")} />}>
                   {t.manageInAccount}
                   <span aria-hidden="true">→</span>
                 </ShopButton>

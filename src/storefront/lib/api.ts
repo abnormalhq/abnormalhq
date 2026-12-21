@@ -24,7 +24,7 @@ export type ErrorKind = (typeof ERROR_KINDS)[number];
 export const ERROR_FIELDS = ["code", "domain", "count", "username", "password", "notify"] as const;
 export type ErrorField = (typeof ERROR_FIELDS)[number];
 
-export function isErrorKind(value: unknown): value is ErrorKind {
+function isErrorKind(value: unknown): value is ErrorKind {
   return typeof value === "string" && (ERROR_KINDS as readonly string[]).includes(value);
 }
 
@@ -79,7 +79,7 @@ export interface CdkInfo {
   turnstileSiteKey?: string;
 }
 
-export type Security = "tls" | "starttls" | "none";
+type Security = "tls" | "starttls" | "none";
 
 export interface ServerEndpoint {
   host: string;
@@ -87,7 +87,7 @@ export interface ServerEndpoint {
   security: Security;
 }
 
-export interface RedeemMailboxInput {
+interface RedeemMailboxInput {
   username: string;
   password: string;
 }
@@ -111,14 +111,14 @@ export interface RedeemInput {
   turnstileToken?: string;
 }
 
-export interface UsernameInput {
+interface UsernameInput {
   code: string;
   domain: string;
   username: string;
 }
 
 /** Result for one mailbox in a batch: credentials on success, a reason on failure. */
-export type RedeemItem =
+type RedeemItem =
   | {
       ok: true;
       index: number;

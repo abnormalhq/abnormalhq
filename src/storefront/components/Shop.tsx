@@ -7,7 +7,8 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Alert, AlertDescription } from "~/components/ui/alert";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
-import { LANG_PATHS, storePath, type Lang } from "~/storefront/i18n";
+import { localePath } from "~/i18n/paths";
+import type { Lang } from "~/storefront/i18n";
 import {
   catalogPlans,
   clampSeats,
@@ -380,7 +381,7 @@ export function Shop({ lang }: { lang: Lang }) {
               : product.usdtPriceMinor;
         if (baseCents) rememberCoupon({ orderId: id, code: applied?.code ?? typedCoupon.toUpperCase(), baseCents });
       }
-      router.push(`/${LANG_PATHS[lang]}shop/orders/?id=${encodeURIComponent(id)}`);
+      router.push(localePath(lang, `/shop/orders/?id=${encodeURIComponent(id)}`));
     } catch (error) {
       // mail's refusal in the page language. One about the quantity (the plan's range changed, the total is too large)
       // also corrects the card: the board takes its numbers and asks for the totals again.
@@ -394,14 +395,14 @@ export function Shop({ lang }: { lang: Lang }) {
   return (
     <div className={shopPageClass}>
       <div className="flex flex-wrap items-center justify-between gap-x-6">
-        <ShopTextLink href={storePath(lang)}>
+        <ShopTextLink href={localePath(lang, "/redeem/")}>
           <TicketIcon className="size-4" aria-hidden="true" /> {t.back}
         </ShopTextLink>
         <span className="flex flex-wrap gap-x-5">
-          <ShopTextLink href={`/${LANG_PATHS[lang]}shop/orders/`}>
+          <ShopTextLink href={localePath(lang, "/shop/orders/")}>
             <ReceiptTextIcon className="size-4" aria-hidden="true" /> {t.orderLink}
           </ShopTextLink>
-          <ShopTextLink href={`/${LANG_PATHS[lang]}shop/account/`}>
+          <ShopTextLink href={localePath(lang, "/shop/account/")}>
             <CircleUserRoundIcon className="size-4" aria-hidden="true" /> {t.accountNav}
           </ShopTextLink>
         </span>
@@ -424,7 +425,7 @@ export function Shop({ lang }: { lang: Lang }) {
           </div>
           <ShopButton
             className="shrink-0 max-narrow:w-full"
-            render={<Link href={`/${LANG_PATHS[lang]}shop/account/`} />}
+            render={<Link href={localePath(lang, "/shop/account/")} />}
           >
             {t.trial.signin}
           </ShopButton>

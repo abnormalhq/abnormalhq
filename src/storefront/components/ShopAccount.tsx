@@ -11,7 +11,8 @@ import { Card } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
 import { PasswordInput } from "~/components/ui/password-input";
 import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group";
-import { LANG_PATHS, type Lang } from "~/storefront/i18n";
+import { localePath } from "~/i18n/paths";
+import type { Lang } from "~/storefront/i18n";
 import {
   ACCOUNT_PASSWORD_MAX,
   ACCOUNT_PASSWORD_MIN,
@@ -42,7 +43,6 @@ import { describeShopError } from "~/storefront/lib/shop-error";
 import type { ShopText } from "~/storefront/lib/shop-copy.types";
 import { useShopCopy } from "./copy/hooks";
 import { cn } from "~/lib/utils";
-import { withBase } from "~/storefront/site";
 import {
   ShopActions,
   ShopAlert,
@@ -72,10 +72,21 @@ import { useTurnstile } from "./Turnstile";
 import { planName } from "~/storefront/lib/plan-text";
 import { LoadingState } from "~/components/ui/spinner";
 
+type LoginMethod = "password" | "register" | "forgot" | "link";
+
 /** Reveal only the current field and keep its password manager and validation attributes. */
 function AccountPasswordInput(props: Omit<ComponentProps<typeof PasswordInput>, "showLabel" | "hideLabel">) {
   const { t } = useShopCopy();
-  return <PasswordInput {...props} size="lg" toggle="text" showLabel={t.mailboxShow} hideLabel={t.mailboxHide} />;
+  return (
+    <PasswordInput
+      {...props}
+      maxLength={ACCOUNT_PASSWORD_MAX * 2}
+      size="lg"
+      toggle="text"
+      showLabel={t.mailboxShow}
+      hideLabel={t.mailboxHide}
+    />
+  );
 }
 
 /** What stops a new password typed twice from being sent: its length (counted in characters), then the two entries differing; the empty string when nothing does. */
@@ -127,15 +138,13 @@ export function ShopAccount({ lang }: { lang: Lang }) {
   const [sentTo, setSentTo] = useState("");
   // Form: log in with password (default), register, forgot password (sends a reset email), or send a login link.
   // "Create account" on the main site links to ?mode=register, which opens the register form directly.
-  const [method, setMethod] = useState<"password" | "register" | "forgot" | "link">(() =>
+  const [method, setMethod] = useState<LoginMethod>(() =>
     params.get("mode") === "register" ? "register" : "password",
   );
   const [password, setPassword] = useState("");
   const [passwordAgain, setPasswordAgain] = useState("");
   const [registeredTo, setRegisteredTo] = useState("");
   const [forgotTo, setForgotTo] = useState("");
-  // Only the login form needs it: read the Turnstile site key from the catalog (null when verification is off).
-
   // The form appears only when logged out and not confirming a login link or resetting a password.
   const showsLoginForm = account === null && !loginToken && !resetToken && !googleReturn;
   // The widget lives as long as the form: hiding the form (after logging in) removes it, and showing it again (after logging out) renders a new one into the new container.
@@ -193,71 +202,48 @@ export function ShopAccount({ lang }: { lang: Lang }) {
     [intl],
   );
 
-  async function sendLink() {
+  async function submitLogin() {
     if (sending) return;
+    if (method === "register") {
+      const problem = newPasswordProblem(password, passwordAgain, { t, intl });
+      if (problem) return setError(problem);
+    }
     setSending(true);
     setError("");
     try {
-      await requestLogin(email.trim(), lang, check.token());
-      setSentTo(email.trim());
+      const address = email.trim();
+      const token = check.token();
+      if (method === "link") {
+        await requestLogin(address, lang, token);
+        setSentTo(address);
+      } else if (method === "forgot") {
+        await requestPasswordReset(address, lang, token);
+        setForgotTo(address);
+      } else if (method === "register") {
+        await registerAccount(address, password, lang, token);
+        setPassword("");
+        setPasswordAgain("");
+        setRegisteredTo(address);
+      } else {
+        const result = await passwordLogin(address, password, lang, token);
+        setPassword("");
+        signedIn(result.claimed);
+      }
     } catch (cause) {
       setError(describeShopError(cause, lang, { t, intl }));
     } finally {
-      // The token can only be used once.
+      // Each submission uses a fresh Turnstile token.
       check.reset();
       setSending(false);
     }
   }
 
-  async function sendReset() {
-    if (sending) return;
-    setSending(true);
-    setError("");
-    try {
-      await requestPasswordReset(email.trim(), lang, check.token());
-      setForgotTo(email.trim());
-    } catch (cause) {
-      setError(describeShopError(cause, lang, { t, intl }));
-    } finally {
-      check.reset();
-      setSending(false);
-    }
-  }
-
-  async function signInWithPassword() {
-    if (sending) return;
-    setSending(true);
-    setError("");
-    try {
-      const result = await passwordLogin(email.trim(), password, lang, check.token());
-      setPassword("");
-      signedIn(result.claimed);
-    } catch (cause) {
-      setError(describeShopError(cause, lang, { t, intl }));
-    } finally {
-      check.reset();
-      setSending(false);
-    }
-  }
-
-  async function register() {
-    if (sending) return;
-    const problem = newPasswordProblem(password, passwordAgain, { t, intl });
-    if (problem) return setError(problem);
-    setSending(true);
-    setError("");
-    try {
-      await registerAccount(email.trim(), password, lang, check.token());
-      setPassword("");
-      setPasswordAgain("");
-      setRegisteredTo(email.trim());
-    } catch (cause) {
-      setError(describeShopError(cause, lang, { t, intl }));
-    } finally {
-      check.reset();
-      setSending(false);
-    }
-  }
+  const loginAction = {
+    password: { hint: t.passwordLoginHint, label: sending ? t.verifying : t.passwordLoginButton },
+    link: { hint: t.loginHint, label: sending ? t.loginSending : t.loginButton },
+    register: { hint: t.registerHint, label: sending ? t.registering : t.registerButton },
+    forgot: { hint: t.forgotHint, label: sending ? t.forgotSending : t.forgotButton },
+  }[method];
 
   // After a login link or registration email has been sent, that mode shows only "sent"; switching to another mode shows the form as usual.
   const sentMessage =
@@ -286,7 +272,7 @@ export function ShopAccount({ lang }: { lang: Lang }) {
     }
   }
 
-  function chooseMethod(next: "password" | "register" | "forgot" | "link") {
+  function chooseMethod(next: LoginMethod) {
     setMethod(next);
     setError("");
     dropPress();
@@ -325,13 +311,10 @@ export function ShopAccount({ lang }: { lang: Lang }) {
     }
   }
 
-  const date = (value: string) => formatDateTime(value);
-
   const waiting = !googleReturn && !resetToken && !loginToken && account === undefined;
-  const showSignIn = !googleReturn && !resetToken && !loginToken && account === null;
   return (
-    <div className={cn(shopOrderPageClass, waiting && shopFillClass, showSignIn && "store-signin max-w-250")}>
-      <ShopTextLink href={`/${LANG_PATHS[lang]}shop/`}>← {t.backToShop}</ShopTextLink>
+    <div className={cn(shopOrderPageClass, waiting && shopFillClass, showsLoginForm && "store-signin max-w-250")}>
+      <ShopTextLink href={localePath(lang, "/shop/")}>← {t.backToShop}</ShopTextLink>
       <ShopHero eyebrow={t.accountEyebrow} title={t.accountTitle}>
         {t.accountDescription}
       </ShopHero>
@@ -399,15 +382,7 @@ export function ShopAccount({ lang }: { lang: Lang }) {
               </ToggleGroupItem>
             ))}
           </ToggleGroup>
-          <p className={shopTextClass}>
-            {method === "link"
-              ? t.loginHint
-              : method === "register"
-                ? t.registerHint
-                : method === "forgot"
-                  ? t.forgotHint
-                  : t.passwordLoginHint}
-          </p>
+          <p className={shopTextClass}>{loginAction.hint}</p>
           {/* The form and the Turnstile widget stay mounted: switching modes or sending an email never re-renders the widget. */}
           <form
             ref={loginForm}
@@ -420,13 +395,7 @@ export function ShopAccount({ lang }: { lang: Lang }) {
                 return setQueued(true);
               }
               setQueued(false);
-              void (method === "link"
-                ? sendLink()
-                : method === "register"
-                  ? register()
-                  : method === "forgot"
-                    ? sendReset()
-                    : signInWithPassword());
+              void submitLogin();
             }}
           >
             {sentMessage ? (
@@ -466,7 +435,6 @@ export function ShopAccount({ lang }: { lang: Lang }) {
                       id="shop-login-password"
                       autoComplete={method === "register" ? "new-password" : "current-password"}
                       required
-                      maxLength={ACCOUNT_PASSWORD_MAX * 2}
                       value={password}
                       onChange={(event) => {
                         dropPress();
@@ -482,7 +450,6 @@ export function ShopAccount({ lang }: { lang: Lang }) {
                       id="shop-login-password-again"
                       autoComplete="new-password"
                       required
-                      maxLength={ACCOUNT_PASSWORD_MAX * 2}
                       value={passwordAgain}
                       onChange={(event) => {
                         dropPress();
@@ -498,23 +465,7 @@ export function ShopAccount({ lang }: { lang: Lang }) {
             {!sentMessage && (
               <ShopActions>
                 <ShopButton className="w-full" type="submit" disabled={sending} loading={holding}>
-                  {holding
-                    ? t.humanCheck
-                    : method === "link"
-                      ? sending
-                        ? t.loginSending
-                        : t.loginButton
-                      : method === "forgot"
-                        ? sending
-                          ? t.forgotSending
-                          : t.forgotButton
-                        : method === "register"
-                          ? sending
-                            ? t.registering
-                            : t.registerButton
-                          : sending
-                            ? t.verifying
-                            : t.passwordLoginButton}
+                  {holding ? t.humanCheck : loginAction.label}
                 </ShopButton>
               </ShopActions>
             )}
@@ -643,7 +594,9 @@ export function ShopAccount({ lang }: { lang: Lang }) {
                     </ShopStatus>
                   </div>
                   <ShopMeta>
-                    <ShopMetaRow label={t.subscriptionEnds}>{date(subscription.currentPeriodEnd)}</ShopMetaRow>
+                    <ShopMetaRow label={t.subscriptionEnds}>
+                      {formatDateTime(subscription.currentPeriodEnd)}
+                    </ShopMetaRow>
                     <ShopMetaRow label={subscription.trial ? t.trial.paidPeriod : t.period}>
                       {intl("periodValue", { days: subscription.periodDays })}
                       {subscription.provider === "usdt" ? (
@@ -704,7 +657,7 @@ export function ShopAccount({ lang }: { lang: Lang }) {
                         variant="outline"
                         render={
                           <Link
-                            href={`/${LANG_PATHS[lang]}shop/renew/?t=${encodeURIComponent(subscription.renewToken)}`}
+                            href={localePath(lang, `/shop/renew/?t=${encodeURIComponent(subscription.renewToken)}`)}
                           />
                         }
                       >
@@ -739,7 +692,7 @@ export function ShopAccount({ lang }: { lang: Lang }) {
                       <ShopOrderCode>{order.id}</ShopOrderCode>
                     </ShopMetaRow>
                     <ShopMetaRow label={t.createdAt}>
-                      {date(order.created)}
+                      {formatDateTime(order.created)}
                       {/* A card amount without its currency cannot be read: none rather than a guessed one. */}
                       {(order.provider !== "stripe" || order.currency) &&
                         ` · ${formatAmount(order.priceCents, order.provider, order.currency, lang)}`}
@@ -784,7 +737,7 @@ export function ShopAccount({ lang }: { lang: Lang }) {
                     {/* An order still awaiting payment is paid on its order page, so that is the button that stands out. */}
                     <ShopButton
                       variant={order.status === "pending" ? "default" : "outline"}
-                      render={<Link href={`/${LANG_PATHS[lang]}shop/orders/?id=${encodeURIComponent(order.id)}`} />}
+                      render={<Link href={localePath(lang, `/shop/orders/?id=${encodeURIComponent(order.id)}`)} />}
                     >
                       {order.status === "pending" ? t.payOrder : t.viewOrder}
                       <span aria-hidden="true">→</span>
@@ -798,6 +751,41 @@ export function ShopAccount({ lang }: { lang: Lang }) {
       )}
     </div>
   );
+}
+
+/** Preview a link without spending it. A temporary failure still allows a manual confirmation. */
+function useLoginLink(mode: "login" | "reset", token: string, lang: Lang, onRejected: (message: string) => void) {
+  const { t, intl } = useShopCopy();
+  // undefined: still asking; null: the backend cannot say which mailbox.
+  const [email, setEmail] = useState<string | null | undefined>(undefined);
+  // Registration confirmation link: the copy says "complete registration" rather than "log in".
+  const [registers, setRegisters] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    peekLoginWithRetry(token, controller.signal, lang)
+      .then((next) => {
+        if (controller.signal.aborted) return;
+        if (mode === "reset" && !next.reset) {
+          forgetLoginToken();
+          onRejected(t.resetNotReset);
+          return;
+        }
+        setEmail(next.email);
+        setRegisters(next.register);
+      })
+      .catch((cause: unknown) => {
+        if (controller.signal.aborted) return;
+        if (cause instanceof ShopApiError && cause.status === 400) {
+          forgetLoginToken();
+          onRejected(describeShopError(cause, lang, { t, intl }));
+        } else {
+          setEmail(null);
+        }
+      });
+    return () => controller.abort();
+  }, [mode, token, lang, onRejected, t, intl]);
+
+  return { email, registers };
 }
 
 /**
@@ -819,32 +807,9 @@ function ShopLoginConfirm({
   onRejected: (message: string) => void;
 }) {
   const { t, intl } = useShopCopy();
-  // undefined: still asking; null: the backend cannot say which mailbox.
-  const [email, setEmail] = useState<string | null | undefined>(undefined);
-  // Registration confirmation link: the copy says "complete registration" rather than "log in".
-  const [registers, setRegisters] = useState(false);
+  const { email, registers } = useLoginLink("login", token, lang, onRejected);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    const controller = new AbortController();
-    peekLoginWithRetry(token, controller.signal, lang)
-      .then((next) => {
-        if (controller.signal.aborted) return;
-        setEmail(next.email);
-        setRegisters(next.register);
-      })
-      .catch((cause: unknown) => {
-        if (controller.signal.aborted) return;
-        if (cause instanceof ShopApiError && cause.status === 400) {
-          forgetLoginToken();
-          onRejected(describeShopError(cause, lang, { t, intl }));
-        } else {
-          setEmail(null);
-        }
-      });
-    return () => controller.abort();
-  }, [token, lang, onRejected, t, intl]);
 
   async function confirm() {
     if (busy) return;
@@ -978,7 +943,6 @@ function ShopPasswordPanel({ lang, hasPassword, onSaved }: { lang: Lang; hasPass
                 id="shop-password-current"
                 autoComplete="current-password"
                 aria-describedby="shop-password-current-hint"
-                maxLength={ACCOUNT_PASSWORD_MAX * 2}
                 value={current}
                 onChange={(event) => setCurrent(event.target.value)}
                 disabled={busy}
@@ -997,7 +961,6 @@ function ShopPasswordPanel({ lang, hasPassword, onSaved }: { lang: Lang; hasPass
               autoComplete="new-password"
               aria-describedby="shop-password-new-hint"
               required
-              maxLength={ACCOUNT_PASSWORD_MAX * 2}
               value={next}
               onChange={(event) => setNext(event.target.value)}
               disabled={busy}
@@ -1009,7 +972,6 @@ function ShopPasswordPanel({ lang, hasPassword, onSaved }: { lang: Lang; hasPass
               id="shop-password-again"
               autoComplete="new-password"
               required
-              maxLength={ACCOUNT_PASSWORD_MAX * 2}
               value={again}
               onChange={(event) => setAgain(event.target.value)}
               disabled={busy}
@@ -1046,36 +1008,11 @@ function ShopPasswordReset({
   onRejected: (message: string) => void;
 }) {
   const { t, intl } = useShopCopy();
-  // undefined: still asking; null: could not ask (temporary failure), submitting still works.
-  const [email, setEmail] = useState<string | null | undefined>(undefined);
+  const { email } = useLoginLink("reset", token, lang, onRejected);
   const [password, setPassword] = useState("");
   const [again, setAgain] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    const controller = new AbortController();
-    peekLoginWithRetry(token, controller.signal, lang)
-      .then((next) => {
-        if (controller.signal.aborted) return;
-        if (!next.reset) {
-          forgetLoginToken();
-          onRejected(t.resetNotReset);
-          return;
-        }
-        setEmail(next.email);
-      })
-      .catch((cause: unknown) => {
-        if (controller.signal.aborted) return;
-        if (cause instanceof ShopApiError && cause.status === 400) {
-          forgetLoginToken();
-          onRejected(describeShopError(cause, lang, { t, intl }));
-        } else {
-          setEmail(null);
-        }
-      });
-    return () => controller.abort();
-  }, [token, lang, onRejected, t, intl]);
 
   async function submit() {
     if (busy) return;
@@ -1127,7 +1064,6 @@ function ShopPasswordReset({
               id="shop-reset-password"
               autoComplete="new-password"
               required
-              maxLength={ACCOUNT_PASSWORD_MAX * 2}
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               disabled={busy}
@@ -1139,7 +1075,6 @@ function ShopPasswordReset({
               id="shop-reset-password-again"
               autoComplete="new-password"
               required
-              maxLength={ACCOUNT_PASSWORD_MAX * 2}
               value={again}
               onChange={(event) => setAgain(event.target.value)}
               disabled={busy}
@@ -1218,7 +1153,7 @@ function ShopGoogleFinish({
     finishGoogleLogin(code, state, lang)
       .then((result) => {
         if (result.lang !== lang) {
-          window.location.replace(withBase(`${LANG_PATHS[result.lang]}shop/account/`));
+          window.location.replace(localePath(result.lang, "/shop/account/"));
           return;
         }
         forgetLoginToken();

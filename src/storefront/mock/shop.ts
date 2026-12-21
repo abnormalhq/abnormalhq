@@ -85,7 +85,7 @@ export const SEAT_PRODUCT: SeatProduct = {
  * "Use my own domain": how many domains of their own a buyer of each demo plan may connect (mail's `customDomains`, recorded on
  * the order). The monthly plan allows one and the seat plan two; the one-time plan none.
  */
-export const MOCK_CUSTOM_DOMAINS: Readonly<Record<string, number>> = {
+const MOCK_CUSTOM_DOMAINS: Readonly<Record<string, number>> = {
   [SUBSCRIPTION_PRODUCT.id]: 1,
   [SEAT_PRODUCT.id]: 2,
 };
@@ -225,7 +225,7 @@ const GOOGLE_COOKIE = "mailhq_shop_google";
 const GOOGLE_TOKEN = /^[A-Za-z0-9_-]{1,512}\.[A-Za-z0-9_-]{1,1024}\.[A-Za-z0-9_-]{43}$/;
 const GOOGLE_COOKIE_PATH = "/api/shop/account/google";
 /** Local "Sign in with Google" is always this Google account (a Gmail address: mail only auto-links or opens accounts for Google-managed mailboxes). */
-export const MOCK_GOOGLE_EMAIL = "google.buyer@gmail.com";
+const MOCK_GOOGLE_EMAIL = "google.buyer@gmail.com";
 
 interface StoredOrder {
   buyerHash: string;

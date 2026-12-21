@@ -5,18 +5,18 @@ import { CopyButton } from "~/components/ui/copy-button";
 import { Prose } from "~/components/ui/prose";
 import { ShopHero, ShopTextLink, shopPageClass } from "./ShopParts";
 import { copy } from "~/storefront/copy";
-import { LANG_PATHS, storePath, type GuideBlock, type GuideCopy, type Lang } from "~/storefront/i18n";
-import { withBase } from "~/storefront/site";
+import { localePath } from "~/i18n/paths";
+import type { GuideBlock, GuideCopy, Lang } from "~/storefront/i18n";
 import { Toc } from "~/components/ui/toc";
-import { RichText } from "~/components/RichText";
+import { RichTextBlock } from "~/components/RichText";
 
 export function Guide({ lang }: { lang: Lang }) {
   const t = copy[lang].guide;
-  const base = withBase(LANG_PATHS[lang]);
+  const base = localePath(lang, "/");
 
   return (
     <div className={shopPageClass}>
-      <ShopTextLink href={storePath(lang)}>← {t.back}</ShopTextLink>
+      <ShopTextLink href={localePath(lang, "/redeem/")}>← {t.back}</ShopTextLink>
       <ShopHero eyebrow={t.eyebrow} title={t.heading}>
         {t.lede}
       </ShopHero>
@@ -111,22 +111,5 @@ function Block({ block, base, copy }: { block: GuideBlock; base: string; copy: G
       </dl>
     );
   }
-  if ("p" in block) {
-    return (
-      <p>
-        <RichText text={block.p} base={base} />
-      </p>
-    );
-  }
-  const items = "ol" in block ? block.ol : block.ul;
-  const List = "ol" in block ? "ol" : "ul";
-  return (
-    <List>
-      {items.map((item, index) => (
-        <li key={index}>
-          <RichText text={item} base={base} />
-        </li>
-      ))}
-    </List>
-  );
+  return <RichTextBlock block={block} base={base} />;
 }

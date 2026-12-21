@@ -12,8 +12,6 @@
 import { site, type Lang } from "~/data/site.ts";
 import { localePath } from "~/i18n/paths.ts";
 
-export const legacyHosts: readonly string[] = ["onboard.abnormalhq.com"];
-
 /** Files that keep their path on the main site. */
 const SAME_PATH = new Set(["/llms.txt", "/robots.txt", "/sitemap.xml"]);
 /** The old Markdown versions: /md/index.md, /md/en/guide.md and so on. */
@@ -40,7 +38,7 @@ export function legacyPath(pathname: string): string {
 /** The redirect for a request to the old storefront's host; undefined for any other host. */
 export function legacyRedirect(request: Request): Response | undefined {
   const url = new URL(request.url);
-  if (!legacyHosts.includes(url.hostname)) return undefined;
+  if (url.hostname !== "onboard.abnormalhq.com") return undefined;
   // The origin is fixed and the path is assigned on its own, so no path can change the host.
   const target = new URL(site.url);
   target.pathname = legacyPath(url.pathname);

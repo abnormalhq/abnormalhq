@@ -17,7 +17,7 @@ export function cardPollDelay(attempts: number): number {
   return Math.min(CARD_POLL_MAX_MS, Math.round(CARD_POLL_MS * 1.5 ** Math.max(0, attempts - CARD_POLL_QUICK)));
 }
 
-export type OrderStepStatus = "complete" | "current" | "upcoming";
+type OrderStepStatus = "complete" | "current" | "upcoming";
 export type OrderStep = { key: "placed" | "pay" | "code" | "done"; status: OrderStepStatus };
 
 /**

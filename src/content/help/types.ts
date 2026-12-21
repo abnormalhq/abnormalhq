@@ -32,7 +32,7 @@ export type HelpSlug = (typeof helpSlugs)[number];
 
 /** The groups of the index page. */
 export const helpCategoryIds = ["start", "apps", "security", "mail", "billing", "privacy"] as const;
-export type HelpCategoryId = (typeof helpCategoryIds)[number];
+type HelpCategoryId = (typeof helpCategoryIds)[number];
 
 /**
  * A local illustration or screenshot, with localized alternative text and a visible caption.
@@ -49,13 +49,10 @@ export interface DocImage {
   dark?: { src: `/screens/${string}.webp`; srcSet: string };
 }
 
+export type TextBlock = { p: string } | { ol: readonly string[] } | { ul: readonly string[] };
+
 /** Paragraphs, lists, captioned images, or commands with a copy button (`label` says where to type them). */
-export type DocBlock =
-  | { p: string }
-  | { ol: readonly string[] }
-  | { ul: readonly string[] }
-  | { image: DocImage }
-  | { code: string; label: string };
+export type DocBlock = TextBlock | { image: DocImage } | { code: string; label: string };
 
 export interface DocSection {
   title: string;
@@ -89,43 +86,13 @@ export interface HelpContent {
   articles: readonly HelpArticle[];
 }
 
-/** The security and privacy overview: one document of the same shape as an article. */
-export interface SecurityContent {
+/** The security overview and the Claude connector guide both record when their sources were last checked. */
+export interface ReviewedContent {
   title: string;
   summary: string;
-  /** YYYY-MM-DD: when the statements were last checked against mail's documentation and the privacy policy. */
+  /** YYYY-MM-DD. */
   reviewed: string;
   sections: readonly DocSection[];
-}
-
-/**
- * The Claude connector page (/claude/): how to connect Claude to the admin console's MCP server, written from mail's
- * docs/mcp.md and docs/api.md and the privacy policy. The same shape as the security overview.
- */
-export interface ConnectorContent {
-  title: string;
-  summary: string;
-  /** YYYY-MM-DD: when the statements were last checked against mail's documentation and the privacy policy. */
-  reviewed: string;
-  sections: readonly DocSection[];
-}
-
-/**
- * A block of code on the developer documentation, shown exactly as written: no markup, no link resolution, never translated.
- * `language` names the fence in the Markdown version.
- */
-export type CodeBlock = { code: string; language: "sh" | "js" | "json" };
-/**
- * The developer documentation's blocks: the articles' (one-line commands included), plus multi-line code, told apart from a
- * command by `language`. In its text `inline code` in backticks is allowed too.
- */
-export type DevDocBlock = DocBlock | CodeBlock;
-
-export interface DevDocSection {
-  title: string;
-  blocks: readonly DevDocBlock[];
-  /** Generated content shown at the end of the section, after its blocks: the error code table or the endpoint list. */
-  slot?: "errors" | "reference";
 }
 
 /** The page path of an article, without the language prefix. */

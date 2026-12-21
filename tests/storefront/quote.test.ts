@@ -10,7 +10,7 @@ import {
   seatUsdtPrice,
   SHOP_PRICE_MAX_CENTS,
 } from "~/storefront/lib/catalog";
-import { LANGS } from "~/storefront/i18n";
+import { langs } from "~/i18n/paths";
 import {
   parsePurchaseQuote,
   QUOTE_DEBOUNCE_MS,
@@ -288,7 +288,7 @@ test("contract: version 4's plan kinds, seat limits, refusal codes and languages
   expect(parseRefusal({ ...rangeRefusal, index: 1 }).details).toStrictEqual({ min: 2, max: 5, index: 1 });
   // The fields of a refusal, and its texts in exactly the page languages.
   expect(contract.shop.refusalFields).toStrictEqual(["error", "code", "messages"]);
-  expect(contract.shop.refusalLanguages.toSorted()).toStrictEqual([...LANGS].toSorted());
+  expect(contract.shop.refusalLanguages.toSorted()).toStrictEqual([...langs].toSorted());
 });
 
 test("contract: the quote's fields and a seat plan's explicit fields are read one by one, as the contract lists them", async () => {
@@ -427,7 +427,7 @@ test("quote client: one POST with the plan, the ways of paying and the quantity,
   expect(both[0]!.body).toStrictEqual({ productId: PLAN, providers: ["usdt", "stripe"], quantity: 7 });
 
   // A way of paying that cannot take the order is said in its entry, in the page language; the other is priced.
-  for (const lang of LANGS) {
+  for (const lang of langs) {
     respond(wire(quote, unavailable("stripe")));
     const mixed = await quotePurchase(bothAsk, undefined, lang);
     expect(mixed.prices[0]).toMatchObject({ available: true, provider: "usdt", totalCents: 420 });
@@ -707,7 +707,7 @@ test("coupon preview: a seat quantity mail does not sell is its own refusal, nev
     // And never "this code can't be used": the code was not judged.
     expect(text).not.toBe(t.couponInvalid);
   }
-  for (const lang of LANGS)
+  for (const lang of langs)
     expect(shopIntl[lang]("couponSeatRange", { min: 3, max: 3, rangeForm: "exact" })).toMatch(/3/);
   expect(shopIntl.en("couponSeatRange", { min: 1, max: 1, rangeForm: "exact" })).toBe(
     "This plan sells exactly 1 mailbox. Adjust the quantity, then apply the code again.",
@@ -952,7 +952,7 @@ test("board: the rate limit stops every request until Retry-After has passed, th
 });
 
 test("board: a coded refusal is mail's answer (shown in the page language, remembered); any other failure is only a missing quote", async () => {
-  for (const lang of LANGS) {
+  for (const lang of langs) {
     const { quotes, sent, view, settle } = board({ lang });
     quotes.want("plan:usdt", ask);
     sent[0]!.reject(refusalError(totalRefusal));
@@ -1176,7 +1176,7 @@ test("figure: mail's quote is shown as it is; without one the page's estimate st
   expect(seatTotals(seatPlan, 7, { card: true, usdt: true })).toMatchObject({ card: 1393, usdt: 420 });
 
   // The card says which it is in both languages, and says what later periods cost only with mail's number.
-  for (const lang of LANGS) {
+  for (const lang of langs) {
     const t = shopCopy[lang];
     const intl = shopIntl[lang];
     expect(t.seatQuoted).not.toBe(t.seatEstimate);

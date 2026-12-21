@@ -2,12 +2,12 @@
  * Claude 连接器页面（/zh/claude/），中文。来源与英文版相同（见 en.ts 的说明）；两种语言逐块对应，tests/claude-page.test.ts 会检查。
  */
 import { site } from "~/data/site.ts";
-import type { ConnectorContent } from "~/content/help/types.ts";
+import type { ReviewedContent } from "~/content/help/types.ts";
 import { claudeCodeAdd, claudeCodeRemove, connectorUrl } from "./commands.ts";
 
 const support = `[${site.contact.email}](mailto:${site.contact.email})`;
 
-export const claudeZh: ConnectorContent = {
+export const claudeZh: ReviewedContent = {
   title: "Claude 连接器：Abnormal Mail",
   summary:
     "让 Claude 帮你打理 Abnormal 管理控制台里的工作区：域名、邮箱、转发、别名、邮件列表等，说一句话就行。这里说明需要什么、怎么连接、Claude 能做什么不能做什么，以及怎么断开。",
