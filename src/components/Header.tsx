@@ -16,7 +16,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
-import { linksFor, type Lang } from "~/data/site";
+import { doppelConsole, linksFor, type Lang } from "~/data/site";
 import { isCurrentSection, localePath, publicPath, switchHref } from "~/i18n/paths";
 import type { Copy } from "~/i18n/types";
 import { Icon } from "./Icon";
@@ -63,8 +63,14 @@ export function Header({
   const links = linksFor(lang);
   // An entry is a section of the home page (anchor) or a page of its own (path), such as the pricing page.
   const normalizedPath = pathname.endsWith("/") ? pathname : `${pathname}/`;
+  const onDoppel = isCurrentSection(normalizedPath, links.doppel);
+  const primary = onDoppel ? { href: doppelConsole, label: copy.console } : { href: links.shop, label: copy.buy };
+  const redeem = onDoppel ? doppelConsole : links.redeem;
   // Only the entries that are pages of their own can be current: the home page's sections are anchors on one long page.
   const nav = copy.nav.map(({ anchor, path, label }) => {
+    if (onDoppel && (path === "/pricing/" || path === "/download/")) {
+      return { NavLink: "a" as const, href: path === "/pricing/" ? "#plans" : "#downloads", label, current: false };
+    }
     const href = localePath(lang, path ?? `/#${anchor}`);
     // Native section links fire hashchange, which also unmounts the player when leaving the video.
     return {
@@ -190,14 +196,14 @@ export function Header({
                 </span>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem render={<a href={links.redeem} />} className="p-3">
+              <DropdownMenuItem render={<a href={redeem} />} className="p-3">
                 <TicketIcon />
                 {copy.haveCode}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-          <Button size="lg" className="max-sm:hidden" render={<a href={links.shop} />}>
-            {copy.buy}
+          <Button size="lg" className="max-sm:hidden" render={<a href={primary.href} />}>
+            {primary.label}
             <ArrowRightIcon className="size-4" aria-hidden="true" />
           </Button>
           <IconButton
@@ -245,11 +251,11 @@ export function Header({
           >
             {copy.loginWebmail} <BrandArrow className="size-3.5 text-muted-foreground" />
           </a>
-          <a className="flex min-h-14 items-center border-b border-border text-lead font-medium" href={links.redeem}>
+          <a className="flex min-h-14 items-center border-b border-border text-lead font-medium" href={redeem}>
             {copy.haveCode}
           </a>
-          <Button size="lg" className="mt-8 w-full" render={<a href={links.shop} />}>
-            {copy.buy}
+          <Button size="lg" className="mt-8 w-full" render={<a href={primary.href} />}>
+            {primary.label}
           </Button>
         </Container>
       </nav>

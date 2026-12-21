@@ -1,6 +1,7 @@
 import type { Lang } from "~/data/site";
 import { liveCatalog } from "~/storefront/server";
-import { compareMarkdown, pricingMarkdown } from "./markdown";
+import { liveDoppelCatalog } from "./doppel-live";
+import { compareMarkdown, doppelMarkdown, pricingMarkdown } from "./markdown";
 import { markdownResponse } from "./markdown-response";
 import { pageFor } from "./pages";
 
@@ -10,6 +11,10 @@ import { pageFor } from "./pages";
  */
 export async function pricingMarkdownResponse(lang: Lang): Promise<Response> {
   return markdownResponse(pageFor(lang, "/pricing/"), pricingMarkdown(lang, await liveCatalog(lang)));
+}
+
+export async function doppelMarkdownResponse(lang: Lang): Promise<Response> {
+  return markdownResponse(pageFor(lang, "/doppel/"), doppelMarkdown(lang, await liveDoppelCatalog()));
 }
 
 /** Markdown response of the comparison page, which reads the catalog for Abnormal Mail's storage, trial and own domains. */

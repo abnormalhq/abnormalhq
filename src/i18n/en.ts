@@ -6,12 +6,14 @@ export const en: CopyMessages = {
   dot: ".",
   space: " ",
   meta: {
-    title: "Abnormal Mail — Email, made simple",
+    title: "Abnormal — Email and browser automation for multiple identities",
     description:
-      "Abnormal Mail brings email, calendars and contacts together in one private inbox. Choose an @abnormalhq.com address or bring your own domain on eligible plans.",
-    socialTitle: "Abnormal Mail — Email, made simple.",
-    socialDescription: "A private inbox for your mail, calendar and contacts, on the web and in your favorite apps.",
-    socialImageAlt: "Abnormal Mail — Email, made simple. An inbox with folders, a message list and a reading pane.",
+      "Use a different address for each role in Abnormal Mail. Run browser tasks on your own devices with separate settings and sign-ins for each Doppel identity.",
+    socialTitle: "Abnormal — One person. Many identities.",
+    socialDescription:
+      "Choose an address for each role in Mail. Keep browser settings and sign-ins separate on your own devices with Doppel.",
+    socialImageAlt:
+      "Abnormal identity examples. A studio uses Mail for client replies and Doppel to check its portfolio.",
   },
   skipLink: "Skip to main content",
   brandLabel: "Abnormal home",
@@ -20,7 +22,8 @@ export const en: CopyMessages = {
     navLabel: "Main navigation",
     mobileNavLabel: "Mobile navigation",
     nav: [
-      { anchor: "mail", label: "Features" },
+      { anchor: "mail", label: "Mail" },
+      { path: "/doppel/", label: "Doppel" },
       { path: "/pricing/", label: "Pricing" },
       { path: "/security/", label: "Security" },
       { path: "/download/", label: "Download" },
@@ -30,7 +33,8 @@ export const en: CopyMessages = {
     closeMenu: "Close menu",
     login: "Log in",
     account: "My account",
-    buy: "Get started",
+    buy: "Get a mailbox",
+    console: "Open console",
     haveCode: "I have a code",
     loginWebmail: "Log in to Abnormal Mail",
     accountNote: "Set up and manage the mailboxes you bought.",
@@ -55,19 +59,46 @@ export const en: CopyMessages = {
     webmailLink: "Log in to Abnormal Mail",
   },
   products: {
-    title: "Products",
-    eyebrow: "Our products",
+    titleLines: ["One person.", "Many identities."],
     items: [
       {
         name: "Mail",
-        description:
-          "A calm home for your mail, calendar and contacts. One address for everyday life, a team or your own domain.",
-        note: "Browser, desktop and your favourite mail client.",
+        description: "Choose the right address for each role in Mail.",
         action: "Explore Mail",
         link: "mail",
       },
+      {
+        name: "Doppel",
+        description:
+          "Use Doppel to run browser tasks on your device with separate settings and sign-ins for each identity.",
+        action: "Explore Doppel",
+        link: "doppel",
+      },
     ],
-    principle: "Different tools. The same care for the everyday.",
+    exampleLabel: "Examples",
+    examples: [
+      {
+        role: "Studio",
+        address: "hello@studio.example",
+        mail: "Reply to a client from the studio inbox",
+        page: "studio.example/work",
+        task: "Check the portfolio as a visitor",
+      },
+      {
+        role: "Personal",
+        address: "lin@example.com",
+        mail: "Reply to a hiking invitation",
+        page: "park.example/trails",
+        task: "Check trail opening times",
+      },
+      {
+        role: "Club",
+        address: "team@club.example",
+        mail: "Invite members to the next book club",
+        page: "club.example/join",
+        task: "Test the book club signup form",
+      },
+    ],
     status: "Mail service status",
   },
   video: {
@@ -125,7 +156,10 @@ export const en: CopyMessages = {
   },
   features: {
     title: "Meet Abnormal Mail.",
-    intro: ["Mail from people lands in Primary.", "Newsletters and notifications wait in their own tabs."],
+    intro: [
+      "Read mail from all your inboxes in one place.",
+      "Reply to clients, friends and club members from different addresses.",
+    ],
     items: [
       {
         icon: "inbox",
@@ -531,6 +565,26 @@ export const en: CopyMessages = {
     help: "Visit the help center",
     items: [
       {
+        question: "Do I need both Mail and Doppel?",
+        answer:
+          "You can use either product on its own. Mail plans and Doppel worker licenses are purchased separately. You can link a mailbox you have access to when you create a Doppel identity. This does not sign you in to Mail or give the worker access to your inbox.",
+      },
+      {
+        question: "Can I use Doppel without a connection to the console?",
+        answer:
+          "Activate your installation online first. You can then open a temporary browser window for manual use with a cached license for up to 24 hours, limited by your remaining plan time. Tasks, API access and cloud backup require a console connection. The site you visit may still need internet access.",
+      },
+      {
+        question: "Can Doppel remember a website sign-in?",
+        answer:
+          "Yes, if the site allows it. Choose an identity and sign in yourself on its device. That browser profile can keep the session until the website expires it. Choose a temporary session to start fresh.",
+      },
+      {
+        question: "Can I move an identity to another device?",
+        answer:
+          "Profiles stay on the device by default. Optional encrypted cloud backup saves the identity’s session and site data. It excludes saved passwords, extensions and cache. Run a task and check the backup time before switching to a compatible worker with the same key. We cannot recover a lost key. Some sites will ask you to sign in again.",
+      },
+      {
         question: "Which email addresses can I choose?",
         answer:
           "Choose an available name at @abnormalhq.com. You can check it beside the plans above. The address becomes yours when you finish setting up the mailbox.",
@@ -624,6 +678,63 @@ export const en: CopyMessages = {
     policyLink: "Read the Privacy Policy",
     helpLink: "Go to the help center",
   },
+  doppel: {
+    metaTitle: "Doppel — Browser automation for multiple identities",
+    title: "A browser profile for each identity",
+    lead: "Run browser tasks on your own device. Choose an identity to reuse its settings and any sign-in the site remembers. Choose a temporary session to start fresh.",
+    plans: "Plans",
+    downloads: "Downloads",
+    guide: "Read the setup guide",
+    agent:
+      "The Doppel Worker plugin for Codex and Claude Code runs the browser-tasks skill over MCP. API and agent access to each identity is off until you enable it.",
+    agentGuide: "Install from the plugin marketplace",
+    pairing: {
+      title: "One event, two identities",
+      body: "Create speaker and attendee identities to test both signup forms. You can link each to a different Mail mailbox and check the confirmations there yourself. Linking a mailbox gives the worker no access to its messages.",
+      manage: "Manage identities",
+      action: "Explore Abnormal Mail",
+    },
+    activate: "Activate a code",
+    billing:
+      "Pay once for 30 days. Your license activates on the signed-in account in the selected workspace. To prevent misuse, Solo and Team start with Standard site access. Check the console for the current list of blocked domains.",
+    period: "per 30 days",
+    checkout: { solo: "Choose Solo", team: "Choose Team" },
+    capacity: { solo: "Up to 5 workers", team: "Up to 20 workers" },
+    closed: "Checkout is unavailable. You can still redeem an activation code in the console.",
+    unavailable: "We couldn’t load current prices or downloads. Check availability in the console.",
+    setup:
+      "Download the worker and matching closed-source kernel. Check both SHA-256 hashes before installing. Downloads are public. The commercial kernel requires a signed license for this installation.",
+    empty: "No download packages are listed yet.",
+    download: "Download",
+    platforms: {
+      worker: "Worker · Node.js 26.12+",
+      "mac-arm64": "Kernel · macOS on Apple silicon",
+      "linux-arm64": "Kernel · Linux arm64",
+    },
+    sample: {
+      title: "Speaker signup example",
+      open: "Open",
+      fill: "Email",
+      click: "Click",
+      extract: "Extract",
+      result: "Result",
+      confirmation: "Application received",
+    },
+    details: [
+      {
+        title: "Connect a device",
+        body: "Install Doppel Worker 0.5.0 or later and the matching kernel. Set the device token, kernel path and allowed sites. The first online launch binds this installation to your registration.",
+      },
+      {
+        title: "Set up an identity",
+        body: "Select a worker and save the viewport, language, time zone, timeout and headless setting. Tasks for this identity use those settings.",
+      },
+      {
+        title: "Sign in on the device",
+        body: "Open the site, sign in yourself and close the window within 10 minutes. The profile stays on this device unless you enable encrypted cloud backup.",
+      },
+    ],
+  },
   developers: {
     navLabel: "Developers",
   },
@@ -649,10 +760,12 @@ export const en: CopyMessages = {
   },
   footer: {
     backToTop: "Back to top",
-    productLabel: "Mail",
+    productLabel: "Products",
     supportLabel: "Support",
     contactLabel: "Contact",
     productLinks: [
+      { link: "mail", label: "Mail" },
+      { link: "doppel", label: "Doppel" },
       { link: "shop", label: "Buy a mailbox" },
       { link: "pricing", label: "Pricing" },
       { link: "compare", label: "Compare" },

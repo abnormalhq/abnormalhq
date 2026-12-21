@@ -118,7 +118,7 @@ for (const lang of ["zh", "en"] as const) {
   });
 }
 
-test("the promo uses the homepage headline and actions in each language", () => {
+test("the promo keeps the Mail headline and actions in each language", () => {
   for (const lang of langs) {
     const film = filmCopies[lang];
     const hero = copies[lang].hero.mail;

@@ -11,9 +11,9 @@
 
 ## Navigation
 
-The fixed header links to Features (the [product tour](home-page.md) at `#mail`), Pricing, Security, Download and Help. It includes the language switch, theme picker and a shop link. The login menu offers WebMail, the buyer account and code redemption. Below the `nav` breakpoint, a mobile menu groups the links. Escape closes the menu and restores focus to its button.
+The fixed header links to Mail (the [product tour](home-page.md) at `#mail`), Doppel, Pricing, Security, Download and Help. On the Doppel page, prices, downloads, activation and the console button lead to Doppel. Elsewhere the shop links lead to Mail. It includes the language switch, theme picker and a shop link. The login menu offers WebMail, the buyer account and code redemption. Below the `nav` breakpoint, a mobile menu groups the links. Escape closes the menu and restores focus to its button.
 
-The footer groups Mail, Support and Legal links. It also shows the support email when configured, the copyright year and the live service status when available. Its up arrow returns to the top of the current page at `#main`.
+The footer groups Products, Support and Legal links. It also shows the support email when configured, the copyright year and the live service status when available. Its up arrow returns to the top of the current page at `#main`.
 
 ## Desktop downloads
 

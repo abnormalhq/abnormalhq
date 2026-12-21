@@ -2,9 +2,10 @@
 
 ## Page structure
 
-`src/components/Home.tsx` assembles the English and Chinese home pages. Abnormal Mail is the public product. Doppel is private and stays out of the site.
+`src/components/Home.tsx` assembles the English and Chinese home pages. The page introduces Mail and Doppel together. Mail handles the addresses people use in different roles. Doppel can reuse a separate browser profile for each identity on the user's device. Temporary sessions start fresh. Both products can be used independently.
 
-- `Hero` (`#products`) introduces Abnormal Mail and links to the shop and `#demo`. `HeroTrial` adds the trial terms and a registration link when the catalog offers a trial.
+- `Hero` (`#products`) links to Mail at `#mail` and to the localized Doppel page. Three examples pair an email address with a browser task. Selecting a role only changes the illustration. It uses no personal data and never submits a task.
+- `MailIntro` (`#mail`) links to the shop and `#demo`. `HeroTrial` adds the trial terms and a registration link when the catalog offers a trial.
 - `ProductTour` in `Features.tsx` presents WebMail, followed by `Features` with expandable feature descriptions and a comparison link (`#features`, `#more`), security highlights (`#privacy`) and app setup links beside the phone screenshot (`#apps`).
 - `PricingSection` (`#pricing`) shows the [address check and live plan cards](pricing.md). Older links to `#start`, `#how-it-works` and `#services` still reach this section.
 - `Faq` (`#faq`) links to the help center and opens the inquiry dialog.

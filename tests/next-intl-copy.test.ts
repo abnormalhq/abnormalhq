@@ -1435,14 +1435,14 @@ test("metadata, Markdown headings and public paths retain both locale outputs", 
   const expected = {
     en: {
       canonical: "/",
-      socialTitle: "Abnormal Mail — Email, made simple.",
-      markdownTitle: "# Abnormal Mail — Email, made simple",
+      socialTitle: "Abnormal — One person. Many identities.",
+      markdownTitle: "# Abnormal — Email and browser automation for multiple identities",
       paths: ["/", "/pricing/", "/shop/", "/redeem/"],
     },
     zh: {
       canonical: "/zh/",
-      socialTitle: "Abnormal Mail — 让邮件回归简单。",
-      markdownTitle: "# Abnormal Mail — 让邮件回归简单",
+      socialTitle: "Abnormal — 一个人，多重身份。",
+      markdownTitle: "# Abnormal — 多重身份的邮箱与浏览器自动化",
       paths: ["/zh/", "/zh/pricing/", "/zh/shop/", "/zh/redeem/"],
     },
   } as const;

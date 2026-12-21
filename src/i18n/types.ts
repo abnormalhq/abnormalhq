@@ -107,6 +107,7 @@ export interface Copy {
     /** Buyer account (the storefront's /shop/account/): sign up, sign in, manage mailboxes and orders. */
     account: string;
     buy: string;
+    console: string;
     haveCode: string;
     loginWebmail: string;
     /** The sign-in menu distinguishes the buyer account from Webmail. */
@@ -139,10 +140,10 @@ export interface Copy {
     webmailLink: string;
   };
   products: {
-    title: string;
-    eyebrow: string;
-    items: readonly { name: string; description: string; note: string; action: string; link: LinkKey }[];
-    principle: string;
+    titleLines: readonly [string, string];
+    items: readonly { name: string; description: string; action: string; link: "mail" | "doppel" }[];
+    exampleLabel: string;
+    examples: readonly { role: string; address: string; mail: string; page: string; task: string }[];
     status: string;
   };
   /** The promo video section (src/components/PromoVideo.tsx); the video address is promoVideo in src/data/site.ts, and the section is not rendered without one. */
@@ -482,6 +483,38 @@ export interface Copy {
     /** At the foot of the page. */
     buy: string;
     pricingLink: string;
+  };
+  doppel: {
+    metaTitle: string;
+    title: string;
+    lead: string;
+    plans: string;
+    downloads: string;
+    guide: string;
+    agent: string;
+    agentGuide: string;
+    pairing: { title: string; body: string; action: string; manage: string };
+    activate: string;
+    billing: string;
+    period: string;
+    checkout: Record<"solo" | "team", string>;
+    capacity: Record<"solo" | "team", string>;
+    closed: string;
+    unavailable: string;
+    setup: string;
+    empty: string;
+    download: string;
+    platforms: Record<"worker" | "mac-arm64" | "linux-arm64", string>;
+    sample: {
+      title: string;
+      open: string;
+      fill: string;
+      click: string;
+      extract: string;
+      result: string;
+      confirmation: string;
+    };
+    details: readonly { title: string; body: string }[];
   };
   /** The developer documentation, on its own site (developersSite in src/data/site.ts): its name in the footer and in llms.txt. */
   developers: {
