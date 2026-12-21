@@ -16,9 +16,9 @@ import { pageUrls } from "./pages.ts";
 
 /** The manually chosen language; without this cookie the browser's Accept-Language decides. Shared by the three sites, the same name as mail's LOCALE_COOKIE. */
 export const langCookie = "abnormal_lang";
-export const langCookieMaxAge = 365 * 24 * 60 * 60;
+const langCookieMaxAge = 365 * 24 * 60 * 60;
 /** The domain the cookie is shared on: Domain is written only on this domain and its subdomains; local development and preview hosts keep it to themselves. */
-export const langCookieDomain = "abnormalhq.com";
+const langCookieDomain = "abnormalhq.com";
 
 const pageByUrl = new Map(pageUrls.map((page) => [page.url, page]));
 

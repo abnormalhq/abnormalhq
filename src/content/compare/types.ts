@@ -8,37 +8,16 @@ import type { Template } from "~/i18n/template.ts";
 export const rivals = ["gmail", "outlook", "icloud", "proton", "fastmail"] as const;
 export type Rival = (typeof rivals)[number];
 
-/** The rows of the table, top to bottom. */
-export const compareRows = [
-  "storage",
-  "free",
-  "adFree",
-  "ownDomain",
-  "masked",
-  "e2e",
-  "imap",
-  "sync",
-  "phone",
-  "desktop",
-  "attachments",
-] as const;
-export type CompareRow = (typeof compareRows)[number];
-
 /**
  * Rows that answer "does it have this" carry a mark as well as their words; the other rows (storage, the free plan, attachment
  * size) are amounts, which a mark would only blur.
  */
-export const markedRows = [
-  "adFree",
-  "ownDomain",
-  "masked",
-  "e2e",
-  "imap",
-  "sync",
-  "phone",
-  "desktop",
-] as const satisfies readonly CompareRow[];
+export const markedRows = ["adFree", "ownDomain", "masked", "e2e", "imap", "sync", "phone", "desktop"] as const;
 export type MarkedRow = (typeof markedRows)[number];
+
+/** The rows of the table, top to bottom. */
+export const compareRows = ["storage", "free", ...markedRows, "attachments"] as const;
+export type CompareRow = (typeof compareRows)[number];
 
 /** Yes; only on a paid plan, a business edition or with a condition the cell names; not offered. */
 export type CompareMark = "yes" | "partial" | "no";
@@ -50,7 +29,7 @@ export interface CompareSource {
 }
 
 /** One service's column in one language. */
-export interface RivalCopy {
+interface RivalCopy {
   name: string;
   /** Which plan the column describes: the free one, or the cheapest where there is none. */
   plan: string;

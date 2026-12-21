@@ -3,10 +3,12 @@
  * so this follows when the UI changes. src/lib/markdown.ts serves it at /md/redeem/, /md/zh/guide/ and so on, and lists it in llms.txt.
  * Plans and prices are fetched from mail at runtime and not hard-coded here; this only points at the catalog endpoint.
  */
-import { siteName, supportEmail } from "~/storefront/config.ts";
+import { supportEmail } from "~/storefront/config.ts";
 import { copy } from "~/storefront/copy.ts";
-import { LANG_PATHS, storePath, type GuideBlock, type Lang } from "~/storefront/i18n.ts";
-import { absoluteUrl } from "~/storefront/site.ts";
+import { type GuideBlock, type Lang } from "~/storefront/i18n.ts";
+import { absoluteUrl, site } from "~/data/site.ts";
+import { localePath } from "~/i18n/paths.ts";
+import { blockMarkdown, withAbsoluteLinks } from "~/lib/docs.ts";
 import { shopCopy } from "./shop-copy.ts";
 
 /** The storefront pages that have a Markdown version, by path without the language prefix. */
@@ -26,15 +28,7 @@ const catalogNote: Record<Lang, (url: string) => string> = {
     `The plans on sale, their prices and domains are in the [catalog](${url}) (JSON). \`fiatPriceMinor\` is the card price in the smallest unit of \`payment.stripe.currency\` and \`usdtPriceMinor\` the USDT price in hundredths of a USDT, 0 where the plan cannot be bought that way; \`available\` is \`false\` while the shop is closed. Plans sold per mailbox are listed under \`seatProducts\`: their prices are for one mailbox, and \`seatMin\` to \`seatMax\` of them can be bought. A plan with \`customDomains\` above 0 lets its buyer connect that many domains of their own.`,
 };
 
-type Kind = "home" | "guide" | "shop";
-const pageUrl = (lang: Lang, kind: Kind) => absoluteUrl(storePath(lang, kind === "home" ? undefined : `${kind}/`));
-
-/** Site links in copy are relative to the language root (RichText resolves them the same way on the page); Markdown needs full addresses. */
-function withAbsoluteLinks(text: string, lang: Lang): string {
-  return text.replace(/\]\(([^)\s]+)\)/g, (link, href: string) =>
-    /^(https?:|mailto:|#)/.test(href) ? link : `](${absoluteUrl(`${LANG_PATHS[lang]}${href}`)})`,
-  );
-}
+const pageUrl = (lang: Lang, path: StoreMarkdownPath) => absoluteUrl(localePath(lang, path));
 
 function homeMarkdown(lang: Lang): string {
   const t = copy[lang];
@@ -48,9 +42,9 @@ function homeMarkdown(lang: Lang): string {
     numbered([code, options, accounts, notify].map((step) => `**${step.label}**${colon[lang]}${step.hint}`)),
     `${t.submitNote} ${t.noscript}`,
     `## ${t.ui.guideTitle}`,
-    `${t.ui.guideDescription} [${t.ui.guideLink}](${pageUrl(lang, "guide")})`,
+    `${t.ui.guideDescription} [${t.ui.guideLink}](${pageUrl(lang, "/guide/")})`,
     `## ${shopCopy[lang].nav}`,
-    `${shopCopy[lang].description} [${shopCopy[lang].choose}](${pageUrl(lang, "shop")})`,
+    `${shopCopy[lang].description} [${shopCopy[lang].choose}](${pageUrl(lang, "/shop/")})`,
     `## ${t.help.title}`,
     ...t.help.items.flatMap((item) => [`### ${item.q}`, withAbsoluteLinks(item.a, lang)]),
     `## ${t.ui.supportTitle}`,
@@ -60,12 +54,10 @@ function homeMarkdown(lang: Lang): string {
 }
 
 function guideBlock(block: GuideBlock, lang: Lang): string {
-  if ("p" in block) return withAbsoluteLinks(block.p, lang);
-  if ("ol" in block) return numbered(block.ol.map((item) => withAbsoluteLinks(item, lang)));
   // The settings table reads as a list of "label: value" lines, host names in code so they copy cleanly.
   if ("settings" in block)
     return bullets(block.settings.map((row) => `${row.label}: ${row.copy ? `\`${row.value}\`` : row.value}`));
-  return bullets(block.ul.map((item) => withAbsoluteLinks(item, lang)));
+  return blockMarkdown(block, lang);
 }
 
 function guideMarkdown(lang: Lang): string {
@@ -87,12 +79,12 @@ function shopMarkdown(lang: Lang): string {
     t.description,
     `## ${t.choose}`,
     t.pricing,
-    catalogNote[lang](absoluteUrl("api/shop/catalog")),
+    catalogNote[lang](absoluteUrl("/api/shop/catalog")),
     `## ${t.processTitle}`,
     numbered(t.steps),
     t.expiryNote,
     t.browserNote,
-    `[${t.back}](${pageUrl(lang, "home")})`,
+    `[${t.back}](${pageUrl(lang, "/redeem/")})`,
   ]);
 }
 
@@ -105,5 +97,5 @@ export function storeMarkdown(lang: Lang, path: StoreMarkdownPath): string {
 /** The page titles llms.txt lists them under. */
 export function storeTitle(lang: Lang, path: StoreMarkdownPath): string {
   if (path === "/redeem/") return copy[lang].title;
-  return path === "/guide/" ? copy[lang].guide.title : `${shopCopy[lang].nav} · ${siteName}`;
+  return path === "/guide/" ? copy[lang].guide.title : `${shopCopy[lang].nav} · ${site.name}`;
 }

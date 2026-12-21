@@ -9,7 +9,7 @@ import { ShopMailboxManager } from "~/storefront/components/ShopMailboxManager";
 import { ShopOrder } from "~/storefront/components/ShopOrder";
 import type { AccountSeats } from "~/storefront/lib/shop";
 import { shopCopy, shopIntl } from "~/storefront/lib/shop-copy";
-import { accountResponse, ORDER_ID, orderResponse, usdtPayResponse } from "./fixtures/shop-contract";
+import { accountResponse, catalogResponse, ORDER_ID, orderResponse, usdtPayResponse } from "./fixtures/shop-contract";
 
 let lang: "en" | "zh";
 vi.mock("~/storefront/components/copy/hooks", () => ({
@@ -569,6 +569,37 @@ test("a stale seat order withdraws the address and a paid order never offers ano
   expect(panel.textContent).toContain(shopCopy.en.usdtPaid);
   expect(onPaid).toHaveBeenCalledOnce();
   expect(button(shopCopy.en.usdtCopyAmount)).toBeUndefined();
+});
+
+test.each([
+  ["password-login", null, shopCopy.en.passwordLoginButton],
+  ["login", shopCopy.en.passwordUseLink, shopCopy.en.loginButton],
+  ["forgot", shopCopy.en.forgotLink, shopCopy.en.forgotButton],
+  ["register", shopCopy.en.registerTab, shopCopy.en.registerButton],
+] as const)("the %s form submits only the fields that belong to it", async (route, toggle, label) => {
+  const posts: [string, unknown][] = [];
+  vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+    if (url.endsWith("/catalog")) return Response.json(catalogResponse);
+    if (url.endsWith("/account")) return Response.json({}, { status: 401 });
+    posts.push([url, JSON.parse(String(init.body))]);
+    return Response.json({ email: "buyer@example.test", claimed: 0 });
+  });
+  await show(createElement(ShopAccount, { lang }));
+  if (toggle) await click(toggle);
+  const email = "buyer@example.test";
+  const password = "example password";
+  await act(async () => {
+    for (const input of panel.querySelectorAll<HTMLInputElement>("form input")) {
+      const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+      set.call(input, input.type === "email" ? email : password);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+  });
+  const submit = panel.querySelector<HTMLButtonElement>('form button[type="submit"]')!;
+  expect(submit.textContent).toBe(label);
+  await act(async () => submit.click());
+  const body = route === "password-login" || route === "register" ? { email, password } : { email };
+  expect(posts).toEqual([[`/api/shop/account/${route}`, body]]);
 });
 
 for (const locale of ["en", "zh"] as const) {

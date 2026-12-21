@@ -8,7 +8,7 @@
 
 /** "pending" is no data yet (a new server, or a service not checked so far): the pages show nothing for it. */
 export const STATUS_STATES = ["up", "down", "maintenance", "pending"] as const;
-export type StatusState = (typeof STATUS_STATES)[number];
+type StatusState = (typeof STATUS_STATES)[number];
 
 export const STATUS_FIELDS = ["status", "days", "uptime", "updatedAt"] as const;
 

@@ -40,9 +40,9 @@ export type IconName =
   | "minus";
 
 /** Icon of a service card, drawn by ProductCard from this key; independent of the card's position in the list. */
-export type ProductIcon = "mail" | "domain" | "team" | "setup";
+type ProductIcon = "mail" | "domain" | "team" | "setup";
 
-export interface Product {
+interface Product {
   icon: ProductIcon;
   name: string;
   category: string;
@@ -57,13 +57,13 @@ export interface Product {
   featured?: boolean;
 }
 
-export interface LinkItem {
+interface LinkItem {
   link: LinkKey;
   label: string;
 }
 
 /** One screenshot of the screenshots section: its caption and the picture's text alternative. */
-export interface ScreenCopy {
+interface ScreenCopy {
   title: string;
   description: string;
   /** What the picture shows, for screen readers and when it does not load. */

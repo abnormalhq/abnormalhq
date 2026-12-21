@@ -7,12 +7,12 @@
  * check every sentence here against it, in both languages, and update `reviewed`.
  */
 import { site } from "~/data/site.ts";
-import type { SecurityContent } from "~/content/help/types.ts";
+import type { ReviewedContent } from "~/content/help/types.ts";
 
 /** The report address with the subject the paragraph asks for already filled in. */
 const supportReport = `[${site.contact.email}](mailto:${site.contact.email}?subject=Security)`;
 
-export const securityEn: SecurityContent = {
+export const securityEn: ReviewedContent = {
   title: "Security and privacy, plainly",
   summary:
     "What protects your mailbox, what we can and cannot see, where your data is processed, and how to report a problem. This page is an overview; the Privacy Policy is the authoritative text.",

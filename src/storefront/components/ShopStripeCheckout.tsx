@@ -20,7 +20,7 @@ import { cn } from "~/lib/utils";
 import { ShopActions, ShopAlert, ShopButton, shopArriveClass, shopTextClass } from "./ShopParts";
 import { Skeleton } from "~/components/ui/skeleton";
 import { Spinner } from "~/components/ui/spinner";
-import { useDocumentTheme } from "./useDocumentTheme";
+import { usePageTheme } from "~/components/use-page-theme";
 
 /**
  * The Elements appearance follows the site theme: the colors are read from the theme's custom properties on <html> when the
@@ -83,7 +83,7 @@ export function ShopStripeCheckout({
   onHosted: () => void;
 }) {
   const { t, intl } = useShopCopy();
-  const resolvedTheme = useDocumentTheme();
+  const resolvedTheme = usePageTheme() ?? "light";
   const [phase, setPhase] = useState<Phase>("loading");
   const [error, setError] = useState("");
   const [total, setTotal] = useState("");

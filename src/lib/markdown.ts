@@ -395,7 +395,7 @@ function llmsSection(lang: Lang, heading: string): string {
 const languageNames: Record<Lang, string> = { en: "English", zh: "中文" };
 
 /** Where llms-full.txt is served (src/app/llms-full.txt/route.ts). */
-export const llmsFullPath = "/llms-full.txt";
+const llmsFullPath = "/llms-full.txt";
 
 /** The opening of llms.txt and llms-full.txt: the brand, then each language's description. */
 const llmsIntro = () => ["# Abnormal", ...langs.map((lang) => `> ${copies[lang].meta.description}`)];

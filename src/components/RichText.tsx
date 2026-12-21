@@ -1,10 +1,9 @@
+import type { TextBlock } from "~/content/help/types";
 import type { ReactNode } from "react";
 import { TextLink } from "~/components/ui/text-link";
 
 /** The two markup forms in copy: **bold** and [text](link). */
 const TOKEN = /\*\*([^*]+)\*\*|\[([^\]]+)\]\(([^)\s]+)\)/g;
-/** The same, plus `inline code`: only the developer documentation writes backticks (see the `code` prop). */
-const TOKEN_WITH_CODE = /\*\*([^*]+)\*\*|\[([^\]]+)\]\(([^)\s]+)\)|`([^`]+)`/g;
 
 interface Props {
   text: string;
@@ -12,8 +11,6 @@ interface Props {
   base?: string;
   /** Draw the links as the registry's inline TextLink; leave it off where the surrounding styles (Prose) draw them. */
   inlineLinks?: boolean;
-  /** Also render `inline code` as <code>. Off by default, so a backtick in shop copy stays a backtick. */
-  code?: boolean;
 }
 
 function resolve(href: string, base: string): string {
@@ -21,17 +18,15 @@ function resolve(href: string, base: string): string {
 }
 
 /** Renders one line of marked-up copy as text, <strong> and <a>; external links open in a new tab so readers stay in the guide. */
-export function RichText({ text, base = "/", inlineLinks = false, code = false }: Props) {
+export function RichText({ text, base = "/", inlineLinks = false }: Props) {
   const nodes: ReactNode[] = [];
   let last = 0;
-  for (const match of text.matchAll(code ? TOKEN_WITH_CODE : TOKEN)) {
+  for (const match of text.matchAll(TOKEN)) {
     const index = match.index;
     if (index > last) nodes.push(text.slice(last, index));
-    const [token, bold, label, href, literal] = match;
+    const [token, bold, label, href] = match;
     if (bold !== undefined) {
       nodes.push(<strong key={index}>{bold}</strong>);
-    } else if (literal !== undefined) {
-      nodes.push(<code key={index}>{literal}</code>);
     } else {
       const external = /^https?:/.test(href!);
       const link = {
@@ -55,4 +50,26 @@ export function RichText({ text, base = "/", inlineLinks = false, code = false }
   }
   if (last < text.length) nodes.push(text.slice(last));
   return <>{nodes}</>;
+}
+
+/** A paragraph or list shared by help articles and the mailbox setup guide. */
+export function RichTextBlock({ block, base }: { block: TextBlock; base: string }) {
+  if ("p" in block) {
+    return (
+      <p>
+        <RichText text={block.p} base={base} />
+      </p>
+    );
+  }
+  const items = "ol" in block ? block.ol : block.ul;
+  const List = "ol" in block ? "ol" : "ul";
+  return (
+    <List>
+      {items.map((item, index) => (
+        <li key={index}>
+          <RichText text={item} base={base} />
+        </li>
+      ))}
+    </List>
+  );
 }

@@ -14,7 +14,7 @@ import { parseShopCatalog, type ShopCatalog } from "./catalog.ts";
 /** How long a catalog answer may be reused: a price change shows on the pricing page within a minute. */
 export const CATALOG_CACHE_SECONDS = 60;
 /** The page waits this long for mail at most, then renders without prices. */
-export const CATALOG_TIMEOUT_MS = 5_000;
+const CATALOG_TIMEOUT_MS = 5_000;
 
 /** The MAIL binding, or anything else that answers the catalog request (the dev server's mock API). */
 export interface CatalogSource {

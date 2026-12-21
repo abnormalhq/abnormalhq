@@ -11,7 +11,8 @@ import { Input } from "~/components/ui/input";
 import { InputGroup, InputGroupButton, InputGroupInput } from "~/components/ui/input-group";
 import { NativeSelect } from "~/components/ui/native-select";
 import { PasswordInput } from "~/components/ui/password-input";
-import { LANG_PATHS, type Lang } from "~/storefront/i18n";
+import { localePath } from "~/i18n/paths";
+import type { Lang } from "~/storefront/i18n";
 import { forgetAddress, recallAddress } from "~/storefront/lib/address";
 import { generatePassword, normalizeUsername, passwordProblem, usernameProblem } from "~/storefront/lib/onboard";
 import {
@@ -206,7 +207,7 @@ export function ShopMailboxManager({
       ) : data.groups.length === 0 ? (
         <p className={shopTextClass}>
           {t.mailboxesEmpty}{" "}
-          <TextLink variant="inline" render={<Link href={`/${LANG_PATHS[lang]}shop/`} />}>
+          <TextLink variant="inline" render={<Link href={localePath(lang, "/shop/")} />}>
             {t.mailboxesGoShop}
           </TextLink>
         </p>

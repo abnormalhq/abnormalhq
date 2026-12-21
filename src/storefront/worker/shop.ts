@@ -83,7 +83,7 @@ const SHOP_PATH = /^\/api\/shop\/(.+?)\/?$/;
  * off in the sales settings, and a mail before the endpoint answers its own 404 page; either is passed on as a JSON 404, which
  * the pages take as "no address check" and hide it.
  */
-export const ADDRESS_ROUTE = "address";
+const ADDRESS_ROUTE = "address";
 /**
  * The preview of a discount code (POST coupon: what would this plan, or each of up to eight plans, cost with this code?),
  * in docs/onboard-contract.json since mail #221. The body is passed on as it is, so both forms of the preview go through.
@@ -91,7 +91,7 @@ export const ADDRESS_ROUTE = "address";
  * that a per-buyer limit is known to the preview. A mail before discount codes answers its own 404 page, which is passed on
  * as a JSON 404: the shop page takes that as "no discount codes" and hides the field.
  */
-export const COUPON_ROUTE = "coupon";
+const COUPON_ROUTE = "coupon";
 /**
  * What an order would cost before it exists (POST quote: a plan and a quantity priced for every way of paying asked about,
  * with the breakdown of each; `shop.quote` in docs/onboard-contract.json, "Seat plans" in docs/storefront-api.md). It is proxied like
@@ -116,7 +116,7 @@ export const SEAT_ROUTES = ["account/seats/quote", "account/seats/add", "account
  * mail before buyer domains answers its own 404 page, passed on as a JSON 404, which the account page takes as "not offered"
  * and shows nothing.
  */
-export const DOMAINS_ROUTE = "account/domains";
+const DOMAINS_ROUTE = "account/domains";
 export const DOMAIN_ROUTES = [
   DOMAINS_ROUTE,
   "account/domains/add",
@@ -139,7 +139,7 @@ export const DOMAIN_ROUTES = [
  * docs/onboard-contract.json). A mail before free trials answers its own 404 page, passed on as a JSON 404, which the account
  * page takes as "no trial offered".
  */
-export const TRIAL_ROUTE = "account/trial";
+const TRIAL_ROUTE = "account/trial";
 /**
  * Paying a USDT order on the order page (POST pay/usdt: the order's address, its original total and what the chain shows so
  * far; `shop.usdt.routes` in docs/onboard-contract.json). It is proxied like pay/stripe: same-origin Origin, JSON only, the client

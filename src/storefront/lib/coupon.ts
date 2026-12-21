@@ -57,18 +57,9 @@ function isHint(value: unknown): value is CouponHint {
   );
 }
 
-/** Storage can be blocked (private modes, embedded contexts): the order page then shows the price without the breakdown. */
-function storage(): Storage | null {
-  try {
-    return globalThis.sessionStorage ?? null;
-  } catch {
-    return null;
-  }
-}
-
 function readHints(): CouponHint[] {
   try {
-    const parsed: unknown = JSON.parse(storage()?.getItem(COUPON_STORAGE_KEY) ?? "[]");
+    const parsed: unknown = JSON.parse(globalThis.sessionStorage?.getItem(COUPON_STORAGE_KEY) ?? "[]");
     return Array.isArray(parsed) ? parsed.filter(isHint) : [];
   } catch {
     return [];
@@ -80,7 +71,7 @@ export function rememberCoupon(hint: CouponHint): void {
   if (!isHint(hint)) return;
   try {
     const others = readHints().filter((item) => item.orderId !== hint.orderId);
-    storage()?.setItem(COUPON_STORAGE_KEY, JSON.stringify([...others, hint].slice(-REMEMBERED_ORDERS)));
+    globalThis.sessionStorage?.setItem(COUPON_STORAGE_KEY, JSON.stringify([...others, hint].slice(-REMEMBERED_ORDERS)));
   } catch {
     // A full or blocked storage only means the order page shows no breakdown.
   }

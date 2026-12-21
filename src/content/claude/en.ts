@@ -7,12 +7,12 @@
  * connected apps. When any of those changes, check every sentence here against it, in both languages, and update `reviewed`.
  */
 import { site } from "~/data/site.ts";
-import type { ConnectorContent } from "~/content/help/types.ts";
+import type { ReviewedContent } from "~/content/help/types.ts";
 import { claudeCodeAdd, claudeCodeRemove, connectorUrl } from "./commands.ts";
 
 const support = `[${site.contact.email}](mailto:${site.contact.email})`;
 
-export const claudeEn: ConnectorContent = {
+export const claudeEn: ReviewedContent = {
   title: "Abnormal Mail connector for Claude",
   summary:
     "Let Claude look after your workspace in the Abnormal admin console: domains, mailboxes, forwarding, aliases, lists and more, by asking. What you need, how to connect, what Claude can and cannot do, and how to disconnect.",

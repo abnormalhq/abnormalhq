@@ -6,12 +6,12 @@ import { Card } from "~/components/ui/card";
 import { Disclosure, DisclosureContent, DisclosureList, DisclosureTrigger } from "~/components/ui/disclosure";
 import { IconTile } from "~/components/ui/icon-tile";
 import { Eyebrow } from "~/components/ui/section-heading";
-import { defaultDomain, supportEmail } from "~/storefront/config";
+import { supportEmail } from "~/storefront/config";
 import { copy } from "~/storefront/copy";
-import { LANG_PATHS, type Lang } from "~/storefront/i18n";
+import { localePath } from "~/i18n/paths";
+import type { Lang } from "~/storefront/i18n";
 import { cn } from "~/lib/utils";
 import { shopCopy } from "~/storefront/lib/shop-copy";
-import { apiBase, withBase } from "~/storefront/site";
 import { OnboardForm } from "./onboard/OnboardForm";
 import { ShopHero } from "./ShopParts";
 import { RichText } from "~/components/RichText";
@@ -22,7 +22,7 @@ const asideTextClass = "text-sm/[1.7] text-muted-foreground";
 
 export function Onboard({ lang }: { lang: Lang }) {
   const t = copy[lang];
-  const homePath = withBase(LANG_PATHS[lang]);
+  const homePath = localePath(lang, "/");
   return (
     <div className="pt-4 max-narrow:pt-1">
       <ShopHero eyebrow={t.eyebrow} title={t.heading}>
@@ -30,13 +30,7 @@ export function Onboard({ lang }: { lang: Lang }) {
       </ShopHero>
       <div className="grid grid-cols-[minmax(0,1fr)_minmax(18rem,30%)] items-start gap-8 max-desk:gap-5 max-tablet:grid-cols-[minmax(0,1fr)]">
         <div className="min-w-0">
-          <OnboardForm
-            lang={lang}
-            apiBase={apiBase}
-            defaultDomain={defaultDomain}
-            supportEmail={supportEmail}
-            homePath={homePath}
-          />
+          <OnboardForm lang={lang} />
         </div>
         <aside className="grid gap-5 max-tablet:grid-cols-2 max-narrow:grid-cols-1" aria-label={t.ui.supportTitle}>
           <Card className="block p-6 max-narrow:p-5" aria-labelledby="shop-entry-title">
@@ -47,7 +41,7 @@ export function Onboard({ lang }: { lang: Lang }) {
             <Button
               size="lg"
               className="mt-5 h-auto min-h-11 w-full gap-3 rounded-control py-2 whitespace-normal"
-              render={<Link href={`/${LANG_PATHS[lang]}shop/`} />}
+              render={<Link href={localePath(lang, "/shop/")} />}
             >
               {shopCopy[lang].entryButton}
               <span aria-hidden="true">→</span>
@@ -60,7 +54,7 @@ export function Onboard({ lang }: { lang: Lang }) {
             <h2 className="text-xl/[1.35]">{t.ui.guideTitle}</h2>
             <p className={cn("mt-2.5 max-narrow:max-w-[44ch]", asideTextClass)}>{t.ui.guideDescription}</p>
             <Link
-              href={`/${LANG_PATHS[lang]}guide/`}
+              href={localePath(lang, "/guide/")}
               className="mt-5 flex min-h-11 items-center justify-between gap-3 border-t border-border pt-4 text-sm/body font-semibold text-indigo hover:underline"
             >
               {t.ui.guideLink}

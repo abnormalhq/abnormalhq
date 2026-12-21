@@ -58,14 +58,11 @@ export {
   USDT_CURRENCY,
   type SeatProduct,
   type ShopCatalog,
-  type OrderPrice,
-  type OrderProvider,
   type ShopPaymentProvider,
   type ShopProduct,
   type SubscriptionState,
   type UsdtChain,
   type UsdtChainOption,
-  type UsdtNetwork,
 } from "./catalog.ts";
 
 export interface PublicShopOrder {
@@ -119,7 +116,7 @@ export interface PublicShopOrder {
 }
 
 /** Subscription info read by the renewal page. */
-export interface TrialUpgradePlan {
+interface TrialUpgradePlan {
   id: string;
   name: string;
   description: string;
@@ -187,14 +184,14 @@ export const SUBSCRIPTION_STATES = [
   "expired",
 ] as const satisfies readonly SubscriptionState[];
 export const CODE_STATUSES = ["available", "used", "expired", "disabled"] as const;
-export type CodeStatus = (typeof CODE_STATUSES)[number];
+type CodeStatus = (typeof CODE_STATUSES)[number];
 
 /**
  * How a subscription renews (`shop.subscriptionProviders`): stripe bills each period by itself; usdt and manual are renewed by
  * hand on the renewal page, in USDT or with a one-time card payment.
  */
-export const SUBSCRIPTION_PROVIDERS = ["manual", "stripe", "usdt"] as const;
-export type SubscriptionProvider = (typeof SUBSCRIPTION_PROVIDERS)[number];
+const SUBSCRIPTION_PROVIDERS = ["manual", "stripe", "usdt"] as const;
+type SubscriptionProvider = (typeof SUBSCRIPTION_PROVIDERS)[number];
 
 /** An order's way of paying, with the retired one (a mail before contract version 4 says `ldc`) read as LEGACY_PROVIDER. */
 const orderProvider = z.pipe(

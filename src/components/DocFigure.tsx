@@ -58,7 +58,7 @@ export function DocFigure({ image, base, lang }: { image: DocImage; base: string
         </a>
       )}
       <figcaption className="mt-3 text-sm/[1.65] text-muted-foreground">
-        <RichText text={image.caption} base={base} code />{" "}
+        <RichText text={image.caption} base={base} />{" "}
         {image.dark ? (
           <>
             {original("dark:hidden")}

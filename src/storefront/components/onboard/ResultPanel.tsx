@@ -2,7 +2,9 @@
 
 import { CheckIcon } from "lucide-react";
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { REDEEM_PATH, withoutPeriod, type CopyMessages, type RedeemTranslator } from "~/storefront/i18n";
+import { localePath } from "~/i18n/paths";
+import { supportEmail } from "~/storefront/config";
+import { type Lang, withoutPeriod, type CopyMessages, type RedeemTranslator } from "~/storefront/i18n";
 import type { ServerEndpoint } from "~/storefront/lib/api";
 import { cn } from "~/lib/utils";
 import { RichText } from "~/components/RichText";
@@ -39,14 +41,13 @@ interface Props {
   intl: RedeemTranslator;
   issued: Issued[];
   outcome: Outcome | null;
-  supportEmail: string;
-  /** The language root (/ or /zh/): copy links are relative to it, and "Redeem again" returns to its redeem page with a full reload, so the credentials leave memory too. */
-  homePath: string;
+  lang: Lang;
   titleRef: RefObject<HTMLHeadingElement | null>;
 }
 
 /** The result after activation: the mailbox address as heading, then the list of activated mailboxes and a hairline-separated credentials table. */
-export function ResultPanel({ t, intl, issued, outcome, supportEmail, homePath, titleRef }: Props) {
+export function ResultPanel({ t, intl, issued, outcome, lang, titleRef }: Props) {
+  const redeemPath = localePath(lang, "/redeem/");
   const notification = outcome?.notification ?? null;
   // When the backend has no webmail configured the entry is not shown, so users are not sent to an unrelated mail service.
   const webmail = outcome?.webmail ?? null;
@@ -79,7 +80,7 @@ export function ResultPanel({ t, intl, issued, outcome, supportEmail, homePath, 
       if (url.origin !== window.location.origin) return;
       if (url.pathname === window.location.pathname && url.search === window.location.search) return;
       // "Redeem again" sets leaving in its own handler, but that runs after this capture listener: skip it here.
-      const again = new URL(`${homePath}${REDEEM_PATH}`, window.location.href);
+      const again = new URL(redeemPath, window.location.href);
       if (url.pathname === again.pathname && url.search === again.search) {
         leaving.current = true;
         return;
@@ -98,7 +99,7 @@ export function ResultPanel({ t, intl, issued, outcome, supportEmail, homePath, 
       window.removeEventListener("beforeunload", onBeforeUnload);
       document.removeEventListener("click", onClick, true);
     };
-  }, [unsaved, t.result.leaveUnsaved, homePath]);
+  }, [unsaved, t.result.leaveUnsaved, redeemPath]);
   return (
     <Card
       className={cn(panelClass, "mt-6 [div[hidden]+&]:mt-0")}
@@ -189,12 +190,12 @@ export function ResultPanel({ t, intl, issued, outcome, supportEmail, homePath, 
         {t.result.note[1]}
       </p>
       <p className={noteClass}>
-        <RichText text={t.result.next} base={homePath} inlineLinks />
+        <RichText text={t.result.next} base={localePath(lang, "/")} inlineLinks />
       </p>
       <p>
         <TextLink
           className="mt-4.5 min-h-10 text-sm/body font-normal"
-          href={`${homePath}${REDEEM_PATH}`}
+          href={redeemPath}
           onClick={() => {
             leaving.current = true;
           }}

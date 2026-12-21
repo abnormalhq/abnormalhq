@@ -39,7 +39,7 @@ export interface CompareColumn {
   cells: Record<CompareRow, CompareCell>;
 }
 
-export interface CompareSourceLink {
+interface CompareSourceLink {
   label: string;
   url: string;
 }

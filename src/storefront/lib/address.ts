@@ -22,7 +22,7 @@ export const PLAN_PARAM = "plan";
 export const SEATS_PARAM = "seats";
 export const ADDRESS_PARAM = "address";
 /** A plan id as mail issues record ids: 15 lowercase letters and digits. */
-export const PLAN_ID = /^[a-z0-9]{15}$/;
+const PLAN_ID = /^[a-z0-9]{15}$/;
 const DOMAIN = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
 export const ADDRESS_STORAGE_KEY = "abnormal-address";
 
@@ -77,15 +77,6 @@ export function withoutAddress(search: string): string {
   return query ? `?${query}` : "";
 }
 
-/** Storage can be blocked (private modes, embedded contexts): the address is then simply not carried. */
-function storage(): Storage | null {
-  try {
-    return globalThis.sessionStorage ?? null;
-  } catch {
-    return null;
-  }
-}
-
 /** Components that show the carried address re-read it when it is kept or forgotten in this page. */
 const listeners = new Set<() => void>();
 
@@ -102,7 +93,7 @@ export function storedAddress(): string {
 
 export function rememberAddress(address: ChosenAddress): void {
   try {
-    storage()?.setItem(ADDRESS_STORAGE_KEY, formatAddress(address));
+    globalThis.sessionStorage?.setItem(ADDRESS_STORAGE_KEY, formatAddress(address));
   } catch {
     // A full or blocked storage only means the address is typed again later.
   }
@@ -111,7 +102,7 @@ export function rememberAddress(address: ChosenAddress): void {
 
 export function recallAddress(): ChosenAddress | null {
   try {
-    return parseAddress(storage()?.getItem(ADDRESS_STORAGE_KEY));
+    return parseAddress(globalThis.sessionStorage?.getItem(ADDRESS_STORAGE_KEY));
   } catch {
     return null;
   }
@@ -119,7 +110,7 @@ export function recallAddress(): ChosenAddress | null {
 
 export function forgetAddress(): void {
   try {
-    storage()?.removeItem(ADDRESS_STORAGE_KEY);
+    globalThis.sessionStorage?.removeItem(ADDRESS_STORAGE_KEY);
   } catch {
     // Nothing to forget.
   }

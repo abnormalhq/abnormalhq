@@ -44,7 +44,7 @@ export interface QuoteAsk {
 }
 
 /** A discount code on a quote: null when none was sent, `valid: false` when it cannot be used for this order (one answer for every reason). */
-export type QuoteCoupon =
+type QuoteCoupon =
   | null
   | { valid: false }
   | { valid: true; code: string; discountCents: number; firstPeriodOnly: boolean };
@@ -83,7 +83,7 @@ export interface PurchaseQuote {
  * A way of paying that was asked about and cannot take the order (`available: false` in mail's answer): the coded refusal
  * a quote for that way alone would have got (`product_unavailable`, or `seat_total_too_large` with `maxTotalCents`).
  */
-export interface QuoteRefusal {
+interface QuoteRefusal {
   provider: ShopPaymentProvider;
   code: string;
   /** mail's text, in the page language where mail sent it. */

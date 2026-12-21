@@ -63,13 +63,13 @@ export function usernameCharacters(username: string): string[] {
 /** Password rules of a mailbox on the mail server: 8 to 128 characters, no whitespace. */
 export const PASSWORD_MIN_LENGTH = 8;
 export const PASSWORD_FIELD_MAX = 128;
-export const PASSWORD_GENERATED_LENGTH = 16;
+const PASSWORD_GENERATED_LENGTH = 16;
 
 export interface PasswordChecks {
   length: boolean;
 }
 
-export const PASSWORD_RULES = ["length"] as const;
+const PASSWORD_RULES = ["length"] as const;
 export type PasswordRule = (typeof PASSWORD_RULES)[number];
 
 export function passwordChecks(password: string): PasswordChecks {

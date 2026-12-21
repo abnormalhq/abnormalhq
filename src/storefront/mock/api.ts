@@ -101,16 +101,16 @@ export function sampleCodes(now = Date.now()): Record<string, MockCode> {
   };
 }
 
-export const TAKEN_USERNAMES = ["admin", "support", "postmaster", "abuse", "noreply", "hello", "kunish"] as const;
+const TAKEN_USERNAMES = ["admin", "support", "postmaster", "abuse", "noreply", "hello", "kunish"] as const;
 
-export const MOCK_SERVERS = {
+const MOCK_SERVERS = {
   imap: { host: "mail.abnormalhq.com", port: 993, security: "tls" },
   smtp: { host: "mail.abnormalhq.com", port: 465, security: "tls" },
   webmail: webmailUrl,
 } as const;
 
 /** A notification address on this domain simulates a delivery failure, to see the "not sent" notice; every other address counts as sent. */
-export const MOCK_BOUNCE_DOMAIN = "bounce.example";
+const MOCK_BOUNCE_DOMAIN = "bounce.example";
 
 /** This domain simulates not being bound to a single mail server connection: quotaSupportedByDomain is false. */
 export const MOCK_NO_QUOTA_DOMAIN = "legacy.abnormalhq.com";
