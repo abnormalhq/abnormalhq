@@ -84,6 +84,27 @@ test("Doppel reads current console prices and public files without forwarding cr
   }
 });
 
+test("a full release shows the Worker and all five kernels in both languages and formats", async () => {
+  const version = "0.5.2";
+  const root = `https://downloads.abnormalhq.com/doppel/${version}`;
+  const targets = ["worker", "mac-arm64", "linux-arm64", "linux-x64", "windows-arm64", "windows-x64"] as const;
+  const downloads = targets.map((id) => {
+    const name =
+      id === "worker"
+        ? `doppel-worker-${version}.tgz`
+        : `doppel-kernel-160.0.8195.45-${sha256.slice(0, 16)}-${id}.tar.gz`;
+    return { id, name, sha256, url: `${root}/${name}` };
+  });
+  const catalog = await readDoppelCatalog({ fetch: async () => Response.json({ ...data, downloads }) }, doppelConsole);
+  assert.deepEqual(catalog?.downloads, downloads);
+  for (const { lang, text } of render(catalog)) {
+    for (const file of downloads) {
+      assert.ok(text.includes(file.url));
+      assert.ok(text.includes(copies[lang].doppel.platforms[file.id]));
+    }
+  }
+});
+
 test("Doppel keeps downloads public while checkout is closed, and displays no stale price on errors", async () => {
   const unavailable = await readDoppelCatalog(
     { fetch: async () => new Response(null, { status: 503 }) },
@@ -109,6 +130,7 @@ test("Doppel rejects obsolete releases, unsafe download addresses, bad digests a
     { downloads: [{ ...data.downloads[1], url: `https://downloads.abnormalhq.com/doppel/0.4.9/${kernel}` }] },
     { downloads: [{ ...data.downloads[0], url: `${origin}/${worker}?redirect=1` }] },
     { downloads: [{ ...data.downloads[0], sha256: "bad" }] },
+    { downloads: [{ ...data.downloads[1], id: "unsupported" }] },
   ]) {
     const result = await readDoppelCatalog(
       { fetch: async () => Response.json({ ...data, ...invalid }) },

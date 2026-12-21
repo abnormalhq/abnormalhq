@@ -6,7 +6,7 @@ import { getCopy } from "~/i18n/index.ts";
 const releaseUrl = /^https:\/\/downloads\.abnormalhq\.com\/doppel\/((\d+)\.(\d+)\.\d+)\/[a-z0-9.-]+$/;
 const download = z
   .object({
-    id: z.enum(["worker", "mac-arm64", "linux-arm64"]),
+    id: z.enum(["worker", "mac-arm64", "linux-arm64", "linux-x64", "windows-arm64", "windows-x64"]),
     name: z.string().regex(/^doppel-[a-z0-9.-]+\.(tgz|tar\.gz)$/),
     sha256: z.string().regex(/^[a-f0-9]{64}$/),
     url: z.string(),

@@ -504,7 +504,7 @@ export interface Copy {
     setup: string;
     empty: string;
     download: string;
-    platforms: Record<"worker" | "mac-arm64" | "linux-arm64", string>;
+    platforms: Record<"worker" | "mac-arm64" | "linux-arm64" | "linux-x64" | "windows-arm64" | "windows-x64", string>;
     sample: {
       title: string;
       open: string;

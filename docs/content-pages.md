@@ -8,7 +8,7 @@ Worker 0.5.0 and its matching commercial kernel require online activation for ea
 
 `/doppel/` and `/zh/doppel/` render on demand. The HTML and Markdown routes use `src/lib/doppel-live.ts` to read `GET /api/public/doppel` from the console through the `MAIL` service binding. The request sends no visitor credentials. During local development, set `MAIL_ORIGIN` to a running console origin before starting `pnpm dev`.
 
-Edit the copy in `src/i18n/en.ts` and `zh.ts`. Manage prices in the console. The site formats them from USD cents and shows checkout links only when the console reports availability. Code redemption always links to the console. Downloads from `downloads.abnormalhq.com/doppel/` and their SHA-256 hashes remain public while checkout is closed. If the catalog is missing or invalid, the site links to the console and hides prices and files. `tests/doppel.test.ts` exercises both languages and output formats.
+Edit the copy in `src/i18n/en.ts` and `zh.ts`. Manage prices in the console. The site formats them from USD cents and shows checkout links only when the console reports availability. Code redemption always links to the console. Downloads from `downloads.abnormalhq.com/doppel/` and their SHA-256 hashes remain public while checkout is closed. The catalog supports the Worker, macOS on Apple silicon, and ARM64 and x64 builds for Linux and Windows. If the catalog is missing or invalid, the site links to the console and hides prices and files. `tests/doppel.test.ts` exercises both languages and output formats.
 
 ## Help center
 
