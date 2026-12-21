@@ -35,6 +35,7 @@ test("every page has a Markdown path under /md/ that mirrors its URL", () => {
       ["/compare/", "/md/compare/"],
       ["/security/", "/md/security/"],
       ["/claude/", "/md/claude/"],
+      ["/doppel/", "/md/doppel/"],
       ["/download/", "/md/download/"],
       ["/privacy/", "/md/privacy/"],
       ["/terms/", "/md/terms/"],
@@ -48,6 +49,7 @@ test("every page has a Markdown path under /md/ that mirrors its URL", () => {
       ["/zh/compare/", "/md/zh/compare/"],
       ["/zh/security/", "/md/zh/security/"],
       ["/zh/claude/", "/md/zh/claude/"],
+      ["/zh/doppel/", "/md/zh/doppel/"],
       ["/zh/download/", "/md/zh/download/"],
       ["/zh/privacy/", "/md/zh/privacy/"],
       ["/zh/terms/", "/md/zh/terms/"],
@@ -60,8 +62,9 @@ for (const lang of ["zh", "en"] as const) {
     const t = copies[lang];
     const markdown = homeMarkdown(lang);
     assert.ok(markdown.startsWith(`# ${t.meta.title}\n`));
-    // The page's order: Mail's stage, the feature wall, the plans, where to start, the questions.
+    // Both product links precede the Mail tour and its plans.
     const order = [
+      `## ${t.products.titleLines.join(t.space)}`,
       `## ${t.hero.mail.titleLines.join(t.space)}`,
       `## ${t.features.title}`,
       `## ${t.pricing.calculator.title}`,

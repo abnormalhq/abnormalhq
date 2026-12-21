@@ -1,5 +1,15 @@
 # Content pages
 
+## Doppel
+
+Identity settings and optional Mail mailbox links are managed in the console at `/doppel#identities`. Link to the [worker guide](https://developers.abnormalhq.com/guides/api-browser-workers/) for profile setup, manual sign-in, encrypted backup and API access. Temporary tasks start fresh. A saved identity can reuse its browser profile on a trusted device. Linking a mailbox grants no access to mail.
+
+Worker 0.5.0 and its matching commercial kernel require online activation for each installation. Both plans start with Standard site access. The console signs the current domain list and revision into each license. A cached license keeps that list for temporary manual use for up to 24 hours within the paid term. Administrators can edit the lists in the console, so direct visitors there for current restrictions. The console checks the release manifest's `licenseProtocol` (`DPLK3`), signer and payment setup before enabling checkout. The site receives no private license key.
+
+`/doppel/` and `/zh/doppel/` render on demand. The HTML and Markdown routes use `src/lib/doppel-live.ts` to read `GET /api/public/doppel` from the console through the `MAIL` service binding. The request sends no visitor credentials. During local development, set `MAIL_ORIGIN` to a running console origin before starting `pnpm dev`.
+
+Edit the copy in `src/i18n/en.ts` and `zh.ts`. Manage prices in the console. The site formats them from USD cents and shows checkout links only when the console reports availability. Code redemption always links to the console. Downloads from `downloads.abnormalhq.com/doppel/` and their SHA-256 hashes remain public while checkout is closed. If the catalog is missing or invalid, the site links to the console and hides prices and files. `tests/doppel.test.ts` exercises both languages and output formats.
+
 ## Help center
 
 | Page       | English         | Chinese            |

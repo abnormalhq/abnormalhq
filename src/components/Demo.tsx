@@ -42,7 +42,7 @@ export function Demo({ title, views, fallback }: { title: string; views: [View, 
   const active = views.find(({ id }) => id === fragment) ?? views[0];
 
   return (
-    <section id="mail" className={`${columnClass} text-md/body max-md:text-sm/body`} aria-labelledby="tour-heading">
+    <section className={`${columnClass} text-md/body max-md:text-sm/body`} aria-labelledby="tour-heading">
       <h2 className="sr-only" id="tour-heading">
         {title}
       </h2>

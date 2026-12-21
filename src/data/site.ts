@@ -43,6 +43,7 @@ export function linksFor(lang: Lang) {
     shop: `${root}shop/`,
     /** Plans and prices from the live catalog (src/components/Pricing.tsx). */
     pricing: `${root}pricing/`,
+    doppel: `${root}doppel/`,
     redeem: `${root}redeem/`,
     account: `${root}shop/account/`,
     /** Opens the sign-up form on the account page directly. */
@@ -76,6 +77,7 @@ export type LinkKey = keyof ReturnType<typeof linksFor>;
 
 /** The developer site (abnormalhq/mail apps/developers): the management API and MCP documentation, in both languages. */
 export const developersSite = "https://developers.abnormalhq.com";
+export const doppelConsole = "https://console.abnormalhq.com/doppel";
 
 /**
  * The home page's promo video (the "Watch a short video" section under the hero), one per language, rendered by the video/ directory of

@@ -3,6 +3,7 @@ import { describe, expect, test, vi } from "vitest";
 import type { Lang } from "~/data/site";
 import {
   compareMarkdown,
+  doppelMarkdown,
   downloadMarkdown,
   legalMarkdown,
   llmsFullTxt,
@@ -56,6 +57,7 @@ vi.mock("~/content/legal/sources", () => {
 
 // A different catalog per language, so a swapped language would show.
 const live: LiveData = {
+  doppel: { available: false, downloads: [], prices: { solo: 1234, team: 4567 } },
   catalogs: { en: catalog, zh: seatCatalog },
   releases: parseReleaseIndex(releaseIndex),
 };
@@ -79,6 +81,8 @@ describe("pageMarkdown renders every page in the list", () => {
       } else if (page.path === "/compare/") {
         expect(markdown).toBe(compareMarkdown(page.lang, live.catalogs[page.lang]));
         expect(markdown).not.toBe(compareMarkdown(page.lang, live.catalogs[other]));
+      } else if (page.path === "/doppel/") {
+        expect(markdown).toBe(doppelMarkdown(page.lang, live.doppel));
       } else {
         expect(markdown).toBe(downloadMarkdown(page.lang, live.releases));
       }
@@ -86,7 +90,7 @@ describe("pageMarkdown renders every page in the list", () => {
   });
 
   test("the pricing page says so when the catalog could not be read", () => {
-    const unread: LiveData = { catalogs: { en: null, zh: null }, releases: undefined };
+    const unread: LiveData = { catalogs: { en: null, zh: null }, releases: undefined, doppel: null };
     for (const page of pages.filter((page) => page.path === "/pricing/"))
       expect(pageMarkdown(page, unread)).toBe(pricingMarkdown(page.lang, null));
   });

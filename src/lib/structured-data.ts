@@ -280,6 +280,14 @@ export function compareStructuredData(lang: Lang) {
   return reviewedPage(lang, "compare", compareReviewed);
 }
 
+export function doppelStructuredData(lang: Lang) {
+  const t = copies[lang].doppel;
+  const page = webPage(lang, "/doppel/", t.metaTitle, t.lead);
+  return graph(lang, [
+    { "@type": "WebPage", ...page, breadcrumb: breadcrumb(lang, { name: "Doppel", url: page.url }) },
+  ]);
+}
+
 export function claudeStructuredData(lang: Lang) {
   return reviewedPage(lang, "claude", claudeContent[lang].reviewed);
 }

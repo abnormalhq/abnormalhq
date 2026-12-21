@@ -10,6 +10,7 @@ import type { Lang } from "~/data/site";
 import {
   claudeMarkdown,
   compareMarkdown,
+  doppelMarkdown,
   downloadMarkdown,
   helpArticleMarkdown,
   helpIndexMarkdown,
@@ -20,12 +21,14 @@ import {
   stripFrontmatter,
 } from "./markdown";
 import type { Page } from "./pages";
+import type { DoppelCatalog } from "./doppel";
 import type { DesktopReleases } from "./releases";
 import type { ShopCatalog } from "~/storefront";
 import { storeMarkdown, storeMarkdownPaths, type StoreMarkdownPath } from "~/storefront/content";
 
-/** What the two per-request pages read: the catalog of each language (null when it could not be read) and the release list. */
+/** Public prices and releases read when serving the request. */
 export interface LiveData {
+  doppel: DoppelCatalog | null;
   catalogs: Record<Lang, ShopCatalog | null>;
   releases: DesktopReleases | undefined;
 }
@@ -34,7 +37,7 @@ const isStorePage = (path: string): path is StoreMarkdownPath => storeMarkdownPa
 
 /** The pages whose Markdown needs no live data, prerendered by src/app/md/[[...slug]]/route.ts. */
 export const isPrerendered = (page: Page) =>
-  page.path !== "/download/" && page.path !== "/pricing/" && page.path !== "/compare/";
+  page.path !== "/download/" && page.path !== "/pricing/" && page.path !== "/compare/" && page.path !== "/doppel/";
 
 export function pageMarkdown({ lang, path }: Page, live?: LiveData): string {
   if (path === "/") return homeMarkdown(lang);
@@ -48,6 +51,7 @@ export function pageMarkdown({ lang, path }: Page, live?: LiveData): string {
     return legalMarkdown(lang, legalFrontmatters[lang][path], stripFrontmatter(legalSources[lang][path]));
   if (!live) throw new Error(`the Markdown of ${path} needs the live catalog and release list`);
   if (path === "/pricing/") return pricingMarkdown(lang, live.catalogs[lang]);
+  if (path === "/doppel/") return doppelMarkdown(lang, live.doppel);
   if (path === "/compare/") return compareMarkdown(lang, live.catalogs[lang]);
   return downloadMarkdown(lang, live.releases);
 }

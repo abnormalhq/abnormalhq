@@ -7,6 +7,7 @@ import {
   absoluteUrl,
   configuredVideo,
   desktopDownloads,
+  doppelConsole,
   developersSite,
   linksFor,
   site,
@@ -33,6 +34,7 @@ import { markdownResponse } from "./markdown-response.ts";
 import { fetchDesktopReleases, fileLabel, formatSize, releaseDate, type DesktopReleases } from "./releases.ts";
 import { pageFor, pagePaths, pages } from "./pages.ts";
 import { compareTranslator, compareView } from "./compare.ts";
+import { doppelView, type DoppelCatalog } from "./doppel.ts";
 import { planRowsFor, planViews, trialText } from "./pricing.ts";
 import type { ShopCatalog } from "~/storefront/index.ts";
 import { storeMarkdownPaths, storeTitle } from "~/storefront/content.ts";
@@ -55,8 +57,10 @@ export function homeMarkdown(lang: Lang, video: PromoVideo | null = configuredVi
   return `${paragraphs([
     `# ${t.meta.title}`,
     t.meta.description,
-    // The same order as the page: Mail's stage, the demo, what Mail does, the plans and the film; then where to start, which
-    // the page leaves to its header and footer.
+    `## ${t.products.titleLines.join(t.space)}`,
+    list(t.products.items.map(({ action, link, description }) => `${description} [${action}](${links[link]})`)),
+    `### ${t.products.exampleLabel}`,
+    list(t.products.examples.map(({ role, mail, task }) => `**${role}** · ${mail} · ${task}`)),
     `## ${t.hero.mail.titleLines.join(t.space)}`,
     t.hero.mail.description,
     `[${t.hero.mail.buy}](${links.shop}) · [${t.hero.mail.explore}](${links.demo}) · [${t.hero.loginLink}](${links.account}) · [${t.hero.webmailLink}](${links.webmail})`,
@@ -64,7 +68,7 @@ export function homeMarkdown(lang: Lang, video: PromoVideo | null = configuredVi
     `## ${t.demo.title}`,
     `${t.demo.description} [${t.demo.label}](${links.demo})`,
     `## ${t.features.title}`,
-    `${t.features.intro.join(t.space)} [${t.products.items[0]!.action}](${links.mail})`,
+    t.features.intro.join(t.space),
     list(t.features.items.map((item) => `${item.title}: ${item.description}`)),
     `### ${t.features.more.title}`,
     list(t.features.more.items),
@@ -105,6 +109,7 @@ export function homeMarkdown(lang: Lang, video: PromoVideo | null = configuredVi
     // The footer's support column: the help center, the account and registering, status, security and the Claude connector.
     list(t.footer.supportLinks.map((entry) => `[${entry.label}](${links[entry.link]})`)),
     `[${t.developers.navLabel}](${links.developers})`,
+    `[${t.doppel.metaTitle}](${links.doppel})`,
     `## ${t.footer.legalLabel}`,
     list(t.legalPages.map((page) => `[${page.label}](${absolute(pageFor(lang, toPagePath(page.path)).markdown)})`)),
   ])}\n`;
@@ -365,6 +370,34 @@ export function legalMarkdown(lang: Lang, frontmatter: LegalFrontmatter, body: s
   ])}\n`;
 }
 
+export function doppelMarkdown(lang: Lang, data: DoppelCatalog | null): string {
+  const { t, files, guide, plans, notice } = doppelView(lang, data);
+  return `${paragraphs([
+    `# ${t.metaTitle}`,
+    t.lead,
+    `## ${t.pairing.title}`,
+    t.pairing.body,
+    `[${t.pairing.manage}](${doppelConsole}#identities)`,
+    `[${t.pairing.action}](${absoluteLinks(lang).mail})`,
+    ...t.details.map((item) => `## ${item.title}\n\n${item.body}`),
+    t.agent,
+    `[${t.agentGuide}](${guide}#use-an-agent)`,
+    `## ${t.plans}`,
+    t.billing,
+    notice ?? "",
+    list(
+      plans.map(({ name, capacity, price, label, href }) =>
+        [name, capacity, price && `${price} ${t.period}`, href && `[${label}](${href})`].filter(Boolean).join(" · "),
+      ),
+    ),
+    `[${t.activate}](${doppelConsole})`,
+    `## ${t.downloads}`,
+    t.setup,
+    files.length ? list(files.map((file) => `[${file.label}](${file.url}) · SHA-256 \`${file.sha256}\``)) : t.empty,
+    `[${t.guide}](${guide})`,
+  ])}\n`;
+}
+
 function llmsSection(lang: Lang, heading: string): string {
   const t = copies[lang];
   const links = absoluteLinks(lang);
@@ -383,6 +416,7 @@ function llmsSection(lang: Lang, heading: string): string {
       ),
       `[${t.security.navLabel}](${absolute(pageFor(lang, "/security/").markdown)})`,
       `[${t.claude.navLabel}](${absolute(pageFor(lang, "/claude/").markdown)})`,
+      `[${t.doppel.metaTitle}](${absolute(pageFor(lang, "/doppel/").markdown)})`,
       `[${t.developers.navLabel}](${developersSite}/md/${lang === "en" ? "" : `${lang}/`})`,
       `[${t.download.title}](${absolute(pageFor(lang, "/download/").markdown)})`,
       ...t.legalPages.map((page) => `[${page.label}](${absolute(pageFor(lang, toPagePath(page.path)).markdown)})`),

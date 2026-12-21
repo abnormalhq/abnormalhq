@@ -8,7 +8,7 @@ import { langs, localePath } from "../i18n/paths.ts";
 
 /**
  * Page path without the language prefix. The storefront pages (redeem, guide, shop) came from the retired onboard site.
- * /pricing/, /compare/ and /download/ render on the Worker on every request (live catalog, release list); the rest are prerendered.
+ * /pricing/, /compare/, /doppel/ and /download/ render on the Worker on every request (live catalog, release list).
  */
 export const pagePaths = [
   "/",
@@ -22,6 +22,7 @@ export const pagePaths = [
   "/compare/",
   "/security/",
   "/claude/",
+  "/doppel/",
   "/download/",
   "/privacy/",
   "/terms/",

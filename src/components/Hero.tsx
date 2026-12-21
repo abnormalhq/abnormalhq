@@ -1,31 +1,113 @@
-import { columnClass } from "./site-classes";
-import { Button } from "~/components/ui/button";
+import { Fragment } from "react";
 import { ArrowRightIcon, MousePointer2Icon } from "lucide-react";
+import { ProductMark } from "~/components/ui/brand-mark";
+import { Button } from "~/components/ui/button";
+import { HeroTitle, PageLead } from "~/components/ui/section-heading";
 import type { Lang } from "~/data/site";
 import { getCopy } from "~/i18n";
-import { HeroTitle } from "~/components/ui/section-heading";
+import type { Copy } from "~/i18n/types";
 import { HeroTrial } from "./HeroTrial";
+import { columnClass } from "./site-classes";
 
 const actionClass = "px-5 font-semibold max-sm:flex-auto max-sm:px-2 max-sm:text-sm";
 
+/** Native radios keep the examples keyboard-accessible even before hydration. No account data is involved. */
+function IdentityExamples({ copy }: { copy: Copy["products"] }) {
+  return (
+    <div className="grid place-items-center rounded-tile bg-sidebar bg-[url(/coast/day.webp)] bg-cover bg-center px-3 py-12 sm:px-10 sm:py-20 dark:bg-[url(/coast/night.webp)]">
+      <fieldset className="w-full min-w-0 max-w-96 rounded-tile border border-border bg-popover shadow-popover">
+        <legend className="sr-only">{copy.exampleLabel}</legend>
+        <div className="grid grid-cols-3 px-2 pt-2">
+          {copy.examples.map((example, index) => (
+            <Fragment key={example.role}>
+              <label className="grid cursor-pointer place-items-center rounded-control py-2.5 text-sm font-semibold text-muted-foreground hover:bg-control has-checked:bg-selected has-checked:text-indigo has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-indigo has-checked:[&+dl]:visible">
+                <input
+                  className="sr-only"
+                  type="radio"
+                  name="identity-example"
+                  value={index}
+                  defaultChecked={index === 0}
+                  aria-controls={`example-${index}`}
+                />
+                {example.role}
+              </label>
+              <dl
+                id={`example-${index}`}
+                className="invisible col-span-full row-start-2 -mx-2 mt-2 divide-y divide-border border-t border-border px-4 sm:px-6"
+              >
+                {copy.items.map(({ link, name }) => (
+                  <div key={link} className="space-y-1 py-4 sm:py-5">
+                    <dt className="flex items-center gap-3 font-display text-lg font-semibold">
+                      <ProductMark product={link} className="size-7" />
+                      {name}
+                    </dt>
+                    <dd className="pl-10 text-sm">
+                      <span className="block font-mono text-xs wrap-anywhere text-indigo">
+                        {link === "mail" ? example.address : example.page}
+                      </span>
+                      <span className="mt-1 block text-muted-foreground">
+                        {link === "mail" ? example.mail : example.task}
+                      </span>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </Fragment>
+          ))}
+        </div>
+      </fieldset>
+    </div>
+  );
+}
+
 export function Hero({ lang }: { lang: Lang }) {
   const { t, links } = getCopy(lang);
-  const mail = t.hero.mail;
+  const products = t.products;
   return (
     <section
-      className={`${columnClass} grid grid-cols-[minmax(0,1fr)_auto] items-center gap-8 pt-[clamp(3rem,6vw,5.5rem)] pb-[clamp(2rem,4vw,3.75rem)] max-[66rem]:grid-cols-1 max-[66rem]:gap-6`}
+      className={`${columnClass} grid items-center gap-9 py-10 md:py-14 lg:grid-cols-2 lg:gap-16 lg:py-16`}
       id="products"
       aria-labelledby="hero-title"
     >
       <div>
         <HeroTitle id="hero-title">
-          {mail.titleLines[0]}
+          {products.titleLines[0]}
           {t.space}
-          <span className="whitespace-nowrap max-[30rem]:[&:lang(en)]:block">{mail.titleLines[1]}</span>
+          <span className="block">{products.titleLines[1]}</span>
         </HeroTitle>
-        <p className="mt-4.5 max-w-[28em] text-lead/body text-balance text-muted-foreground max-[30rem]:text-md/body [&:lang(zh)]:max-w-[24em] [&:lang(zh)]:leading-[1.7]">
-          {mail.description}
-        </p>
+        <PageLead>{products.items.map((item) => item.description).join(t.space)}</PageLead>
+        <div className="mt-7 flex flex-wrap gap-3 max-[30rem]:gap-2">
+          {products.items.map(({ action, link }) => (
+            <Button
+              key={link}
+              size="cta"
+              className={actionClass}
+              variant={link === "mail" ? "default" : "outline"}
+              render={<a href={links[link]} />}
+            >
+              {action} <ArrowRightIcon aria-hidden="true" />
+            </Button>
+          ))}
+        </div>
+      </div>
+      <IdentityExamples copy={products} />
+    </section>
+  );
+}
+
+export function MailIntro({ lang }: { lang: Lang }) {
+  const { t, links } = getCopy(lang);
+  const mail = t.hero.mail;
+  return (
+    <div
+      className={`${columnClass} grid grid-cols-[minmax(0,1fr)_auto] items-center gap-8 border-t border-border pt-[clamp(2rem,3.5vw,3rem)] pb-5 max-[66rem]:grid-cols-1 max-[66rem]:gap-6`}
+      id="mail"
+    >
+      <div>
+        <h2 className="flex items-center gap-3 font-display text-2xl font-semibold tracking-heading sm:text-3xl">
+          <ProductMark product="mail" /> Abnormal Mail
+        </h2>
+        <p className="mt-3 max-w-xl text-md/prose text-muted-foreground">{t.features.intro.join(t.space)}</p>
       </div>
       <div>
         <div className="flex flex-wrap gap-3 max-[30rem]:gap-2">
@@ -42,6 +124,6 @@ export function Hero({ lang }: { lang: Lang }) {
           register={links.register}
         />
       </div>
-    </section>
+    </div>
   );
 }

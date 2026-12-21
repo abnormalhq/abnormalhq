@@ -6,12 +6,12 @@ export const zh: CopyMessages = {
   dot: "。",
   space: "",
   meta: {
-    title: "Abnormal Mail — 让邮件回归简单",
+    title: "Abnormal — 多重身份的邮箱与浏览器自动化",
     description:
-      "在 Abnormal Mail，一个邮箱就能收发邮件、安排日程和管理联系人。选一个 @abnormalhq.com 地址，或选择支持自有域名的套餐。",
-    socialTitle: "Abnormal Mail — 让邮件回归简单。",
-    socialDescription: "邮件、日历和通讯录，尽在你的私人邮箱。打开网页或常用的邮件应用就能使用。",
-    socialImageAlt: "Abnormal Mail 让邮件回归简单。收件箱分为文件夹、邮件列表和阅读窗格。",
+      "工作、生活和社群，各有各的身份。在 Abnormal Mail 管理多个邮箱，用 Doppel 在自己的设备上运行浏览器任务，分开保存不同身份的设置和登录状态。",
+    socialTitle: "Abnormal — 一个人，多重身份。",
+    socialDescription: "用 Mail 为不同身份收发邮件，用 Doppel 在自己的设备上分开保存浏览器设置和登录状态。",
+    socialImageAlt: "Abnormal 的多身份使用示例。工作室用 Mail 回复客户，用 Doppel 检查作品集页面。",
   },
   skipLink: "跳到主要内容",
   brandLabel: "Abnormal 首页",
@@ -20,7 +20,8 @@ export const zh: CopyMessages = {
     navLabel: "主导航",
     mobileNavLabel: "移动端导航",
     nav: [
-      { anchor: "mail", label: "功能" },
+      { anchor: "mail", label: "Mail" },
+      { path: "/doppel/", label: "Doppel" },
       { path: "/pricing/", label: "价格" },
       { path: "/security/", label: "安全" },
       { path: "/download/", label: "下载" },
@@ -30,7 +31,8 @@ export const zh: CopyMessages = {
     closeMenu: "收起导航",
     login: "登录",
     account: "我的账户",
-    buy: "开始使用",
+    buy: "开通邮箱",
+    console: "进入控制台",
     haveCode: "我有兑换码",
     loginWebmail: "登录 Abnormal Mail",
     accountNote: "设置和管理你买的邮箱。",
@@ -55,18 +57,40 @@ export const zh: CopyMessages = {
     webmailLink: "登录 Abnormal Mail",
   },
   products: {
-    title: "产品",
-    eyebrow: "Our products",
+    titleLines: ["一个人，", "多重身份。"],
     items: [
+      { name: "Mail", description: "用 Mail 为不同身份收发邮件。", action: "了解 Mail", link: "mail" },
       {
-        name: "Mail",
-        description: "安静处理每一封来信，轻松安排日历与联系人。从日常收发，到团队协作与自有域名邮箱。",
-        note: "浏览器、桌面端和你惯用的邮件客户端。",
-        action: "了解 Mail",
-        link: "mail",
+        name: "Doppel",
+        description: "用 Doppel 在自己的设备上运行浏览器任务，各个身份的登录状态互相独立。",
+        action: "了解 Doppel",
+        link: "doppel",
       },
     ],
-    principle: "不同的工具，同样用心服务日常。",
+    exampleLabel: "身份示例",
+    examples: [
+      {
+        role: "工作室",
+        address: "hello@studio.example",
+        mail: "用工作室邮箱回复客户",
+        page: "studio.example/work",
+        task: "以访客视角检查作品集页面",
+      },
+      {
+        role: "个人",
+        address: "lin@example.com",
+        mail: "用私人邮箱回复徒步邀请",
+        page: "park.example/trails",
+        task: "查询步道开放时间",
+      },
+      {
+        role: "社群",
+        address: "team@club.example",
+        mail: "给读书会成员发送活动通知",
+        page: "club.example/join",
+        task: "测试读书会报名表",
+      },
+    ],
     status: "邮箱服务状态",
   },
   video: {
@@ -124,7 +148,7 @@ export const zh: CopyMessages = {
   },
   features: {
     title: "认识 Abnormal Mail",
-    intro: ["朋友和同事的信件留在主收件箱，", "订阅和通知各有分栏，等你有空再看。"],
+    intro: ["在「所有收件箱」里集中查看来信，", "用不同地址回复客户、朋友和社群成员。"],
     items: [
       {
         icon: "inbox",
@@ -494,6 +518,26 @@ export const zh: CopyMessages = {
     help: "前往帮助中心",
     items: [
       {
+        question: "Mail 和 Doppel 需要一起购买吗？",
+        answer:
+          "两款产品可以单独使用。Mail 邮箱套餐和 Doppel Worker 许可分别开通。创建 Doppel 身份时，可以关联你有权访问的邮箱。关联后不会自动登录 Mail，也不会授予 Worker 读取收件箱的权限。",
+      },
+      {
+        question: "连不上控制台时还能用 Doppel 吗？",
+        answer:
+          "首次启动需要联网激活。之后，本地许可有效期内可打开临时浏览器窗口手动操作，最长 24 小时，且不超过套餐剩余有效期。执行任务、调用平台 API 和使用云备份需要连接控制台。访问网站本身仍可能需要网络。",
+      },
+      {
+        question: "Doppel 可以保留网站登录状态吗？",
+        answer:
+          "可以，具体取决于网站的登录策略。选择身份后，在对应设备上手动登录。该身份的浏览器配置可以保留仍然有效的登录状态。临时会话每次都从全新配置开始。",
+      },
+      {
+        question: "换设备后，可以继续用原来的身份吗？",
+        answer:
+          "浏览器配置默认保存在本机。开启加密云备份后，Worker 会备份该身份的会话和站点数据，不含已保存的密码、扩展和缓存。换设备前，请在原设备上执行一次任务并确认备份时间，再切换到使用同一密钥的兼容设备。密钥丢失后无法找回，部分网站可能需要重新登录。",
+      },
+      {
         question: "可以选什么邮箱地址？",
         answer:
           "你可以在上方套餐旁查询喜欢的名字，开通一个以 @abnormalhq.com 结尾的邮箱。查询不会预留地址，完成开通后地址才归你。",
@@ -586,6 +630,63 @@ export const zh: CopyMessages = {
     policyLink: "阅读隐私政策",
     helpLink: "前往帮助中心",
   },
+  doppel: {
+    metaTitle: "Doppel — 多身份浏览器自动化",
+    title: "每种身份都有\n独立的浏览器配置",
+    lead: "在自己的设备上运行浏览器任务。选择身份，沿用已保存的设置和仍然有效的登录状态。选择临时会话，从全新配置开始。",
+    plans: "套餐",
+    downloads: "下载",
+    guide: "查看接入指南",
+    agent:
+      "在 Codex 或 Claude Code 中安装 Doppel Worker 插件，通过 MCP 使用 browser-tasks 技能。API 和智能体默认无法使用已保存的身份，你可以为每个身份单独开启权限。",
+    agentGuide: "从插件市场安装",
+    pairing: {
+      title: "同一场活动，两种报名身份",
+      body: "创建讲者和听众两个身份，分别测试两种报名流程。可以为每个身份关联不同的 Mail 邮箱，再回到 Mail 核对确认邮件。关联邮箱不会授予 Worker 读信权限。",
+      manage: "管理身份",
+      action: "了解 Abnormal Mail",
+    },
+    activate: "兑换激活码",
+    billing:
+      "单次购买有效期为 30 天。付款后，当前账号在所选工作区的许可自动激活。为减少滥用，Solo 和 Team 默认采用标准网站访问权限。请在控制台查看当前受限域名。",
+    period: "每 30 天",
+    checkout: { solo: "选择 Solo", team: "选择 Team" },
+    capacity: { solo: "最多 5 个 Worker", team: "最多 20 个 Worker" },
+    closed: "暂时无法下单，仍可在控制台兑换激活码。",
+    unavailable: "暂时无法加载最新价格和下载列表，请前往控制台查看。",
+    setup:
+      "下载 Worker 和与之匹配的闭源内核，安装前请核对两个文件的 SHA-256 校验值。安装包可公开下载，商用内核启动前会验证为本机签发的许可。",
+    empty: "暂未提供安装包。",
+    download: "下载",
+    platforms: {
+      worker: "Worker · Node.js 26.12+",
+      "mac-arm64": "内核 · macOS（Apple 芯片）",
+      "linux-arm64": "内核 · Linux arm64",
+    },
+    sample: {
+      title: "讲者报名示例",
+      open: "打开",
+      fill: "填写邮箱",
+      click: "点击",
+      extract: "提取",
+      result: "结果",
+      confirmation: "已收到报名申请",
+    },
+    details: [
+      {
+        title: "连接设备",
+        body: "安装 Doppel Worker 0.5.0 或更高版本和配套内核。设置设备令牌、内核路径和允许访问的网站。首次联网启动时会自动绑定本机与注册记录。",
+      },
+      {
+        title: "配置身份",
+        body: "选择 Worker，设置视口大小、语言、时区、超时时间和无头模式。使用该身份的任务将沿用这些设置。",
+      },
+      {
+        title: "在设备上登录",
+        body: "从身份管理中打开网站，在设备上手动登录，并在 10 分钟内关闭窗口。浏览器配置默认保存在本机，也可以开启加密云备份。",
+      },
+    ],
+  },
   developers: {
     navLabel: "开发者",
   },
@@ -611,10 +712,12 @@ export const zh: CopyMessages = {
   },
   footer: {
     backToTop: "返回顶部",
-    productLabel: "邮箱",
+    productLabel: "产品",
     supportLabel: "支持",
     contactLabel: "联系我们",
     productLinks: [
+      { link: "mail", label: "Mail" },
+      { link: "doppel", label: "Doppel" },
       { link: "shop", label: "购买邮箱" },
       { link: "pricing", label: "套餐与价格" },
       { link: "compare", label: "邮箱对比" },

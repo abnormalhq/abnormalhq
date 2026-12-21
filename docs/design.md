@@ -2,7 +2,7 @@
 
 ## Visual design
 
-The home page opens with the product name, a short description and the links to buy or try a mailbox. The real inbox is visible directly below the introduction. Its toolbar switches between the inbox, calendar, live demo and film. Narrower screens show the mobile inbox, while larger screens pair the phone screenshot with the app links.
+The home page opens with examples of using Mail and Doppel in different roles. The Mail section below it includes links to buy or try a mailbox and a preview of the inbox. Its toolbar switches between the inbox, calendar, live demo and film. Narrower screens show the mobile inbox, while larger screens pair the phone screenshot with the app links.
 
 The site uses the same ink actions, indigo links, quiet surfaces and thin dividers as the other Abnormal products. The yellow mark identifies the brand in either theme. Use `PageHeader` for page titles, optional breadcrumbs and actions, and `ShopHero` in the storefront. Keep forms and controls in place during hover, submission and completion.
 

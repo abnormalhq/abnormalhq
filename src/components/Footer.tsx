@@ -34,7 +34,7 @@ export function Footer({ lang }: { lang: Lang }) {
       >
         <div className="max-lg:col-span-full">
           <Brand lang={lang} />
-          <p className="my-4 text-md/body">{t.hero.mail.titleLines.join(t.space)}</p>
+          <p className="my-4 text-md/body">{t.products.titleLines.join(t.space)}</p>
           {email && (
             <a className={postLinkClass} href={`mailto:${email}`} aria-label={intl("footer.emailAria", { email })}>
               {email}
