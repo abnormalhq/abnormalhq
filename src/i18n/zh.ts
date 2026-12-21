@@ -662,6 +662,9 @@ export const zh: CopyMessages = {
       worker: "Worker · Node.js 26.12+",
       "mac-arm64": "内核 · macOS（Apple 芯片）",
       "linux-arm64": "内核 · Linux arm64",
+      "linux-x64": "内核 · Linux x64",
+      "windows-arm64": "内核 · Windows arm64",
+      "windows-x64": "内核 · Windows x64",
     },
     sample: {
       title: "讲者报名示例",

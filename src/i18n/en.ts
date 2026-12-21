@@ -710,6 +710,9 @@ export const en: CopyMessages = {
       worker: "Worker · Node.js 26.12+",
       "mac-arm64": "Kernel · macOS on Apple silicon",
       "linux-arm64": "Kernel · Linux arm64",
+      "linux-x64": "Kernel · Linux x64",
+      "windows-arm64": "Kernel · Windows arm64",
+      "windows-x64": "Kernel · Windows x64",
     },
     sample: {
       title: "Speaker signup example",
