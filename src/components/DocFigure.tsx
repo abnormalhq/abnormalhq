@@ -7,6 +7,9 @@ import { ThemedImage } from "./ThemedImage";
 /**
  * Local, pre-sized assets: the Worker does not have an image optimization service. A screenshot with a dark version shows the one of
  * the page's theme, and "View full size" opens that one (ThemedImage: the other is not displayed, so not fetched either).
+ *
+ * The corners shrink with the picture. A screenshot is scaled down to fit but a fixed radius is not, so on a narrow page it
+ * would cut into the text WebMail draws near its corners; 1.5% of the width clears that text at every size.
  */
 export function DocFigure({ image, base, lang }: { image: DocImage; base: string; lang: Lang }) {
   const view = lang === "zh" ? "查看原图（在新标签页打开）" : "View full-size image (opens in a new tab)";
@@ -16,14 +19,14 @@ export function DocFigure({ image, base, lang }: { image: DocImage; base: string
     </a>
   );
   return (
-    <figure className="my-7 min-w-0">
+    <figure className="@container my-7 min-w-0">
       <a
         href={image.src}
         target="_blank"
         rel="noopener noreferrer"
         aria-label={`${image.alt} — ${view}`}
         className={cn(
-          "block overflow-hidden rounded-panel border border-border outline-offset-4 focus-visible:outline-2 focus-visible:outline-ring",
+          "block overflow-hidden rounded-[min(var(--radius-panel),1.5cqi)] border border-border outline-offset-4 focus-visible:outline-2 focus-visible:outline-ring",
           // abnormal-allow: the drawings and a screenshot without a dark version are light pages, so their frame stays white in the dark theme too.
           image.dark ? "bg-card dark:hidden" : "bg-white",
         )}
@@ -44,7 +47,7 @@ export function DocFigure({ image, base, lang }: { image: DocImage; base: string
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`${image.alt} — ${view}`}
-          className="hidden overflow-hidden rounded-panel border border-border bg-card outline-offset-4 focus-visible:outline-2 focus-visible:outline-ring dark:block"
+          className="hidden overflow-hidden rounded-[min(var(--radius-panel),1.5cqi)] border border-border bg-card outline-offset-4 focus-visible:outline-2 focus-visible:outline-ring dark:block"
         >
           <ThemedImage
             light={image.dark}
