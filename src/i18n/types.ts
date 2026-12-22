@@ -425,6 +425,29 @@ export interface Copy {
     items: readonly { question: string; answer: string }[];
   };
   /**
+   * The documentation (/docs/) and the frame it shares with the help center, the Claude connector guide and the security overview:
+   * sidebar, search and page actions. The pages' own text is in src/content/docs/.
+   */
+  docs: {
+    metaTitle: string;
+    metaDescription: string;
+    /** The breadcrumb's name for the home of the documentation. */
+    navLabel: string;
+    /** Name of the sidebar's landmark. */
+    navTitle: string;
+    /** The button that opens the same list on narrow screens. */
+    menu: string;
+    home: string;
+    /** Headings in the sidebar; the help center's topics follow under their own names. */
+    groups: Record<"start" | "agents" | "build" | "trust", string>;
+    /** Guides on the developer site. */
+    external: Record<"api" | "mcp" | "mailboxes" | "workers", string>;
+    setupTabs: string;
+    /** On every page: its Markdown version. */
+    page: { markdown: string; copy: string; copied: string; failed: string };
+    search: Record<"open" | "title" | "placeholder" | "loading" | "error" | "empty" | "start" | "close", string>;
+  };
+  /**
    * The help center (/help/ and /help/<slug>/): the wording around the articles. The articles themselves are in
    * src/content/help/, one file per language. The index's search is a client component and gets `search` through props.
    */

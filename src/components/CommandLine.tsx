@@ -1,5 +1,6 @@
 import { CodeBlock } from "~/components/ui/code-block";
 import { CopyButton } from "~/components/ui/copy-button";
+import { cn } from "~/lib/utils";
 
 /**
  * An install command (Homebrew, apt) on the download page and in the documentation: the registry's CodeBlock, named by
@@ -13,6 +14,7 @@ export function CommandLine({
   copy,
   copied,
   failed,
+  wrap,
 }: {
   label: string;
   code: string;
@@ -20,10 +22,12 @@ export function CommandLine({
   copied: string;
   /** Said when the browser refuses the clipboard, so the button never does nothing silently. */
   failed: string;
+  /** Words rather than a command, such as a prompt: long lines wrap. */
+  wrap?: boolean;
 }) {
   return (
     <CodeBlock
-      className="mt-5"
+      className={cn("mt-5", wrap && "[&_pre]:whitespace-pre-wrap [&_pre]:wrap-anywhere")}
       title={label}
       action={<CopyButton label={copy} copiedLabel={copied} failedLabel={failed} />}
     >

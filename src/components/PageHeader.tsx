@@ -11,6 +11,7 @@ export function PageHeader({
   before,
   children,
   compact,
+  inset,
 }: {
   id: string;
   title: ReactNode;
@@ -19,11 +20,17 @@ export function PageHeader({
   before?: ReactNode;
   children?: ReactNode;
   compact?: boolean;
+  /** Inside the documentation's sheet: no band of its own, and closer to the text it opens. */
+  inset?: boolean;
 }) {
   return (
-    <header className="border-b border-border bg-sidebar [&_[data-slot=alert]]:bg-card">
+    <header className={cn(!inset && "border-b border-border bg-sidebar [&_[data-slot=alert]]:bg-card")}>
       <Container
-        className={cn("page-column", compact ? "py-[clamp(2rem,4vw,3.5rem)]" : "py-[clamp(2rem,4vw,3.75rem)]")}
+        className={cn(
+          "page-column",
+          compact ? "py-[clamp(2rem,4vw,3.5rem)]" : "py-[clamp(2rem,4vw,3.75rem)]",
+          inset && "pb-0",
+        )}
       >
         {before && <div className="mb-6 wrap-anywhere">{before}</div>}
         <h1

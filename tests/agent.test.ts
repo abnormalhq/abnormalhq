@@ -14,6 +14,7 @@ import {
   stripFrontmatter,
 } from "~/lib/markdown.ts";
 import { markdownUrl, varyOnAccept, wantsMarkdown } from "~/lib/negotiate.ts";
+import { docSlugs } from "~/content/docs/index.ts";
 import { helpSlugs } from "~/content/help/index.ts";
 import { pages } from "~/lib/pages.ts";
 import { storeMarkdown, storeMarkdownPaths } from "~/storefront/lib/markdown.ts";
@@ -30,6 +31,8 @@ test("every page has a Markdown path under /md/ that mirrors its URL", () => {
       ["/shop/", "/md/shop/"],
       ["/redeem/", "/md/redeem/"],
       ["/guide/", "/md/guide/"],
+      ["/docs/", "/md/docs/"],
+      ...docSlugs.map((slug) => [`/docs/${slug}/`, `/md/docs/${slug}/`]),
       ["/help/", "/md/help/"],
       ...helpSlugs.map((slug) => [`/help/${slug}/`, `/md/help/${slug}/`]),
       ["/compare/", "/md/compare/"],
@@ -44,6 +47,8 @@ test("every page has a Markdown path under /md/ that mirrors its URL", () => {
       ["/zh/shop/", "/md/zh/shop/"],
       ["/zh/redeem/", "/md/zh/redeem/"],
       ["/zh/guide/", "/md/zh/guide/"],
+      ["/zh/docs/", "/md/zh/docs/"],
+      ...docSlugs.map((slug) => [`/zh/docs/${slug}/`, `/md/zh/docs/${slug}/`]),
       ["/zh/help/", "/md/zh/help/"],
       ...helpSlugs.map((slug) => [`/zh/help/${slug}/`, `/md/zh/help/${slug}/`]),
       ["/zh/compare/", "/md/zh/compare/"],
@@ -205,7 +210,7 @@ for (const lang of ["zh", "en"] as const) {
 test("llms.txt follows the format and lists every page and linked site in both languages", () => {
   const text = llmsTxt();
   assert.match(text, /^# Abnormal\n\n> /);
-  for (const page of pages) assert.ok(text.includes(`(${site.url}${page.markdown})`), page.markdown);
+  for (const page of pages) assert.ok(text.includes(`(${site.url}${page.markdownFile})`), page.markdownFile);
   // Descriptions and sections follow the shared language order, default language first.
   const positions = langs.map((lang) => text.indexOf(`> ${copies[lang].meta.description}`));
   assert.ok(

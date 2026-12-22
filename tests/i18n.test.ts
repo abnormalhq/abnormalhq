@@ -249,7 +249,7 @@ test("the header's entries are home page sections or pages, and the widest bar i
         );
     }
     assert.ok(copy.header.nav.length >= 4 && copy.header.nav.length <= 6, copy.htmlLang);
-    assert.ok(copy.header.nav.some((entry) => entry.path === "/help/"));
+    assert.ok(copy.header.nav.some((entry) => entry.path === "/docs/"));
     assert.ok(copy.header.nav.some((entry) => entry.path === "/security/"));
   }
 });

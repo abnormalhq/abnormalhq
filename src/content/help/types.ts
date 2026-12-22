@@ -51,8 +51,11 @@ export interface DocImage {
 
 export type TextBlock = { p: string } | { ol: readonly string[] } | { ul: readonly string[] };
 
-/** Paragraphs, lists, captioned images, or commands with a copy button (`label` says where to type them). */
-export type DocBlock = TextBlock | { image: DocImage } | { code: string; label: string };
+/**
+ * Paragraphs, lists, captioned images, or commands with a copy button (`label` says where to type them). `language: "text"` is for
+ * words to paste, such as a prompt, which wrap instead of scrolling; without it the code is a shell command.
+ */
+export type DocBlock = TextBlock | { image: DocImage } | { code: string; label: string; language?: "text" };
 
 export interface DocSection {
   title: string;

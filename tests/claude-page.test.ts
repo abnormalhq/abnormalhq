@@ -7,7 +7,7 @@ import { linksFor, site } from "~/data/site.ts";
 import { copies, langs, localePath } from "~/i18n/index.ts";
 import { blockTexts, linkTargets, withAbsoluteLinks } from "~/lib/docs.ts";
 import { claudeMarkdown, homeMarkdown, llmsTxt } from "~/lib/markdown.ts";
-import { pageUrls, pages } from "~/lib/pages.ts";
+import { markdownAddress, pageUrls, pages } from "~/lib/pages.ts";
 import { claudeStructuredData } from "~/lib/structured-data.ts";
 
 const texts = (sections: readonly DocSection[]) =>
@@ -146,8 +146,8 @@ for (const lang of langs) {
     for (const text of texts(content.sections)) assert.ok(markdown.includes(withAbsoluteLinks(text, lang)), text);
     for (const command of commands(lang)) assert.ok(markdown.includes(`\`\`\`sh\n${command}\n\`\`\``), command);
     assert.doesNotMatch(markdown, /\]\((?!https:\/\/|mailto:)/);
-    assert.ok(markdown.includes(`[${c.policyLink}](${site.url}/md${localePath(lang, "/privacy/")})`));
-    assert.ok(llmsTxt().includes(`[${c.navLabel}](${site.url}/md${localePath(lang, "/claude/")})`));
+    assert.ok(markdown.includes(`[${c.policyLink}](${site.url}${markdownAddress(localePath(lang, "/privacy/"))})`));
+    assert.ok(llmsTxt().includes(`[${c.navLabel}](${site.url}${markdownAddress(localePath(lang, "/claude/"))})`));
     assert.ok(homeMarkdown(lang).includes(`[${c.navLabel}](${site.url}${linksFor(lang).claude})`));
 
     const graph = claudeStructuredData(lang)["@graph"];

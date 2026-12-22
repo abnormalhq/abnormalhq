@@ -7,7 +7,7 @@ import { linksFor, site } from "~/data/site.ts";
 import { copies, langs, localePath } from "~/i18n/index.ts";
 import { blockTexts, linkTargets, sectionId, withAbsoluteLinks } from "~/lib/docs.ts";
 import { homeMarkdown, llmsTxt, securityMarkdown } from "~/lib/markdown.ts";
-import { pageUrls, pages } from "~/lib/pages.ts";
+import { markdownAddress, pageUrls, pages } from "~/lib/pages.ts";
 import { securityStructuredData } from "~/lib/structured-data.ts";
 
 const texts = (sections: readonly DocSection[]) =>
@@ -128,8 +128,8 @@ for (const lang of langs) {
     for (const section of content.sections) assert.ok(markdown.includes(`\n## ${section.title}\n`));
     for (const text of texts(content.sections)) assert.ok(markdown.includes(withAbsoluteLinks(text, lang)), text);
     assert.doesNotMatch(markdown, /\]\((?!https:\/\/|mailto:)/);
-    assert.ok(markdown.includes(`[${s.policyLink}](${site.url}/md${localePath(lang, "/privacy/")})`));
-    assert.ok(llmsTxt().includes(`[${s.navLabel}](${site.url}/md${localePath(lang, "/security/")})`));
+    assert.ok(markdown.includes(`[${s.policyLink}](${site.url}${markdownAddress(localePath(lang, "/privacy/"))})`));
+    assert.ok(llmsTxt().includes(`[${s.navLabel}](${site.url}${markdownAddress(localePath(lang, "/security/"))})`));
     assert.ok(homeMarkdown(lang).includes(`[${s.navLabel}](${site.url}${linksFor(lang).security})`));
 
     const graph = securityStructuredData(lang)["@graph"];

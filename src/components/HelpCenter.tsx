@@ -47,6 +47,7 @@ export function HelpCenter({ lang }: { lang: Lang }) {
             title: h.title,
             dot: t.dot,
             lead: h.intro,
+            inset: true,
           }}
         >
           <div className="page-callout">

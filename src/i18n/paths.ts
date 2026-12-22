@@ -86,3 +86,12 @@ export function isCurrentSection(pathname: string, href: string): boolean {
   if (langs.some((lang) => localePath(lang, "/") === href)) return path === href;
   return path === href || path.startsWith(href);
 }
+
+/** Sections with an address of their own that the header's "Docs" entry leads to; the security overview has its own entry. */
+const docsSections = ["/docs/", "/help/", "/claude/"];
+
+/** Whether a header entry is the current page's: its own section, and for the documentation every section in its frame. */
+export function isCurrentEntry(pathname: string, href: string, lang: Lang): boolean {
+  if (href !== localePath(lang, "/docs/")) return isCurrentSection(pathname, href);
+  return docsSections.some((section) => isCurrentSection(pathname, localePath(lang, section)));
+}

@@ -5,11 +5,14 @@
  */
 import { legalFrontmatters } from "~/content/legal/frontmatter";
 import { legalSources } from "~/content/legal/sources";
+import { docSlugOf } from "~/content/docs";
 import { helpSlugOf } from "~/content/help";
 import type { Lang } from "~/data/site";
 import {
   claudeMarkdown,
   compareMarkdown,
+  docMarkdown,
+  docsHomeMarkdown,
   doppelMarkdown,
   downloadMarkdown,
   helpArticleMarkdown,
@@ -42,6 +45,9 @@ export const isPrerendered = (page: Page) =>
 export function pageMarkdown({ lang, path }: Page, live?: LiveData): string {
   if (path === "/") return homeMarkdown(lang);
   if (isStorePage(path)) return storeMarkdown(lang, path);
+  if (path === "/docs/") return docsHomeMarkdown(lang);
+  const doc = docSlugOf(path);
+  if (doc) return docMarkdown(lang, doc);
   if (path === "/help/") return helpIndexMarkdown(lang);
   if (path === "/security/") return securityMarkdown(lang);
   if (path === "/claude/") return claudeMarkdown(lang);

@@ -3,6 +3,7 @@
  * Each page emits one @graph: the organization and website are the same on every page and reference each other by @id; the home page adds the FAQ, legal pages add breadcrumbs and revision dates.
  * Everything comes from the UI copy and frontmatter; nothing that is not visible on the page is written.
  */
+import { docPath, docsContent, docSlugs, type DocSlug } from "~/content/docs/index.ts";
 import { helpArticles, helpPath, type HelpArticle } from "~/content/help/index.ts";
 import type { LegalFrontmatter } from "~/content/legal/types.ts";
 import { claudeContent } from "~/content/claude/index.ts";
@@ -200,6 +201,41 @@ export function pricingStructuredData(lang: Lang, plans: readonly PlanView[]) {
       ...(products.length > 0 && { mainEntity: products.map((product) => ({ "@id": product["@id"] })) }),
     },
     ...products,
+  ]);
+}
+
+/** The documentation's home: a collection page with a breadcrumb, listing the documentation's own pages. */
+export function docsHomeStructuredData(lang: Lang) {
+  const { docs } = copies[lang];
+  const page = webPage(lang, "/docs/", docs.metaTitle, docs.metaDescription);
+  return graph(lang, [
+    {
+      "@type": "CollectionPage",
+      ...page,
+      breadcrumb: breadcrumb(lang, { name: docs.navLabel, url: page.url }),
+      hasPart: docSlugs.map((slug) => ({
+        "@type": "WebPage",
+        name: docsContent[lang].pages[slug].title,
+        url: absolute(localePath(lang, docPath(slug))),
+      })),
+    },
+  ]);
+}
+
+export function docPageStructuredData(lang: Lang, slug: DocSlug) {
+  const { title, summary, reviewed, navLabel } = docsContent[lang].pages[slug];
+  const page = webPage(lang, docPath(slug), title, summary);
+  return graph(lang, [
+    {
+      "@type": "WebPage",
+      ...page,
+      dateModified: reviewed,
+      breadcrumb: breadcrumb(
+        lang,
+        { name: copies[lang].docs.navLabel, url: absolute(localePath(lang, "/docs/")) },
+        { name: navLabel, url: page.url },
+      ),
+    },
   ]);
 }
 

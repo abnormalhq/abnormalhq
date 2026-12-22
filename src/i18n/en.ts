@@ -27,7 +27,7 @@ export const en: CopyMessages = {
       { path: "/pricing/", label: "Pricing" },
       { path: "/security/", label: "Security" },
       { path: "/download/", label: "Download" },
-      { path: "/help/", label: "Help" },
+      { path: "/docs/", label: "Docs" },
     ],
     openMenu: "Open menu",
     closeMenu: "Close menu",
@@ -621,6 +621,34 @@ export const en: CopyMessages = {
       },
     ],
   },
+  docs: {
+    metaTitle: "Documentation — Abnormal",
+    metaDescription:
+      "Documentation for Abnormal: set up a mailbox and mail apps, use your own domain, connect an AI agent over MCP or the API, and run browser tasks with Doppel. Every page is also plain Markdown.",
+    navLabel: "Docs",
+    navTitle: "Documentation",
+    menu: "Browse the docs",
+    home: "Docs home",
+    groups: { start: "Get started", agents: "For AI agents", build: "Build", trust: "Security" },
+    external: { api: "API and SDKs", mcp: "MCP server", mailboxes: "Agent mailboxes", workers: "Doppel workers" },
+    setupTabs: "Ways to connect an agent",
+    page: {
+      markdown: "View as Markdown",
+      copy: "Copy link for an agent",
+      copied: "Link copied",
+      failed: "Couldn't copy the link",
+    },
+    search: {
+      open: "Search",
+      title: "Search the docs",
+      placeholder: "Search: Outlook, own domain, MCP…",
+      loading: "Loading the search…",
+      error: "The search couldn't load. Close it and try again.",
+      empty: "Nothing matches that. Try another word.",
+      start: "Type to search every page.",
+      close: "Close search",
+    },
+  },
   help: {
     metaTitle: "Help center — Abnormal",
     metaDescription:
@@ -778,6 +806,7 @@ export const en: CopyMessages = {
       { link: "developers", label: "Developers" },
     ],
     supportLinks: [
+      { link: "docs", label: "Documentation" },
       { link: "help", label: "Help center" },
       { link: "account", label: "My account" },
       { link: "register", label: "Create an account" },

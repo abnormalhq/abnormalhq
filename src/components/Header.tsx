@@ -17,7 +17,7 @@ import {
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
 import { doppelConsole, linksFor, type Lang } from "~/data/site";
-import { isCurrentSection, localePath, publicPath, switchHref } from "~/i18n/paths";
+import { isCurrentEntry, isCurrentSection, localePath, publicPath, switchHref } from "~/i18n/paths";
 import type { Copy } from "~/i18n/types";
 import { Icon } from "./Icon";
 import { ThemePicker } from "./ThemePicker";
@@ -77,7 +77,7 @@ export function Header({
       NavLink: path ? Link : ("a" as const),
       href,
       label,
-      current: path !== undefined && isCurrentSection(normalizedPath, href),
+      current: path !== undefined && isCurrentEntry(normalizedPath, href, lang),
     };
   });
   // "My account" is a link of its own rather than a nav entry, and is marked the same way on the account page.

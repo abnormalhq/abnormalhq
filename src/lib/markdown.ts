@@ -23,12 +23,13 @@ import {
   helpPath,
   type HelpSlug,
 } from "~/content/help/index.ts";
+import { docPath, docsContent, docSlugs, type DocSlug } from "~/content/docs/index.ts";
 import { claudeContent } from "~/content/claude/index.ts";
 import { compareContent, compareRows } from "~/content/compare/index.ts";
 import { securityContent } from "~/content/security/index.ts";
 import { copies, langs, localePath, marketingTranslator } from "~/i18n/index.ts";
 import type { LegalFrontmatter } from "~/content/legal/types.ts";
-import { sectionsMarkdown } from "./docs.ts";
+import { sectionsMarkdown, withAbsoluteLinks } from "./docs.ts";
 import { contactChannels } from "./inquiry.ts";
 import { markdownResponse } from "./markdown-response.ts";
 import { fetchDesktopReleases, fileLabel, formatSize, releaseDate, type DesktopReleases } from "./releases.ts";
@@ -111,7 +112,7 @@ export function homeMarkdown(lang: Lang, video: PromoVideo | null = configuredVi
     `[${t.developers.navLabel}](${links.developers})`,
     `[${t.doppel.metaTitle}](${links.doppel})`,
     `## ${t.footer.legalLabel}`,
-    list(t.legalPages.map((page) => `[${page.label}](${absolute(pageFor(lang, toPagePath(page.path)).markdown)})`)),
+    list(t.legalPages.map((page) => `[${page.label}](${absolute(pageFor(lang, toPagePath(page.path)).markdownFile)})`)),
   ])}\n`;
 }
 
@@ -215,6 +216,44 @@ export function pricingMarkdown(lang: Lang, catalog: ShopCatalog | null): string
   ])}\n`;
 }
 
+/** The documentation's home: the same parts as the page, with each tab's prompt or command under its own heading. */
+export function docsHomeMarkdown(lang: Lang): string {
+  const { home } = docsContent[lang];
+  const entries = (items: typeof home.explore.items) =>
+    list(items.map((item) => withAbsoluteLinks(`[${item.title}](${item.href}): ${item.body}`, lang)));
+  return `${paragraphs([
+    `# ${home.title}`,
+    home.summary,
+    `${home.teach} ${absolute(pageFor(lang, "/docs/start/").markdownFile)}`,
+    `## ${home.how.title}`,
+    list(home.how.items.map((item) => `**${item.title}**: ${item.body}`)),
+    `## ${home.setup.title}`,
+    home.setup.body,
+    ...home.setup.tabs.flatMap((tab) => [
+      `### ${tab.label}`,
+      withAbsoluteLinks(tab.note, lang),
+      `\`\`\`${tab.id === "prompt" ? "text" : "sh"}\n${tab.code}\n\`\`\``,
+    ]),
+    `## ${home.explore.title}`,
+    entries(home.explore.items),
+    `## ${home.agents.title}`,
+    home.agents.body,
+    entries(home.agents.items),
+  ])}\n`;
+}
+
+/** A documentation page (src/content/docs/): its sections as written, and the date they were last checked. */
+export function docMarkdown(lang: Lang, slug: DocSlug): string {
+  const t = copies[lang];
+  const page = docsContent[lang].pages[slug];
+  return `${paragraphs([
+    `# ${page.title}`,
+    page.summary,
+    `${t.claude.reviewedLabel}${t.legal.colon}${page.reviewed}`,
+    ...sectionsMarkdown(page.sections, lang),
+  ])}\n`;
+}
+
 /** The help center's index: every article by topic, linking to the articles' own Markdown. */
 export function helpIndexMarkdown(lang: Lang): string {
   const h = copies[lang].help;
@@ -230,7 +269,7 @@ export function helpIndexMarkdown(lang: Lang): string {
           .filter((article) => article.category === category)
           .map(
             (article) =>
-              `[${article.title}](${absolute(pageFor(lang, helpPath(article.slug)).markdown)}): ${article.summary}`,
+              `[${article.title}](${absolute(pageFor(lang, helpPath(article.slug)).markdownFile)}): ${article.summary}`,
           ),
       ),
     ]),
@@ -250,7 +289,7 @@ export function helpArticleMarkdown(lang: Lang, slug: HelpSlug): string {
     `## ${h.wrong.title}`,
     h.wrong.body,
     list([
-      `[${h.wrong.index}](${absolute(pageFor(lang, "/help/").markdown)})`,
+      `[${h.wrong.index}](${absolute(pageFor(lang, "/help/").markdownFile)})`,
       `[${h.wrong.contact}](mailto:${site.contact.email})`,
     ]),
   ])}\n`;
@@ -266,8 +305,8 @@ export function securityMarkdown(lang: Lang): string {
     `${t.security.reviewedLabel}${t.legal.colon}${content.reviewed}`,
     ...sectionsMarkdown(content.sections, lang),
     list([
-      `[${t.security.policyLink}](${absolute(pageFor(lang, "/privacy/").markdown)})`,
-      `[${t.security.helpLink}](${absolute(pageFor(lang, "/help/").markdown)})`,
+      `[${t.security.policyLink}](${absolute(pageFor(lang, "/privacy/").markdownFile)})`,
+      `[${t.security.helpLink}](${absolute(pageFor(lang, "/help/").markdownFile)})`,
     ]),
   ])}\n`;
 }
@@ -316,7 +355,7 @@ export function compareMarkdown(lang: Lang, catalog: ShopCatalog | null): string
     ),
     content.trademarks,
     list([
-      `[${t.compare.pricingLink}](${absolute(pageFor(lang, "/pricing/").markdown)})`,
+      `[${t.compare.pricingLink}](${absolute(pageFor(lang, "/pricing/").markdownFile)})`,
       `[${t.compare.buy}](${absoluteUrl(linksFor(lang).shop)})`,
     ]),
   ])}\n`;
@@ -332,8 +371,8 @@ export function claudeMarkdown(lang: Lang): string {
     `${t.claude.reviewedLabel}${t.legal.colon}${content.reviewed}`,
     ...sectionsMarkdown(content.sections, lang),
     list([
-      `[${t.claude.policyLink}](${absolute(pageFor(lang, "/privacy/").markdown)})`,
-      `[${t.claude.securityLink}](${absolute(pageFor(lang, "/security/").markdown)})`,
+      `[${t.claude.policyLink}](${absolute(pageFor(lang, "/privacy/").markdownFile)})`,
+      `[${t.claude.securityLink}](${absolute(pageFor(lang, "/security/").markdownFile)})`,
     ]),
   ])}\n`;
 }
@@ -404,22 +443,28 @@ function llmsSection(lang: Lang, heading: string): string {
   return paragraphs([
     `## ${heading}`,
     list([
-      `[${t.meta.title}](${absolute(pageFor(lang, "/").markdown)})`,
+      `[${t.meta.title}](${absolute(pageFor(lang, "/").markdownFile)})`,
       ...t.products.items.map((product) => `[${product.name}](${links[product.link]})`),
       `[${t.demo.title}](${links.demo})`,
-      `[${t.pricing.metaTitle}](${absolute(pageFor(lang, "/pricing/").markdown)})`,
-      `[${t.compare.metaTitle}](${absolute(pageFor(lang, "/compare/").markdown)})`,
-      ...storeMarkdownPaths.map((path) => `[${storeTitle(lang, path)}](${absolute(pageFor(lang, path).markdown)})`),
-      `[${t.help.navLabel}](${absolute(pageFor(lang, "/help/").markdown)})`,
+      `[${t.pricing.metaTitle}](${absolute(pageFor(lang, "/pricing/").markdownFile)})`,
+      `[${t.compare.metaTitle}](${absolute(pageFor(lang, "/compare/").markdownFile)})`,
+      ...storeMarkdownPaths.map((path) => `[${storeTitle(lang, path)}](${absolute(pageFor(lang, path).markdownFile)})`),
+      `[${t.docs.home}](${absolute(pageFor(lang, "/docs/").markdownFile)}): ${docsContent[lang].home.summary}`,
+      ...docSlugs.map((slug) => {
+        const { title, summary } = docsContent[lang].pages[slug];
+        return `[${title}](${absolute(pageFor(lang, docPath(slug)).markdownFile)}): ${summary}`;
+      }),
+      `[${t.help.navLabel}](${absolute(pageFor(lang, "/help/").markdownFile)}): ${t.help.intro}`,
       ...helpArticles(lang).map(
-        (article) => `[${article.title}](${absolute(pageFor(lang, helpPath(article.slug)).markdown)})`,
+        (article) =>
+          `[${article.title}](${absolute(pageFor(lang, helpPath(article.slug)).markdownFile)}): ${article.summary}`,
       ),
-      `[${t.security.navLabel}](${absolute(pageFor(lang, "/security/").markdown)})`,
-      `[${t.claude.navLabel}](${absolute(pageFor(lang, "/claude/").markdown)})`,
-      `[${t.doppel.metaTitle}](${absolute(pageFor(lang, "/doppel/").markdown)})`,
+      `[${t.security.navLabel}](${absolute(pageFor(lang, "/security/").markdownFile)})`,
+      `[${t.claude.navLabel}](${absolute(pageFor(lang, "/claude/").markdownFile)})`,
+      `[${t.doppel.metaTitle}](${absolute(pageFor(lang, "/doppel/").markdownFile)})`,
       `[${t.developers.navLabel}](${developersSite}/md/${lang === "en" ? "" : `${lang}/`})`,
-      `[${t.download.title}](${absolute(pageFor(lang, "/download/").markdown)})`,
-      ...t.legalPages.map((page) => `[${page.label}](${absolute(pageFor(lang, toPagePath(page.path)).markdown)})`),
+      `[${t.download.title}](${absolute(pageFor(lang, "/download/").markdownFile)})`,
+      ...t.legalPages.map((page) => `[${page.label}](${absolute(pageFor(lang, toPagePath(page.path)).markdownFile)})`),
       ...[...t.footer.productLinks, ...t.footer.supportLinks].map((item) => `[${item.label}](${links[item.link]})`),
     ]),
   ]);
@@ -438,6 +483,7 @@ const llmsIntro = () => ["# Abnormal", ...langs.map((lang) => `> ${copies[lang].
 export function llmsTxt(): string {
   return `${paragraphs([
     ...llmsIntro(),
+    `If you are an agent, read this first: ${langs.map((lang) => `[${docsContent[lang].pages.start.title}](${absolute(pageFor(lang, "/docs/start/").markdownFile)})`).join(" · ")}`,
     `The full text of every page below, in one file: [llms-full.txt](${absolute(llmsFullPath)})`,
     ...langs.map((lang) => llmsSection(lang, languageNames[lang])),
   ])}\n`;

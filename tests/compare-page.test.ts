@@ -13,7 +13,7 @@ import { linksFor, site } from "~/data/site.ts";
 import { copies, langs, localePath } from "~/i18n/index.ts";
 import { catalogStorage, compareView } from "~/lib/compare.ts";
 import { compareMarkdown, homeMarkdown, llmsTxt } from "~/lib/markdown.ts";
-import { pages } from "~/lib/pages.ts";
+import { markdownAddress, pages } from "~/lib/pages.ts";
 import { compareStructuredData } from "~/lib/structured-data.ts";
 import { catalog, seatCatalog } from "./support/catalog.ts";
 
@@ -106,7 +106,9 @@ test("compare page: listed, linked and described for agents and search engines",
     assert.equal(page?.markdown, `/md${localePath(lang, "/compare/")}`);
     assert.equal(linksFor(lang).compare, localePath(lang, "/compare/"));
     assert.ok(t.footer.productLinks.some((entry) => entry.link === "compare"));
-    assert.ok(llmsTxt().includes(`[${t.compare.metaTitle}](${site.url}/md${localePath(lang, "/compare/")})`));
+    assert.ok(
+      llmsTxt().includes(`[${t.compare.metaTitle}](${site.url}${markdownAddress(localePath(lang, "/compare/"))})`),
+    );
     assert.ok(homeMarkdown(lang).includes(`[${t.features.compareLink}](${site.url}${localePath(lang, "/compare/")})`));
 
     const markdown = compareMarkdown(lang, catalog);

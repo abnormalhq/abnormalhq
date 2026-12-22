@@ -10,6 +10,22 @@ Worker 0.5.0 and its matching commercial kernel require online activation for ea
 
 Edit the copy in `src/i18n/en.ts` and `zh.ts`. Manage prices in the console. The site formats them from USD cents and shows checkout links only when the console reports availability. Code redemption always links to the console. Downloads from `downloads.abnormalhq.com/doppel/` and their SHA-256 hashes remain public while checkout is closed. The catalog supports the Worker, macOS on Apple silicon, and ARM64 and x64 builds for Linux and Windows. If the catalog is missing or invalid, the site links to the console and hides prices and files. `tests/doppel.test.ts` exercises both languages and output formats.
 
+## Documentation
+
+`/docs/` (Chinese `/zh/docs/`, linked from the header and the footer) is the way in for people and for agents. Its frame, `src/app/[locale]/(docs)/layout.tsx`, puts one sidebar and search beside the documentation's own pages, the help center, the Claude connector page and the security overview; those three keep their addresses.
+
+| Page            | English         | Chinese            |
+| --------------- | --------------- | ------------------ |
+| Home            | `/docs/`        | `/zh/docs/`        |
+| Start here      | `/docs/start/`  | `/zh/docs/start/`  |
+| Agent resources | `/docs/agents/` | `/zh/docs/agents/` |
+
+- **Content** is in `src/content/docs/en.ts` and `zh.ts`, typed by `types.ts`, in the help articles' block shape. To add a page, add its slug to `docSlugs`, write it in both files and give it a place in `src/lib/docs-nav.ts`. The page, its Markdown, the sitemap, `llms.txt` and the search follow. Prompts, commands and addresses shared by both languages are in `snippets.ts`.
+- **Start here** is written for an agent to read first. It must stay short, name no server or port, and send the reader to the page that holds a fact instead of repeating it. Update it when a page is added that answers a new question.
+- **Search** (⌘K or Ctrl K) loads `/search-index/<lang>.json` when it first opens: a static file built from the content by `src/lib/docs-index.ts`, with every page, its sections and the developer guides in the sidebar. `src/lib/docs-search.ts` ranks the matches in the browser.
+- **For an agent**: every article in the frame links its Markdown file and has a button that copies the file's address (`DocActions`).
+- The SDK and CLI packages are not published to npm yet, so no page tells readers to install them. `tests/docs-pages.test.ts` checks that, along with language parity, links, the sidebar, the `.md` addresses and the search.
+
 ## Help center
 
 | Page       | English         | Chinese            |
@@ -17,7 +33,7 @@ Edit the copy in `src/i18n/en.ts` and `zh.ts`. Manage prices in the console. The
 | Index      | `/help/`        | `/zh/help/`        |
 | An article | `/help/<slug>/` | `/zh/help/<slug>/` |
 
-The articles are content, not UI copy, so they live apart from `src/i18n`: `src/content/help/en.ts` and `zh.ts`, typed by `HelpContent` in `types.ts`, where `helpSlugs` lists every article in the order the index, the sitemap and `llms.txt` use. An article has a topic, a title, a summary (the lead, the meta description and the index entry), search keywords and sections of paragraphs and lists, in the storefront copy's markup (`**bold**` and `[text](link)`, site links relative to the language root). To add one, add its slug to `helpSlugs` and write it in both files: the page (`src/app/[locale]/help/[slug]/`, prerendered for exactly those slugs), its Markdown version, the sitemap, `llms.txt`, the language redirect and the `/en/` redirects all follow from the page list, which takes the slugs from there.
+The articles are content, not UI copy, so they live apart from `src/i18n`: `src/content/help/en.ts` and `zh.ts`, typed by `HelpContent` in `types.ts`, where `helpSlugs` lists every article in the order the index, the sitemap and `llms.txt` use. An article has a topic, a title, a summary (the lead, the meta description and the index entry), search keywords and sections of paragraphs and lists, in the storefront copy's markup (`**bold**` and `[text](link)`, site links relative to the language root). To add one, add its slug to `helpSlugs` and write it in both files: the page (`src/app/[locale]/(docs)/help/[slug]/`, prerendered for exactly those slugs), its Markdown version, the sitemap, `llms.txt`, the language redirect and the `/en/` redirects all follow from the page list, which takes the slugs from there.
 
 - **Where the facts come from**: this repository (storefront copy, `docs/storefront-api.md`, the privacy policy) and mail's `docs/` (client auto-configuration, WebMail security, import and export, rules, user settings, calendar, shop). "Buying mailboxes for a team" and "Using your own domain" are written from mail's `docs/shop.md` ("Seat-based plans", "Buyer-owned custom domains") and the code behind it: the 7-day grace and 30-day suspension of a lapsed plan, the 7-day life of an ownership value, removal only at renewal. They name no review time (mail defines none), no daily sending limit (a shop setting) and no DNS value (shown per domain on the account page), and say that plans offering either are only there when the shop sells them. The AI article repeats the privacy policy and nothing more. Values that differ per deployment, above all IMAP / SMTP / CalDAV / CardDAV host names and ports, are never written into an article: it says where the reader sees their own (after setup, under My mailboxes in My account, in webmail's Settings → Apps & sync). `tests/help.test.ts` refuses host names and mail ports in the articles, checks the numbers it can against `docs/onboard-contract.json`, and compares the two languages block by block (same sections, list lengths, link targets and procedures). When mail changes a limit an article names, change both languages.
 - **Rendering** uses `HelpCenter` and `HelpSearch` for the index. The search field sits in `PageHeader` below the introduction. `HelpEntries` lists article titles and summaries under each topic. `HelpArticle` renders each article through `DocArticle`, with a breadcrumb, title and summary above the reading column. `SectionToc` follows the current heading on desktop and folds into a native `<details>` on smaller screens. Articles end with links to the index and support.
@@ -25,7 +41,7 @@ The articles are content, not UI copy, so they live apart from `src/i18n`: `src/
 - **Search**: `HelpSearch` is a client component that narrows the prerendered list as you type (`src/lib/help-search.ts`: every word of the query must occur in an article's title, summary or keywords; full-width input is folded). No request, no index, no dependency; without JavaScript the page is the full list. It gets only the page language's entries through props. The query is kept in the address as `?q=` (replaced, not pushed), so coming back from an article finds the same list and a search can be shared as a link.
 - **Related articles**: an article ends with up to three other articles of its topic, in the index's order (`HelpArticle`), before "Not the article you were looking for?".
 - **Structured data**: every article has a "Home > Help center > article" breadcrumb. A section marked `howTo` in the content (a numbered procedure) is also described as a schema.org `HowTo` whose steps are exactly the list on the page. No help page claims to be an FAQ.
-- **Links** appear in the header, the footer's Support column, the home page FAQ and the guide.
+- **Links** appear in the documentation's sidebar, the footer's Support column, the home page FAQ and the guide.
 
 ## Security and privacy overview
 
