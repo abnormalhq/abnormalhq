@@ -3,7 +3,7 @@ import { docsEn } from "./en.ts";
 import { docPath, docSlugs, type DocsContent, type DocSlug } from "./types.ts";
 import { docsZh } from "./zh.ts";
 
-export { docPath, docSlugs } from "./types.ts";
+export { docParent, docPath, docSlugs, doppelSlugs } from "./types.ts";
 export type { DocLink, DocSlug } from "./types.ts";
 
 export const docsContent: Record<Lang, DocsContent> = { en: docsEn, zh: docsZh };

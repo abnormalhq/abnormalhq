@@ -14,14 +14,16 @@ Edit the copy in `src/i18n/en.ts` and `zh.ts`. Manage prices in the console. The
 
 `/docs/` (Chinese `/zh/docs/`, linked from the header and the footer) is the way in for people and for agents. Its frame, `src/app/[locale]/(docs)/layout.tsx`, puts one sidebar and search beside the documentation's own pages, the help center, the Claude connector page and the security overview; those three keep their addresses.
 
-| Page            | English         | Chinese            |
-| --------------- | --------------- | ------------------ |
-| Home            | `/docs/`        | `/zh/docs/`        |
-| Start here      | `/docs/start/`  | `/zh/docs/start/`  |
-| Agent resources | `/docs/agents/` | `/zh/docs/agents/` |
+| Page            | English                                 | Chinese                                       |
+| --------------- | --------------------------------------- | --------------------------------------------- |
+| Home            | `/docs/`                                | `/zh/docs/`                                   |
+| Start here      | `/docs/start/`                          | `/zh/docs/start/`                             |
+| Agent resources | `/docs/agents/`                         | `/zh/docs/agents/`                            |
+| Doppel          | `/docs/doppel/`, `/docs/doppel/<page>/` | `/zh/docs/doppel/`, `/zh/docs/doppel/<page>/` |
 
 - **Content** is in `src/content/docs/en.ts` and `zh.ts`, typed by `types.ts`, in the help articles' block shape. To add a page, add its slug to `docSlugs`, write it in both files and give it a place in `src/lib/docs-nav.ts`. The page, its Markdown, the sitemap, `llms.txt` and the search follow. Prompts, commands and addresses shared by both languages are in `snippets.ts`.
 - **Start here** is written for an agent to read first. It must stay short, name no server or port, and send the reader to the page that holds a fact instead of repeating it. Update it when a page is added that answers a new question.
+- **Doppel** has a group of its own (`src/content/docs/doppel/`): overview, install and connect, identities, tasks, agents, plans and devices, troubleshooting. It describes the Doppel Worker on sale, as released, and nothing that is only on mail's main branch. The facts come from mail's `docs/api-browser-workers.md`, `apps/browser-worker` (its README, limits and the messages troubleshooting quotes) and the console's Doppel pages, whose button names the text repeats. When one of those changes, change both languages and `reviewed`. Prices and versions are not written there: the pages link to `/doppel/pricing/` and `/doppel/download/`. The API's fields and limits stay in the developer site's worker guide.
 - **Search** (⌘K or Ctrl K) loads `/search-index/<lang>.json` when it first opens: a static file built from the content by `src/lib/docs-index.ts`, with every page, its sections and the developer guides in the sidebar. `src/lib/docs-search.ts` ranks the matches in the browser.
 - **For an agent**: every article in the frame links its Markdown file and has a button that copies the file's address (`DocActions`).
 - The SDK and CLI packages are not published to npm yet, so no page tells readers to install them. `tests/docs-pages.test.ts` checks that, along with language parity, links, the sidebar, the `.md` addresses and the search.

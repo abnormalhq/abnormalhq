@@ -466,7 +466,7 @@ export function doppelPricingMarkdown(lang: Lang, data: DoppelCatalog | null): s
 }
 
 export function doppelDownloadMarkdown(lang: Lang, data: DoppelCatalog | null): string {
-  const { t, files, guide } = doppelView(lang, data);
+  const { t, files } = doppelView(lang, data);
   return `${paragraphs([
     `# ${t.downloadsMetaTitle}`,
     t.setup,
@@ -475,7 +475,7 @@ export function doppelDownloadMarkdown(lang: Lang, data: DoppelCatalog | null): 
       : data
         ? t.empty
         : t.unavailable,
-    `[${t.guide}](${guide})`,
+    `[${t.guide}](${absolute(pageFor(lang, docPath("doppel/install")).markdownFile)})`,
     `[${t.metaTitle}](${absoluteLinks(lang).doppel})`,
   ])}\n`;
 }

@@ -437,7 +437,7 @@ export interface Copy {
     menu: string;
     home: string;
     /** Headings in the sidebar; the help center's topics follow under their own names. */
-    groups: Record<"start" | "agents" | "build" | "trust", string>;
+    groups: Record<"start" | "agents" | "doppel" | "build" | "trust", string>;
     /** Guides on the developer site. */
     external: Record<"api" | "mcp" | "mailboxes" | "workers", string>;
     setupTabs: string;
