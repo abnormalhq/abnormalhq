@@ -32,6 +32,14 @@
   --breakpoint-desk: 62.5625rem; /* <= 1000px */
 }
 
+/* Colors of the highlighted code (src/lib/highlight.ts), the same as on ui.abnormalhq.com: at least 6:1 on a code block. */
+@theme {
+  --color-code-keyword: light-dark(#8a2a5e, #e7a0c6);
+  --color-code-string: light-dark(#335c24, #a8c48f);
+  --color-code-function: light-dark(#1d5a9c, #8cbcf0);
+  --color-code-constant: light-dark(#704800, #e8b85a);
+}
+
 /* Keep the theme's font stacks, adding the locally served Chinese face. */
 :root {
   --font-manrope: "Manrope Variable", "PingFang SC", "Noto Sans SC Variable";
