@@ -13,12 +13,15 @@ import {
   compareMarkdown,
   docMarkdown,
   docsHomeMarkdown,
+  doppelDownloadMarkdown,
   doppelMarkdown,
+  doppelPricingMarkdown,
   downloadMarkdown,
   helpArticleMarkdown,
   helpIndexMarkdown,
   homeMarkdown,
   legalMarkdown,
+  mailMarkdown,
   pricingMarkdown,
   securityMarkdown,
   stripFrontmatter,
@@ -38,12 +41,22 @@ export interface LiveData {
 
 const isStorePage = (path: string): path is StoreMarkdownPath => storeMarkdownPaths.some((store) => store === path);
 
+/** The pages whose Markdown is read for the request, each with a route of its own under src/app/md/. */
+const livePaths: readonly Page["path"][] = [
+  "/download/",
+  "/pricing/",
+  "/compare/",
+  "/doppel/pricing/",
+  "/doppel/download/",
+];
+
 /** The pages whose Markdown needs no live data, prerendered by src/app/md/[[...slug]]/route.ts. */
-export const isPrerendered = (page: Page) =>
-  page.path !== "/download/" && page.path !== "/pricing/" && page.path !== "/compare/" && page.path !== "/doppel/";
+export const isPrerendered = (page: Page) => !livePaths.includes(page.path);
 
 export function pageMarkdown({ lang, path }: Page, live?: LiveData): string {
   if (path === "/") return homeMarkdown(lang);
+  if (path === "/mail/") return mailMarkdown(lang);
+  if (path === "/doppel/") return doppelMarkdown(lang);
   if (isStorePage(path)) return storeMarkdown(lang, path);
   if (path === "/docs/") return docsHomeMarkdown(lang);
   const doc = docSlugOf(path);
@@ -57,7 +70,8 @@ export function pageMarkdown({ lang, path }: Page, live?: LiveData): string {
     return legalMarkdown(lang, legalFrontmatters[lang][path], stripFrontmatter(legalSources[lang][path]));
   if (!live) throw new Error(`the Markdown of ${path} needs the live catalog and release list`);
   if (path === "/pricing/") return pricingMarkdown(lang, live.catalogs[lang]);
-  if (path === "/doppel/") return doppelMarkdown(lang, live.doppel);
+  if (path === "/doppel/pricing/") return doppelPricingMarkdown(lang, live.doppel);
+  if (path === "/doppel/download/") return doppelDownloadMarkdown(lang, live.doppel);
   if (path === "/compare/") return compareMarkdown(lang, live.catalogs[lang]);
   return downloadMarkdown(lang, live.releases);
 }

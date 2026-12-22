@@ -5,14 +5,15 @@
 This repository contains the English and Chinese website for Abnormal Mail and Doppel. Mail gives people different addresses for their roles. Doppel runs browser tasks on their own devices with a saved identity or a temporary session.
 
 - Visitors can explore the inbox and calendar, try WebMail on a sample account, check an address and compare live prices.
-- [Doppel](https://abnormalhq.com/doppel/) lists public worker and kernel downloads, current plan prices and a guide to the browser automation plugin. The console handles checkout and license activation.
+- [Mail](https://abnormalhq.com/mail/) has a page for its features, privacy and apps.
+- [Doppel](https://abnormalhq.com/doppel/) explains the browser automation plugin. Its [plans](https://abnormalhq.com/doppel/pricing/) and [downloads](https://abnormalhq.com/doppel/download/) are pages of their own. The console handles checkout and license activation.
 - The storefront (shop, redeem page, buyer account and guide, once the separate onboard site) sells mailboxes and activates them,
   including team plans sold per mailbox and mailboxes on the buyer's own domain, on plans that offer them. Setup help goes through
   the inquiry dialog.
 
 Built with Next.js (App Router), Tailwind CSS 4 and TypeScript, with UI components from
 [Abnormal's shadcn registry](https://github.com/abnormalhq/ui). Pages are prerendered at build time (except the pricing,
-comparison, Doppel and download pages, which render per request) and run on a Cloudflare Worker through
+comparison and download pages and Doppel's own two, which render per request) and run on a Cloudflare Worker through
 [@opennextjs/cloudflare](https://opennext.js.org/cloudflare). GitHub Actions checks every push to `main` and deploys it once CI
 passes.
 

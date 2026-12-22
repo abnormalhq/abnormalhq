@@ -35,7 +35,7 @@ import { markdownResponse } from "./markdown-response.ts";
 import { fetchDesktopReleases, fileLabel, formatSize, releaseDate, type DesktopReleases } from "./releases.ts";
 import { pageFor, pagePaths, pages } from "./pages.ts";
 import { compareTranslator, compareView } from "./compare.ts";
-import { doppelView, type DoppelCatalog } from "./doppel.ts";
+import { doppelGuide, doppelView, type DoppelCatalog } from "./doppel.ts";
 import { planRowsFor, planViews, trialText } from "./pricing.ts";
 import type { ShopCatalog } from "~/storefront/index.ts";
 import { storeMarkdownPaths, storeTitle } from "~/storefront/content.ts";
@@ -69,18 +69,7 @@ export function homeMarkdown(lang: Lang, video: PromoVideo | null = configuredVi
     `## ${t.demo.title}`,
     `${t.demo.description} [${t.demo.label}](${links.demo})`,
     `## ${t.features.title}`,
-    t.features.intro.join(t.space),
-    list(t.features.items.map((item) => `${item.title}: ${item.description}`)),
-    `### ${t.features.more.title}`,
-    list(t.features.more.items),
-    `[${t.features.compareLink}](${links.compare})`,
-    `### ${t.features.platformsTitle}`,
-    list(
-      t.features.platforms.map(
-        (platform) =>
-          `[${platform.name}](${platform.link ? links[platform.link] : absolute(localePath(lang, platform.path ?? "/"))}): ${platform.description}`,
-      ),
-    ),
+    `${t.features.intro.join(t.space)} [${t.products.items[0]!.action}](${links.mail})`,
     `[${t.products.status}](${links.status})`,
     // Prices are live and this page is prerendered, so they are on the pricing page's own Markdown, linked here.
     `## ${t.pricing.calculator.title}`,
@@ -111,6 +100,11 @@ export function homeMarkdown(lang: Lang, video: PromoVideo | null = configuredVi
     list(t.footer.supportLinks.map((entry) => `[${entry.label}](${links[entry.link]})`)),
     `[${t.developers.navLabel}](${links.developers})`,
     `[${t.doppel.metaTitle}](${links.doppel})`,
+    list([
+      `[${t.doppel.plansMetaTitle}](${links.doppelPricing})`,
+      `[${t.doppel.downloadsMetaTitle}](${links.doppelDownload})`,
+    ]),
+    `[${t.features.compareLink}](${links.compare})`,
     `## ${t.footer.legalLabel}`,
     list(t.legalPages.map((page) => `[${page.label}](${absolute(pageFor(lang, toPagePath(page.path)).markdownFile)})`)),
   ])}\n`;
@@ -119,6 +113,35 @@ export function homeMarkdown(lang: Lang, video: PromoVideo | null = configuredVi
 /** Markdown response for the download page: reads the release list on every request, called by the /md/download/ and /md/zh/download/ routes. */
 export async function downloadMarkdownResponse(lang: Lang): Promise<Response> {
   return markdownResponse(pageFor(lang, "/download/"), downloadMarkdown(lang, await fetchDesktopReleases()));
+}
+
+/** Abnormal Mail's own page: what it is, the demo, its features, privacy and apps. */
+export function mailMarkdown(lang: Lang): string {
+  const t = copies[lang];
+  const links = absoluteLinks(lang);
+  const mail = t.hero.mail;
+
+  return `${paragraphs([
+    `# ${mail.metaTitle}`,
+    mail.description,
+    `[${mail.buy}](${links.shop}) · [${mail.explore}](${links.demo}) · [${t.hero.webmailLink}](${links.webmail})`,
+    `## ${t.features.title}`,
+    t.features.intro.join(t.space),
+    list(t.features.items.map((item) => `${item.title}: ${item.description}`)),
+    `### ${t.features.more.title}`,
+    list(t.features.more.items),
+    `[${t.features.compareLink}](${links.compare})`,
+    `### ${t.features.privacy.title}`,
+    list(t.features.privacy.items.map((item) => `${item.title}: ${item.description}`)),
+    `[${t.features.privacy.action}](${links.security})`,
+    `### ${t.features.platformsTitle}`,
+    list(
+      t.features.platforms.map(
+        (platform) =>
+          `[${platform.name}](${platform.link ? links[platform.link] : absolute(localePath(lang, platform.path ?? "/"))}): ${platform.description}`,
+      ),
+    ),
+  ])}\n`;
 }
 
 export function downloadMarkdown(lang: Lang, releases: DesktopReleases | undefined): string {
@@ -409,19 +432,27 @@ export function legalMarkdown(lang: Lang, frontmatter: LegalFrontmatter, body: s
   ])}\n`;
 }
 
-export function doppelMarkdown(lang: Lang, data: DoppelCatalog | null): string {
-  const { t, files, guide, plans, notice } = doppelView(lang, data);
+export function doppelMarkdown(lang: Lang): string {
+  const t = copies[lang].doppel;
+  const links = absoluteLinks(lang);
   return `${paragraphs([
     `# ${t.metaTitle}`,
     t.lead,
+    `[${t.plans}](${links.doppelPricing}) · [${t.downloads}](${links.doppelDownload})`,
     `## ${t.pairing.title}`,
     t.pairing.body,
-    `[${t.pairing.manage}](${doppelConsole}#identities)`,
-    `[${t.pairing.action}](${absoluteLinks(lang).mail})`,
+    `[${t.pairing.manage}](${doppelConsole})`,
+    `[${t.pairing.action}](${links.mail})`,
     ...t.details.map((item) => `## ${item.title}\n\n${item.body}`),
     t.agent,
-    `[${t.agentGuide}](${guide}#use-an-agent)`,
-    `## ${t.plans}`,
+    `[${t.agentGuide}](${doppelGuide(lang)}#use-an-agent)`,
+  ])}\n`;
+}
+
+export function doppelPricingMarkdown(lang: Lang, data: DoppelCatalog | null): string {
+  const { t, plans, notice } = doppelView(lang, data);
+  return `${paragraphs([
+    `# ${t.plansMetaTitle}`,
     t.billing,
     notice ?? "",
     list(
@@ -430,10 +461,22 @@ export function doppelMarkdown(lang: Lang, data: DoppelCatalog | null): string {
       ),
     ),
     `[${t.activate}](${doppelConsole})`,
-    `## ${t.downloads}`,
+    `[${t.metaTitle}](${absoluteLinks(lang).doppel})`,
+  ])}\n`;
+}
+
+export function doppelDownloadMarkdown(lang: Lang, data: DoppelCatalog | null): string {
+  const { t, files, guide } = doppelView(lang, data);
+  return `${paragraphs([
+    `# ${t.downloadsMetaTitle}`,
     t.setup,
-    files.length ? list(files.map((file) => `[${file.label}](${file.url}) · SHA-256 \`${file.sha256}\``)) : t.empty,
+    files.length
+      ? list(files.map((file) => `[${file.label}](${file.url}) · SHA-256 \`${file.sha256}\``))
+      : data
+        ? t.empty
+        : t.unavailable,
     `[${t.guide}](${guide})`,
+    `[${t.metaTitle}](${absoluteLinks(lang).doppel})`,
   ])}\n`;
 }
 
@@ -444,7 +487,7 @@ function llmsSection(lang: Lang, heading: string): string {
     `## ${heading}`,
     list([
       `[${t.meta.title}](${absolute(pageFor(lang, "/").markdownFile)})`,
-      ...t.products.items.map((product) => `[${product.name}](${links[product.link]})`),
+      `[${t.hero.mail.metaTitle}](${absolute(pageFor(lang, "/mail/").markdownFile)})`,
       `[${t.demo.title}](${links.demo})`,
       `[${t.pricing.metaTitle}](${absolute(pageFor(lang, "/pricing/").markdownFile)})`,
       `[${t.compare.metaTitle}](${absolute(pageFor(lang, "/compare/").markdownFile)})`,
@@ -462,6 +505,8 @@ function llmsSection(lang: Lang, heading: string): string {
       `[${t.security.navLabel}](${absolute(pageFor(lang, "/security/").markdownFile)})`,
       `[${t.claude.navLabel}](${absolute(pageFor(lang, "/claude/").markdownFile)})`,
       `[${t.doppel.metaTitle}](${absolute(pageFor(lang, "/doppel/").markdownFile)})`,
+      `[${t.doppel.plansMetaTitle}](${absolute(pageFor(lang, "/doppel/pricing/").markdownFile)})`,
+      `[${t.doppel.downloadsMetaTitle}](${absolute(pageFor(lang, "/doppel/download/").markdownFile)})`,
       `[${t.developers.navLabel}](${developersSite}/md/${lang === "en" ? "" : `${lang}/`})`,
       `[${t.download.title}](${absolute(pageFor(lang, "/download/").markdownFile)})`,
       ...t.legalPages.map((page) => `[${page.label}](${absolute(pageFor(lang, toPagePath(page.path)).markdownFile)})`),

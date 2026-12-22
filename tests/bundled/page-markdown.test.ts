@@ -3,7 +3,8 @@ import { describe, expect, test, vi } from "vitest";
 import type { Lang } from "~/data/site";
 import {
   compareMarkdown,
-  doppelMarkdown,
+  doppelDownloadMarkdown,
+  doppelPricingMarkdown,
   downloadMarkdown,
   legalMarkdown,
   llmsFullTxt,
@@ -81,8 +82,10 @@ describe("pageMarkdown renders every page in the list", () => {
       } else if (page.path === "/compare/") {
         expect(markdown).toBe(compareMarkdown(page.lang, live.catalogs[page.lang]));
         expect(markdown).not.toBe(compareMarkdown(page.lang, live.catalogs[other]));
-      } else if (page.path === "/doppel/") {
-        expect(markdown).toBe(doppelMarkdown(page.lang, live.doppel));
+      } else if (page.path === "/doppel/pricing/") {
+        expect(markdown).toBe(doppelPricingMarkdown(page.lang, live.doppel));
+      } else if (page.path === "/doppel/download/") {
+        expect(markdown).toBe(doppelDownloadMarkdown(page.lang, live.doppel));
       } else {
         expect(markdown).toBe(downloadMarkdown(page.lang, live.releases));
       }
@@ -106,7 +109,7 @@ describe("pageMarkdown renders every page in the list", () => {
     }
   });
 
-  test("without live data, the prerendered pages render and the two live pages refuse", () => {
+  test("without live data, the prerendered pages render and the live pages refuse", () => {
     for (const page of pages) {
       if (isPrerendered(page)) expect(() => pageMarkdown(page), page.url).not.toThrow();
       else expect(() => pageMarkdown(page), page.url).toThrow(/live catalog/);

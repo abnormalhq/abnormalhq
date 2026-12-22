@@ -95,9 +95,37 @@ export function Hero({ lang }: { lang: Lang }) {
   );
 }
 
-export function MailIntro({ lang }: { lang: Lang }) {
+/** Buying a mailbox or trying the sample one, with the trial's terms while the shop offers a trial. */
+function MailActions({ lang }: { lang: Lang }) {
   const { t, links } = getCopy(lang);
   const mail = t.hero.mail;
+  return (
+    <>
+      <div className="flex flex-wrap gap-3 max-[30rem]:gap-2">
+        <Button size="cta" className={actionClass} render={<a href={links.shop} />}>
+          {mail.buy} <ArrowRightIcon aria-hidden="true" />
+        </Button>
+        <Button
+          size="cta"
+          variant="outline"
+          className={actionClass}
+          render={<a href={links.demo} target="_blank" rel="noopener" />}
+        >
+          <MousePointer2Icon aria-hidden="true" /> {mail.explore}
+        </Button>
+      </div>
+      <HeroTrial
+        lang={lang}
+        copy={{ fact: mail.fact, action: mail.trialAction, defaultSize: t.pricing.trial.defaultSize }}
+        register={links.register}
+      />
+    </>
+  );
+}
+
+/** Mail on the home page, over the tour. */
+export function MailIntro({ lang }: { lang: Lang }) {
+  const { t } = getCopy(lang);
   return (
     <div
       className={`${columnClass} grid grid-cols-[minmax(0,1fr)_auto] items-center gap-8 border-t border-border pt-[clamp(2rem,3.5vw,3rem)] pb-5 max-[66rem]:grid-cols-1 max-[66rem]:gap-6`}
@@ -110,20 +138,26 @@ export function MailIntro({ lang }: { lang: Lang }) {
         <p className="mt-3 max-w-xl text-md/prose text-muted-foreground">{t.features.intro.join(t.space)}</p>
       </div>
       <div>
-        <div className="flex flex-wrap gap-3 max-[30rem]:gap-2">
-          <Button size="cta" className={actionClass} render={<a href={links.shop} />}>
-            {mail.buy} <ArrowRightIcon aria-hidden="true" />
-          </Button>
-          <Button size="cta" variant="outline" className={actionClass} render={<a href="#demo" />}>
-            <MousePointer2Icon aria-hidden="true" /> {mail.explore}
-          </Button>
-        </div>
-        <HeroTrial
-          lang={lang}
-          copy={{ fact: mail.fact, action: mail.trialAction, defaultSize: t.pricing.trial.defaultSize }}
-          register={links.register}
-        />
+        <MailActions lang={lang} />
       </div>
     </div>
+  );
+}
+
+/** The top of Mail's own page, laid out as Doppel's. */
+export function MailHeader({ lang }: { lang: Lang }) {
+  const { t } = getCopy(lang);
+  const mail = t.hero.mail;
+  return (
+    <header className={`${columnClass} pt-12 pb-8 lg:pt-20 lg:pb-10`}>
+      <p className="mb-5 flex items-center gap-2 font-display text-2xl font-semibold tracking-heading">
+        <ProductMark product="mail" /> Abnormal Mail
+      </p>
+      <HeroTitle className="text-section">{mail.titleLines.join(t.space)}</HeroTitle>
+      <PageLead>{mail.description}</PageLead>
+      <div className="mt-7">
+        <MailActions lang={lang} />
+      </div>
+    </header>
   );
 }

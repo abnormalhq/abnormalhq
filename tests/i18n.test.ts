@@ -43,7 +43,7 @@ test("storefront links are this site's pages in the page language; webmail and s
 });
 
 /** Values that are the same in both languages: where an entry links, which icon it shows, whether it is featured. */
-const languageIndependent = new Set(["link", "icon", "anchor", "featured", "primary", "path", "wide"]);
+const languageIndependent = new Set(["link", "icon", "featured", "primary", "path", "wide"]);
 
 /** Keeps the structure of the copy, with each text replaced by its type, down to every field of every list item. */
 const shape = (value: unknown): unknown =>
@@ -69,7 +69,7 @@ test("both languages have the same shape of content, down to each list item", ()
   assert.deepEqual(shape(en), shape(zh));
 });
 
-test("links, icons, anchors and flags are the same in both languages", () => {
+test("links, icons and flags are the same in both languages", () => {
   assert.deepEqual(fixed(en), fixed(zh));
 });
 
@@ -238,15 +238,13 @@ test("the inquiry's legal sentence keeps each language's own spacing around its 
   );
 });
 
-test("the header's entries are home page sections or pages, and the widest bar is kept for where they all fit", () => {
+test("the header's entries are pages, never sections of one, and the widest bar is kept for where they all fit", () => {
   for (const copy of [zh, en]) {
     for (const entry of copy.header.nav) {
-      assert.equal(Boolean(entry.anchor) !== Boolean(entry.path), true, `${copy.htmlLang}: ${entry.label}`);
-      if (entry.path)
-        assert.ok(
-          pages.some((page) => page.path === entry.path),
-          entry.path,
-        );
+      assert.ok(
+        pages.some((page) => page.path === entry.path),
+        entry.path,
+      );
     }
     assert.ok(copy.header.nav.length >= 4 && copy.header.nav.length <= 6, copy.htmlLang);
     assert.ok(copy.header.nav.some((entry) => entry.path === "/docs/"));

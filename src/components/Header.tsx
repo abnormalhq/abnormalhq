@@ -61,25 +61,21 @@ export function Header({
   const closeMenu = () => setMenuPath(null);
 
   const links = linksFor(lang);
-  // An entry is a section of the home page (anchor) or a page of its own (path), such as the pricing page.
   const normalizedPath = pathname.endsWith("/") ? pathname : `${pathname}/`;
   const onDoppel = isCurrentSection(normalizedPath, links.doppel);
   const primary = onDoppel ? { href: doppelConsole, label: copy.console } : { href: links.shop, label: copy.buy };
   const redeem = onDoppel ? doppelConsole : links.redeem;
-  // Only the entries that are pages of their own can be current: the home page's sections are anchors on one long page.
-  const nav = copy.nav.map(({ anchor, path, label }) => {
-    if (onDoppel && (path === "/pricing/" || path === "/download/")) {
-      return { NavLink: "a" as const, href: path === "/pricing/" ? "#plans" : "#downloads", label, current: false };
-    }
-    const href = localePath(lang, path ?? `/#${anchor}`);
-    // Native section links fire hashchange, which also unmounts the player when leaving the video.
-    return {
-      NavLink: path ? Link : ("a" as const),
-      href,
-      label,
-      current: path !== undefined && isCurrentEntry(normalizedPath, href, lang),
-    };
-  });
+  // While reading about Doppel, Pricing and Download are Doppel's own pages.
+  const doppelPages: Record<string, string> = { "/pricing/": links.doppelPricing, "/download/": links.doppelDownload };
+  const entries = copy.nav.map(({ path, label }) => ({
+    href: (onDoppel && doppelPages[path]) || localePath(lang, path),
+    label,
+  }));
+  // One entry is current at most: on Doppel's pricing page that is Pricing, not Doppel above it.
+  const current = entries
+    .filter(({ href }) => isCurrentEntry(normalizedPath, href, lang))
+    .reduce((longest, { href }) => (href.length > longest.length ? href : longest), "");
+  const nav = entries.map((entry) => ({ ...entry, current: entry.href === current }));
   // "My account" is a link of its own rather than a nav entry, and is marked the same way on the account page.
   const onAccount = isCurrentSection(normalizedPath, localePath(lang, "/shop/account/"));
   const other = lang === "zh" ? "en" : "zh";
@@ -145,10 +141,10 @@ export function Header({
           className="flex items-center gap-[clamp(1rem,2vw,2rem)] whitespace-nowrap max-nav:hidden"
           aria-label={copy.navLabel}
         >
-          {nav.map(({ NavLink, href, label, current }) => (
-            <NavLink className={navLinkClass} href={href} aria-current={current ? "page" : undefined} key={href}>
+          {nav.map(({ href, label, current }) => (
+            <Link className={navLinkClass} href={href} aria-current={current ? "page" : undefined} key={href}>
               {label}
-            </NavLink>
+            </Link>
           ))}
         </nav>
         <div className="flex items-center gap-1.5 whitespace-nowrap max-sm:gap-0">
@@ -228,15 +224,15 @@ export function Header({
         hidden={!menuOpen}
       >
         <Container className="flex flex-col pt-4 pb-[calc(--spacing(8)+env(safe-area-inset-bottom))]">
-          {nav.map(({ NavLink, href, label, current }) => (
-            <NavLink
+          {nav.map(({ href, label, current }) => (
+            <Link
               className="flex min-h-14 items-center border-b border-border text-lead font-medium aria-[current=page]:underline aria-[current=page]:underline-offset-8"
               href={href}
               key={href}
               aria-current={current ? "page" : undefined}
             >
               {label}
-            </NavLink>
+            </Link>
           ))}
           <a
             className="flex min-h-14 items-center border-b border-border text-lead font-medium"

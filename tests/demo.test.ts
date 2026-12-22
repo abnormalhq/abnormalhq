@@ -8,12 +8,16 @@ import { demoUrl } from "~/data/site";
 import { copies, langs } from "~/i18n/index.ts";
 
 for (const lang of langs) {
-  test(`${lang} tour starts with the localized inbox, keeps all four fragment links and defers live content`, () => {
+  test(`${lang} tour starts with the localized inbox, switches views without links and defers live content`, () => {
     const markup = renderToStaticMarkup(createElement(ProductTour, { lang }));
+    // Links shared while the tabs were anchors still open their view.
     for (const fragment of ["screens", "calendar", "demo", "video"]) {
       assert.ok(markup.includes(`id="${fragment}"`));
-      assert.ok(markup.includes(`href="#${fragment}"`));
     }
+    // The tabs are buttons: none of them moves the page or changes the address.
+    assert.doesNotMatch(markup, /href="#/);
+    assert.equal(markup.match(/aria-pressed="true"/g)?.length, 1);
+    assert.equal(markup.match(/aria-pressed="false"/g)?.length, 3);
     for (const screen of ["inbox", "phone"] as const) {
       const alt = renderToStaticMarkup(copies[lang].screens[screen].alt);
       assert.ok(markup.includes(`alt="${alt}"`));

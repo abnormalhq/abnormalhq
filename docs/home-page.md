@@ -4,15 +4,19 @@
 
 `src/components/Home.tsx` assembles the English and Chinese home pages. The page introduces Mail and Doppel together. Mail handles the addresses people use in different roles. Doppel can reuse a separate browser profile for each identity on the user's device. Temporary sessions start fresh. Both products can be used independently.
 
-- `Hero` (`#products`) links to Mail at `#mail` and to the localized Doppel page. Three examples pair an email address with a browser task. Selecting a role only changes the illustration. It uses no personal data and never submits a task.
-- `MailIntro` (`#mail`) links to the shop and `#demo`. `HeroTrial` adds the trial terms and a registration link when the catalog offers a trial.
-- `ProductTour` in `Features.tsx` presents WebMail, followed by `Features` with expandable feature descriptions and a comparison link (`#features`, `#more`), security highlights (`#privacy`) and app setup links beside the phone screenshot (`#apps`).
+- `Hero` (`#products`) links to the localized Mail and Doppel pages. Three examples pair an email address with a browser task. Selecting a role only changes the illustration. It uses no personal data and never submits a task.
+- `MailIntro` (`#mail`) links to the shop and the sample mailbox on WebMail. `HeroTrial` adds the trial terms and a registration link when the catalog offers a trial.
+- `ProductTour` in `Features.tsx` presents WebMail.
 - `PricingSection` (`#pricing`) shows the [address check and live plan cards](pricing.md). Older links to `#start`, `#how-it-works` and `#services` still reach this section.
 - `Faq` (`#faq`) links to the help center and opens the inquiry dialog.
 
+Mail has a page of its own at `/mail/` (`src/components/Mail.tsx`): `MailHeader`, the same `ProductTour`, then `Features` with expandable feature descriptions and a comparison link (`#features`, `#more`), security highlights (`#privacy`) and app setup links beside the phone screenshot (`#apps`). These sections were on the home page before.
+
+Navigation entries and tabs open pages or switch a view in place. They never jump to a section. `MovedSections` sends saved links to a section that became a page on to that page: `/#mail`, `/#features`, `/#more`, `/#privacy` and `/#apps` to `/mail/`, and `/doppel/#plans` and `/doppel/#downloads` to [Doppel's pages](content-pages.md#doppel).
+
 ## Product tour and interactive demo
 
-`Demo.tsx` selects one view from the URL fragment. The inbox is the initial view (`#mail` or `#screens`). `#calendar`, `#demo` and `#video` open the calendar, interactive WebMail and promo film directly. The film appears only when configured for the language. Following a link or using browser history switches views. Only the selected view mounts, so visitors can see the inbox without loading WebMail and leaving the film stops playback. Without JavaScript the inbox and direct links to WebMail and the film remain available.
+`Demo.tsx` shows one view at a time. Its tabs are buttons that switch the view in place, leaving the address and the scroll position alone. The inbox is the initial view. A link ending in `#calendar`, `#demo` or `#video` still opens the calendar, interactive WebMail or promo film directly. The film appears only when configured for the language. Only the selected view mounts, so visitors can see the inbox without loading WebMail and leaving the film stops playback. Without JavaScript the inbox and direct links to WebMail and the film remain available.
 
 `WebmailDemo.tsx` frames `https://webmail.abnormalhq.com/demo?lang=<page language>&theme=<light|dark>` (see `docs/webmail-demo.md` in [mail](https://github.com/abnormalhq/mail)). WebMail answers API calls inside the demo using a sample mailbox. Visitors can read, search, archive, reply and use the calendar without signing in. Nothing is sent or stored on a server. The demo updates with WebMail releases.
 

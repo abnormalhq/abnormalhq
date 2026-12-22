@@ -316,12 +316,26 @@ export function compareStructuredData(lang: Lang) {
   return reviewedPage(lang, "compare", compareReviewed);
 }
 
-export function doppelStructuredData(lang: Lang) {
+export function mailStructuredData(lang: Lang) {
+  const t = copies[lang].hero.mail;
+  const page = webPage(lang, "/mail/", t.metaTitle, t.description);
+  return graph(lang, [{ "@type": "WebPage", ...page, breadcrumb: breadcrumb(lang, { name: "Mail", url: page.url }) }]);
+}
+
+/** Doppel's overview, or its plans or downloads page under it. */
+export function doppelStructuredData(lang: Lang, path: "/doppel/" | "/doppel/pricing/" | "/doppel/download/") {
   const t = copies[lang].doppel;
-  const page = webPage(lang, "/doppel/", t.metaTitle, t.lead);
-  return graph(lang, [
-    { "@type": "WebPage", ...page, breadcrumb: breadcrumb(lang, { name: "Doppel", url: page.url }) },
-  ]);
+  const [title, description, name] = {
+    "/doppel/": [t.metaTitle, t.lead, undefined] as const,
+    "/doppel/pricing/": [t.plansMetaTitle, t.billing, t.plans] as const,
+    "/doppel/download/": [t.downloadsMetaTitle, t.setup, t.downloads] as const,
+  }[path];
+  const page = webPage(lang, path, title, description);
+  const trail = [
+    { name: "Doppel", url: absolute(localePath(lang, "/doppel/")) },
+    ...(name ? [{ name, url: page.url }] : []),
+  ];
+  return graph(lang, [{ "@type": "WebPage", ...page, breadcrumb: breadcrumb(lang, ...trail) }]);
 }
 
 export function claudeStructuredData(lang: Lang) {

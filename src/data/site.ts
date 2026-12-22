@@ -44,6 +44,8 @@ export function linksFor(lang: Lang) {
     /** Plans and prices from the live catalog (src/components/Pricing.tsx). */
     pricing: `${root}pricing/`,
     doppel: `${root}doppel/`,
+    doppelPricing: `${root}doppel/pricing/`,
+    doppelDownload: `${root}doppel/download/`,
     redeem: `${root}redeem/`,
     account: `${root}shop/account/`,
     /** Opens the sign-up form on the account page directly. */
@@ -62,10 +64,10 @@ export function linksFor(lang: Lang) {
     /** The developer documentation on its own site (developersSite below); this site's /developers/ redirects there. */
     developers: lang === "en" ? `${developersSite}/` : `${developersSite}/${lang}/`,
     webmail: "https://webmail.abnormalhq.com/",
-    /** Product detail on this page; the existing Mail feature and purchase anchors remain stable. */
-    mail: `${root}#mail`,
-    /** The real WebMail on a sample mailbox, the home page's second screen. */
-    demo: `${root}#demo`,
+    /** Abnormal Mail's own page (src/components/Mail.tsx). */
+    mail: `${root}mail/`,
+    /** The real WebMail on a sample mailbox. */
+    demo: demoUrl(lang),
     status: "https://status.abnormalhq.com",
   } as const;
 }
