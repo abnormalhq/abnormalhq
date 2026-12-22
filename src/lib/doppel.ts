@@ -51,15 +51,15 @@ export async function readDoppelCatalog(
   }
 }
 
+/** The worker's setup guide on the developer site. */
+export const doppelGuide = (lang: Lang) => `${getCopy(lang).links.developers}guides/api-browser-workers/`;
+
 export function doppelView(lang: Lang, data: DoppelCatalog | null) {
-  const {
-    t: { doppel: t },
-    links,
-  } = getCopy(lang);
+  const t = getCopy(lang).t.doppel;
   const format = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
   return {
     t,
-    guide: `${links.developers}guides/api-browser-workers/`,
+    guide: doppelGuide(lang),
     notice: !data ? t.unavailable : data.available ? null : t.closed,
     plans: (["solo", "team"] as const).map((id) => ({
       name: id === "solo" ? "Solo" : "Team",

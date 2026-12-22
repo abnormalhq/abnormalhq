@@ -20,7 +20,7 @@ export const zh: CopyMessages = {
     navLabel: "主导航",
     mobileNavLabel: "移动端导航",
     nav: [
-      { anchor: "mail", label: "Mail" },
+      { path: "/mail/", label: "Mail" },
       { path: "/doppel/", label: "Doppel" },
       { path: "/pricing/", label: "价格" },
       { path: "/security/", label: "安全" },
@@ -46,6 +46,7 @@ export const zh: CopyMessages = {
   },
   hero: {
     mail: {
+      metaTitle: "Abnormal Mail — 邮件、日历和通讯录",
       titleLines: ["让邮件", "回归简单"],
       description: "Abnormal Mail 把邮件、日历和通讯录放在一起，给你一个清爽的私人邮箱。",
       buy: "开通邮箱",
@@ -635,7 +636,9 @@ export const zh: CopyMessages = {
     title: "每种身份都有\n独立的浏览器配置",
     lead: "在自己的设备上运行浏览器任务。选择身份，沿用已保存的设置和仍然有效的登录状态。选择临时会话，从全新配置开始。",
     plans: "套餐",
+    plansMetaTitle: "Doppel 套餐与价格 — Abnormal",
     downloads: "下载",
+    downloadsMetaTitle: "下载 Doppel — Abnormal",
     guide: "查看接入指南",
     agent:
       "在 Codex 或 Claude Code 中安装 Doppel Worker 插件，通过 MCP 使用 browser-tasks 技能。API 和智能体默认无法使用已保存的身份，你可以为每个身份单独开启权限。",

@@ -10,6 +10,7 @@ import {
   legalMarkdown,
   llmsFullTxt,
   llmsTxt,
+  mailMarkdown,
   pricingMarkdown,
   stripFrontmatter,
 } from "~/lib/markdown.ts";
@@ -26,6 +27,7 @@ test("every page has a Markdown path under /md/ that mirrors its URL", () => {
     pages.map((page) => [page.url, page.markdown]),
     [
       ["/", "/md/"],
+      ["/mail/", "/md/mail/"],
       ["/pricing/", "/md/pricing/"],
       ["/shop/", "/md/shop/"],
       ["/redeem/", "/md/redeem/"],
@@ -36,10 +38,13 @@ test("every page has a Markdown path under /md/ that mirrors its URL", () => {
       ["/security/", "/md/security/"],
       ["/claude/", "/md/claude/"],
       ["/doppel/", "/md/doppel/"],
+      ["/doppel/pricing/", "/md/doppel/pricing/"],
+      ["/doppel/download/", "/md/doppel/download/"],
       ["/download/", "/md/download/"],
       ["/privacy/", "/md/privacy/"],
       ["/terms/", "/md/terms/"],
       ["/zh/", "/md/zh/"],
+      ["/zh/mail/", "/md/zh/mail/"],
       ["/zh/pricing/", "/md/zh/pricing/"],
       ["/zh/shop/", "/md/zh/shop/"],
       ["/zh/redeem/", "/md/zh/redeem/"],
@@ -50,6 +55,8 @@ test("every page has a Markdown path under /md/ that mirrors its URL", () => {
       ["/zh/security/", "/md/zh/security/"],
       ["/zh/claude/", "/md/zh/claude/"],
       ["/zh/doppel/", "/md/zh/doppel/"],
+      ["/zh/doppel/pricing/", "/md/zh/doppel/pricing/"],
+      ["/zh/doppel/download/", "/md/zh/doppel/download/"],
       ["/zh/download/", "/md/zh/download/"],
       ["/zh/privacy/", "/md/zh/privacy/"],
       ["/zh/terms/", "/md/zh/terms/"],
@@ -77,7 +84,11 @@ for (const lang of ["zh", "en"] as const) {
       [...order].sort((a, b) => a - b),
     );
     assert.ok(markdown.includes(`[${t.hero.mail.buy}](${absoluteUrl(linksFor(lang).shop)})`));
-    for (const item of t.features.items) assert.ok(markdown.includes(item.description));
+    // What Mail does is on its own page, linked from here.
+    const mail = mailMarkdown(lang);
+    for (const item of [...t.features.items, ...t.features.privacy.items, ...t.features.platforms])
+      assert.ok(mail.includes(item.description));
+    assert.ok(!mail.includes("undefined"));
     for (const entry of t.start.entries) assert.ok(markdown.includes(entry.description));
     for (const item of t.faq.items) assert.ok(markdown.includes(item.answer));
     // Storefront links are site paths on the page; Markdown carries full addresses.
@@ -215,7 +226,9 @@ test("llms.txt follows the format and lists every page and linked site in both l
   const sections = [...text.matchAll(/^## (.+)$/gm)].map(([, heading]) => heading);
   assert.deepEqual(sections, ["English", "中文"]);
   for (const lang of ["zh", "en"] as const) {
-    for (const url of Object.values(linksFor(lang))) assert.ok(text.includes(`(${absoluteUrl(url)})`), url);
+    // A page of this site is listed by its Markdown address, checked above; the rest are other sites and session pages.
+    for (const url of Object.values(linksFor(lang)).filter((url) => !pages.some((page) => page.url === url)))
+      assert.ok(text.includes(`(${absoluteUrl(url)})`), url);
   }
 });
 

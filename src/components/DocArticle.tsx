@@ -1,13 +1,4 @@
-import Link from "next/link";
-import { Fragment, type ReactNode } from "react";
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "~/components/ui/breadcrumb";
+import type { ReactNode } from "react";
 import { Container } from "~/components/ui/container";
 import { Prose } from "~/components/ui/prose";
 import type { DocBlock, DocSection } from "~/content/help/types";
@@ -18,6 +9,7 @@ import { RichTextBlock } from "~/components/RichText";
 import { CommandLine } from "./CommandLine";
 import { DocFigure } from "./DocFigure";
 import { PageHeader } from "./PageHeader";
+import { PageTrail } from "./PageTrail";
 import { SectionToc } from "./SectionToc";
 
 /**
@@ -48,7 +40,7 @@ export function DocArticle({
   crumb?: string;
   children?: ReactNode;
 }) {
-  const { t, path } = getCopy(lang);
+  const { t } = getCopy(lang);
   const h = t.help;
   const base = docBase(lang);
 
@@ -61,23 +53,7 @@ export function DocArticle({
           title={title}
           dot={t.dot}
           lead={summary}
-          before={
-            <Breadcrumb label={h.breadcrumbLabel}>
-              <BreadcrumbList>
-                {[{ label: h.home, path: "/" }, ...trail].map((entry) => (
-                  <Fragment key={entry.path}>
-                    <BreadcrumbItem>
-                      <BreadcrumbLink render={<Link href={path(entry.path)} />}>{entry.label}</BreadcrumbLink>
-                    </BreadcrumbItem>
-                    <BreadcrumbSeparator />
-                  </Fragment>
-                ))}
-                <BreadcrumbItem>
-                  <BreadcrumbPage>{crumb ?? title}</BreadcrumbPage>
-                </BreadcrumbItem>
-              </BreadcrumbList>
-            </Breadcrumb>
-          }
+          before={<PageTrail lang={lang} trail={trail} page={crumb ?? title} />}
         >
           {meta && <p className="mt-4 text-sm/body text-muted-foreground">{meta}</p>}
         </PageHeader>
