@@ -163,6 +163,17 @@
   @apply inline-grid h-8 min-w-8 shrink-0 place-items-center rounded-chip bg-muted font-mono text-sm/none font-semibold tracking-normal text-foreground;
 }
 
+/* The documentation's sheet is narrower than a page: its own gutter, and the contents on the far side from the sidebar. */
+.docs-sheet {
+  --gutter: clamp(1.25rem, 3.5vw, 3rem);
+}
+.docs-reader {
+  @apply gap-[clamp(1.5rem,3vw,3rem)] pt-10 min-[75rem]:grid-cols-[minmax(0,1fr)_13rem] max-[75rem]:grid-cols-1;
+}
+.docs-reader .page-outline {
+  @apply bg-transparent p-0 min-[75rem]:order-last max-[75rem]:static max-[75rem]:max-h-none max-[75rem]:bg-sidebar max-[75rem]:px-3 max-[75rem]:py-3;
+}
+
 /* The comparison and download pages both put two sections side by side. */
 .page-columns {
   @apply grid grid-cols-2 gap-[clamp(3rem,6vw,6rem)] max-[52rem]:grid-cols-1 max-[52rem]:gap-y-6;

@@ -2,6 +2,7 @@
  * The list of every page on the site. The sitemap, llms.txt, the Markdown versions and the content negotiation in next.config.ts all read it from here; a new page is added in one place.
  * next.config.ts also imports this file, so it may only depend on modules without runtime side effects.
  */
+import { docPath, docSlugs } from "../content/docs/types.ts";
 import { helpPath, helpSlugs } from "../content/help/types.ts";
 import type { Lang } from "../data/site.ts";
 import { langs, localePath } from "../i18n/paths.ts";
@@ -17,6 +18,9 @@ export const pagePaths = [
   "/shop/",
   "/redeem/",
   "/guide/",
+  // The documentation: its home and its own pages (src/content/docs/).
+  "/docs/",
+  ...docSlugs.map(docPath),
   // The help center: its index, then one page per article (src/content/help/).
   "/help/",
   ...helpSlugs.map(helpPath),
@@ -46,11 +50,18 @@ export interface Page {
   url: string;
   /** Markdown address of the same page, served by src/app/md/[[...slug]]/route.ts. */
   markdown: string;
+  /** The page's own address with .md, which next.config.ts rewrites to `markdown`. */
+  markdownFile: string;
+}
+
+/** A page address with .md in place of its last slash: /help/outlook/ is /help/outlook.md, and the home page is /index.md. */
+export function markdownAddress(url: string): string {
+  return url === "/" ? "/index.md" : `${url.replace(/\/$/, "")}.md`;
 }
 
 export function pageFor(lang: Lang, path: PagePath): Page {
   const url = localePath(lang, path);
-  return { lang, path, url, markdown: `/md${url}` };
+  return { lang, path, url, markdown: `/md${url}`, markdownFile: markdownAddress(url) };
 }
 
 export const pages: readonly Page[] = langs.flatMap((lang) => pagePaths.map((path) => pageFor(lang, path)));

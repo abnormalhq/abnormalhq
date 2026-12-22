@@ -27,6 +27,7 @@ export function HelpArticle({ lang, article }: { lang: Lang; article: Article })
       <JsonLd data={helpArticleStructuredData(lang, article)} />
       <DocArticle
         lang={lang}
+        path={helpPath(article.slug)}
         title={article.title}
         summary={article.summary}
         trail={[{ label: h.navLabel, path: "/help/" }]}

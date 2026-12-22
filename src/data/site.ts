@@ -51,6 +51,8 @@ export function linksFor(lang: Lang) {
     /** Opens the sign-up form on the account page directly. */
     register: `${root}shop/account/?mode=register`,
     guide: `${root}guide/`,
+    /** The documentation's home (src/components/DocsHome.tsx): the way in for people and for agents. */
+    docs: `${root}docs/`,
     /** The help center's index (src/components/HelpCenter.tsx); its articles are /help/<slug>/. */
     help: `${root}help/`,
     /** Abnormal Mail beside other mail services (src/content/compare/). */

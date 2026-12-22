@@ -17,7 +17,7 @@ import { copies, langs, localePath } from "~/i18n/index.ts";
 import { blockTexts, linkTargets, plainText, sectionId, withAbsoluteLinks } from "~/lib/docs.ts";
 import { matchesQuery, normalizeQuery, queryWords } from "~/lib/help-search.ts";
 import { helpArticleMarkdown, helpIndexMarkdown, homeMarkdown, llmsTxt } from "~/lib/markdown.ts";
-import { pageUrls, pages } from "~/lib/pages.ts";
+import { markdownAddress, pageUrls, pages } from "~/lib/pages.ts";
 import { helpArticleStructuredData, helpIndexStructuredData } from "~/lib/structured-data.ts";
 import { storeMarkdown } from "~/storefront/lib/markdown.ts";
 
@@ -233,7 +233,7 @@ for (const lang of langs) {
     assert.ok(index.startsWith(`# ${h.title}\n`));
     for (const category of helpCategoryIds) assert.ok(index.includes(`## ${helpContent[lang].categories[category]}`));
     for (const article of helpArticles(lang)) {
-      const url = `${site.url}/md${localePath(lang, helpPath(article.slug))}`;
+      const url = `${site.url}${markdownAddress(localePath(lang, helpPath(article.slug)))}`;
       assert.ok(index.includes(`[${article.title}](${url}): ${article.summary}`), article.slug);
 
       const markdown = helpArticleMarkdown(lang, article.slug);
@@ -243,7 +243,7 @@ for (const lang of langs) {
       assert.doesNotMatch(markdown, /\]\((?!https:\/\/|mailto:)/, `${article.slug}: a relative link`);
       for (const text of texts(article.sections)) assert.ok(markdown.includes(withAbsoluteLinks(text, lang)), text);
       // The way back to the index and on to support, as at the foot of the page.
-      assert.ok(markdown.includes(`[${h.wrong.index}](${site.url}/md${localePath(lang, "/help/")})`));
+      assert.ok(markdown.includes(`[${h.wrong.index}](${site.url}${markdownAddress(localePath(lang, "/help/"))})`));
       assert.ok(markdown.includes(`(mailto:${site.contact.email})`));
       assert.ok(!markdown.includes("undefined"));
     }
@@ -252,13 +252,17 @@ for (const lang of langs) {
 
   test(`${lang} help: llms.txt, the home page's FAQ and the guide all lead to the help center`, () => {
     const llms = llmsTxt();
-    assert.ok(llms.includes(`[${copies[lang].help.navLabel}](${site.url}/md${localePath(lang, "/help/")})`));
+    assert.ok(
+      llms.includes(`[${copies[lang].help.navLabel}](${site.url}${markdownAddress(localePath(lang, "/help/"))})`),
+    );
     for (const article of helpArticles(lang))
-      assert.ok(llms.includes(`[${article.title}](${site.url}/md${localePath(lang, helpPath(article.slug))})`));
+      assert.ok(
+        llms.includes(`[${article.title}](${site.url}${markdownAddress(localePath(lang, helpPath(article.slug)))})`),
+      );
     assert.equal(linksFor(lang).help, localePath(lang, "/help/"));
     assert.ok(homeMarkdown(lang).includes(`[${copies[lang].faq.help}](${site.url}${linksFor(lang).help})`));
     assert.ok(copies[lang].footer.supportLinks.some((item) => item.link === "help"));
-    assert.ok(storeMarkdown(lang, "/guide/").includes(`(${site.url}${linksFor(lang).help})`));
+    assert.ok(storeMarkdown(lang, "/guide/").includes(`(${site.url}${markdownAddress(linksFor(lang).help)})`));
   });
 
   test(`${lang} help structured data: breadcrumbs everywhere, a HowTo only for the procedures on the page`, () => {
@@ -318,7 +322,7 @@ test("help pages: the index and every article are pages of both languages, with 
     }
   }
   // The routes prerender exactly the slugs of the content and 404 on anything else.
-  for (const file of ["src/app/[locale]/help/[slug]/page.tsx"]) {
+  for (const file of ["src/app/[locale]/(docs)/help/[slug]/page.tsx"]) {
     const source = readFileSync(file, "utf8");
     assert.match(source, /export const dynamicParams = false;/, file);
     assert.match(source, /return helpSlugs\.map\(\(slug\) => \(\{ slug \}\)\);/, file);

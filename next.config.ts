@@ -52,7 +52,11 @@ const nextConfig: NextConfig = {
     return {
       // Every page lives once, under src/app/[locale]/. English is the default language and keeps its addresses at the root, so each
       // of its pages is rewritten to the /en/ route (whose own addresses redirect back to the root above); Chinese is under /zh/.
-      beforeFiles: [...pagePaths, ...sessionPagePaths].map((path) => ({ source: path, destination: `/en${path}` })),
+      beforeFiles: [
+        ...[...pagePaths, ...sessionPagePaths].map((path) => ({ source: path, destination: `/en${path}` })),
+        // Every page's Markdown is also at the page's address with .md (/docs/start.md, /zh/help/outlook.md).
+        ...pages.map((page) => ({ source: page.markdownFile, destination: page.markdown })),
+      ],
     };
   },
   async headers() {
@@ -61,7 +65,7 @@ const nextConfig: NextConfig = {
       headers: [
         {
           key: "Link",
-          value: `</llms.txt>; rel="describedby"; type="text/plain", <${page.markdown}>; rel="alternate"; type="text/markdown"`,
+          value: `</llms.txt>; rel="describedby"; type="text/plain", <${page.markdownFile}>; rel="alternate"; type="text/markdown"`,
         },
         // This value replaces the Vary that Next.js emits itself, so it has to include the original entries.
         { key: "Vary", value: `${nextVary}, Accept` },

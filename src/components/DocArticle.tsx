@@ -7,19 +7,21 @@ import { getCopy } from "~/i18n";
 import { docBase, sectionId } from "~/lib/docs";
 import { RichTextBlock } from "~/components/RichText";
 import { CommandLine } from "./CommandLine";
+import { DocActions } from "./DocActions";
 import { DocFigure } from "./DocFigure";
 import { PageHeader } from "./PageHeader";
 import { PageTrail } from "./PageTrail";
 import { SectionToc } from "./SectionToc";
 
 /**
- * A page of long-form content written as sections of paragraphs, lists and commands (src/content/): a help article, the
- * security overview or the Claude connector page. The layout matches the legal pages. A header with a title and lead
- * precedes a table of contents beside the reading column, using the registry's Prose for numbered headings.
+ * A page of long-form content written as sections of paragraphs, lists and commands (src/content/), inside the documentation's frame
+ * (DocsLayout): a documentation page, a help article, the security overview or the Claude connector page. A header with a title, a lead
+ * and the page's Markdown version precedes the reading column, with a table of contents on its other side from the sidebar.
  * `children` follows the sections in the reading column: what to do next, or who to ask.
  */
 export function DocArticle({
   lang,
+  path: pagePath,
   title,
   summary,
   trail,
@@ -29,6 +31,8 @@ export function DocArticle({
   children,
 }: {
   lang: Lang;
+  /** The page's path without the language prefix, for its Markdown version. */
+  path: string;
   title: string;
   summary: string;
   /** The pages above this one, nearest last; the home page comes first by itself. Paths without the language prefix. */
@@ -50,16 +54,18 @@ export function DocArticle({
         <PageHeader
           id="doc-title"
           compact
+          inset
           title={title}
           dot={t.dot}
           lead={summary}
           before={<PageTrail lang={lang} trail={trail} page={crumb ?? title} />}
         >
           {meta && <p className="mt-4 text-sm/body text-muted-foreground">{meta}</p>}
+          <DocActions lang={lang} path={pagePath} />
         </PageHeader>
       </section>
 
-      <Container className="page-body page-reader">
+      <Container className="page-body page-reader docs-reader">
         <aside className="page-outline">
           <SectionToc
             label={h.tocLabel}
@@ -104,6 +110,7 @@ function Block({
       <CommandLine
         label={block.label}
         code={block.code}
+        wrap={block.language === "text"}
         copy={commands.copyCommand}
         copied={commands.copiedCommand}
         failed={commands.copyFailed}

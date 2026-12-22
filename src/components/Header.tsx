@@ -17,7 +17,7 @@ import {
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
 import { doppelConsole, linksFor, type Lang } from "~/data/site";
-import { isCurrentSection, localePath, publicPath, switchHref } from "~/i18n/paths";
+import { isCurrentEntry, isCurrentSection, localePath, publicPath, switchHref } from "~/i18n/paths";
 import type { Copy } from "~/i18n/types";
 import { Icon } from "./Icon";
 import { ThemePicker } from "./ThemePicker";
@@ -73,7 +73,7 @@ export function Header({
   }));
   // One entry is current at most: on Doppel's pricing page that is Pricing, not Doppel above it.
   const current = entries
-    .filter(({ href }) => isCurrentSection(normalizedPath, href))
+    .filter(({ href }) => isCurrentEntry(normalizedPath, href, lang))
     .reduce((longest, { href }) => (href.length > longest.length ? href : longest), "");
   const nav = entries.map((entry) => ({ ...entry, current: entry.href === current }));
   // "My account" is a link of its own rather than a nav entry, and is marked the same way on the account page.

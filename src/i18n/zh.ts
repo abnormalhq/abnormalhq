@@ -25,7 +25,7 @@ export const zh: CopyMessages = {
       { path: "/pricing/", label: "价格" },
       { path: "/security/", label: "安全" },
       { path: "/download/", label: "下载" },
-      { path: "/help/", label: "帮助" },
+      { path: "/docs/", label: "文档" },
     ],
     openMenu: "展开导航",
     closeMenu: "收起导航",
@@ -575,6 +575,34 @@ export const zh: CopyMessages = {
       },
     ],
   },
+  docs: {
+    metaTitle: "文档 — Abnormal",
+    metaDescription:
+      "Abnormal 文档：设置邮箱和邮件应用、使用自己的域名、通过 MCP 或 API 连接 AI Agent，以及用 Doppel 执行浏览器任务。每个页面都有 Markdown 版本。",
+    navLabel: "文档",
+    navTitle: "文档目录",
+    menu: "浏览文档目录",
+    home: "文档首页",
+    groups: { start: "开始使用", agents: "给 AI Agent", build: "开发", trust: "安全" },
+    external: { api: "API 与 SDK", mcp: "MCP 服务器", mailboxes: "Agent 邮箱", workers: "Doppel Worker" },
+    setupTabs: "连接 Agent 的方式",
+    page: {
+      markdown: "查看 Markdown",
+      copy: "复制给 Agent 的链接",
+      copied: "链接已复制",
+      failed: "链接复制失败",
+    },
+    search: {
+      open: "搜索",
+      title: "搜索文档",
+      placeholder: "搜索：Outlook、自己的域名、MCP…",
+      loading: "正在加载搜索…",
+      error: "搜索加载失败，请关闭后重试。",
+      empty: "没有找到相关内容，换个词试试。",
+      start: "输入关键词，搜索所有页面。",
+      close: "关闭搜索",
+    },
+  },
   help: {
     metaTitle: "帮助中心 — Abnormal",
     metaDescription:
@@ -733,6 +761,7 @@ export const zh: CopyMessages = {
       { link: "developers", label: "开发者" },
     ],
     supportLinks: [
+      { link: "docs", label: "文档" },
       { link: "help", label: "帮助中心" },
       { link: "account", label: "我的账户" },
       { link: "register", label: "注册账户" },

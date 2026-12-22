@@ -125,6 +125,7 @@ export default defineConfig({
         "src/lib/pages.ts",
         "src/i18n/paths.ts",
         "src/data/site.ts",
+        "src/content/docs/types.ts",
         "src/content/help/types.ts",
         "src/content/legal/mdx.ts",
       ],
