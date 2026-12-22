@@ -8,7 +8,7 @@
  * While a request is in flight the whole form is frozen (fieldset disabled) and nothing can change until the result arrives.
  */
 import { Debouncer, useDebouncer } from "@tanstack/react-pacer";
-import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, type SubmitEvent } from "react";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
@@ -316,7 +316,7 @@ export function OnboardForm({ lang }: { lang: Lang }) {
 
   /* ---- Submit ---- */
 
-  function onSubmit(event: FormEvent<HTMLFormElement>): void {
+  function onSubmit(event: SubmitEvent<HTMLFormElement>): void {
     event.preventDefault();
     if (stateRef.current.busy) return;
     void submit();

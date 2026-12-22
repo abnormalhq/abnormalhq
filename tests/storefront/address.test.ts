@@ -185,7 +185,7 @@ async function freshCatalogQuery() {
   const client = new QueryClient();
   return {
     SHARED_CATALOG_SECONDS,
-    read: (lang: "en" | "zh") => client.fetchQuery(shopCatalogQuery(lang)),
+    read: (lang: "en" | "zh") => client.query(shopCatalogQuery(lang)),
     client,
     shopCatalogQuery,
   };
