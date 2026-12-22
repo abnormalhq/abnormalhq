@@ -2,7 +2,7 @@
 
 import { columnClass } from "./site-classes";
 import { CalendarDaysIcon, ClapperboardIcon, InboxIcon, MousePointer2Icon } from "lucide-react";
-import { useSyncExternalStore, type ReactNode } from "react";
+import { useState, useSyncExternalStore, type ReactNode } from "react";
 
 const icons = { screens: InboxIcon, calendar: CalendarDaysIcon, demo: MousePointer2Icon, video: ClapperboardIcon };
 type View = {
@@ -34,12 +34,16 @@ function showMidweek(frame: HTMLDivElement | null) {
 }
 
 /**
- * The four links are also bookmarks. Only mount the chosen view so an inbox preview
- * doesn't load a third-party frame and changing views stops video playback.
+ * The tabs switch the view in place, without touching the address or the scroll position. A link that names a view in its
+ * fragment (/#video) still opens it. Only mount the chosen view so an inbox preview doesn't load a third-party frame and
+ * changing views stops video playback.
  */
 export function Demo({ title, views, fallback }: { title: string; views: [View, ...View[]]; fallback: ReactNode }) {
   const fragment = useSyncExternalStore(subscribe, readFragment, initialFragment);
-  const active = views.find(({ id }) => id === fragment) ?? views[0];
+  // A choice holds until the address names another view.
+  const [choice, setChoice] = useState<{ id: string; fragment: string }>();
+  const chosen = choice?.fragment === fragment ? choice.id : fragment;
+  const active = views.find(({ id }) => id === chosen) ?? views[0];
 
   return (
     <section className={`${columnClass} text-md/body max-md:text-sm/body`} aria-labelledby="tour-heading">
@@ -50,24 +54,26 @@ export function Demo({ title, views, fallback }: { title: string; views: [View, 
         {views.map(({ id }) => (
           <span key={id} className="absolute top-0 left-0" id={id} />
         ))}
-        <nav
+        <div
+          role="group"
           className="flex shrink-0 gap-0.5 rounded-control bg-control p-1 text-sm/body font-[550] text-muted-foreground [@media(scripting:none)]:hidden"
           aria-label={title}
         >
           {views.map(({ id, label }) => {
             const Icon = icons[id];
             return (
-              <a
+              <button
+                type="button"
                 key={id}
-                className="flex items-center justify-center gap-2 rounded-chip px-3.5 py-2 leading-[1.3] transition-colors hover:bg-control hover:text-foreground aria-[current=location]:bg-segment aria-[current=location]:text-foreground aria-[current=location]:shadow-control max-md:flex-1 max-md:flex-col max-md:gap-[0.35rem] max-md:px-0.5 max-md:text-label/[1.3]"
-                href={`#${id}`}
-                aria-current={active.id === id ? "location" : undefined}
+                className="flex items-center justify-center gap-2 rounded-chip px-3.5 py-2 leading-[1.3] transition-colors hover:bg-control hover:text-foreground aria-pressed:bg-segment aria-pressed:text-foreground aria-pressed:shadow-control max-md:flex-1 max-md:flex-col max-md:gap-[0.35rem] max-md:px-0.5 max-md:text-label/[1.3]"
+                onClick={() => setChoice({ id, fragment })}
+                aria-pressed={active.id === id}
               >
                 <Icon className="size-[1.15em]" aria-hidden="true" /> {label}
-              </a>
+              </button>
             );
           })}
-        </nav>
+        </div>
         <p aria-live="polite" className="text-end text-sm/body text-pretty text-muted-foreground max-md:text-start">
           {active.description}
         </p>

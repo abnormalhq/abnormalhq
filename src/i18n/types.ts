@@ -96,11 +96,8 @@ export interface Copy {
   header: {
     navLabel: string;
     mobileNavLabel: string;
-    /**
-     * Each entry is either a section of the home page (anchor) or a page of its own (path, without the language prefix): four
-     * to six short labels.
-     */
-    nav: readonly { anchor?: string; path?: string; label: string }[];
+    /** Every entry is a page (path, without the language prefix), never a section of one: four to six short labels. */
+    nav: readonly { path: string; label: string }[];
     openMenu: string;
     closeMenu: string;
     login: string;
@@ -124,6 +121,7 @@ export interface Copy {
   };
   hero: {
     mail: {
+      metaTitle: string;
       /** The second half starts on a new line on narrow English pages. */
       titleLines: readonly [string, string];
       description: string;
@@ -489,7 +487,9 @@ export interface Copy {
     title: string;
     lead: string;
     plans: string;
+    plansMetaTitle: string;
     downloads: string;
+    downloadsMetaTitle: string;
     guide: string;
     agent: string;
     agentGuide: string;

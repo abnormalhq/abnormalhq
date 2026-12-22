@@ -409,6 +409,8 @@ test("help article page: a breadcrumb back to the index, and the way to the inde
   assert.match(article, /render=\{<Link href=\{path\("\/help\/"\)\} \/>\}/);
   assert.match(article, /href=\{`mailto:\$\{email\}`\}/);
   const doc = readFileSync("src/components/DocArticle.tsx", "utf8");
-  assert.match(doc, /<Breadcrumb label=\{h\.breadcrumbLabel\}>/);
-  assert.match(doc, /<BreadcrumbPage>\{crumb \?\? title\}<\/BreadcrumbPage>/);
+  assert.match(doc, /<PageTrail lang=\{lang\} trail=\{trail\} page=\{crumb \?\? title\} \/>/);
+  const trail = readFileSync("src/components/PageTrail.tsx", "utf8");
+  assert.match(trail, /<Breadcrumb label=\{t\.help\.breadcrumbLabel\}>/);
+  assert.match(trail, /<BreadcrumbPage>\{page\}<\/BreadcrumbPage>/);
 });

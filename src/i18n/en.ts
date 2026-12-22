@@ -22,7 +22,7 @@ export const en: CopyMessages = {
     navLabel: "Main navigation",
     mobileNavLabel: "Mobile navigation",
     nav: [
-      { anchor: "mail", label: "Mail" },
+      { path: "/mail/", label: "Mail" },
       { path: "/doppel/", label: "Doppel" },
       { path: "/pricing/", label: "Pricing" },
       { path: "/security/", label: "Security" },
@@ -48,6 +48,7 @@ export const en: CopyMessages = {
   },
   hero: {
     mail: {
+      metaTitle: "Abnormal Mail — Email, calendars and contacts in one inbox",
       titleLines: ["Email,", "made simple."],
       description: "Abnormal Mail brings email, calendars, and contacts together in one quiet, private inbox.",
       buy: "Get a mailbox",
@@ -683,7 +684,9 @@ export const en: CopyMessages = {
     title: "A browser profile for each identity",
     lead: "Run browser tasks on your own device. Choose an identity to reuse its settings and any sign-in the site remembers. Choose a temporary session to start fresh.",
     plans: "Plans",
+    plansMetaTitle: "Doppel plans and prices — Abnormal",
     downloads: "Downloads",
+    downloadsMetaTitle: "Download Doppel — Abnormal",
     guide: "Read the setup guide",
     agent:
       "The Doppel Worker plugin for Codex and Claude Code runs the browser-tasks skill over MCP. API and agent access to each identity is off until you enable it.",

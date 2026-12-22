@@ -1,12 +1,15 @@
 import { test } from "vitest";
 import assert from "node:assert/strict";
+import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Hero } from "~/components/Hero";
 import { Doppel } from "~/components/Doppel";
+import { DoppelDownload } from "~/components/DoppelDownload";
+import { DoppelPricing } from "~/components/DoppelPricing";
 import { doppelConsole, linksFor } from "~/data/site.ts";
 import { copies, langs } from "~/i18n/index.ts";
 import { readDoppelCatalog, type DoppelCatalog } from "~/lib/doppel.ts";
-import { doppelMarkdown, homeMarkdown } from "~/lib/markdown.ts";
+import { doppelDownloadMarkdown, doppelMarkdown, doppelPricingMarkdown, homeMarkdown } from "~/lib/markdown.ts";
 
 const sha256 = "a".repeat(64);
 const worker = "doppel-worker-0.5.0.tgz";
@@ -22,8 +25,12 @@ const data: DoppelCatalog = {
 };
 const render = (catalog: DoppelCatalog | null) =>
   langs.flatMap((lang) => [
-    { lang, text: renderToStaticMarkup(Doppel({ lang, catalog })) },
-    { lang, text: doppelMarkdown(lang, catalog) },
+    {
+      lang,
+      pricing: renderToStaticMarkup(createElement(DoppelPricing, { lang, catalog })),
+      download: renderToStaticMarkup(createElement(DoppelDownload, { lang, catalog })),
+    },
+    { lang, pricing: doppelPricingMarkdown(lang, catalog), download: doppelDownloadMarkdown(lang, catalog) },
   ]);
 
 test("the localized home shows both product paths and pairs a mailbox with each browser task", () => {
@@ -40,15 +47,18 @@ test("the localized home shows both product paths and pairs a mailbox with each 
       assert.ok(markup.includes(role) && markup.includes(address) && markup.includes(page));
       assert.ok(markdown.includes(task));
     }
-    const detail = renderToStaticMarkup(Doppel({ lang, catalog: null }));
+    const detail = renderToStaticMarkup(createElement(Doppel, { lang }));
     assert.ok(detail.includes(`href="${links.mail}"`));
+    // Plans and downloads are pages, not sections to jump to.
+    assert.ok(detail.includes(`href="${links.doppelPricing}"`) && detail.includes(`href="${links.doppelDownload}"`));
+    assert.doesNotMatch(detail, /href="#/);
     assert.match(markdown, /24 hours|24 小时/);
-    for (const output of [detail, doppelMarkdown(lang, null)]) {
+    assert.match(doppelPricingMarkdown(lang, null), lang === "en" ? /Standard site access/ : /标准网站访问权限/);
+    assert.match(doppelPricingMarkdown(lang, null), lang === "en" ? /current list of blocked domains/ : /当前受限域名/);
+    for (const output of [detail, doppelMarkdown(lang)]) {
       assert.ok(output.includes("Doppel Worker 0.5.0"));
-      assert.match(output, lang === "en" ? /Standard site access/ : /标准网站访问权限/);
-      assert.match(output, lang === "en" ? /current list of blocked domains/ : /当前受限域名/);
       assert.ok(output.includes(doppel.pairing.body));
-      assert.ok(output.includes(`${doppelConsole}#identities`));
+      assert.ok(output.includes(doppelConsole));
       assert.ok(output.includes(doppel.pairing.manage));
       assert.match(output, /temporary session|临时会话/);
       assert.match(output, /10 minutes|10 分钟/);
@@ -74,13 +84,17 @@ test("Doppel reads current console prices and public files without forwarding cr
   assert.equal(received?.headers.has("cookie"), false);
   assert.deepEqual(catalog, data);
 
-  for (const { lang, text } of render(catalog)) {
-    assert.ok(text.includes("$16.34") && text.includes("$57.30"));
-    for (const plan of ["solo", "team"]) assert.ok(text.includes(`${doppelConsole}?plan=${plan}`));
-    assert.ok(text.includes(`${linksFor(lang).developers}guides/api-browser-workers/`));
-    assert.ok(text.includes(`${linksFor(lang).developers}guides/api-browser-workers/#use-an-agent`));
-    assert.ok(text.includes("browser-tasks") && text.includes("MCP"));
-    for (const file of data.downloads) assert.ok(text.includes(file.url) && text.includes(file.sha256));
+  for (const { lang, pricing, download } of render(catalog)) {
+    assert.ok(pricing.includes("$16.34") && pricing.includes("$57.30"));
+    for (const plan of ["solo", "team"]) assert.ok(pricing.includes(`${doppelConsole}?plan=${plan}`));
+    assert.ok(download.includes(`${linksFor(lang).developers}guides/api-browser-workers/`));
+    for (const file of data.downloads) assert.ok(download.includes(file.url) && download.includes(file.sha256));
+  }
+  for (const lang of langs) {
+    for (const text of [renderToStaticMarkup(createElement(Doppel, { lang })), doppelMarkdown(lang)]) {
+      assert.ok(text.includes(`${linksFor(lang).developers}guides/api-browser-workers/#use-an-agent`));
+      assert.ok(text.includes("browser-tasks") && text.includes("MCP"));
+    }
   }
 });
 
@@ -97,10 +111,10 @@ test("a full release shows the Worker and all five kernels in both languages and
   });
   const catalog = await readDoppelCatalog({ fetch: async () => Response.json({ ...data, downloads }) }, doppelConsole);
   assert.deepEqual(catalog?.downloads, downloads);
-  for (const { lang, text } of render(catalog)) {
+  for (const { lang, download } of render(catalog)) {
     for (const file of downloads) {
-      assert.ok(text.includes(file.url));
-      assert.ok(text.includes(copies[lang].doppel.platforms[file.id]));
+      assert.ok(download.includes(file.url));
+      assert.ok(download.includes(copies[lang].doppel.platforms[file.id]));
     }
   }
 });
@@ -111,13 +125,13 @@ test("Doppel keeps downloads public while checkout is closed, and displays no st
     doppelConsole,
   );
   assert.equal(unavailable, null);
-  for (const { text } of render(unavailable)) {
-    assert.ok(text.includes(doppelConsole));
-    assert.doesNotMatch(text, /doppel\?plan=|\$\d/);
+  for (const { pricing } of render(unavailable)) {
+    assert.ok(pricing.includes(doppelConsole));
+    assert.doesNotMatch(pricing, /doppel\?plan=|\$\d/);
   }
-  for (const { text } of render({ ...data, available: false })) {
-    assert.ok(text.includes(`${origin}/${worker}`));
-    assert.doesNotMatch(text, /doppel\?plan=/);
+  for (const { pricing, download } of render({ ...data, available: false })) {
+    assert.ok(download.includes(`${origin}/${worker}`));
+    assert.doesNotMatch(pricing, /doppel\?plan=/);
   }
 });
 

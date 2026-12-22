@@ -7,7 +7,7 @@ export function Brand({ lang }: { lang: Lang }) {
   return (
     <a
       className="inline-flex items-center gap-[0.55rem] rounded-control whitespace-nowrap text-foreground"
-      href={path("/#products")}
+      href={path("/")}
       aria-label={t.brandLabel}
     >
       <BrandMark className="max-sm:size-7" />
