@@ -1,0 +1,5 @@
+# Advisories the weekly vulnerability scan (.github/workflows/vulnerability-scan.yml) leaves out, each with its reason.
+
+[[IgnoredVulns]]
+id = "GHSA-rfgr-cjwv-66j6" # semver
+reason = "Remotion pins semver 7.5.3. It only parses version ranges from Remotion itself, when the video is rendered by hand."
