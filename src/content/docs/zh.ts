@@ -2,6 +2,7 @@
 import { claudeCodeAdd, connectorUrl } from "~/content/claude/commands.ts";
 import { developersSite, site } from "~/data/site.ts";
 import { developerGuide, fetchMarkdown, firstApiCall, markdownFile, negotiateMarkdown } from "./snippets.ts";
+import { doppelZh } from "./doppel/zh.ts";
 import type { DocsContent } from "./types.ts";
 
 const start = markdownFile("zh", "/docs/start/");
@@ -91,7 +92,7 @@ export const docsZh: DocsContent = {
         {
           title: "用 Doppel 执行浏览器任务",
           body: "注册设备，设置身份，然后提交任务。",
-          href: guide("api-browser-workers"),
+          href: "docs/doppel/",
         },
         {
           title: "用 API 开发",
@@ -115,6 +116,7 @@ export const docsZh: DocsContent = {
     },
   },
   pages: {
+    ...doppelZh,
     start: {
       title: "从这里开始",
       navLabel: "从这里开始",
@@ -129,7 +131,7 @@ export const docsZh: DocsContent = {
             {
               ul: [
                 "**Abnormal Mail** 是带网页邮箱、日历和通讯录的邮件服务。在本站购买邮箱后，可以在浏览器里使用，也可以用任何支持 IMAP 和 SMTP 的应用收发。",
-                "**Doppel** 在你自己的设备上执行浏览器任务，每种身份的浏览器设置和登录状态各自独立。",
+                "**Doppel** 在你自己的设备上执行浏览器任务，每种身份的浏览器设置和登录状态各自独立。套餐和设备都在管理控制台里购买和管理。",
               ],
             },
           ],
@@ -163,7 +165,7 @@ export const docsZh: DocsContent = {
                 `**让 Agent 管理工作区**：[Claude 连接器](claude/)；其他客户端看 [MCP 服务器指南](${guide("mcp")})。`,
                 `**基于 Abnormal 写软件**：[开发者文档](${developersSite}/zh/)。`,
                 `**给 Agent 一个自己的地址**：[Agent 邮箱](${guide("api-agent-mailboxes")})。`,
-                `**自动操作浏览器**：先看 [Doppel](doppel/)，再看 [Worker 指南](${guide("api-browser-workers")})。`,
+                `**自动操作浏览器**：先看 [Doppel 是什么](docs/doppel/)，再[安装并连接设备](docs/doppel/install/)，或者[配合 Agent 使用](docs/doppel/agents/)。`,
                 "**确认服务是否有故障**：[服务状态](https://status.abnormalhq.com)。",
               ],
             },

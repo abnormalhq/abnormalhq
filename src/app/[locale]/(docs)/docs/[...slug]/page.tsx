@@ -9,14 +9,14 @@ import { pageMetadata } from "~/lib/metadata";
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return docSlugs.map((slug) => ({ slug }));
+  return docSlugs.map((slug) => ({ slug: slug.split("/") }));
 }
 
-type Props = { params: Promise<{ locale: string; slug: string }> };
+type Props = { params: Promise<{ locale: string; slug: string[] }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const lang = await pageLang({ params });
-  const slug = docSlugOf(`/docs/${(await params).slug}/`);
+  const slug = docSlugOf(`/docs/${(await params).slug.join("/")}/`);
   if (!slug) return {};
   const { title, summary } = docsContent[lang].pages[slug];
   return pageMetadata({ lang, path: docPath(slug), title: `${title} — Abnormal`, description: summary });
@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function DocumentationPage({ params }: Props) {
   const lang = await pageLang({ params });
-  const slug = docSlugOf(`/docs/${(await params).slug}/`);
+  const slug = docSlugOf(`/docs/${(await params).slug.join("/")}/`);
   if (!slug) notFound();
   return <DocPage lang={lang} slug={slug} />;
 }

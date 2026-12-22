@@ -583,8 +583,8 @@ export const zh: CopyMessages = {
     navTitle: "文档目录",
     menu: "浏览文档目录",
     home: "文档首页",
-    groups: { start: "开始使用", agents: "给 AI Agent", build: "开发", trust: "安全" },
-    external: { api: "API 与 SDK", mcp: "MCP 服务器", mailboxes: "Agent 邮箱", workers: "Doppel Worker" },
+    groups: { start: "开始使用", agents: "给 AI Agent", doppel: "Doppel", build: "开发", trust: "安全" },
+    external: { api: "API 与 SDK", mcp: "MCP 服务器", mailboxes: "Agent 邮箱", workers: "Doppel Worker API" },
     setupTabs: "连接 Agent 的方式",
     page: {
       markdown: "查看 Markdown",

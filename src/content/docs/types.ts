@@ -5,8 +5,19 @@
  */
 import type { ReviewedContent } from "~/content/help/types.ts";
 
+/** The pages about Doppel: its overview, then the pages under it. */
+export const doppelSlugs = [
+  "doppel",
+  "doppel/install",
+  "doppel/identities",
+  "doppel/tasks",
+  "doppel/agents",
+  "doppel/license",
+  "doppel/troubleshooting",
+] as const;
+export type DoppelSlug = (typeof doppelSlugs)[number];
 /** The pages under /docs/ beside its home, in the order the sidebar and llms.txt list them. */
-export const docSlugs = ["start", "agents"] as const;
+export const docSlugs = ["start", "agents", ...doppelSlugs] as const;
 export type DocSlug = (typeof docSlugs)[number];
 
 /** The page path of a documentation page, without the language prefix. */
@@ -14,8 +25,13 @@ export function docPath(slug: DocSlug): `/docs/${DocSlug}/` {
   return `/docs/${slug}/`;
 }
 
+/** The page a documentation page belongs under: the Doppel overview for the pages after it. */
+export function docParent(slug: DocSlug): "doppel" | undefined {
+  return slug.startsWith("doppel/") ? "doppel" : undefined;
+}
+
 /** A documentation page: written like the help articles, with the date its statements were last checked. */
-interface DocPage extends ReviewedContent {
+export interface DocPage extends ReviewedContent {
   /** Its short name in the sidebar and the breadcrumb. */
   navLabel: string;
   /** Extra words the search matches. */

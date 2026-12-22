@@ -7,6 +7,7 @@
 import { claudeCodeAdd, connectorUrl } from "~/content/claude/commands.ts";
 import { developersSite, site } from "~/data/site.ts";
 import { developerGuide, fetchMarkdown, firstApiCall, markdownFile, negotiateMarkdown } from "./snippets.ts";
+import { doppelEn } from "./doppel/en.ts";
 import type { DocsContent } from "./types.ts";
 
 const start = markdownFile("en", "/docs/start/");
@@ -97,7 +98,7 @@ export const docsEn: DocsContent = {
         {
           title: "Run browser tasks with Doppel",
           body: "Register your device, set up an identity and send it a task.",
-          href: guide("api-browser-workers"),
+          href: "docs/doppel/",
         },
         {
           title: "Build on the API",
@@ -121,6 +122,7 @@ export const docsEn: DocsContent = {
     },
   },
   pages: {
+    ...doppelEn,
     start: {
       title: "Start here",
       navLabel: "Start here",
@@ -136,7 +138,7 @@ export const docsEn: DocsContent = {
             {
               ul: [
                 "**Abnormal Mail** is email with webmail, a calendar and contacts. You buy mailboxes on this site and use them in the browser or in any app that speaks IMAP and SMTP.",
-                "**Doppel** runs browser tasks on your own device. Each identity keeps its own browser settings and sign-ins.",
+                "**Doppel** runs browser tasks on your own device. Each identity keeps its own browser settings and sign-ins. You buy a plan and manage your devices in the admin console.",
               ],
             },
           ],
@@ -170,7 +172,7 @@ export const docsEn: DocsContent = {
                 `**Run a workspace with an agent**: [Claude connector](claude/), or the [MCP server guide](${guide("mcp")}) for other clients.`,
                 `**Write software against Abnormal**: [developer documentation](${developersSite}/).`,
                 `**Give an agent its own address**: [Agent mailboxes](${guide("api-agent-mailboxes")}).`,
-                `**Automate a browser**: [Doppel](doppel/), then the [worker guide](${guide("api-browser-workers")}).`,
+                `**Automate a browser**: [What Doppel is](docs/doppel/), then [install and connect a device](docs/doppel/install/) or [use it with an agent](docs/doppel/agents/).`,
                 "**Check whether something is down**: [Service status](https://status.abnormalhq.com).",
               ],
             },

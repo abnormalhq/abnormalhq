@@ -84,10 +84,10 @@ test("Doppel reads current console prices and public files without forwarding cr
   assert.equal(received?.headers.has("cookie"), false);
   assert.deepEqual(catalog, data);
 
-  for (const { lang, pricing, download } of render(catalog)) {
+  for (const { pricing, download } of render(catalog)) {
     assert.ok(pricing.includes("$16.34") && pricing.includes("$57.30"));
     for (const plan of ["solo", "team"]) assert.ok(pricing.includes(`${doppelConsole}?plan=${plan}`));
-    assert.ok(download.includes(`${linksFor(lang).developers}guides/api-browser-workers/`));
+    assert.ok(download.includes("/docs/doppel/install"));
     for (const file of data.downloads) assert.ok(download.includes(file.url) && download.includes(file.sha256));
   }
   for (const lang of langs) {

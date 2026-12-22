@@ -3,7 +3,7 @@
  * the developer site's guides. Every page shown in the frame (src/app/[locale]/(docs)/) is listed here; tests/docs-pages.test.ts checks it.
  */
 import { developerGuide } from "~/content/docs/snippets.ts";
-import { docPath, docsContent, type DocSlug } from "~/content/docs/index.ts";
+import { docPath, docsContent, doppelSlugs, type DocSlug } from "~/content/docs/index.ts";
 import { helpArticles, helpCategoryIds, helpContent, helpPath } from "~/content/help/index.ts";
 import type { Lang } from "~/data/site.ts";
 import { copies } from "~/i18n/index.ts";
@@ -58,6 +58,7 @@ export function docsNav(lang: Lang): DocsNav {
           guide("api-agent-mailboxes", external.mailboxes),
         ],
       },
+      { id: "doppel", title: groups.doppel, links: doppelSlugs.map(doc) },
       {
         id: "build",
         title: groups.build,

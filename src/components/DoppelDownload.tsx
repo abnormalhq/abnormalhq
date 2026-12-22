@@ -1,4 +1,4 @@
-import { ArrowUpRightIcon, DownloadIcon, MonitorIcon, TerminalIcon } from "lucide-react";
+import { ArrowRightIcon, DownloadIcon, MonitorIcon, TerminalIcon } from "lucide-react";
 import { Button } from "~/components/ui/button";
 import { Container } from "~/components/ui/container";
 import { JsonLd } from "~/components/ui/json-ld";
@@ -26,7 +26,7 @@ export function DoppelDownload({ lang, catalog }: { lang: Lang; catalog: DoppelC
       >
         <TextLink className="mt-5" href={guide}>
           {t.guide}
-          <ArrowUpRightIcon className="size-4" aria-hidden="true" />
+          <ArrowRightIcon className="size-4" aria-hidden="true" />
         </TextLink>
       </PageHeader>
       <Container className="page-body">

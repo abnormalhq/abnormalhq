@@ -70,6 +70,13 @@ test("links inside the documentation lead to pages that exist", () => {
       // Files for agents (llms.txt, a page's .md) are served beside the pages.
       if (/\.(txt|md|xml|json)$/.test(path!)) continue;
       assert.ok(known.has(path!), `${lang} ${href}`);
+      const [, anchor] = href.split("#");
+      const slug = docSlugs.find((entry) => localePath(lang, docPath(entry)) === path);
+      if (anchor && slug)
+        assert.ok(
+          docsContent[lang].pages[slug].sections.some((section) => section.anchor === anchor),
+          href,
+        );
     }
   }
 });
@@ -101,6 +108,7 @@ test("every page's Markdown address is its own address with .md, rewritten to th
   assert.equal(markdownAddress("/"), "/index.md");
   assert.equal(markdownAddress("/zh/"), "/zh.md");
   assert.equal(pageFor("en", "/docs/start/").markdownFile, "/docs/start.md");
+  assert.equal(pageFor("zh", "/docs/doppel/install/").markdownFile, "/zh/docs/doppel/install.md");
   assert.equal(pageFor("zh", "/help/outlook/").markdownFile, "/zh/help/outlook.md");
   assert.equal(new Set(pages.map((page) => page.markdownFile)).size, pages.length);
 
@@ -161,6 +169,7 @@ test("the search finds pages by title first, then sections by their text, and no
   const en = docsIndex("en");
   assert.equal(searchDocs(en, "outlook")[0]?.href, "/help/outlook/");
   assert.equal(searchDocs(en, "claude connector")[0]?.href, "/claude/");
+  assert.equal(searchDocs(en, "install doppel")[0]?.href, "/docs/doppel/install/");
   assert.ok(searchDocs(en, "api key").some((entry) => entry.href.startsWith("/docs/")));
   assert.equal(searchDocs(docsIndex("zh"), "outlook")[0]?.href, "/zh/help/outlook/");
   assert.ok(searchDocs(docsIndex("zh"), "连接器").length > 0);

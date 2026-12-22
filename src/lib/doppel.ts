@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { doppelConsole, type Lang } from "~/data/site.ts";
+import { docPath } from "~/content/docs/types.ts";
 import { getCopy } from "~/i18n/index.ts";
+import { localePath } from "~/i18n/paths.ts";
 
 // The console verifies the DPLK3 release manifest. Only link to versions that accept signed domain lists.
 const releaseUrl = /^https:\/\/downloads\.abnormalhq\.com\/doppel\/((\d+)\.(\d+)\.\d+)\/[a-z0-9.-]+$/;
@@ -51,7 +53,7 @@ export async function readDoppelCatalog(
   }
 }
 
-/** The worker's setup guide on the developer site. */
+/** The worker's API guide on the developer site. */
 export const doppelGuide = (lang: Lang) => `${getCopy(lang).links.developers}guides/api-browser-workers/`;
 
 export function doppelView(lang: Lang, data: DoppelCatalog | null) {
@@ -59,7 +61,7 @@ export function doppelView(lang: Lang, data: DoppelCatalog | null) {
   const format = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
   return {
     t,
-    guide: doppelGuide(lang),
+    guide: localePath(lang, docPath("doppel/install")),
     notice: !data ? t.unavailable : data.available ? null : t.closed,
     plans: (["solo", "team"] as const).map((id) => ({
       name: id === "solo" ? "Solo" : "Team",

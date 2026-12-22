@@ -630,8 +630,8 @@ export const en: CopyMessages = {
     navTitle: "Documentation",
     menu: "Browse the docs",
     home: "Docs home",
-    groups: { start: "Get started", agents: "For AI agents", build: "Build", trust: "Security" },
-    external: { api: "API and SDKs", mcp: "MCP server", mailboxes: "Agent mailboxes", workers: "Doppel workers" },
+    groups: { start: "Get started", agents: "For AI agents", doppel: "Doppel", build: "Build", trust: "Security" },
+    external: { api: "API and SDKs", mcp: "MCP server", mailboxes: "Agent mailboxes", workers: "Doppel worker API" },
     setupTabs: "Ways to connect an agent",
     page: {
       markdown: "View as Markdown",

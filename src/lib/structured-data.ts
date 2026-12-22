@@ -3,7 +3,7 @@
  * Each page emits one @graph: the organization and website are the same on every page and reference each other by @id; the home page adds the FAQ, legal pages add breadcrumbs and revision dates.
  * Everything comes from the UI copy and frontmatter; nothing that is not visible on the page is written.
  */
-import { docPath, docsContent, docSlugs, type DocSlug } from "~/content/docs/index.ts";
+import { docParent, docPath, docsContent, docSlugs, type DocSlug } from "~/content/docs/index.ts";
 import { helpArticles, helpPath, type HelpArticle } from "~/content/help/index.ts";
 import type { LegalFrontmatter } from "~/content/legal/types.ts";
 import { claudeContent } from "~/content/claude/index.ts";
@@ -224,6 +224,8 @@ export function docsHomeStructuredData(lang: Lang) {
 
 export function docPageStructuredData(lang: Lang, slug: DocSlug) {
   const { title, summary, reviewed, navLabel } = docsContent[lang].pages[slug];
+  const { groups, navLabel: docsLabel } = copies[lang].docs;
+  const parent = docParent(slug);
   const page = webPage(lang, docPath(slug), title, summary);
   return graph(lang, [
     {
@@ -232,8 +234,9 @@ export function docPageStructuredData(lang: Lang, slug: DocSlug) {
       dateModified: reviewed,
       breadcrumb: breadcrumb(
         lang,
-        { name: copies[lang].docs.navLabel, url: absolute(localePath(lang, "/docs/")) },
-        { name: navLabel, url: page.url },
+        { name: docsLabel, url: absolute(localePath(lang, "/docs/")) },
+        ...(parent ? [{ name: groups[parent], url: absolute(localePath(lang, docPath(parent))) }] : []),
+        { name: slug === "doppel" ? groups.doppel : navLabel, url: page.url },
       ),
     },
   ]);
