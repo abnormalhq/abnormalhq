@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type SubmitEvent } from "react";
 
 /*
  * Cloudflare Turnstile, the human check in front of a form, as a hook: the script, the widget's life and its token.
@@ -244,7 +244,7 @@ function useTurnstile({
   const status: TurnstileStatus = !siteKey ? "off" : state.widget === identity ? state.status : "pending";
   const waiting = status === "pending";
   const guard = useCallback(
-    (event: FormEvent<HTMLFormElement>) => {
+    (event: SubmitEvent<HTMLFormElement>) => {
       if (waiting) event.preventDefault();
     },
     [waiting],

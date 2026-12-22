@@ -6,9 +6,10 @@
  *   @import "tailwindcss";
  *   @import "./abnormal.css";
  *
- * Put content, labels and the primary action first. Use the same ink and neutral surfaces for sign-in,
- * navigation and work. Blue marks the current item, keyboard focus and progress. Keep yellow for the mark
- * and small highlights, such as matches in search results.
+ * White porcelain: near-white canvas, one white sheet lifted by a soft shadow, and ink type. Put content, labels and
+ * the primary action first. Use the same ink and neutral surfaces for sign-in, navigation and work. The current item is
+ * told by ink and weight, not by a color. Keep yellow for the mark, search matches, unread dots and the one action a
+ * reading sheet is about, such as Reply. Blue is keyboard focus and links in reading text.
  * The shared fixed colors also travel into the brand marks, video and native clients.
  * Status colors keep their meaning in every product, independently of the brand accent.
  * - Status colors: success, destructive and warning (pending, in progress, about to happen: amber in the light theme,
@@ -71,34 +72,36 @@
 }
 
 :root {
-  --brand: #182435;
+  --brand: #111a26;
   --brand-foreground: #ffffff;
   --highlight: #ffdf4a;
-  --highlight-foreground: #0f233d;
+  --highlight-foreground: #111a26;
   --navy: #0f233d;
   --paper: #ffffff;
-  --sky: #e6ecf4;
-  --sky-soft: #f5f7fa;
-  --lift: 0 1px 2px #0f233d14;
-  --post-radius: 0.625rem;
-  --soft-shadow: 0 6px 20px -8px #0f233d24;
+  --sky: #eef1f5;
+  --sky-soft: #f6f7f9;
+  --lift: 0 1px 2px #111a2614;
+  --post-radius: 1rem;
+  --soft-shadow: 0 14px 32px -16px #11285052;
   --highlight-muted: #fff3bd;
-  --selected: #dfeaf8;
-  /* Use the signal color for small indicators such as unread dots, progress and the active tab. */
-  --signal: #215fa8;
+  --selected: #e9edf2;
+  /* The line under the active tab, progress and other small indicators: the ink itself, so nothing competes with the content. */
+  --signal: #111a26;
+  /* The dot of something not read yet, a gold too light to carry meaning alone: it always sits beside bold text or a label. */
+  --unread: #f0b400;
   --bg: #ffffff;
-  --surface: #eef1f5;
-  --text: #182435;
-  --text-secondary: #536174;
-  --border: #dce1e8;
-  --hover: #f1f4f7;
-  --popover-hover: #f1f4f7;
-  --control: #25435b0b;
+  --surface: #f1f3f6;
+  --text: #111a26;
+  --text-secondary: #566171;
+  --border: #e3e7ec;
+  --hover: #f3f5f8;
+  --popover-hover: #f3f5f8;
+  --control: #111a260d;
   /* The pressed segment of a segmented control or tab strip, raised on the --control track: popover white in light. In
      dark it is a lighter step laid over the track, so the active segment remains distinct on both the page and floating panels. */
   --segment: #ffffff;
-  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23536174' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  --input: #b2bdca;
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23566171' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --input: #c3cad4;
   /* The scrollbar's thumb: at least 3:1 against every surface it can sit on (page, popover, sidebar, canvas), so the
      reader can see that a box scrolls and how far along it is. The track stays transparent. */
   --scrollbar-thumb: #697e93;
@@ -111,24 +114,26 @@
   --overlay: rgb(0 0 0 / 0.4);
   --card: #ffffff;
   --popover-bg: #ffffff;
-  --sidebar: #f5f7fa;
-  /* The canvas behind a product's navigation, lists and its one inset sheet. It sits a clear step below the paper, so the
-     sheet reads as a sheet: in light a little deeper than the surface, in dark below the sidebar. */
-  --canvas: #edf0f4;
+  --sidebar: #f6f7f9;
+  /* The canvas behind a product's navigation, lists and its one inset sheet: near-white porcelain in light, where the sheet
+     is told by its soft shadow, and below the sidebar in dark, where it is told by its step of gray. */
+  --canvas: #f6f7f9;
   --sidebar-foreground: var(--text);
   --sidebar-border: var(--border);
   /* The current navigation item on the canvas: the paper itself, as the open card in a list is, so what is open reads as
      the page it opens. An opaque tint here would sit one shade off the canvas and vanish. */
   --sidebar-accent: #ffffff;
   /* The ink shell's own color (see .ink): the brand ink on a paper page, one step darker than the page in dark mode. */
-  --ink: #162131;
+  --ink: #111a26;
   --focus: #12549d;
   --panel-shadow: 0 0 #0000;
   /* A raised control (an outline button, a select, the pressed segment of a segmented control): one soft pixel below. */
-  --control-shadow: 0 1px 2px #0f233d14;
+  --control-shadow: 0 1px 2px #111a2612;
   /* A sheet set into the canvas (AppFrame, Workspace frame="canvas"): a soft shadow below and a faint edge. */
-  --sheet-shadow: 0 1px 3px #0f233d14, 0 0 0 1px #0f233d0f;
-  --popover-shadow: 0 1px 3px #0f233d0a, 0 4px 12px #0f233d0d, 0 18px 44px #0f233d14;
+  /* The open row of a list on the canvas: a card of paper lifted off it. */
+  --card-shadow: 0 0 0 1px #111a2609, 0 1px 2px #111a260a, 0 12px 28px -16px #11285047;
+  --sheet-shadow: 0 0 0 1px #111a260d, 0 1px 2px #111a260d, 0 24px 60px -24px #11285038;
+  --popover-shadow: 0 0 0 1px #111a260a, 0 2px 6px #111a260a, 0 24px 56px -16px #11285047;
   /*
    * Supporting colors. The color itself is text-safe on the paper and popovers (at least 4.8:1), -soft is a fill for a
    * band or a callout, and -ink is the text on that fill (at least 7:1).
@@ -151,6 +156,8 @@
    * Category hues. The dot is at least 3:1 on the page, a popover and the ink shell; the -ink text is at least 6:1 on
    * its -soft fill. They are drawn towards the chart colors and the paper, so a row of them still reads as one brand.
    */
+  /* Laid over a category hue behind an avatar's initials: light from the top left, dark enough in the middle for white text. */
+  --avatar-shade: linear-gradient(145deg, #00000000 0%, #0000005c 100%);
   --category-gray: #77776d;
   --category-gray-soft: #e6e6df;
   --category-gray-ink: #3d3d38;
@@ -187,7 +194,8 @@
   --brand-foreground: #101010;
   --highlight-muted: #3c361e;
   --selected: #333333;
-  --signal: #89addb;
+  --signal: #fafafa;
+  --unread: #ffdf4a;
   --bg: #101010;
   --card: #181818;
   --surface: #242424;
@@ -214,6 +222,7 @@
   --focus: #89addb;
   --popover-shadow: inset 0 1px 0 #fafafa0a, 0 4px 12px #00000033, 0 16px 48px #00000070;
   --control-shadow: 0 1px 2px #00000066;
+  --card-shadow: 0 0 0 1px #fafafa14;
   --sheet-shadow: 0 0 0 1px #fafafa12;
   --indigo: #89addb;
   --indigo-soft: #22252a;
@@ -228,6 +237,7 @@
   --chart-2: #d95926;
   --chart-3: #199e70;
   --chart-4: #c98500;
+  --avatar-shade: linear-gradient(145deg, #0000002b 0%, #000000a6 100%);
   --category-gray: #8f8f85;
   --category-gray-soft: #33332e;
   --category-gray-ink: #d6d6cc;
@@ -266,7 +276,8 @@
     --brand-foreground: #101010;
     --highlight-muted: #3c361e;
     --selected: #333333;
-    --signal: #89addb;
+    --signal: #fafafa;
+    --unread: #ffdf4a;
     --bg: #101010;
     --card: #181818;
     --surface: #242424;
@@ -292,6 +303,7 @@
     --focus: #89addb;
     --popover-shadow: inset 0 1px 0 #fafafa0a, 0 4px 12px #00000033, 0 16px 48px #00000070;
     --control-shadow: 0 1px 2px #00000066;
+    --card-shadow: 0 0 0 1px #fafafa14;
     --sheet-shadow: 0 0 0 1px #fafafa12;
     --indigo: #89addb;
     --indigo-soft: #22252a;
@@ -306,6 +318,7 @@
     --chart-2: #d95926;
     --chart-3: #199e70;
     --chart-4: #c98500;
+    --avatar-shade: linear-gradient(145deg, #0000002b 0%, #000000a6 100%);
     --category-gray: #8f8f85;
     --category-gray-soft: #33332e;
     --category-gray-ink: #d6d6cc;
@@ -355,7 +368,7 @@
 /*
  * The ink shell: a navigation column, or the frame around a product's content, in the brand ink in both themes, so the
  * content reads as a sheet of paper set into it. Inside .ink the dark values apply whatever the page's theme: the
- * primary button is paper with ink text, the current item is gray and indicators are blue. control is a step
+ * primary button is paper with ink text, the current item is gray and indicators are near-white. control is a step
  * stronger than the dark theme's, because here it sits on the darkest surface there is.
  * The shadcn names are mapped again because a custom property that refers to another is resolved where it is declared
  * (:root), not where it is used. Paper inside the shell is a sibling of the .ink element, never a descendant of it.
@@ -372,7 +385,8 @@
   --highlight-muted: #3c361e;
   /* One step above the dark selected, since the shell is the darkest surface there is. */
   --selected: #393939;
-  --signal: #89addb;
+  --signal: #fafafa;
+  --unread: #ffdf4a;
   --surface: #242424;
   --text: #fafafa;
   --text-secondary: #bcbcbc;
@@ -391,6 +405,7 @@
   --popover-bg: #202020;
   --focus: #89addb;
   --control-shadow: 0 1px 2px #00000066;
+  --card-shadow: 0 0 0 1px #fafafa14;
   --sheet-shadow: 0 0 0 1px #fafafa12;
   --indigo: #89addb;
   --indigo-soft: #22252a;
@@ -401,6 +416,7 @@
   --sage: #8ebf9e;
   --sage-soft: #1b2b22;
   --sage-ink: #bfe0c9;
+  --avatar-shade: linear-gradient(145deg, #0000002b 0%, #000000a6 100%);
   --category-gray: #8f8f85;
   --category-gray-soft: #33332e;
   --category-gray-ink: #d6d6cc;
@@ -615,6 +631,7 @@
   --color-sage-soft: var(--sage-soft);
   --color-sage-ink: var(--sage-ink);
   --color-signal: var(--signal);
+  --color-unread: var(--unread);
   --color-badge-ink: var(--badge-ink);
   --color-sidebar: var(--sidebar);
   --color-canvas: var(--canvas);
@@ -663,6 +680,7 @@
   --color-brand-foreground: var(--brand-foreground);
   --color-surface: var(--surface);
   --shadow-control: var(--control-shadow);
+  --shadow-card: var(--card-shadow);
   --shadow-sheet: var(--sheet-shadow);
   --shadow-panel: var(--panel-shadow);
   --shadow-popover: var(--popover-shadow);
@@ -680,14 +698,15 @@
     var(--font-plex-mono, "IBM Plex Mono"), ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", "PingFang SC",
     "Microsoft YaHei", monospace;
 
-  /* Fields and buttons align in the same row. Larger surfaces get a slightly wider radius. */
-  --radius-chip: 4px;
-  --radius-control: 6px;
-  --radius-button: 6px;
-  --radius-mark: 8px;
-  --radius-dialog: 10px;
-  --radius-panel: 10px;
-  --radius-tile: 12px;
+  /* Buttons are pills up to 44px tall, and a taller one keeps the same corner. Fields are softly rounded, and the larger a
+     surface is the rounder it gets. */
+  --radius-chip: 6px;
+  --radius-control: 10px;
+  --radius-button: 22px;
+  --radius-mark: 14px;
+  --radius-dialog: 24px;
+  --radius-panel: 20px;
+  --radius-tile: 16px;
 
   /*
    * Enter and exit animations use transform rather than translate: Tailwind's -translate-x-1/2 sets the CSS translate
@@ -880,7 +899,7 @@
   }
   /* Text selection stays distinct from a search match on the same line. */
   ::selection {
-    @apply bg-signal text-background;
+    @apply bg-indigo text-background;
   }
   a,
   button,

@@ -47,6 +47,8 @@ function adjacentCode(button: HTMLElement): string {
  * the end of the body, so a dialog's focus trap lets the selection happen; it is gone before the next frame.
  */
 function copyBySelection(text: string, button: HTMLElement) {
+  // Deprecated, but the only way to copy on a page served over plain HTTP.
+  // oxlint-disable-next-line typescript/no-deprecated
   if (typeof document.execCommand !== "function") return false;
   const area = document.createElement("textarea");
   area.value = text;
@@ -59,6 +61,7 @@ function copyBySelection(text: string, button: HTMLElement) {
   area.select();
   area.setSelectionRange(0, text.length);
   try {
+    // oxlint-disable-next-line typescript/no-deprecated
     return document.execCommand("copy");
   } catch {
     return false;

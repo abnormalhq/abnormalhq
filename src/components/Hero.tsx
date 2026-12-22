@@ -14,7 +14,7 @@ const actionClass = "px-5 font-semibold max-sm:flex-auto max-sm:px-2 max-sm:text
 /** Native radios keep the examples keyboard-accessible even before hydration. No account data is involved. */
 function IdentityExamples({ copy }: { copy: Copy["products"] }) {
   return (
-    <div className="grid place-items-center rounded-tile bg-sidebar bg-[url(/coast/day.webp)] bg-cover bg-center px-3 py-12 sm:px-10 sm:py-20 dark:bg-[url(/coast/night.webp)]">
+    <div className="grid place-items-center rounded-panel bg-sidebar bg-[url(/coast/day.webp)] bg-cover bg-center px-3 py-12 sm:px-10 sm:py-20 dark:bg-[url(/coast/night.webp)]">
       <fieldset className="w-full min-w-0 max-w-96 rounded-tile border border-border bg-popover shadow-popover">
         <legend className="sr-only">{copy.exampleLabel}</legend>
         <div className="grid grid-cols-3 px-2 pt-2">
