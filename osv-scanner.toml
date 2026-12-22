@@ -1,0 +1,5 @@
+# Advisories the weekly vulnerability scan (.github/workflows/vulnerability-scan.yml) leaves out, each with its reason.
+
+[[IgnoredVulns]]
+id = "GHSA-6jpm-p5cq-9q44" # terser
+reason = "OpenNext pins terser through @node-minify/terser. It only runs in the build, and the build gives it no input source maps."
