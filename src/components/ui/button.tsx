@@ -5,9 +5,9 @@ import { renderElement, type RenderProp } from "@ui-sdk/react/primitive";
 import { Spinner } from "~/components/ui/spinner";
 
 /**
- * A uniform 32px height and the same corners as the fields beside it. Use solid ink for the primary action,
- * an outline for secondary actions and the destructive variant for actions that remove data. Use the optional
- * yellow `highlight` only for a brand accent. The `cta` size gives landing pages a 44px target and a 16px label.
+ * A pill, 32px tall like the fields beside it. Use solid ink for the primary action,
+ * an outline for secondary actions and the destructive variant for actions that remove data. Use the
+ * yellow `highlight` for the one action a sheet is about, such as Reply under a message, at most once in view. The `cta` size gives landing pages a 44px target and a 16px label.
  * Hover and press change the fill or border. The button stays in place at every size.
  * `loading` is the waiting state: the button is disabled and marked busy, a spinner leads, and a leading icon gives
  * way to it so an icon button keeps its size. The label stays, so the button still says what it is doing, and so does

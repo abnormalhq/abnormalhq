@@ -51,8 +51,7 @@ function NotFoundCode({ className, ...props }: React.ComponentProps<"p">) {
 }
 
 /**
- * The page's h1: one short line that says the page is not here, in the editorial serif of the public pages at weight 500
- * (Bricolage Grotesque is kept for the wordmark).
+ * The page's h1: one short line that says the page is not here, in the text face, large and bold.
  */
 function NotFoundTitle({ className, render, ...props }: React.ComponentProps<"h1"> & { render?: RenderProp }) {
   return renderElement(
@@ -60,7 +59,7 @@ function NotFoundTitle({ className, render, ...props }: React.ComponentProps<"h1
     {
       "data-slot": "not-found-title",
       className: cn(
-        "mt-4 font-serif text-[clamp(1.75rem,4vw,2.5rem)] leading-[1.15] font-medium tracking-heading text-balance",
+        "mt-4 text-[clamp(1.75rem,4vw,2.5rem)] leading-[1.15] font-bold tracking-heading text-balance",
         className,
       ),
       ...props,

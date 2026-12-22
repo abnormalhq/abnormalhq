@@ -10,7 +10,7 @@ import { createCn } from "cn/config";
 export const CN_THEME = {
   text: ["display-sm", "display", "display-lg", "hero", "section", "subhead", "lead", "label"],
   radius: ["chip", "control", "button", "mark", "dialog", "panel", "tile"],
-  shadow: ["control", "panel", "popover", "sheet"],
+  shadow: ["control", "panel", "popover", "sheet", "card"],
   tracking: ["title", "heading", "display", "caps", "section", "hero"],
   animate: [
     "arrive",
