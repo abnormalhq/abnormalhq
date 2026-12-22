@@ -46,7 +46,7 @@ export function Demo({ title, views, fallback }: { title: string; views: [View, 
   const active = views.find(({ id }) => id === chosen) ?? views[0];
 
   return (
-    <section className={`${columnClass} text-md/body max-md:text-sm/body`} aria-labelledby="tour-heading">
+    <section className={`${columnClass} @container text-md/body max-md:text-sm/body`} aria-labelledby="tour-heading">
       <h2 className="sr-only" id="tour-heading">
         {title}
       </h2>
@@ -78,9 +78,10 @@ export function Demo({ title, views, fallback }: { title: string; views: [View, 
           {active.description}
         </p>
       </div>
+      {/* From sm up the frame shows the desktop screenshot scaled down, so its corners scale too (see DocFigure). */}
       <div
         key={active.id}
-        className="overflow-hidden rounded-panel border border-border bg-card shadow-(--soft-shadow) max-sm:data-[view=screens]:mx-auto max-sm:data-[view=screens]:max-w-96 max-md:data-[view=calendar]:overflow-x-auto"
+        className="overflow-hidden rounded-panel border border-border bg-card shadow-(--soft-shadow) sm:rounded-[min(var(--radius-panel),1.5cqi)] max-sm:data-[view=screens]:mx-auto max-sm:data-[view=screens]:max-w-96 max-md:data-[view=calendar]:overflow-x-auto"
         data-view={active.id}
         ref={active.id === "calendar" ? showMidweek : undefined}
       >
