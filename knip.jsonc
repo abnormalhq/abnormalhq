@@ -9,10 +9,9 @@
   ],
   // The promo video is a Remotion project of its own (video/package.json), not installed with the site.
   "ignore": ["video/**"],
-  // Next's MDX loader takes the remark and rehype plugins as package-name strings (src/content/legal/mdx.ts), and
-  // src/content/legal/sources.ts names raw-loader in an import attribute, so knip sees no import of them.
+  // Next's MDX loader takes the remark and rehype plugins as package-name strings (src/content/legal/mdx.ts),
+  // so knip sees no import of them.
   "ignoreDependencies": [
-    "raw-loader",
     "rehype-slug",
     "@stefanprobst/rehype-extract-toc",
     "remark-frontmatter",

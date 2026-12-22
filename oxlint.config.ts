@@ -33,7 +33,7 @@ export default defineConfig({
     {
       // A few type-aware rules, run by oxlint-tsgolint with the TypeScript compiler: awaiting something that is not a
       // promise, promises that are neither awaited nor handled, promises passed where a void callback is expected, and
-      // type assertions the types already make pointless. no-unnecessary-condition is left out: TypeScript does not see
+      // type assertions the types already make pointless, and APIs their authors marked @deprecated. no-unnecessary-condition is left out: TypeScript does not see
       // a flag or signal.aborted change across an await, so it flags most of the cancellation checks in the storefront's
       // effects. The registry's copies are checked in abnormalhq/ui, where they are changed.
       files: ["**/*.{ts,tsx,mts}"],
@@ -47,6 +47,7 @@ export default defineConfig({
             allowForKnownSafeCalls: [{ from: "package", package: "vitest", name: ["test", "it", "describe", "suite"] }],
           },
         ],
+        "typescript/no-deprecated": "error",
         "typescript/no-misused-promises": "error",
         "typescript/no-unnecessary-type-assertion": "error",
       },

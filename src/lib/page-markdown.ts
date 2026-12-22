@@ -1,7 +1,7 @@
 /**
  * The Markdown of any page in the list (src/lib/pages.ts), for the /md/ routes and llms-full.txt. The pricing, comparison and
  * download pages take what they show from the live catalog and the release list, which the caller reads for the request; the rest are generated
- * from the copy and content alone. Kept out of markdown.ts because the legal sources are inlined by the bundler (raw-loader).
+ * from the copy and content alone. Kept out of markdown.ts because the legal sources are inlined by the bundler (as text modules).
  */
 import { legalFrontmatters } from "~/content/legal/frontmatter";
 import { legalSources } from "~/content/legal/sources";

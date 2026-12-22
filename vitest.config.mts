@@ -4,7 +4,7 @@ import { defineConfig } from "vitest/config";
 /**
  * Every test runs on Vitest: the site's (tests/*.test.ts), the storefront's (tests/storefront/, carried over from the retired
  * onboard repository) and those of modules that import what only the bundler can load (tests/bundled/, such as the legal sources
- * inlined by raw-loader).
+ * inlined as text modules).
  */
 export default defineConfig({
   resolve: {

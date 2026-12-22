@@ -62,8 +62,6 @@ export function ResultPanel({ t, intl, issued, outcome, lang, titleRef }: Props)
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
       if (leaving.current) return;
       event.preventDefault();
-      // Older browsers ask only when returnValue is set; its text is never shown.
-      event.returnValue = "";
     };
     const onClick = (event: MouseEvent) => {
       if (leaving.current || event.defaultPrevented || event.button !== 0) return;
