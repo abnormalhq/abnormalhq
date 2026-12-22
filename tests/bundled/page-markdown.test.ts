@@ -17,7 +17,7 @@ import { parseReleaseIndex } from "~/lib/releases";
 import { catalog, seatCatalog } from "../support/catalog.ts";
 import { releaseIndex } from "../support/releases.ts";
 
-// The legal documents only load through the bundler: the sources are inlined by raw-loader and the frontmatter is the MDX loader's
+// The legal documents only load through the bundler: the sources are inlined as text modules and the frontmatter is the MDX loader's
 // export. Here the sources are the same files read from disk, and the frontmatter is compiled from them with the site's MDX plugins.
 vi.mock("~/content/legal/frontmatter", async () => {
   const { evaluate } = await import("@mdx-js/mdx");

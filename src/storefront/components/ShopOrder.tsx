@@ -224,7 +224,7 @@ function ShopOrderContent({ lang, orderId, paymentError }: { lang: Lang; orderId
    */
   async function refreshOrder() {
     try {
-      await queryClient.fetchQuery({
+      await queryClient.query({
         queryKey: orderKey,
         queryFn: async ({ signal }) => {
           const next = await getShopOrder(orderId, signal, lang);
