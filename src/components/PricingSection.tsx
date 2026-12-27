@@ -1,4 +1,4 @@
-import { homeSectionClass, postLinkClass, sectionTitleClass } from "./site-classes";
+import { homeSectionClass, displayTitleClass, postLinkClass } from "./site-classes";
 import type { Lang } from "~/data/site";
 import { getCopy } from "~/i18n";
 import { AddressCheck } from "./AddressCheck";
@@ -13,12 +13,12 @@ export function PricingSection({ lang }: { lang: Lang }) {
   const { t, links } = getCopy(lang);
   const p = t.pricing;
   return (
-    <section className="border-y border-border bg-sidebar" id="pricing" aria-labelledby="pricing-title">
+    <section id="pricing" aria-labelledby="pricing-title">
       {/* "services" was the mailbox types section this one replaced; the id keeps its saved links landing on the plans. */}
-      <div className={homeSectionClass} id="services">
+      <div className={`${homeSectionClass} pt-[clamp(4.5rem,8vw,7.5rem)]`} id="services">
         <div className="mb-12 grid grid-cols-[1fr_1fr] items-center gap-8 max-md:grid-cols-1">
           <div>
-            <h2 className={sectionTitleClass} id="pricing-title">
+            <h2 className={displayTitleClass} id="pricing-title">
               {p.title}
             </h2>
             <a className={`${postLinkClass} mt-4.5`} href={links.pricing}>

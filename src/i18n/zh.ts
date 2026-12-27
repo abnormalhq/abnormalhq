@@ -11,7 +11,8 @@ export const zh: CopyMessages = {
       "工作、生活和社群，各有各的身份。在 Abnormal Mail 管理多个邮箱，用 Doppel 在自己的设备上运行浏览器任务，分开保存不同身份的设置和登录状态。",
     socialTitle: "Abnormal — 一个人，多重身份。",
     socialDescription: "用 Mail 为不同身份收发邮件，用 Doppel 在自己的设备上分开保存浏览器设置和登录状态。",
-    socialImageAlt: "Abnormal 的多身份使用示例。工作室用 Mail 回复客户，用 Doppel 检查作品集页面。",
+    socialImageAlt:
+      "像素画海岸，一条线分开白天和夜晚。白天一侧是工作室的 Mail 收件箱，夜晚一侧是个人身份的 Doppel 浏览器。",
   },
   skipLink: "跳到主要内容",
   brandLabel: "Abnormal 首页",
@@ -93,6 +94,36 @@ export const zh: CopyMessages = {
       },
     ],
     status: "邮箱服务状态",
+    scene: {
+      lead: "白天是工作室，晚上是自己。邮箱和浏览器，各归各的。",
+      slider: "移动白天和夜晚的分界线",
+      label:
+        "示例画面。白天的海岸上，工作室的邮箱里有一封关于首页插画的来信。夜里的海岸上，Doppel 正在用个人身份查询步道开放时间。",
+      mail: { title: "邮件", inbox: "收件箱", starred: "星标", drafts: "草稿", sent: "已发送", reply: "回复" },
+      messages: [
+        { from: "周乐", time: "09:42", subject: "新首页插画，白天和夜里两版" },
+        { from: "青石印刷", time: "08:55", subject: "样张已寄出，预计周四到" },
+        { from: "陈曼", time: "昨天", subject: "下周发布的安排" },
+        { from: "苏禾", time: "周日", subject: "合同已签回" },
+      ],
+      letter: {
+        to: "寄给 {address}",
+        body: [
+          "两版都画完了。白天那张把海面的反光收了一点，文字压上去更清楚；夜里那张灯塔是亮的。",
+          "你先放进页面看看。要是手机上邮筒被挡住，我再单独出一张竖版。",
+        ],
+      },
+      marks: ["工", "林", "读"],
+      tasks: ["作品集页面已检查", "正在查询步道开放时间", "报名表等你确认"],
+      page: {
+        title: "步道开放时间",
+        rows: [
+          ["海岸步道", "06:00 到 19:00"],
+          ["灯塔支线", "08:00 到 17:00"],
+          ["北坡环线", "本周养护"],
+        ],
+      },
+    },
   },
   video: {
     tab: "短片",
@@ -238,6 +269,7 @@ export const zh: CopyMessages = {
       ],
     },
     compareLink: "对比其他邮箱服务",
+    homeTitle: ["几个地址的来信，", "一处看完"],
     platformsTitle: "换台设备，接着读",
     platformsIntro: "网页、Mac 客户端和手机自带的邮件应用，打开的都是同一个邮箱。",
     platforms: [

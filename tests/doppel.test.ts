@@ -1,9 +1,10 @@
 import { test } from "vitest";
 import assert from "node:assert/strict";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { Hero } from "~/components/Hero";
-import { Doppel } from "~/components/Doppel";
+import { Hero, MailIntro } from "~/components/Hero";
+import { Doppel, DoppelIntro } from "~/components/Doppel";
 import { DoppelDownload } from "~/components/DoppelDownload";
 import { DoppelPricing } from "~/components/DoppelPricing";
 import { doppelConsole, linksFor } from "~/data/site.ts";
@@ -33,20 +34,27 @@ const render = (catalog: DoppelCatalog | null) =>
     { lang, pricing: doppelPricingMarkdown(lang, catalog), download: doppelDownloadMarkdown(lang, catalog) },
   ]);
 
-test("the localized home shows both product paths and pairs a mailbox with each browser task", () => {
+test("the localized home shows both products, the studio's mailbox by day and the personal browser by night", () => {
   for (const lang of langs) {
     const { products, doppel } = copies[lang];
-    const markup = renderToStaticMarkup(Hero({ lang }));
+    const markup = renderToStaticMarkup(
+      createElement(
+        QueryClientProvider,
+        { client: new QueryClient() },
+        ...[Hero, MailIntro, DoppelIntro].map((part) => createElement(part, { lang, key: part.name })),
+      ),
+    );
     const markdown = homeMarkdown(lang);
     const links = linksFor(lang);
     for (const { link, action } of products.items) {
       assert.ok(markup.includes(`href="${links[link]}"`));
       assert.ok(markdown.includes(`[${action}](https://abnormalhq.com${links[link]})`));
     }
-    for (const { role, address, page, task } of products.examples) {
-      assert.ok(markup.includes(role) && markup.includes(address) && markup.includes(page));
-      assert.ok(markdown.includes(task));
-    }
+    for (const { role, task } of products.examples) assert.ok(markup.includes(role) && markdown.includes(task));
+    assert.ok(markup.includes(products.examples[0]!.address) && markup.includes(products.examples[1]!.page));
+    // The night side repeats the title over the same spot: a screen reader and the keyboard get the day side only.
+    assert.equal(markup.match(/<h1\b/g)?.length, 1);
+    assert.match(markup, /aria-hidden="true" inert=""/);
     const detail = renderToStaticMarkup(createElement(Doppel, { lang }));
     assert.ok(detail.includes(`href="${links.mail}"`));
     // Plans and downloads are pages, not sections to jump to.

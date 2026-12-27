@@ -113,16 +113,16 @@ export function HomePricing({
 /** Preserve the order and prices from the catalog, including plans billed per mailbox. */
 function Plans({ plans, copy }: { plans: readonly PlanView[]; copy: HomePricingCopy }) {
   return (
-    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,15.25rem),1fr))] gap-5">
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,15.25rem),1fr))] gap-x-8 gap-y-10">
       {plans.map((plan, index) => (
         <article
-          className="row-span-3 grid grid-rows-subgrid wrap-anywhere rounded-tile border border-border bg-card p-[clamp(1.25rem,2vw,1.75rem)]"
+          className="row-span-3 grid grid-rows-subgrid wrap-anywhere border-t-2 border-foreground pt-6"
           key={plan.id}
         >
           <div>
             <h3 className="mb-2.5 text-xl/[1.2] font-[650]">{planName(plan.name)}</h3>
             <div>
-              <strong className="mt-4 mb-1 block font-display text-[clamp(2.25rem,3vw,3rem)]/none tracking-[-0.045em]">
+              <strong className="mt-4 mb-1 block font-display text-[clamp(2.75rem,4.2vw,3.75rem)]/none tracking-[-0.045em]">
                 {plan.amount}
               </strong>{" "}
               <span className="text-sm/body text-muted-foreground">{plan.unit}</span>
@@ -134,7 +134,7 @@ function Plans({ plans, copy }: { plans: readonly PlanView[]; copy: HomePricingC
             )}
             {plan.note && <p className="text-sm/body text-muted-foreground">{plan.note}</p>}
           </div>
-          <ul className="border-t border-border pt-4 pb-2">
+          <ul className="pt-2 pb-3">
             {[plan.rows.mailboxes, plan.rows.storage, ...(plan.customDomains ? [plan.rows.ownDomains] : [])].map(
               (row) => (
                 <li className="flex items-center gap-2 text-sm/body not-first:mt-2" key={row}>
@@ -146,6 +146,7 @@ function Plans({ plans, copy }: { plans: readonly PlanView[]; copy: HomePricingC
           </ul>
           <Button
             size="lg"
+            className="justify-self-start px-6"
             variant={index === 0 ? "default" : "outline"}
             render={<a href={plan.href} aria-label={plan.chooseLabel} />}
           >

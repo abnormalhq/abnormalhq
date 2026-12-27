@@ -1,7 +1,7 @@
 import {
   postLinkClass,
   homeSectionClass,
-  sectionTitleClass,
+  displayTitleClass,
   sectionLeadClass,
   summaryClass,
   disclosureClass,
@@ -20,7 +20,7 @@ export function Faq({ lang }: { lang: Lang }) {
       aria-labelledby="faq-title"
     >
       <div>
-        <h2 className={sectionTitleClass} id="faq-title">
+        <h2 className={displayTitleClass} id="faq-title">
           {t.faq.title}
         </h2>
         <p className={sectionLeadClass}>{t.faq.description}</p>

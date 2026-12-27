@@ -1,5 +1,5 @@
 /**
- * Capture the localized headline and paired Mail and Doppel examples at card size. Run against
+ * Capture the home page's first screen, the coast by day and by night with the line between them, at card size. Run against
  * pnpm dev with Playwright in NODE_PATH (see docs/agents-and-seo.md).
  */
 import { mkdirSync } from "node:fs";
@@ -42,28 +42,20 @@ try {
   for (const lang of langs) {
     await page.goto(`http://localhost:4320${localePath(lang, "/")}`);
     await page.evaluate(async () => {
-      // Tailwind scans this script too. Fit the hero to the 1200 × 630 card without the interactive controls.
+      // Tailwind scans this script too. Fit the hero to the 1200 × 630 card without the navigation.
       const apply = (selector: string, classes: string) => {
         const elements = document.querySelectorAll(selector);
         if (!elements.length) throw new Error(`Missing preview element: ${selector}`);
         for (const element of elements) element.classList.add(...classes.split(" "));
       };
-      apply("header:has([data-slot=brand-mark])", "static! border-none!");
-      apply("header > div:has([data-slot=brand-mark])", "h-auto! pt-12.5!");
-      apply("header nav, header nav + div, #products [data-slot=page-lead] + div, #mail", "hidden!");
+      apply("header nav, header nav + div", "hidden!");
       apply("header [data-slot=brand-name]", "text-3xl!");
       apply("header [data-slot=brand-mark]", "size-10.5!");
-      apply("#main", "p-0!");
-      apply("#products", "pt-9! pb-25!");
-      // abnormal-allow: fixed headline size for the 1200 × 630 Open Graph image.
-      apply("#hero-title", "text-[68px]!");
-      // abnormal-allow: fixed caption size for the same image.
-      apply("#hero-title + p", "text-[22px]!");
-      const scene = document.querySelector("#products > div:has(fieldset)");
-      if (!scene) throw new Error("No identity example found. Start pnpm dev on port 4320.");
-      const coast = new Image();
-      coast.src = getComputedStyle(scene).backgroundImage.slice(5, -2);
-      await Promise.all([document.fonts.ready, coast.decode()]);
+      apply("header div:has(> [data-slot=brand-mark]), header div:has(> a > [data-slot=brand-mark])", "pt-6!");
+      // The line and its handle are hidden without JavaScript, but the card shows them.
+      apply("#products [data-split] > div:has(> input)", "block!");
+      const pictures = [...document.querySelectorAll<HTMLImageElement>("#products img")];
+      await Promise.all([document.fonts.ready, ...pictures.map((picture) => picture.decode())]);
     });
     const path = fileURLToPath(new URL(`${lang}.png`, outDir));
     await page.screenshot({ path, type: "png", caret: "initial" });

@@ -108,6 +108,27 @@ export function ProductTour({ lang }: { lang: Lang }) {
   );
 }
 
+const highlights = new Set(["inbox", "mask", "calendar"]);
+
+/** Three things about Mail under the tour on the home page; Mail's own page has them all. */
+export function MailHighlights({ lang }: { lang: Lang }) {
+  const { t } = getCopy(lang);
+  return (
+    <ul
+      className={`${columnClass} grid grid-cols-3 gap-x-14 gap-y-8 pt-14 pb-[clamp(4.5rem,8vw,7.5rem)] max-md:grid-cols-1`}
+    >
+      {t.features.items
+        .filter(({ icon }) => highlights.has(icon))
+        .map(({ icon, title, description }) => (
+          <li key={icon}>
+            <h3 className="text-xl font-bold">{title}</h3>
+            <p className="mt-2 text-md/prose text-muted-foreground">{description}</p>
+          </li>
+        ))}
+    </ul>
+  );
+}
+
 const introClass = "mb-[clamp(2rem,4vw,3.5rem)] flex flex-wrap items-center justify-between gap-5";
 const detailsClass = "group border-t border-border";
 const answerClass = "ml-9 pr-6 pb-6 leading-[1.7] text-muted-foreground";

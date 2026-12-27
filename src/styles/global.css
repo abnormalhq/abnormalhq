@@ -52,6 +52,71 @@
   }
 }
 
+/*
+ * The line between day and night on the home page. It opens from the right edge to the middle once, by itself; DayNight.tsx
+ * then moves it. The header's night copy follows the same value.
+ */
+@property --split {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 50%;
+}
+@keyframes split-open {
+  from {
+    --split: 94%;
+  }
+}
+/* The night picture's own sky, and the shadow under a window that stands on the coast. */
+:root {
+  --night-sky: #01093a;
+  --window-shadow: 0 30px 60px -20px #0a1c3a8c;
+}
+[data-split] {
+  --night-window: color-mix(in srgb, var(--navy) 80%, black);
+
+  @variant motion-safe {
+    animation: split-open 1.6s cubic-bezier(0.16, 1, 0.3, 1) 0.3s backwards;
+  }
+}
+
+/*
+ * The day side of the coast is day in both themes: inside .daylight the light values apply whatever the page's theme, as the
+ * dark ones do inside the theme's .ink.
+ */
+.daylight {
+  --bg: #ffffff;
+  --text: #111a26;
+  --text-secondary: #566171;
+  --surface: #f1f3f6;
+  --selected: #e9edf2;
+  --border: #e3e7ec;
+  --control: #111a260d;
+  --canvas: #f6f7f9;
+  --card: #ffffff;
+  --brand: #111a26;
+  --brand-foreground: #ffffff;
+  --input: #c3cad4;
+  --indigo: #12549d;
+  --focus: #12549d;
+  --success: #335c24;
+  --category-gray: #77776d;
+  --category-red: #c8423a;
+  --category-green: #4a9136;
+  --category-teal: #17917b;
+  --category-blue: #2a78d6;
+  --category-purple: #8455c9;
+  /* The names that refer to these are resolved where they are declared, so they are declared here again. */
+  --background: var(--bg);
+  --foreground: var(--text);
+  --card-foreground: var(--text);
+  --primary: var(--brand);
+  --primary-foreground: var(--brand-foreground);
+  --muted: var(--surface);
+  --muted-foreground: var(--text-secondary);
+  --ring: var(--focus);
+  color-scheme: light;
+}
+
 @layer base {
   html {
     @apply scroll-pt-(--masthead-height);

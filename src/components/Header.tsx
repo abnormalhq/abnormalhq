@@ -22,9 +22,18 @@ import type { Copy } from "~/i18n/types";
 import { Icon } from "./Icon";
 import { ThemePicker } from "./ThemePicker";
 import { IconButton } from "~/components/ui/icon-button";
+import { cn } from "~/lib/utils";
 
 const navLinkClass =
   "flex min-h-11 items-center gap-1.5 whitespace-nowrap decoration-[1.5px] underline-offset-[0.3em] hover:underline aria-[current=page]:underline";
+
+/** The pages that open on the coast, and what is behind the header there: the day, the night, or both beside each other. */
+const coasts: Record<string, "day" | "night" | "both"> = { "/": "both", "/mail/": "day", "/doppel/": "night" };
+
+function subscribeToScroll(onChange: () => void): () => void {
+  window.addEventListener("scroll", onChange, { passive: true });
+  return () => window.removeEventListener("scroll", onChange);
+}
 
 /** The query string of the current address; history changes outside Next.js's router (back / forward) re-render the header. */
 function readSearch(): string {
@@ -78,6 +87,14 @@ export function Header({
   const nav = entries.map((entry) => ({ ...entry, current: entry.href === current }));
   // "My account" is a link of its own rather than a nav entry, and is marked the same way on the account page.
   const onAccount = isCurrentSection(normalizedPath, localePath(lang, "/shop/account/"));
+  // On the coast the header has no ground of its own until the page moves or the menu opens under it.
+  const atTop = useSyncExternalStore(
+    subscribeToScroll,
+    () => window.scrollY < 8,
+    () => true,
+  );
+  const pageCoast = coasts[normalizedPath.replace(/^\/zh(?=\/)/, "")];
+  const coast = atTop && !menuOpen ? pageCoast : undefined;
   const other = lang === "zh" ? "en" : "zh";
   const otherHtmlLang = other === "en" ? "en" : "zh-CN";
   // With ?lang=: the Worker stores the choice in the cookie shared by the three sites, so shared links open in this language from then on (src/lib/lang.ts).
@@ -128,94 +145,119 @@ export function Header({
     };
   }, [menuOpen]);
 
+  /** `copyOnly` is the night side's drawing of the bar, laid exactly over the one in use. */
+  const bar = (copyOnly: boolean) => (
+    <div
+      className={`${columnClass} flex h-[calc(var(--masthead-height)-1px)] items-center justify-between gap-4 text-sm/body font-[550] tracking-[-0.015em] max-sm:w-[calc(100%-1.625rem)] max-sm:gap-[0.3rem]`}
+    >
+      {brand}
+      <nav
+        className="flex items-center gap-[clamp(1rem,2vw,2rem)] whitespace-nowrap max-nav:hidden"
+        aria-label={copy.navLabel}
+      >
+        {nav.map(({ href, label, current }) => (
+          <Link className={navLinkClass} href={href} aria-current={current ? "page" : undefined} key={href}>
+            {label}
+          </Link>
+        ))}
+      </nav>
+      <div className="flex items-center gap-1.5 whitespace-nowrap max-sm:gap-0">
+        <a
+          className={`${navLinkClass} text-sm/body max-sm:min-w-10 max-sm:justify-center`}
+          href={otherPath}
+          onPointerDown={refreshOtherPath}
+          onClick={refreshOtherPath}
+          onContextMenu={refreshOtherPath}
+          onFocus={refreshOtherPath}
+          hrefLang={otherHtmlLang}
+          lang={otherHtmlLang}
+          aria-label={langToggle.aria}
+        >
+          <GlobeIcon className="size-4 max-sm:hidden" aria-hidden="true" />
+          {langToggle.label}
+        </a>
+        <ThemePicker copy={themeCopy} onOpen={closeMenu} />
+        <DropdownMenu onOpenChange={(open) => open && closeMenu()}>
+          <DropdownMenuTrigger
+            render={
+              <button
+                type="button"
+                className={`${navLinkClass} ms-[0.55rem] me-3.5 max-nav:hidden`}
+                aria-current={onAccount ? "page" : undefined}
+              />
+            }
+          >
+            {copy.login}
+            <ChevronDownIcon className="size-3.5" aria-hidden="true" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" sideOffset={8} className="w-72 p-2">
+            <DropdownMenuItem render={<a href={links.webmail} />} className="p-3">
+              <MailIcon />
+              <span>
+                <strong>{copy.loginWebmail}</strong>
+                <span className="block text-muted-foreground">{copy.webmailNote}</span>
+              </span>
+            </DropdownMenuItem>
+            <DropdownMenuItem render={<a href={links.account} />} className="p-3">
+              <UserIcon />
+              <span>
+                <strong>{copy.account}</strong>
+                <span className="block text-muted-foreground">{copy.accountNote}</span>
+              </span>
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem render={<a href={redeem} />} className="p-3">
+              <TicketIcon />
+              {copy.haveCode}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <Button size="lg" className="max-sm:hidden" render={<a href={primary.href} />}>
+          {primary.label}
+          <ArrowRightIcon className="size-4" aria-hidden="true" />
+        </Button>
+        <IconButton
+          variant="ghost"
+          className="hidden size-11 max-nav:inline-flex"
+          type="button"
+          ref={copyOnly ? undefined : toggle}
+          label={menuOpen ? copy.closeMenu : copy.openMenu}
+          aria-expanded={menuOpen}
+          aria-controls={copyOnly ? undefined : "mobile-nav"}
+          onClick={() => setMenuPath((path) => (path === pathname ? null : pathname))}
+        >
+          <Icon name={menuOpen ? "close" : "menu"} />
+        </IconButton>
+      </div>
+    </div>
+  );
+
   return (
     <header
-      className="fixed inset-x-0 top-0 z-header border-b border-border bg-background text-foreground"
+      className={cn(
+        "fixed inset-x-0 top-0 z-header border-b text-foreground transition-colors duration-200",
+        coast ? "border-transparent" : "border-border bg-background",
+        coast === "night" ? "ink bg-transparent" : coast && "daylight",
+        // A focus outline seen on both the day and the night sky.
+        coast === "both" && "[--ring:#2a74c6]",
+      )}
       ref={header}
     >
-      <div
-        className={`${columnClass} flex h-[calc(var(--masthead-height)-1px)] items-center justify-between gap-4 text-sm/body font-[550] tracking-[-0.015em] max-sm:w-[calc(100%-1.625rem)] max-sm:gap-[0.3rem]`}
-      >
-        {brand}
-        <nav
-          className="flex items-center gap-[clamp(1rem,2vw,2rem)] whitespace-nowrap max-nav:hidden"
-          aria-label={copy.navLabel}
+      {bar(false)}
+      {/* It stays in place while the header has a ground, since a new copy would play the line's opening movement again. */}
+      {pageCoast === "both" && (
+        <div
+          className={cn(
+            "ink pointer-events-none absolute inset-0 bg-transparent [clip-path:inset(0_0_0_var(--split))]",
+            !coast && "invisible",
+          )}
+          data-split=""
+          aria-hidden="true"
+          inert
         >
-          {nav.map(({ href, label, current }) => (
-            <Link className={navLinkClass} href={href} aria-current={current ? "page" : undefined} key={href}>
-              {label}
-            </Link>
-          ))}
-        </nav>
-        <div className="flex items-center gap-1.5 whitespace-nowrap max-sm:gap-0">
-          <a
-            className={`${navLinkClass} text-sm/body max-sm:min-w-10 max-sm:justify-center`}
-            href={otherPath}
-            onPointerDown={refreshOtherPath}
-            onClick={refreshOtherPath}
-            onContextMenu={refreshOtherPath}
-            onFocus={refreshOtherPath}
-            hrefLang={otherHtmlLang}
-            lang={otherHtmlLang}
-            aria-label={langToggle.aria}
-          >
-            <GlobeIcon className="size-4 max-sm:hidden" aria-hidden="true" />
-            {langToggle.label}
-          </a>
-          <ThemePicker copy={themeCopy} onOpen={closeMenu} />
-          <DropdownMenu onOpenChange={(open) => open && closeMenu()}>
-            <DropdownMenuTrigger
-              render={
-                <button
-                  type="button"
-                  className={`${navLinkClass} ms-[0.55rem] me-3.5 max-nav:hidden`}
-                  aria-current={onAccount ? "page" : undefined}
-                />
-              }
-            >
-              {copy.login}
-              <ChevronDownIcon className="size-3.5" aria-hidden="true" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" sideOffset={8} className="w-72 p-2">
-              <DropdownMenuItem render={<a href={links.webmail} />} className="p-3">
-                <MailIcon />
-                <span>
-                  <strong>{copy.loginWebmail}</strong>
-                  <span className="block text-muted-foreground">{copy.webmailNote}</span>
-                </span>
-              </DropdownMenuItem>
-              <DropdownMenuItem render={<a href={links.account} />} className="p-3">
-                <UserIcon />
-                <span>
-                  <strong>{copy.account}</strong>
-                  <span className="block text-muted-foreground">{copy.accountNote}</span>
-                </span>
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem render={<a href={redeem} />} className="p-3">
-                <TicketIcon />
-                {copy.haveCode}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-          <Button size="lg" className="max-sm:hidden" render={<a href={primary.href} />}>
-            {primary.label}
-            <ArrowRightIcon className="size-4" aria-hidden="true" />
-          </Button>
-          <IconButton
-            variant="ghost"
-            className="hidden size-11 max-nav:inline-flex"
-            type="button"
-            ref={toggle}
-            label={menuOpen ? copy.closeMenu : copy.openMenu}
-            aria-expanded={menuOpen}
-            aria-controls="mobile-nav"
-            onClick={() => setMenuPath((path) => (path === pathname ? null : pathname))}
-          >
-            <Icon name={menuOpen ? "close" : "menu"} />
-          </IconButton>
+          {bar(true)}
         </div>
-      </div>
+      )}
       {/* Below the desktop bar the menu is a full screen under the header: 56px rows, closed by any tap on a row. */}
       <nav
         className="fixed inset-x-0 top-(--masthead-height) bottom-0 overflow-y-auto overscroll-contain bg-background nav:hidden"

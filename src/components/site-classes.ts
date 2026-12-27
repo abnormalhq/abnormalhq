@@ -12,3 +12,6 @@ export const summaryClass =
 export const disclosureClass = "ms-auto size-[1.1em] shrink-0 transition-[rotate] duration-200 group-open:rotate-45";
 export const mediaInfoClass =
   "flex flex-wrap items-baseline justify-center gap-x-8 gap-y-2 border-t border-border p-5 text-sm/body";
+/** The home page's section titles, a step above the ones on inner pages. */
+export const displayTitleClass =
+  "text-[clamp(2.125rem,1.2rem+3.4vw,4rem)]/[1.1] font-bold tracking-section text-balance [&:lang(zh)]:leading-[1.2] [&:lang(zh)]:tracking-normal [&:lang(zh)]:[font-feature-settings:'halt']";

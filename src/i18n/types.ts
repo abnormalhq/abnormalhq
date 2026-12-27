@@ -143,6 +143,25 @@ export interface Copy {
     exampleLabel: string;
     examples: readonly { role: string; address: string; mail: string; page: string; task: string }[];
     status: string;
+    /**
+     * The home page's first screen (src/components/Hero.tsx): one coast by day and by night, with the first example's mailbox on the
+     * day side and the second one's browser on the night side. Sample content, drawn in the page.
+     */
+    scene: {
+      lead: string;
+      /** Name of the slider that moves the line between day and night. */
+      slider: string;
+      /** What the two sample windows show, for a visitor who cannot see them. */
+      label: string;
+      mail: { title: string; inbox: string; starred: string; drafts: string; sent: string; reply: string };
+      messages: readonly { from: string; time: string; subject: string }[];
+      letter: { to: Template<"address">; body: readonly string[] };
+      /** The character on each example's tile, in the order of `examples`. */
+      marks: readonly string[];
+      /** What each example's browser is doing, in the order of `examples`. */
+      tasks: readonly string[];
+      page: { title: string; rows: readonly (readonly [string, string])[] };
+    };
   };
   /** The promo video section (src/components/PromoVideo.tsx); the video address is promoVideo in src/data/site.ts, and the section is not rendered without one. */
   video: {
@@ -215,6 +234,8 @@ export interface Copy {
     more: { heading: string; title: string; items: readonly string[] };
     /** Under "And also": on to the comparison with other mail services (/compare/). */
     compareLink: string;
+    /** The Mail section's title on the home page. */
+    homeTitle: readonly [string, string];
     platformsTitle: string;
     /** The lead under "Use it anywhere". */
     platformsIntro: string;
