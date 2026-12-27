@@ -237,6 +237,8 @@ export function Header({
       className={cn(
         "fixed inset-x-0 top-0 z-header border-b text-foreground transition-colors duration-200",
         coast ? "border-transparent" : "border-border bg-background",
+        // Without JavaScript nothing tells it that the page moved, so there it stays with the coast and scrolls away.
+        pageCoast && "[@media(scripting:none)]:absolute",
         coast === "night" ? "ink bg-transparent" : coast && "daylight",
         // A focus outline seen on both the day and the night sky.
         coast === "both" && "[--ring:#2a74c6]",
