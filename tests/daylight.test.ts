@@ -8,8 +8,8 @@ function tokens(css: string, selector: string): Map<string, string> {
   const found = new Map<string, string>();
   for (const [, head, body] of css.matchAll(/^([^\s@}][^{}]*) \{\n([\s\S]*?)\n\}/gm)) {
     if (head !== selector) continue;
-    for (const [, name, value] of body!.matchAll(/(--[\w-]+):\s*((?:url\("[^"]*"\)|[^;])*);/g))
-      found.set(name!, value!.replace(/\s+/g, " "));
+    for (const [, name, value] of body!.matchAll(/(--[\w-]+):((?:"[^"]*"|[^;"])*);/g))
+      found.set(name!, value!.replace(/\s+/g, " ").trim());
   }
   return found;
 }
