@@ -67,13 +67,15 @@ test("a picture with a dark version shows one per theme, both lazy, so only the 
   assert.match(source, /"hidden dark:block"\)\}\s+loading="lazy"/);
 });
 
-test("the archived coast artwork keeps each pair of day and night backgrounds at equal dimensions", () => {
-  for (const [suffix, portrait] of [
-    ["", false],
-    ["-mobile", true],
+test("each pair of day and night coasts has equal dimensions, in the originals and in the copies the pages load", () => {
+  for (const [folder, suffix, portrait] of [
+    ["", "", false],
+    ["", "-mobile", true],
+    ["web/", "", false],
+    ["web/", "-mobile", true],
   ] as const) {
     const size = (theme: string) => {
-      const data = readFileSync(`public/coast/${theme}${suffix}.webp`);
+      const data = readFileSync(`public/coast/${folder}${theme}${suffix}.webp`);
       assert.equal(data.toString("ascii", 8, 12), "WEBP");
       return webpSize(data);
     };

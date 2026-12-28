@@ -1,10 +1,20 @@
 # Coast artwork
 
-The promotional film uses the original landscape backgrounds generated for the former home page. The current site shows WebMail screenshots in the introduction. The images were encoded with cwebp using sharp YUV conversion at quality 94 for the day scene, 93 for night and 92 for portrait. Each description below is the final prompt used with the indicated reference.
+The coast is the background of the home page's first screen (day and night), the Mail page (day), the Doppel page (night) and the footer (day in the light theme, night in the dark one), and of the promotional film. `src/components/Coast.tsx` places it on the site. The images were encoded with cwebp using sharp YUV conversion at quality 94 for the day scene, 93 for night and 92 for portrait. Each description below is the final prompt used with the indicated reference.
 
 ## Framing
 
-The 16∶9 film and posters use a centered crop of the 2∶1 landscape. Regenerate the film and posters after changing the artwork or its framing. The portrait versions remain here for reference.
+The 16∶9 film and posters use a centered crop of the 2∶1 landscape. Regenerate the film and posters after changing the artwork or its framing. Phones get the portrait versions on the site. The day and night versions of each have the same framing: the home page lays one over the other, so a new version must keep it.
+
+## Files for the site
+
+`public/coast/web/` holds the four images again at quality 80, about half the size, which is what the pages load. The film uses the originals. After changing an original, encode its copy:
+
+```sh
+for name in day night day-mobile night-mobile; do
+  cwebp -q 80 -m 6 -sharp_yuv "public/coast/$name.webp" -o "public/coast/web/$name.webp"
+done
+```
 
 ## public/coast/day.webp
 

@@ -2,7 +2,7 @@
 
 ## Visual design
 
-The home page opens with examples of using Mail and Doppel in different roles. The Mail section below it includes links to buy or try a mailbox and a preview of the inbox. Its toolbar switches between the inbox, calendar, live demo and film. Narrower screens show the mobile inbox. The Mail page adds the features, privacy and app links, which larger screens pair with the phone screenshot.
+The home page opens on a pixel-art coast split between day and night: the studio's mailbox by day, the personal browser by night, with a line that visitors move ([Day and night](home-page.md#day-and-night)). The Mail page opens on the same coast by day and the Doppel page by night, and it closes every page above the footer. Below the first screen the pages stay quiet: large titles, product pictures and plain backgrounds. The Mail section includes a preview of the inbox. Its toolbar switches between the inbox, calendar, live demo and film. Narrower screens show the mobile inbox. The Mail page adds the features, privacy and app links, which larger screens pair with the phone screenshot.
 
 The site uses the same ink actions, indigo links, quiet surfaces and thin dividers as the other Abnormal products. The yellow mark identifies the brand in either theme. Use `PageHeader` for page titles, optional breadcrumbs and actions, and `ShopHero` in the storefront. Keep forms and controls in place during hover, submission and completion.
 

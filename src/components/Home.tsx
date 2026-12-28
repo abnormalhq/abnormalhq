@@ -1,8 +1,9 @@
 import { homeStructuredData } from "~/lib/structured-data";
 import { JsonLd } from "~/components/ui/json-ld";
 import { linksFor, type Lang } from "~/data/site";
+import { DoppelIntro } from "./Doppel";
 import { Faq } from "./Faq";
-import { ProductTour } from "./Features";
+import { MailHighlights, ProductTour } from "./Features";
 import { Hero, MailIntro } from "./Hero";
 import { MovedSections } from "./MovedSections";
 import { PricingSection } from "./PricingSection";
@@ -25,6 +26,8 @@ export function Home({ lang }: { lang: Lang }) {
       <Hero lang={lang} />
       <MailIntro lang={lang} />
       <ProductTour lang={lang} />
+      <MailHighlights lang={lang} />
+      <DoppelIntro lang={lang} />
       <div id="start">
         <div id="how-it-works">
           <PricingSection lang={lang} />

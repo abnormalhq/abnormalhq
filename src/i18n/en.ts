@@ -13,7 +13,7 @@ export const en: CopyMessages = {
     socialDescription:
       "Choose an address for each role in Mail. Keep browser settings and sign-ins separate on your own devices with Doppel.",
     socialImageAlt:
-      "Abnormal identity examples. A studio uses Mail for client replies and Doppel to check its portfolio.",
+      "A pixel-art coast split between day and night, with a studio's Mail inbox by day and a personal Doppel browser by night.",
   },
   skipLink: "Skip to main content",
   brandLabel: "Abnormal home",
@@ -101,6 +101,36 @@ export const en: CopyMessages = {
       },
     ],
     status: "Mail service status",
+    scene: {
+      lead: "The studio by day, yourself by night, each with its own mail and browser.",
+      slider: "Move the line between day and night",
+      label:
+        "Sample screens. On the coast by day, the studio's mailbox has a letter about the homepage artwork. On the coast by night, Doppel checks trail opening times with the personal identity.",
+      mail: { title: "Mail", inbox: "Inbox", starred: "Starred", drafts: "Drafts", sent: "Sent", reply: "Reply" },
+      messages: [
+        { from: "Zoe Lang", time: "09:42", subject: "Homepage artwork, day and night" },
+        { from: "Bluestone Print", time: "08:55", subject: "Proofs are in the post" },
+        { from: "Mina Chen", time: "Yesterday", subject: "Plan for next week's launch" },
+        { from: "Sol Harper", time: "Sunday", subject: "Signed contract attached" },
+      ],
+      letter: {
+        to: "To {address}",
+        body: [
+          "Both versions are finished. I toned down the glare on the water by day so text reads clearly on top, and the lighthouse is lit at night.",
+          "Try them on the page first. If the mailbox is covered on a phone, I'll draw a tall one.",
+        ],
+      },
+      marks: ["S", "L", "B"],
+      tasks: ["Portfolio page checked", "Checking trail opening times", "Signup form needs your OK"],
+      page: {
+        title: "Trail opening times",
+        rows: [
+          ["Coast path", "06:00 to 19:00"],
+          ["Lighthouse spur", "08:00 to 17:00"],
+          ["North loop", "Closed this week"],
+        ],
+      },
+    },
   },
   video: {
     tab: "Video",
@@ -269,6 +299,7 @@ export const en: CopyMessages = {
       ],
     },
     compareLink: "Compare mail services",
+    homeTitle: ["Mail for every address,", "in one place"],
     platformsTitle: "One inbox, wherever you are.",
     platformsIntro: "Switch between the web, your Mac and the mail app on your phone without missing a reply.",
     platforms: [

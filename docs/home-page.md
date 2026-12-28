@@ -4,15 +4,26 @@
 
 `src/components/Home.tsx` assembles the English and Chinese home pages. The page introduces Mail and Doppel together. Mail handles the addresses people use in different roles. Doppel can reuse a separate browser profile for each identity on the user's device. Temporary sessions start fresh. Both products can be used independently.
 
-- `Hero` (`#products`) links to the localized Mail and Doppel pages. Three examples pair an email address with a browser task. Selecting a role only changes the illustration. It uses no personal data and never submits a task.
-- `MailIntro` (`#mail`) links to the shop and the sample mailbox on WebMail. `HeroTrial` adds the trial terms and a registration link when the catalog offers a trial.
-- `ProductTour` in `Features.tsx` presents WebMail.
+- `Hero` (`#products`) is one [coast](coast-art.md) by day and by night, with a line between them that visitors move ([below](#day-and-night)). The day side shows the studio's mailbox and the night side the personal identity's browser. Both are drawings with sample content from `products.scene` and `products.examples`: they use no personal data and never submit a task. Links to the shop and the sample mailbox on WebMail follow. `HeroTrial` adds the trial terms and a registration link when the catalog offers a trial.
+- `MailIntro` (`#mail`) links to the Mail page, `ProductTour` in `Features.tsx` presents WebMail, and `MailHighlights` names three features.
+- `DoppelIntro` (`#doppel`) links to the Doppel page, on the coast by night.
 - `PricingSection` (`#pricing`) shows the [address check and live plan cards](pricing.md). Older links to `#start`, `#how-it-works` and `#services` still reach this section.
 - `Faq` (`#faq`) links to the help center and opens the inquiry dialog.
 
-Mail has a page of its own at `/mail/` (`src/components/Mail.tsx`): `MailHeader`, the same `ProductTour`, then `Features` with expandable feature descriptions and a comparison link (`#features`, `#more`), security highlights (`#privacy`) and app setup links beside the phone screenshot (`#apps`). These sections were on the home page before.
+Mail has a page of its own at `/mail/` (`src/components/Mail.tsx`): `MailHeader` on the coast by day, the same `ProductTour`, then `Features` with expandable feature descriptions and a comparison link (`#features`, `#more`), security highlights (`#privacy`) and app setup links beside the phone screenshot (`#apps`). These sections were on the home page before.
 
 Navigation entries and tabs open pages or switch a view in place. They never jump to a section. `MovedSections` sends saved links to a section that became a page on to that page: `/#mail`, `/#features`, `/#more`, `/#privacy` and `/#apps` to `/mail/`, and `/doppel/#plans` and `/doppel/#downloads` to [Doppel's pages](content-pages.md#doppel).
+
+## Day and night
+
+`DayNight.tsx` lays the night side over the day side and clips it at `--split`, a registered custom property in `global.css`. Both sides hold the same title at the same size, so the line cuts through single letters. Only the day side is in the accessibility tree; the night side is `inert`, and the label on the day side describes both sample windows.
+
+- The handle follows a mouse or a finger. A visually hidden range input does the same from the keyboard. The line stops at 6% and 94%, which keeps the handle on the screen.
+- `Header.tsx` has no background at the top of the home, Mail and Doppel pages. On the home page it draws the bar twice, in the day and night colors, and clips the second one at the same `--split`. `moveTo` therefore writes the value on every `[data-split]` element. Once the page scrolls or the menu opens, the header gets its usual background.
+- The line opens from the right edge once on load. Visitors who prefer reduced motion get it in the middle. Without JavaScript the scene stays split in the middle and the handle is hidden. The header then scrolls away with the coast, since nothing would give it a background.
+- `.daylight` in `global.css` keeps the day side light in the dark theme, as the registry's `.ink` keeps the night side dark in the light one.
+
+`tests/day-night.test.ts` covers dragging, the limits and the slider.
 
 ## Product tour and interactive demo
 

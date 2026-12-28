@@ -177,6 +177,10 @@ const templateSlots = {
   // The help center's search renders in the browser too.
   "help.search.results": { count: true } satisfies Record<TemplateSlot<Copy["help"]["search"]["results"]>, true>,
   "help.related": { topic: true } satisfies Record<TemplateSlot<Copy["help"]["related"]>, true>,
+  "products.scene.letter.to": { address: true } satisfies Record<
+    TemplateSlot<Copy["products"]["scene"]["letter"]["to"]>,
+    true
+  >,
   "download.historyMore": { count: true } satisfies Record<TemplateSlot<Copy["download"]["historyMore"]>, true>,
   // The free trial strip renders in the browser on the home page and on the server on the pricing page.
   "pricing.trial.title": { days: true } satisfies Record<TemplateSlot<Copy["pricing"]["trial"]["title"]>, true>,
