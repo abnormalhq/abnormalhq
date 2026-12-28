@@ -32,6 +32,8 @@ function moveTo(percent: number, glide = false) {
 export function DayNight({ day, night, label }: { day: ReactNode; night: ReactNode; label: string }) {
   const range = useRef<HTMLInputElement>(null);
   const lastPress = useRef({ at: -Infinity, x: 0 });
+  /** The pointer that moves the line. A finger is captured by whatever it touches, so capture alone does not say it. */
+  const held = useRef<number | null>(null);
   const press = (event: PointerEvent<HTMLDivElement>) => {
     event.preventDefault();
     const { timeStamp: at, clientX: x } = event;
@@ -40,14 +42,16 @@ export function DayNight({ day, night, label }: { day: ReactNode; night: ReactNo
       lastPress.current = { at: -Infinity, x: 0 };
       const value = moveTo(middle, true);
       if (range.current) range.current.valueAsNumber = value;
-      // Not held: a hand that shakes on the second press would take the line along again.
+      // Not held: a finger that slips on the second press would take the line along again.
+      held.current = null;
       return;
     }
     lastPress.current = { at, x };
+    held.current = event.pointerId;
     event.currentTarget.setPointerCapture(event.pointerId);
   };
   const drag = (event: PointerEvent<HTMLDivElement>) => {
-    if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
+    if (held.current !== event.pointerId || !event.currentTarget.hasPointerCapture(event.pointerId)) return;
     const value = moveTo((event.clientX / document.documentElement.clientWidth) * 100);
     if (range.current) range.current.valueAsNumber = value;
   };
