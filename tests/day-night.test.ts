@@ -52,10 +52,36 @@ test("dragging the handle moves the line in the scene and the header together, a
   expect(range().valueAsNumber).toBe(30);
 });
 
+test("a double press on the handle brings the line back to the middle, and two presses apart do not", () => {
+  const handle = range().parentElement!.lastElementChild as HTMLElement;
+  // As under a finger, which the browser captures by itself on every press.
+  handle.setPointerCapture = () => {};
+  handle.hasPointerCapture = () => true;
+  const now = vi.spyOn(Event.prototype, "timeStamp", "get");
+  const pressAt = (time: number, clientX: number) => {
+    now.mockReturnValue(time);
+    pointer("pointerdown", clientX);
+  };
+
+  pressAt(1000, 500);
+  pointer("pointermove", 300);
+  // Grabbed again at once where the drag left it, then once more much later.
+  pressAt(1200, 300);
+  expect(splits()).toEqual(["30%", "30%"]);
+  pressAt(3000, 300);
+  expect(splits()).toEqual(["30%", "30%"]);
+
+  pressAt(3200, 304);
+  pointer("pointermove", 320);
+  expect(splits()).toEqual(["50%", "50%"]);
+  expect(range().valueAsNumber).toBe(50);
+});
+
 test("the line stops before either edge, so the handle stays within reach", () => {
   const handle = range().parentElement!.lastElementChild as HTMLElement;
   handle.setPointerCapture = () => {};
   handle.hasPointerCapture = () => true;
+  pointer("pointerdown", 500);
   pointer("pointermove", -50);
   expect(splits()).toEqual(["6%", "6%"]);
   pointer("pointermove", 1200);

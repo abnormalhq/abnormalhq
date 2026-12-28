@@ -20,7 +20,7 @@ function IdentityTile({ marks, index }: { marks: readonly string[]; index: numbe
     <span
       className={cn(
         // abnormal-allow: the letter on a category color stays white in both themes, as the two sides of the coast do.
-        "grid size-7 shrink-0 place-items-center rounded-chip text-label font-bold text-white",
+        "daylight grid size-7 shrink-0 place-items-center rounded-chip text-label font-bold text-white",
         tileClasses[index],
       )}
     >
