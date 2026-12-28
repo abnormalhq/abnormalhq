@@ -18,12 +18,12 @@ Navigation entries and tabs open pages or switch a view in place. They never jum
 
 `DayNight.tsx` lays the night side over the day side and clips it at `--split`, a registered custom property in `global.css`. Both sides hold the same title at the same size, so the line cuts through single letters. Only the day side is in the accessibility tree; the night side is `inert`, and the label on the day side describes both sample windows.
 
-- The handle follows a mouse or a finger. A visually hidden range input does the same from the keyboard. The line stops at 6% and 94%, which keeps the handle on the screen.
+- The handle follows a mouse or a finger. A double click or double tap on it brings the line back to the middle. A visually hidden range input does the same from the keyboard. The line stops at 6% and 94%, which keeps the handle on the screen.
 - `Header.tsx` has no background at the top of the home, Mail and Doppel pages. On the home page it draws the bar twice, in the day and night colors, and clips the second one at the same `--split`. `moveTo` therefore writes the value on every `[data-split]` element. Once the page scrolls or the menu opens, the header gets its usual background.
 - The line opens from the right edge once on load. Visitors who prefer reduced motion get it in the middle. Without JavaScript the scene stays split in the middle and the handle is hidden. The header then scrolls away with the coast, since nothing would give it a background.
-- `.daylight` in `global.css` keeps the day side light in the dark theme, as the registry's `.ink` keeps the night side dark in the light one.
+- `.daylight` in `src/styles/daylight.css` keeps the day side light in the dark theme, as the registry's `.ink` keeps the night side dark in the light one. It repeats the light value of every token the dark theme changes. After a theme update, `tests/daylight.test.ts` names the ones to add or change.
 
-`tests/day-night.test.ts` covers dragging, the limits and the slider.
+`tests/day-night.test.ts` covers dragging, the double click, the limits and the slider.
 
 ## Product tour and interactive demo
 
